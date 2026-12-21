@@ -72,19 +72,19 @@
                 "date": "Sun 27 Dec",
                 "fdr": 3,
                 "matchweek": 17,
-                "oddsNote": "Bookies: us 17/5, Chelsea 8/11",
+                "oddsNote": "Bookies: us 25/7, Chelsea 5/6",
                 "opponent": "Chelsea",
                 "venue": "H",
-                "xPts": 0.88
+                "xPts": 0.89
             },
             {
                 "date": "Wed 30 Dec",
                 "fdr": 3,
                 "matchweek": 18,
-                "oddsNote": "Bookies: us 3/1, Brentford 5/6",
+                "oddsNote": "Bookies: us 3.80, Brentford 1.83",
                 "opponent": "Brentford",
                 "venue": "H",
-                "xPts": 0.95
+                "xPts": 1.06
             },
             {
                 "date": "Sat 2 Jan",
@@ -133,7 +133,7 @@
                 "matchweek": 24,
                 "opponent": "Crystal Palace",
                 "venue": "A",
-                "xPts": 1.36
+                "xPts": 1.33
             },
             {
                 "date": "Wed 10 Feb",
@@ -141,7 +141,7 @@
                 "matchweek": 25,
                 "opponent": "Liverpool",
                 "venue": "H",
-                "xPts": 0.79
+                "xPts": 0.81
             },
             {
                 "date": "Sat 20 Feb",
@@ -165,7 +165,7 @@
                 "matchweek": 28,
                 "opponent": "Chelsea",
                 "venue": "A",
-                "xPts": 0.76
+                "xPts": 0.79
             },
             {
                 "date": "Sat 13 Mar",
@@ -189,7 +189,7 @@
                 "matchweek": 31,
                 "opponent": "Arsenal",
                 "venue": "H",
-                "xPts": 0.46
+                "xPts": 0.49
             },
             {
                 "date": "Sat 17 Apr",
@@ -248,11 +248,17 @@
                 "xPts": 1.45
             }
         ],
-        "heroVerdict": {
-            "lead": "15th, four points clear \u2014 and still nobody believes in us.",
-            "rest": "Opta makes us 60.8% to stay up; the bookies price us at 10/11 to go down. Five clubs below us, still written off. Fine \u2014 let them doubt us."
+        "marketStrength": {
+            "Arsenal": 2.25,
+            "Chelsea": 1.6,
+            "Coventry City": 1.05,
+            "Crystal Palace": 1.05,
+            "Ipswich Town": 0.95,
+            "Liverpool": 1.95,
+            "Manchester City": 2,
+            "Manchester United": 1.25
         },
-        "marketStrengthAsOf": "21 Dec 2026",
+        "marketStrengthAsOf": "21 December 2026",
         "odds": {
             "asOf": "21 December 2026",
             "coventry": "10/11",
@@ -260,48 +266,46 @@
             "manCity": "8/11",
             "rivals": {
                 "Coventry City": "10/11",
-                "Crystal Palace": "6/4",
-                "Fulham": "4/1",
+                "Crystal Palace": "5/4",
                 "Ipswich Town": "2/5",
                 "Manchester City": "8/11",
-                "Manchester United": "5/1",
-                "Sunderland": "3/1"
+                "Manchester United": "5/1"
             }
         },
         "opta": [
             {
                 "predictedPoints": 34.6,
-                "relegationPct": 65.9,
+                "relegationPct": 65.85,
                 "team": "Ipswich Town"
             },
             {
                 "predictedPoints": 35.9,
-                "relegationPct": 58.1,
+                "relegationPct": 58.05,
                 "team": "Crystal Palace"
             },
             {
                 "predictedPoints": 37.84,
-                "relegationPct": 45.0,
+                "relegationPct": 44.99,
                 "team": "Sunderland"
             },
             {
                 "predictedPoints": 39.1,
-                "relegationPct": 39.2,
+                "relegationPct": 39.15,
                 "team": "Coventry City"
             },
             {
                 "predictedPoints": 38.6,
-                "relegationPct": 38.3,
+                "relegationPct": 38.34,
                 "team": "Manchester United"
             },
             {
                 "predictedPoints": 38.84,
-                "relegationPct": 37.2,
+                "relegationPct": 37.15,
                 "team": "Fulham"
             },
             {
-                "predictedPoints": null,
-                "relegationPct": 6.4,
+                "predictedPoints": 46.75,
+                "relegationPct": 6.38,
                 "team": "Everton"
             }
         ],
@@ -323,58 +327,90 @@
             },
             {
                 "label": "21 Dec",
-                "predictedPoints": 39.03,
-                "relegationPct": 39.26
+                "predictedPoints": 39.1,
+                "relegationPct": 39.15
             }
         ],
         "season": "2026/27 Premier League",
         "sources": [
             {
-                "label": "League table \u2014 The Dugout (updated 21 Dec 2026)",
-                "url": "https://www.thedugout.football/standings/premier-league"
+                "label": "Premier League table and form, updated 21 Dec 2026",
+                "url": "https://sport-news.co.uk/premier-league/table/"
             },
             {
-                "label": "Opta supercomputer \u2014 Sports Illustrated / LiveScore",
-                "url": "https://www.si.com/soccer/supercomputer-predicts-man-utd-final-premier-league-standings-loss-at-arsenal"
+                "label": "Opta relegation chances, 21 December 2026",
+                "url": "https://www.tntsports.co.uk/football/premier-league/2026-2027/manchester-united-four-teams-bottom-christmas-survived-why-hope_sto23366653/story.shtml"
             },
             {
-                "label": "Opta rival probabilities, 21 Dec \u2014 The False 9",
+                "label": "Opta predicted points and relegation chances, 21 December 2026",
                 "url": "https://thefalse9.com/2026/12/man-utd-relegation-chances-opta-38-percent-fifth-21-december.html"
             },
             {
-                "label": "Relegation odds, 21 Dec \u2014 Oddschecker",
+                "label": "Everton Opta relegation chance and predicted points, Christmas 2026",
+                "url": "https://www.goodisonnews.com/match/evertons-relegation-chances-at-christmas-updated-as-supercomputer-makes-new-prediction"
+            },
+            {
+                "label": "Best relegation odds, correct 21 December 2026",
                 "url": "https://www.oddschecker.com/insight/football/20261221-premier-league-relegation-odds-man-united-5-1-after-arsenal-defeat"
             },
             {
-                "label": "Fixtures & difficulty (FPL API) \u2014 FPL Toolkit",
-                "url": "https://www.fpltoolkit.co.uk/teams/coventry-city/fixtures"
+                "label": "Relegation best prices checked 21 December 2026",
+                "url": "https://www.compare.bet/betting/football/english-premier-league/relegation-odds"
             },
             {
-                "label": "Historical survival totals \u2014 Premier League",
-                "url": "https://www.premierleague.com/news/3932287#!"
-            },
-            {
-                "label": "Last-five form \u2014 PLStats (21 Dec 2026)",
-                "url": "https://plstats.uk/table/"
-            },
-            {
-                "label": "Match odds, Chelsea (H) \u2014 CompareTheOdds, 21 Dec",
-                "url": "https://comparetheodds.com/football/premier-league/coventry-city-v-chelsea-2026-12-27"
-            },
-            {
-                "label": "Match odds, Brentford (H) \u2014 SoccerStats, 21 Dec",
-                "url": "https://soccerstats.ie/match/coventry-brentford-2026-12-30/"
-            },
-            {
-                "label": "Match odds, Liverpool (A) \u2014 SportyTrader",
-                "url": "https://www.sportytrader.com/en/odds/liverpool-coventry-city-8558999/"
-            },
-            {
-                "label": "Title odds (market strength) \u2014 Compare.bet, 21 Dec",
+                "label": "Title winner best prices checked 21 December 2026",
                 "url": "https://www.compare.bet/betting/football/english-premier-league/winner-odds"
             },
             {
-                "label": "Festive fixtures, matchweek 17 \u2014 NBC Sports",
+                "label": "Matchweek 17 fixtures, 26-27 December 2026",
+                "url": "https://depositbd.com/en/blog/premier-league-matchweek-17-preview"
+            },
+            {
+                "label": "Coventry v Chelsea bookmakers' odds, updated 21 Dec 2026",
+                "url": "https://bestpreviews.com/football/preview/coventry-city-vs-chelsea/19722042/"
+            },
+            {
+                "label": "Coventry v Brentford match prices, 30 Dec 2026",
+                "url": "https://www.fa-cupfinals.co.uk/odds/teams/coventry-city-outright.html"
+            },
+            {
+                "label": "Matchweek 16 results review, 21 December 2026",
+                "url": "https://www.boxofficeevents.com/football-news/man-utd-bottom-at-christmas-ipswich-sack-oneil-premier-league-matchday-16-review"
+            },
+            {
+                "label": "League table — The Dugout (updated 21 Dec 2026)",
+                "url": "https://www.thedugout.football/standings/premier-league"
+            },
+            {
+                "label": "Last-five form — PLStats (21 Dec 2026)",
+                "url": "https://plstats.uk/table/"
+            },
+            {
+                "label": "Opta supercomputer — Sports Illustrated / LiveScore",
+                "url": "https://www.si.com/soccer/supercomputer-predicts-man-utd-final-premier-league-standings-loss-at-arsenal"
+            },
+            {
+                "label": "Fixtures (FPL API) — FPL Toolkit",
+                "url": "https://www.fpltoolkit.co.uk/teams/coventry-city/fixtures"
+            },
+            {
+                "label": "Match odds, Chelsea (H) — CompareTheOdds, 21 Dec",
+                "url": "https://comparetheodds.com/football/premier-league/coventry-city-v-chelsea-2026-12-27"
+            },
+            {
+                "label": "Match odds, Brentford (H) — SoccerStats, 21 Dec",
+                "url": "https://soccerstats.ie/match/coventry-brentford-2026-12-30/"
+            },
+            {
+                "label": "Match odds, Liverpool (A) — SportyTrader",
+                "url": "https://www.sportytrader.com/en/odds/liverpool-coventry-city-8558999/"
+            },
+            {
+                "label": "Historical survival totals — Premier League",
+                "url": "https://www.premierleague.com/news/3932287#!"
+            },
+            {
+                "label": "Festive fixtures, matchweek 17 — NBC Sports",
                 "url": "https://www.nbcsports.com/soccer/news/premier-league-festive-fixtures-how-to-watch-dates-details-as-holiday-season-arrives"
             }
         ],
@@ -707,8 +743,8 @@
                 "form": [
                     "L",
                     "L",
-                    "W",
                     "D",
+                    "W",
                     "D"
                 ],
                 "ga": 38,
@@ -746,8 +782,8 @@
                     "L",
                     "L",
                     "W",
-                    "D",
-                    "D"
+                    "L",
+                    "L"
                 ],
                 "ga": 35,
                 "gd": -14,
@@ -763,21 +799,57 @@
         "tracker": [
             {
                 "category": "Transfer rumour",
-                "date": "19 Dec 2026",
-                "detail": "Reported interest only, nothing agreed. Simms has six months left on his deal and has barely played; a sale could free room for a January forward \u2014 or thin our squad. Jack Rudoni interest from Leeds/Fulham is also reported, at low likelihood.",
-                "headline": "Transfer watch: Wolves interested in Ellis Simms (rumour)",
+                "date": "21 Dec 2026",
+                "detail": "TEAMtalk reports contact over the Palace striker, with Palace rejecting United's advances; it is unconfirmed, so we watch whether a rival loses its talisman or another strengthens.",
+                "headline": "Mateta wants Manchester United move from Crystal Palace (rumour)",
                 "impact": "watch",
-                "sourceLabel": "Football League World via Yardbarker",
-                "sourceUrl": "https://www.yardbarker.com/soccer/articles/fresh_wolves_ellis_simms_development_emerges_as_coventry_city_exit_likely/s1_17896_44734220"
+                "sourceLabel": "TEAMtalk",
+                "sourceUrl": "https://www.teamtalk.com/manchester-united/jean-philippe-mateta-man-utd-crystal-palace-january-transfer-latest"
+            },
+            {
+                "category": "Transfer rumour",
+                "date": "21 Dec 2026",
+                "detail": "Reports citing Mike Keegan and Fabrizio Romano say Amad Diallo, Lisandro Martinez, Joshua Zirkzee and Mason Mount are among those available; unconfirmed, but sales could weaken a rival below us.",
+                "headline": "Manchester United make six stars available for January sale (rumour)",
+                "impact": "watch",
+                "sourceLabel": "LiveScore / Football365",
+                "sourceUrl": "https://WWW.LIVESCORE.COM/en/news/football/premier-league/man-utd-put-six-stars-signed-for-193m-up-for-sale-in-january-top-sources-football365/"
+            },
+            {
+                "category": "Injury",
+                "date": "20 Dec 2026",
+                "detail": "Palace's striker appeared to pull his hamstring late at Sunderland and is flagged doubtful, so we watch for confirmation before counting it as help for us.",
+                "headline": "Mateta hamstring doubt for Crystal Palace",
+                "impact": "watch",
+                "sourceLabel": "SoccerNews injury table",
+                "sourceUrl": "https://www.soccernews.com/soccer-stats/english-premier-league/injuries-suspensions/"
             },
             {
                 "category": "Suspension",
                 "date": "20 Dec 2026",
-                "detail": "Both miss Fulham's Boxing Day home game against third-placed Brighton. A confirmed absence for a rival \u2014 exactly the kind of small break we need.",
+                "detail": "Both miss Fulham's Boxing Day home game against third-placed Brighton. A confirmed absence for a rival — exactly the kind of small break we need.",
                 "headline": "Fulham: Robinson and Charles suspended for Brighton",
                 "impact": "helps",
                 "sourceLabel": "Last Man Standing HQ",
                 "sourceUrl": "https://www.lastmanstandinghq.com/guides/gameweek/17"
+            },
+            {
+                "category": "Transfer rumour",
+                "date": "18 Dec 2026",
+                "detail": "talkSPORT reports Premier League interest in our key midfielder but says we are unlikely to sanction a mid-season sale; it is unconfirmed and we watch for any firm bid.",
+                "headline": "Leeds United tracking Jack Rudoni (rumour)",
+                "impact": "watch",
+                "sourceLabel": "OneFootball / talkSPORT",
+                "sourceUrl": "https://onefootball.com.br/en/news/leeds-united-are-in-the-race-to-sign-premier-league-midfielder-43983440"
+            },
+            {
+                "category": "Transfer rumour",
+                "date": "19 Dec 2026",
+                "detail": "Reported interest only, nothing agreed. Simms has six months left on his deal and has barely played; a sale could free room for a January forward — or thin our squad. Jack Rudoni interest from Leeds/Fulham is also reported, at low likelihood.",
+                "headline": "Transfer watch: Wolves interested in Ellis Simms (rumour)",
+                "impact": "watch",
+                "sourceLabel": "Football League World via Yardbarker",
+                "sourceUrl": "https://www.yardbarker.com/soccer/articles/fresh_wolves_ellis_simms_development_emerges_as_coventry_city_exit_likely/s1_17896_44734220"
             },
             {
                 "category": "Suspension",
@@ -800,19 +872,46 @@
         ],
         "updates": [
             {
+                "category": "Transfer rumour",
+                "date": "21 Dec 2026",
+                "detail": "TEAMtalk reports contact over the Palace striker, with Palace rejecting United's advances; it is unconfirmed, so we watch whether a rival loses its talisman or another strengthens.",
+                "headline": "Mateta wants Manchester United move from Crystal Palace (rumour)",
+                "impact": "watch",
+                "sourceLabel": "TEAMtalk",
+                "sourceUrl": "https://www.teamtalk.com/manchester-united/jean-philippe-mateta-man-utd-crystal-palace-january-transfer-latest"
+            },
+            {
+                "category": "Transfer rumour",
+                "date": "21 Dec 2026",
+                "detail": "Reports citing Mike Keegan and Fabrizio Romano say Amad Diallo, Lisandro Martinez, Joshua Zirkzee and Mason Mount are among those available; unconfirmed, but sales could weaken a rival below us.",
+                "headline": "Manchester United make six stars available for January sale (rumour)",
+                "impact": "watch",
+                "sourceLabel": "LiveScore / Football365",
+                "sourceUrl": "https://WWW.LIVESCORE.COM/en/news/football/premier-league/man-utd-put-six-stars-signed-for-193m-up-for-sale-in-january-top-sources-football365/"
+            },
+            {
                 "category": "Weekend result",
                 "date": "20 Dec 2026",
-                "detail": "Bottom at Christmas for the first time since 1936. Only four of the previous 34 Premier League clubs in that position stayed up \u2014 history now strongly favours us over United.",
-                "headline": "Arsenal 3\u20132 Man Utd: United bottom at Christmas",
+                "detail": "Bottom at Christmas for the first time since 1936. Only four of the previous 34 Premier League clubs in that position stayed up — history now strongly favours us over United.",
+                "headline": "Arsenal 3–2 Man Utd: United bottom at Christmas",
                 "impact": "helps",
                 "sourceLabel": "Reuters",
                 "sourceUrl": "https://www.reuters.com/sports/soccer/leaders-arsenal-hang-win-over-man-utd-leave-visitors-bottom-2026-12-20/"
             },
             {
+                "category": "Weekend result",
+                "date": "20 Dec 2026",
+                "detail": "Ipswich were thrashed and stay second-bottom on 12 points, four behind us, which helps our survival cushion.",
+                "headline": "Brighton 4-0 Ipswich Town",
+                "impact": "helps",
+                "sourceLabel": "Box Office Events matchday 16 review",
+                "sourceUrl": "https://www.boxofficeevents.com/football-news/man-utd-bottom-at-christmas-ipswich-sack-oneil-premier-league-matchday-16-review"
+            },
+            {
                 "category": "Manager change",
                 "date": "20 Dec 2026",
-                "detail": "Ten league games without a win, 19th on 12 points, and no successor named yet. Tagged Watch: a sacking alone tells us nothing until we see who comes in and how they play \u2014 the six-pointer at Portman Road on 6 January is the real test.",
-                "headline": "Ipswich sack Gary O'Neil after 4\u20130 defeat at Brighton",
+                "detail": "Ten league games without a win, 19th on 12 points, and no successor named yet. Tagged Watch: a sacking alone tells us nothing until we see who comes in and how they play — the six-pointer at Portman Road on 6 January is the real test.",
+                "headline": "Ipswich sack Gary O'Neil after 4–0 defeat at Brighton",
                 "impact": "watch",
                 "sourceLabel": "Reuters",
                 "sourceUrl": "https://www.reuters.com/sports/soccer/ipswich-sack-manager-oneil-after-heavy-brighton-defeat-2026-12-20/"
@@ -821,10 +920,28 @@
                 "category": "Weekend result",
                 "date": "20 Dec 2026",
                 "detail": "Palace let a lead slip for the third time in four games and stay in the bottom three on 12 points. Sunderland's 94th-minute equaliser keeps them 16th, two points behind us.",
-                "headline": "Sunderland 2\u20132 Crystal Palace: Palace blow a 2\u20130 lead",
+                "headline": "Sunderland 2–2 Crystal Palace: Palace blow a 2–0 lead",
                 "impact": "helps",
                 "sourceLabel": "FOX Sports",
                 "sourceUrl": "https://www.foxsports.com.au/en-AU/news/football/man-united-bottom-of-premier-league-as-arsenal-makes-relegation-nightmare-all-too-real/1dif2pm02yxbg1s9i7h8n9q3l1"
+            },
+            {
+                "category": "Weekend result",
+                "date": "20 Dec 2026",
+                "detail": "Everton's defeat keeps a side just above us from pulling further clear, which helps keep more clubs within our reach.",
+                "headline": "Nottingham Forest 2-1 Everton",
+                "impact": "helps",
+                "sourceLabel": "Deepee Premier League weekend round-up",
+                "sourceUrl": "https://deepee.info/uk/sports/premier-league-on-tv-this-weekend-19-21-december/"
+            },
+            {
+                "category": "Injury",
+                "date": "20 Dec 2026",
+                "detail": "Palace's striker appeared to pull his hamstring late at Sunderland and is flagged doubtful, so we watch for confirmation before counting it as help for us.",
+                "headline": "Mateta hamstring doubt for Crystal Palace",
+                "impact": "watch",
+                "sourceLabel": "SoccerNews injury table",
+                "sourceUrl": "https://www.soccernews.com/soccer-stats/english-premier-league/injuries-suspensions/"
             },
             {
                 "category": "Result",
@@ -838,20 +955,47 @@
             {
                 "category": "Weekend result",
                 "date": "19 Dec 2026",
-                "detail": "Three late goals kept Fulham on 13 points, three behind us, with only two wins all season.",
-                "headline": "Leeds 3\u20130 Fulham: Fulham stay 17th",
+                "detail": "Fulham lost heavily and stay on 13 points below us, which helps protect our four-point cushion over the drop zone.",
+                "headline": "Leeds United 3-0 Fulham",
                 "impact": "helps",
-                "sourceLabel": "Matchweek 16 review",
-                "sourceUrl": "https://www.boxofficeevents.com/football-news/man-utd-bottom-at-christmas-ipswich-sack-oneil-premier-league-matchday-16-review"
+                "sourceLabel": "Deepee Premier League weekend round-up",
+                "sourceUrl": "https://deepee.info/uk/sports/premier-league-on-tv-this-weekend-19-21-december/"
+            },
+            {
+                "category": "Suspension",
+                "date": "19 Dec 2026",
+                "detail": "Fulham's left-back was sent off at Leeds and is suspended until 30 December, weakening a rival below us over Christmas.",
+                "headline": "Antonee Robinson suspended for Fulham",
+                "impact": "helps",
+                "sourceLabel": "FPL Cat injury news",
+                "sourceUrl": "https://fplcat.com/fpl-injuries/news"
             },
             {
                 "category": "Transfer rumour",
                 "date": "19 Dec 2026",
-                "detail": "Reported interest only, nothing agreed. Simms has six months left on his deal and has barely played; a sale could free room for a January forward \u2014 or thin our squad. Jack Rudoni interest from Leeds/Fulham is also reported, at low likelihood.",
+                "detail": "Reported interest only, nothing agreed. Simms has six months left on his deal and has barely played; a sale could free room for a January forward — or thin our squad. Jack Rudoni interest from Leeds/Fulham is also reported, at low likelihood.",
                 "headline": "Transfer watch: Wolves interested in Ellis Simms (rumour)",
                 "impact": "watch",
                 "sourceLabel": "Football League World via Yardbarker",
                 "sourceUrl": "https://www.yardbarker.com/soccer/articles/fresh_wolves_ellis_simms_development_emerges_as_coventry_city_exit_likely/s1_17896_44734220"
+            },
+            {
+                "category": "Transfer rumour",
+                "date": "18 Dec 2026",
+                "detail": "talkSPORT reports Premier League interest in our key midfielder but says we are unlikely to sanction a mid-season sale; it is unconfirmed and we watch for any firm bid.",
+                "headline": "Leeds United tracking Jack Rudoni (rumour)",
+                "impact": "watch",
+                "sourceLabel": "OneFootball / talkSPORT",
+                "sourceUrl": "https://onefootball.com.br/en/news/leeds-united-are-in-the-race-to-sign-premier-league-midfielder-43983440"
+            },
+            {
+                "category": "Points deduction",
+                "date": "17 Dec 2026",
+                "detail": "City's appeal opened on 14 December with points deductions or expulsion possible if it fails; nothing is decided, so we watch the outcome rather than bank on it helping us.",
+                "headline": "Manchester City appeal hearing under way",
+                "impact": "watch",
+                "sourceLabel": "Oddschecker US",
+                "sourceUrl": "https://www.oddschecker.com/us/insight/soccer/cng203-20261217-man-city-to-be-relegated-from-the-premier-league-odds-cut-to-minus-163"
             }
         ],
         "weekend": {
@@ -862,7 +1006,7 @@
                     "home": "Everton"
                 },
                 {
-                    "away": "Brighton",
+                    "away": "Brighton & Hove Albion",
                     "date": "Sat 26 Dec",
                     "home": "Fulham"
                 },
@@ -891,8 +1035,8 @@
         }
     },
     "status": {
-        "asOf": "2026-12-21T11:30:58.683Z",
-        "attemptedAt": "2026-12-21T11:30:17.259Z",
+        "asOf": "2026-12-21T17:31:52.620Z",
+        "attemptedAt": "2026-12-21T17:30:35.018Z",
         "error": null,
         "items": {},
         "key": "league-snapshot",
