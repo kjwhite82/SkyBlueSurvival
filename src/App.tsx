@@ -1169,6 +1169,10 @@ export function App() {
     [snap, scenario, cityDeducted],
   );
   const citySim = useMemo(() => (snap ? simulate(snap, {}, true) : null), [snap]);
+  const nextMw = snap?.fixtures[0]?.matchweek;
+  const winSim = useMemo(() => (snap && nextMw ? simulate(snap, { [nextMw]: "W" }, false) : null), [snap, nextMw]);
+  const drawSim = useMemo(() => (snap && nextMw ? simulate(snap, { [nextMw]: "D" }, false) : null), [snap, nextMw]);
+  const loseSim = useMemo(() => (snap && nextMw ? simulate(snap, { [nextMw]: "L" }, false) : null), [snap, nextMw]);
   const noCitySim = useMemo(() => (snap ? simulate(snap, {}, false) : null), [snap]);
 
   if (query.isPending) {
@@ -1790,8 +1794,11 @@ export function App() {
                   let root = "No dog in this fight";
                   let why = "Neither club is in the scrap.";
                   if (ours) {
-                    root = "Root for us";
-                    why = "Our game — the only result we control.";
+                    root = "PUSB!!!";
+                    const posWith = (pts: number) => 1 + snap.table.filter((t) => t.team !== "Coventry City" && (t.points > pts || (t.points === pts && t.gd > cov.gd))).length;
+                    const swing = (sim: typeof winSim) => (sim && noCitySim ? sim.survivalPct - noCitySim.survivalPct : 0);
+                    const fmt = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(1)}%`;
+                    why = `Win and we could be ${ordinal(posWith(cov.points + 3))} · Survival up ~${fmt(swing(winSim))} — get behind the lads, PUSB!`;
                   } else if (homeScrap && awayScrap && homeRow && awayRow) {
                     const homeBelow = homeRow.pos > cov.pos;
                     const awayBelow = awayRow.pos > cov.pos;
@@ -1818,17 +1825,17 @@ export function App() {
                   }
                   const c = survivalColour(ours ? 72 : root === "Root for a draw" ? 55 : 82);
                   return (
-                    <li key={`${f.home}-${f.away}`} className="flex flex-col items-start gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5">
+                    <li key={`${f.home}-${f.away}`} className={`flex flex-col items-start gap-2 rounded-xl border px-3.5 py-2.5 ${ours ? "border-[var(--sky)]/70 bg-[rgba(108,180,228,0.16)] shadow-[0_0_18px_rgba(108,180,228,0.25)]" : "border-white/12 bg-white/[0.04]"}`}>
                       <span className="min-w-0">
                         <span className="font-[family-name:var(--font-display)] text-base font-black uppercase tracking-tight text-white">
                           {f.home} v {f.away}
                         </span>
                         <span className="ml-2 text-sm font-medium text-[var(--dim)]">{f.date}</span>
-                        <span className="block text-[13px] font-medium text-[var(--dim)]">{why}</span>
+                        <span className={`block text-[13px] ${ours ? "font-black text-white" : "font-medium text-[var(--dim)]"}`}>{why}</span>
                       </span>
                       <span
                         className="shrink-0 rounded-full px-3 py-1.5 font-[family-name:var(--font-display)] text-[11px] font-black uppercase tracking-[0.08em]"
-                        style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
+                        style={ours ? { background: "var(--sky)", color: "#05182b", boxShadow: "0 0 14px rgba(108,180,228,0.55)" } : { background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
                       >
                         {root}
                       </span>
