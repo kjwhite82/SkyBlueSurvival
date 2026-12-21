@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://skybluesurvival.co.uk/sitemap.xml
