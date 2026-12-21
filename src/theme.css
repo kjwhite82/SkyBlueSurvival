@@ -1,0 +1,135 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+  --font-display: "Archivo", system-ui, sans-serif;
+}
+
+/* Whole site matches the hero: deep navy panels, sky blue, white.
+   Archivo-black uppercase display type, bold sky numerals, diagonal
+   energy accents. Green/red/amber only as small semantic tints. */
+:root {
+  color-scheme: dark;
+  --bg: #05182b;
+  --surface: #0b2a4a;
+  --surface-alt: #123a5f;
+  --text: #ffffff;
+  --dim: #b9d6ee;
+  --border: rgba(108, 180, 228, 0.28);
+  --accent: #6cb4e4;
+  --sky: #6cb4e4;
+  --sky-deep: #4a9fd8;
+  --navy: #0b2a4a;
+  --hero-bg: #0b2a4a;
+  --hero-text: #ffffff;
+  --hero-dim: #b9d6ee;
+  --hero-chip: rgba(108, 180, 228, 0.16);
+  --danger: #f0938d;
+  --danger-bg: rgba(191, 59, 52, 0.28);
+  --safe: #6fd3a3;
+  --safe-bg: rgba(28, 125, 82, 0.32);
+  --amber: #f0c06a;
+  --amber-bg: rgba(154, 101, 8, 0.34);
+  --on-accent: #07182c;
+  --radius: 20px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #05182b;
+    --surface: #0b2a4a;
+    --surface-alt: #123a5f;
+    --text: #ffffff;
+    --dim: #b9d6ee;
+    --border: rgba(108, 180, 228, 0.28);
+    --accent: #6cb4e4;
+    --sky: #6cb4e4;
+    --sky-deep: #4a9fd8;
+    --navy: #0b2a4a;
+    --hero-bg: #0b2a4a;
+    --hero-text: #ffffff;
+    --hero-dim: #b9d6ee;
+    --hero-chip: rgba(108, 180, 228, 0.16);
+    --danger: #f0938d;
+    --danger-bg: rgba(191, 59, 52, 0.22);
+    --safe: #6fd3a3;
+    --safe-bg: rgba(28, 125, 82, 0.25);
+    --amber: #f0c06a;
+    --amber-bg: rgba(154, 101, 8, 0.28);
+    --on-accent: #07182c;
+  }
+}
+
+/* Compact updates feed: momentum touch scrolling, no scroll chaining to
+   the page. The native scrollbar is hidden because overlay scrollbars
+   paint invisibly on some platforms; App.tsx renders a visible sky
+   track + draggable thumb synced to this panel's scroll position. */
+.updates-scroll {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.updates-scroll::-webkit-scrollbar {
+  display: none;
+}
+.updates-scroll:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 4px;
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Accessibility pass: font fallback stack, visible focus, reduced motion. */
+:root {
+  --font-display: "Archivo", "Arial Narrow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --dim: #c4def2;
+  --hero-dim: #c4def2;
+}
+:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html {
+  scroll-behavior: smooth;
+}

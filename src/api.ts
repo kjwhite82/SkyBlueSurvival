@@ -1,0 +1,59 @@
+// Static data layer: the whole tracker is driven by data.json at the
+// site root. Muse refreshes that file every 6 hours and pushes it to
+// the repo; GitHub Pages serves it as-is. No server, no API keys.
+
+export interface TeamRow {
+  pos: number; team: string; played: number; won: number; drawn: number;
+  lost: number; gf: number; ga: number; gd: number; points: number;
+  form?: ("W" | "D" | "L")[];
+}
+export interface OptaRow { team: string; predictedPoints: number | null; relegationPct: number; }
+export interface Fixture {
+  matchweek: number; date: string; opponent: string; venue: "H" | "A";
+  fdr: number; xPts?: number | null; oddsNote?: string;
+}
+export interface UpdateItem {
+  date: string; headline: string; detail: string;
+  impact: "helps" | "hurts" | "watch"; category: string;
+  sourceLabel: string; sourceUrl: string;
+}
+export interface Snapshot {
+  asOf: string;
+  season: string;
+  heroVerdict?: { lead: string; rest: string };
+  table: TeamRow[];
+  opta: OptaRow[];
+  optaTrend: { label: string; relegationPct: number; predictedPoints: number | null }[];
+  odds: {
+    coventry: string; manCity: string; ipswich: string; asOf: string;
+    rivals?: Record<string, string>;
+  };
+  fixtures: Fixture[];
+  cumulativePoints: { matchweek: number; points: number }[];
+  updates: UpdateItem[];
+  tracker: UpdateItem[];
+  weekend?: { matchweek: number; fixtures: { home: string; away: string; date: string }[] };
+  marketStrength?: Record<string, number>;
+  marketStrengthAsOf?: string;
+  sources: { label: string; url: string }[];
+}
+export interface RefreshStatus {
+  asOf: string | null;
+  attemptedAt?: string | null;
+  error: string | null;
+  late?: boolean;
+  running?: boolean;
+  runningUntil?: string | null;
+  key?: string;
+  items?: Record<string, unknown>;
+}
+export interface SnapshotResponse { snapshot: Snapshot; status: RefreshStatus; }
+
+export const api = {
+  async getSnapshot(_args: Record<string, never> = {}): Promise<SnapshotResponse> {
+    const res = await fetch("./data.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error(`data.json ${res.status}`);
+    return (await res.json()) as SnapshotResponse;
+  },
+};
+export type ApiResponse<T, K extends keyof T> = Awaited<ReturnType<T[K] & ((...a: never[]) => unknown)>>;

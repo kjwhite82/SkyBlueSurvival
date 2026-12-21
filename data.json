@@ -1,0 +1,903 @@
+{
+    "snapshot": {
+        "asOf": "21 December 2026",
+        "cumulativePoints": [
+            {
+                "matchweek": 1,
+                "points": 0
+            },
+            {
+                "matchweek": 2,
+                "points": 0
+            },
+            {
+                "matchweek": 3,
+                "points": 0
+            },
+            {
+                "matchweek": 4,
+                "points": 0
+            },
+            {
+                "matchweek": 5,
+                "points": 3
+            },
+            {
+                "matchweek": 6,
+                "points": 6
+            },
+            {
+                "matchweek": 7,
+                "points": 6
+            },
+            {
+                "matchweek": 8,
+                "points": 6
+            },
+            {
+                "matchweek": 9,
+                "points": 9
+            },
+            {
+                "matchweek": 10,
+                "points": 9
+            },
+            {
+                "matchweek": 11,
+                "points": 12
+            },
+            {
+                "matchweek": 12,
+                "points": 12
+            },
+            {
+                "matchweek": 13,
+                "points": 15
+            },
+            {
+                "matchweek": 14,
+                "points": 15
+            },
+            {
+                "matchweek": 15,
+                "points": 15
+            },
+            {
+                "matchweek": 16,
+                "points": 16
+            }
+        ],
+        "fixtures": [
+            {
+                "date": "Sun 27 Dec",
+                "fdr": 3,
+                "matchweek": 17,
+                "oddsNote": "Bookies: us 17/5, Chelsea 8/11",
+                "opponent": "Chelsea",
+                "venue": "H",
+                "xPts": 0.88
+            },
+            {
+                "date": "Wed 30 Dec",
+                "fdr": 3,
+                "matchweek": 18,
+                "oddsNote": "Bookies: us 3/1, Brentford 5/6",
+                "opponent": "Brentford",
+                "venue": "H",
+                "xPts": 0.95
+            },
+            {
+                "date": "Sat 2 Jan",
+                "fdr": 5,
+                "matchweek": 19,
+                "oddsNote": "Bookies: us 17/2, Liverpool 4/13",
+                "opponent": "Liverpool",
+                "venue": "A",
+                "xPts": 0.48
+            },
+            {
+                "date": "Wed 6 Jan",
+                "fdr": 2,
+                "matchweek": 20,
+                "opponent": "Ipswich Town",
+                "venue": "A",
+                "xPts": 1.38
+            },
+            {
+                "date": "Sat 16 Jan",
+                "fdr": 2,
+                "matchweek": 21,
+                "opponent": "Everton",
+                "venue": "H",
+                "xPts": 1.38
+            },
+            {
+                "date": "Sun 24 Jan",
+                "fdr": 2,
+                "matchweek": 22,
+                "opponent": "Sunderland",
+                "venue": "A",
+                "xPts": 1.26
+            },
+            {
+                "date": "Sun 31 Jan",
+                "fdr": 3,
+                "matchweek": 23,
+                "opponent": "Leeds United",
+                "venue": "H",
+                "xPts": 1.06
+            },
+            {
+                "date": "Sat 6 Feb",
+                "fdr": 2,
+                "matchweek": 24,
+                "opponent": "Crystal Palace",
+                "venue": "A",
+                "xPts": 1.36
+            },
+            {
+                "date": "Wed 10 Feb",
+                "fdr": 4,
+                "matchweek": 25,
+                "opponent": "Liverpool",
+                "venue": "H",
+                "xPts": 0.79
+            },
+            {
+                "date": "Sat 20 Feb",
+                "fdr": 4,
+                "matchweek": 26,
+                "opponent": "Brentford",
+                "venue": "A",
+                "xPts": 0.78
+            },
+            {
+                "date": "Sat 27 Feb",
+                "fdr": 2,
+                "matchweek": 27,
+                "opponent": "AFC Bournemouth",
+                "venue": "H",
+                "xPts": 1.19
+            },
+            {
+                "date": "Wed 3 Mar",
+                "fdr": 4,
+                "matchweek": 28,
+                "opponent": "Chelsea",
+                "venue": "A",
+                "xPts": 0.76
+            },
+            {
+                "date": "Sat 13 Mar",
+                "fdr": 4,
+                "matchweek": 29,
+                "opponent": "Manchester City",
+                "venue": "H",
+                "xPts": 0.74
+            },
+            {
+                "date": "Sat 20 Mar",
+                "fdr": 5,
+                "matchweek": 30,
+                "opponent": "Brighton",
+                "venue": "A",
+                "xPts": 0.49
+            },
+            {
+                "date": "Sat 10 Apr",
+                "fdr": 5,
+                "matchweek": 31,
+                "opponent": "Arsenal",
+                "venue": "H",
+                "xPts": 0.46
+            },
+            {
+                "date": "Sat 17 Apr",
+                "fdr": 3,
+                "matchweek": 32,
+                "opponent": "Hull City",
+                "venue": "A",
+                "xPts": 0.87
+            },
+            {
+                "date": "Sat 24 Apr",
+                "fdr": 4,
+                "matchweek": 33,
+                "opponent": "Aston Villa",
+                "venue": "A",
+                "xPts": 0.81
+            },
+            {
+                "date": "Sat 1 May",
+                "fdr": 2,
+                "matchweek": 34,
+                "opponent": "Manchester United",
+                "venue": "H",
+                "xPts": 1.55
+            },
+            {
+                "date": "Sat 8 May",
+                "fdr": 4,
+                "matchweek": 35,
+                "opponent": "Newcastle United",
+                "venue": "A",
+                "xPts": 0.83
+            },
+            {
+                "date": "Sat 15 May",
+                "fdr": 2,
+                "matchweek": 36,
+                "opponent": "Tottenham Hotspur",
+                "venue": "H",
+                "xPts": 1.33
+            },
+            {
+                "date": "Sun 23 May",
+                "fdr": 2,
+                "matchweek": 37,
+                "opponent": "Fulham",
+                "venue": "A",
+                "xPts": 1.29
+            },
+            {
+                "date": "Sun 30 May",
+                "fdr": 2,
+                "matchweek": 38,
+                "opponent": "Nottingham Forest",
+                "venue": "H",
+                "xPts": 1.45
+            }
+        ],
+        "heroVerdict": {
+            "lead": "15th, four points clear \u2014 and still nobody believes in us.",
+            "rest": "Opta makes us 60.8% to stay up; the bookies price us at 10/11 to go down. Five clubs below us, still written off. Fine \u2014 let them doubt us."
+        },
+        "marketStrengthAsOf": "21 Dec 2026",
+        "odds": {
+            "asOf": "21 December 2026",
+            "coventry": "10/11",
+            "ipswich": "2/5",
+            "manCity": "8/11",
+            "rivals": {
+                "Coventry City": "10/11",
+                "Crystal Palace": "6/4",
+                "Fulham": "4/1",
+                "Ipswich Town": "2/5",
+                "Manchester City": "8/11",
+                "Manchester United": "5/1",
+                "Sunderland": "3/1"
+            }
+        },
+        "opta": [
+            {
+                "predictedPoints": 34.6,
+                "relegationPct": 65.9,
+                "team": "Ipswich Town"
+            },
+            {
+                "predictedPoints": 35.9,
+                "relegationPct": 58.1,
+                "team": "Crystal Palace"
+            },
+            {
+                "predictedPoints": 37.84,
+                "relegationPct": 45.0,
+                "team": "Sunderland"
+            },
+            {
+                "predictedPoints": 39.1,
+                "relegationPct": 39.2,
+                "team": "Coventry City"
+            },
+            {
+                "predictedPoints": 38.6,
+                "relegationPct": 38.3,
+                "team": "Manchester United"
+            },
+            {
+                "predictedPoints": 38.84,
+                "relegationPct": 37.2,
+                "team": "Fulham"
+            },
+            {
+                "predictedPoints": null,
+                "relegationPct": 6.4,
+                "team": "Everton"
+            }
+        ],
+        "optaTrend": [
+            {
+                "label": "Early Dec",
+                "predictedPoints": 40.86,
+                "relegationPct": 32.25
+            },
+            {
+                "label": "13 Dec",
+                "predictedPoints": null,
+                "relegationPct": 38.5
+            },
+            {
+                "label": "After MW15",
+                "predictedPoints": null,
+                "relegationPct": 45.63
+            },
+            {
+                "label": "21 Dec",
+                "predictedPoints": 39.03,
+                "relegationPct": 39.26
+            }
+        ],
+        "season": "2026/27 Premier League",
+        "sources": [
+            {
+                "label": "League table \u2014 The Dugout (updated 21 Dec 2026)",
+                "url": "https://www.thedugout.football/standings/premier-league"
+            },
+            {
+                "label": "Opta supercomputer \u2014 Sports Illustrated / LiveScore",
+                "url": "https://www.si.com/soccer/supercomputer-predicts-man-utd-final-premier-league-standings-loss-at-arsenal"
+            },
+            {
+                "label": "Opta rival probabilities, 21 Dec \u2014 The False 9",
+                "url": "https://thefalse9.com/2026/12/man-utd-relegation-chances-opta-38-percent-fifth-21-december.html"
+            },
+            {
+                "label": "Relegation odds, 21 Dec \u2014 Oddschecker",
+                "url": "https://www.oddschecker.com/insight/football/20261221-premier-league-relegation-odds-man-united-5-1-after-arsenal-defeat"
+            },
+            {
+                "label": "Fixtures & difficulty (FPL API) \u2014 FPL Toolkit",
+                "url": "https://www.fpltoolkit.co.uk/teams/coventry-city/fixtures"
+            },
+            {
+                "label": "Historical survival totals \u2014 Premier League",
+                "url": "https://www.premierleague.com/news/3932287#!"
+            },
+            {
+                "label": "Last-five form \u2014 PLStats (21 Dec 2026)",
+                "url": "https://plstats.uk/table/"
+            },
+            {
+                "label": "Match odds, Chelsea (H) \u2014 CompareTheOdds, 21 Dec",
+                "url": "https://comparetheodds.com/football/premier-league/coventry-city-v-chelsea-2026-12-27"
+            },
+            {
+                "label": "Match odds, Brentford (H) \u2014 SoccerStats, 21 Dec",
+                "url": "https://soccerstats.ie/match/coventry-brentford-2026-12-30/"
+            },
+            {
+                "label": "Match odds, Liverpool (A) \u2014 SportyTrader",
+                "url": "https://www.sportytrader.com/en/odds/liverpool-coventry-city-8558999/"
+            },
+            {
+                "label": "Title odds (market strength) \u2014 Compare.bet, 21 Dec",
+                "url": "https://www.compare.bet/betting/football/english-premier-league/winner-odds"
+            },
+            {
+                "label": "Festive fixtures, matchweek 17 \u2014 NBC Sports",
+                "url": "https://www.nbcsports.com/soccer/news/premier-league-festive-fixtures-how-to-watch-dates-details-as-holiday-season-arrives"
+            }
+        ],
+        "table": [
+            {
+                "drawn": 4,
+                "form": [
+                    "D",
+                    "D",
+                    "D",
+                    "W",
+                    "W"
+                ],
+                "ga": 14,
+                "gd": 14,
+                "gf": 28,
+                "lost": 1,
+                "played": 16,
+                "points": 37,
+                "pos": 1,
+                "team": "Arsenal",
+                "won": 11
+            },
+            {
+                "drawn": 4,
+                "form": [
+                    "D",
+                    "W",
+                    "D",
+                    "D",
+                    "W"
+                ],
+                "ga": 21,
+                "gd": 11,
+                "gf": 32,
+                "lost": 3,
+                "played": 16,
+                "points": 31,
+                "pos": 2,
+                "team": "Manchester City",
+                "won": 9
+            },
+            {
+                "drawn": 3,
+                "form": [
+                    "L",
+                    "D",
+                    "D",
+                    "W",
+                    "W"
+                ],
+                "ga": 11,
+                "gd": 21,
+                "gf": 32,
+                "lost": 4,
+                "played": 16,
+                "points": 30,
+                "pos": 3,
+                "team": "Brighton",
+                "won": 9
+            },
+            {
+                "drawn": 5,
+                "form": [
+                    "D",
+                    "W",
+                    "L",
+                    "D",
+                    "W"
+                ],
+                "ga": 16,
+                "gd": 7,
+                "gf": 23,
+                "lost": 3,
+                "played": 16,
+                "points": 29,
+                "pos": 4,
+                "team": "Liverpool",
+                "won": 8
+            },
+            {
+                "drawn": 6,
+                "form": [
+                    "W",
+                    "L",
+                    "W",
+                    "D",
+                    "W"
+                ],
+                "ga": 12,
+                "gd": 10,
+                "gf": 22,
+                "lost": 3,
+                "played": 16,
+                "points": 27,
+                "pos": 5,
+                "team": "Leeds United",
+                "won": 7
+            },
+            {
+                "drawn": 7,
+                "form": [
+                    "W",
+                    "D",
+                    "D",
+                    "W",
+                    "L"
+                ],
+                "ga": 17,
+                "gd": 12,
+                "gf": 29,
+                "lost": 3,
+                "played": 16,
+                "points": 25,
+                "pos": 6,
+                "team": "Brentford",
+                "won": 6
+            },
+            {
+                "drawn": 4,
+                "form": [
+                    "W",
+                    "W",
+                    "L",
+                    "W",
+                    "W"
+                ],
+                "ga": 21,
+                "gd": 4,
+                "gf": 25,
+                "lost": 5,
+                "played": 16,
+                "points": 25,
+                "pos": 7,
+                "team": "Newcastle United",
+                "won": 7
+            },
+            {
+                "drawn": 6,
+                "form": [
+                    "W",
+                    "D",
+                    "W",
+                    "W",
+                    "L"
+                ],
+                "ga": 16,
+                "gd": 6,
+                "gf": 22,
+                "lost": 4,
+                "played": 16,
+                "points": 24,
+                "pos": 8,
+                "team": "Hull City",
+                "won": 6
+            },
+            {
+                "drawn": 2,
+                "form": [
+                    "L",
+                    "L",
+                    "W",
+                    "W",
+                    "D"
+                ],
+                "ga": 27,
+                "gd": 3,
+                "gf": 30,
+                "lost": 6,
+                "played": 15,
+                "points": 23,
+                "pos": 9,
+                "team": "Chelsea",
+                "won": 7
+            },
+            {
+                "drawn": 5,
+                "form": [
+                    "W",
+                    "D",
+                    "L",
+                    "L",
+                    "D"
+                ],
+                "ga": 22,
+                "gd": 0,
+                "gf": 22,
+                "lost": 5,
+                "played": 16,
+                "points": 23,
+                "pos": 10,
+                "team": "AFC Bournemouth",
+                "won": 6
+            },
+            {
+                "drawn": 7,
+                "form": [
+                    "D",
+                    "D",
+                    "W",
+                    "D",
+                    "W"
+                ],
+                "ga": 23,
+                "gd": 4,
+                "gf": 27,
+                "lost": 3,
+                "played": 15,
+                "points": 22,
+                "pos": 11,
+                "team": "Aston Villa",
+                "won": 5
+            },
+            {
+                "drawn": 5,
+                "form": [
+                    "W",
+                    "D",
+                    "D",
+                    "L",
+                    "L"
+                ],
+                "ga": 17,
+                "gd": 0,
+                "gf": 17,
+                "lost": 6,
+                "played": 16,
+                "points": 20,
+                "pos": 12,
+                "team": "Tottenham Hotspur",
+                "won": 5
+            },
+            {
+                "drawn": 6,
+                "form": [
+                    "W",
+                    "D",
+                    "D",
+                    "D",
+                    "W"
+                ],
+                "ga": 21,
+                "gd": -4,
+                "gf": 17,
+                "lost": 6,
+                "played": 16,
+                "points": 18,
+                "pos": 13,
+                "team": "Nottingham Forest",
+                "won": 4
+            },
+            {
+                "drawn": 6,
+                "form": [
+                    "D",
+                    "L",
+                    "D",
+                    "L",
+                    "L"
+                ],
+                "ga": 23,
+                "gd": -5,
+                "gf": 18,
+                "lost": 6,
+                "played": 16,
+                "points": 18,
+                "pos": 14,
+                "team": "Everton",
+                "won": 4
+            },
+            {
+                "drawn": 1,
+                "form": [
+                    "L",
+                    "W",
+                    "L",
+                    "L",
+                    "D"
+                ],
+                "ga": 34,
+                "gd": -17,
+                "gf": 17,
+                "lost": 10,
+                "played": 16,
+                "points": 16,
+                "pos": 15,
+                "team": "Coventry City",
+                "won": 5
+            },
+            {
+                "drawn": 5,
+                "form": [
+                    "L",
+                    "L",
+                    "W",
+                    "D",
+                    "D"
+                ],
+                "ga": 25,
+                "gd": -11,
+                "gf": 14,
+                "lost": 8,
+                "played": 16,
+                "points": 14,
+                "pos": 16,
+                "team": "Sunderland",
+                "won": 3
+            },
+            {
+                "drawn": 7,
+                "form": [
+                    "L",
+                    "D",
+                    "D",
+                    "L",
+                    "L"
+                ],
+                "ga": 23,
+                "gd": -8,
+                "gf": 15,
+                "lost": 7,
+                "played": 16,
+                "points": 13,
+                "pos": 17,
+                "team": "Fulham",
+                "won": 2
+            },
+            {
+                "drawn": 3,
+                "form": [
+                    "L",
+                    "L",
+                    "W",
+                    "D",
+                    "D"
+                ],
+                "ga": 38,
+                "gd": -16,
+                "gf": 22,
+                "lost": 10,
+                "played": 16,
+                "points": 12,
+                "pos": 18,
+                "team": "Crystal Palace",
+                "won": 3
+            },
+            {
+                "drawn": 3,
+                "form": [
+                    "D",
+                    "L",
+                    "L",
+                    "L",
+                    "L"
+                ],
+                "ga": 35,
+                "gd": -17,
+                "gf": 18,
+                "lost": 10,
+                "played": 16,
+                "points": 12,
+                "pos": 19,
+                "team": "Ipswich Town",
+                "won": 3
+            },
+            {
+                "drawn": 5,
+                "form": [
+                    "L",
+                    "L",
+                    "W",
+                    "D",
+                    "D"
+                ],
+                "ga": 35,
+                "gd": -14,
+                "gf": 21,
+                "lost": 9,
+                "played": 16,
+                "points": 11,
+                "pos": 20,
+                "team": "Manchester United",
+                "won": 2
+            }
+        ],
+        "tracker": [
+            {
+                "category": "Transfer rumour",
+                "date": "19 Dec 2026",
+                "detail": "Reported interest only, nothing agreed. Simms has six months left on his deal and has barely played; a sale could free room for a January forward \u2014 or thin our squad. Jack Rudoni interest from Leeds/Fulham is also reported, at low likelihood.",
+                "headline": "Transfer watch: Wolves interested in Ellis Simms (rumour)",
+                "impact": "watch",
+                "sourceLabel": "Football League World via Yardbarker",
+                "sourceUrl": "https://www.yardbarker.com/soccer/articles/fresh_wolves_ellis_simms_development_emerges_as_coventry_city_exit_likely/s1_17896_44734220"
+            },
+            {
+                "category": "Suspension",
+                "date": "20 Dec 2026",
+                "detail": "Both miss Fulham's Boxing Day home game against third-placed Brighton. A confirmed absence for a rival \u2014 exactly the kind of small break we need.",
+                "headline": "Fulham: Robinson and Charles suspended for Brighton",
+                "impact": "helps",
+                "sourceLabel": "Last Man Standing HQ",
+                "sourceUrl": "https://www.lastmanstandinghq.com/guides/gameweek/17"
+            },
+            {
+                "category": "Suspension",
+                "date": "20 Dec 2026",
+                "detail": "Everton lose Garner for Sunderland's visit on Boxing Day, which slightly improves Sunderland's chances of taking points we would rather they didn't.",
+                "headline": "Everton: Garner suspended against Sunderland",
+                "impact": "hurts",
+                "sourceLabel": "Last Man Standing HQ",
+                "sourceUrl": "https://www.lastmanstandinghq.com/guides/gameweek/17"
+            },
+            {
+                "category": "Suspension",
+                "date": "20 Dec 2026",
+                "detail": "Brentford's goalkeeper misses the trip to Ipswich after his red card, handing the side below us a small edge in a game we need them to lose.",
+                "headline": "Brentford: Kelleher suspended at Ipswich",
+                "impact": "hurts",
+                "sourceLabel": "Last Man Standing HQ",
+                "sourceUrl": "https://www.lastmanstandinghq.com/guides/gameweek/17"
+            }
+        ],
+        "updates": [
+            {
+                "category": "Weekend result",
+                "date": "20 Dec 2026",
+                "detail": "Bottom at Christmas for the first time since 1936. Only four of the previous 34 Premier League clubs in that position stayed up \u2014 history now strongly favours us over United.",
+                "headline": "Arsenal 3\u20132 Man Utd: United bottom at Christmas",
+                "impact": "helps",
+                "sourceLabel": "Reuters",
+                "sourceUrl": "https://www.reuters.com/sports/soccer/leaders-arsenal-hang-win-over-man-utd-leave-visitors-bottom-2026-12-20/"
+            },
+            {
+                "category": "Manager change",
+                "date": "20 Dec 2026",
+                "detail": "Ten league games without a win, 19th on 12 points, and no successor named yet. Tagged Watch: a sacking alone tells us nothing until we see who comes in and how they play \u2014 the six-pointer at Portman Road on 6 January is the real test.",
+                "headline": "Ipswich sack Gary O'Neil after 4\u20130 defeat at Brighton",
+                "impact": "watch",
+                "sourceLabel": "Reuters",
+                "sourceUrl": "https://www.reuters.com/sports/soccer/ipswich-sack-manager-oneil-after-heavy-brighton-defeat-2026-12-20/"
+            },
+            {
+                "category": "Weekend result",
+                "date": "20 Dec 2026",
+                "detail": "Palace let a lead slip for the third time in four games and stay in the bottom three on 12 points. Sunderland's 94th-minute equaliser keeps them 16th, two points behind us.",
+                "headline": "Sunderland 2\u20132 Crystal Palace: Palace blow a 2\u20130 lead",
+                "impact": "helps",
+                "sourceLabel": "FOX Sports",
+                "sourceUrl": "https://www.foxsports.com.au/en-AU/news/football/man-united-bottom-of-premier-league-as-arsenal-makes-relegation-nightmare-all-too-real/1dif2pm02yxbg1s9i7h8n9q3l1"
+            },
+            {
+                "category": "Result",
+                "date": "19 Dec 2026",
+                "detail": "Tatsuhiro Sakamoto's 89th-minute header earned Coventry a 1-1 draw at Bournemouth. The point left Coventry four points clear of the Premier League relegation zone.",
+                "headline": "Coventry snatch late draw at Bournemouth",
+                "impact": "helps",
+                "sourceLabel": "coventrycitynews.co.uk",
+                "sourceUrl": "https://coventrycitynews.co.uk/news/coventry-city-bournemouth-draw-sakamoto-late-equaliser"
+            },
+            {
+                "category": "Weekend result",
+                "date": "19 Dec 2026",
+                "detail": "Three late goals kept Fulham on 13 points, three behind us, with only two wins all season.",
+                "headline": "Leeds 3\u20130 Fulham: Fulham stay 17th",
+                "impact": "helps",
+                "sourceLabel": "Matchweek 16 review",
+                "sourceUrl": "https://www.boxofficeevents.com/football-news/man-utd-bottom-at-christmas-ipswich-sack-oneil-premier-league-matchday-16-review"
+            },
+            {
+                "category": "Transfer rumour",
+                "date": "19 Dec 2026",
+                "detail": "Reported interest only, nothing agreed. Simms has six months left on his deal and has barely played; a sale could free room for a January forward \u2014 or thin our squad. Jack Rudoni interest from Leeds/Fulham is also reported, at low likelihood.",
+                "headline": "Transfer watch: Wolves interested in Ellis Simms (rumour)",
+                "impact": "watch",
+                "sourceLabel": "Football League World via Yardbarker",
+                "sourceUrl": "https://www.yardbarker.com/soccer/articles/fresh_wolves_ellis_simms_development_emerges_as_coventry_city_exit_likely/s1_17896_44734220"
+            }
+        ],
+        "weekend": {
+            "fixtures": [
+                {
+                    "away": "Sunderland",
+                    "date": "Sat 26 Dec",
+                    "home": "Everton"
+                },
+                {
+                    "away": "Brighton",
+                    "date": "Sat 26 Dec",
+                    "home": "Fulham"
+                },
+                {
+                    "away": "Brentford",
+                    "date": "Sat 26 Dec",
+                    "home": "Ipswich Town"
+                },
+                {
+                    "away": "Chelsea",
+                    "date": "Sun 27 Dec",
+                    "home": "Coventry City"
+                },
+                {
+                    "away": "Nottingham Forest",
+                    "date": "Sun 27 Dec",
+                    "home": "Manchester United"
+                },
+                {
+                    "away": "Arsenal",
+                    "date": "Sun 27 Dec",
+                    "home": "Crystal Palace"
+                }
+            ],
+            "matchweek": 17
+        }
+    },
+    "status": {
+        "asOf": "2026-12-21T11:30:58.683Z",
+        "attemptedAt": "2026-12-21T11:30:17.259Z",
+        "error": null,
+        "items": {},
+        "key": "league-snapshot",
+        "late": false,
+        "running": false,
+        "runningUntil": null
+    }
+}

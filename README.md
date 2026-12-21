@@ -1,2 +1,115 @@
-# SkyBlueSurvival
-Coventry City Survival Tracker - unofficial fan site. Will we stay up? Opta, bookmakers and our own model.
+# Coventry City Survival Tracker
+
+An **unofficial fan site** tracking Coventry City's chances of staying in the
+Premier League in 2026/27: Opta's supercomputer, the bookmakers, and our own
+Monte Carlo model, side by side — plus what we need, rival risk, a scenario
+simulator, the Man City wildcard, remaining fixtures rated from the odds, and
+a rooting guide for the next matchweek.
+
+Not affiliated with or endorsed by Coventry City Football Club, the Premier
+League, Opta or any bookmaker. The elephant badge is original artwork drawn
+for this site; the official club crest is copyrighted and is not used.
+Probabilities attributed to Opta and prices attributed to bookmakers are
+quoted for commentary with sources linked on the page; everything else is our
+own estimate. Nothing here is betting advice.
+
+## Architecture
+
+This is a **static site** — no server, no database, no API keys:
+
+```
+index.html          page shell (GitHub Pages entry point)
+assets/app.js       React bundle (built from src/, minified)
+assets/app.css      Tailwind CSS (compiled from src/theme.css)
+assets/badge.png    original badge artwork
+data.json           ALL the numbers: table, Opta, odds, fixtures, news…
+src/                source of truth for the front end
+build.mjs           bun build script
+```
+
+- The front end (`src/App.tsx`) fetches `./data.json` on load and does
+  everything else in the browser: the gauge, the 6,000-season Monte Carlo
+  simulator, filters, charts and the rooting guide are all client-side.
+- **`data.json` is refreshed every 6 hours by Muse** (Kevin's AI assistant),
+  which re-reads the live sources — league table, Opta probabilities,
+  bookmaker prices, fixtures, results and transfer/injury news — validates
+  the new snapshot (complete 20-team table, full fixture list, dated and
+  sourced news items) and pushes an updated `data.json` to this repo.
+  GitHub Pages then serves the new numbers. If a refresh fails validation,
+  the last good `data.json` stays live and the page shows a stale-data note.
+- Because the page is static, it works from any subpath (relative URLs
+  throughout), which is what GitHub Pages project sites need.
+
+## data.json schema
+
+```jsonc
+{
+  "snapshot": {
+    "asOf": "21 December 2026",          // human-readable snapshot date
+    "season": "2026/27 Premier League",
+    "heroVerdict": { "lead": "…", "rest": "…" },   // optional; computed if absent
+    "table": [                            // all 20 clubs, pos order
+      { "pos": 15, "team": "Coventry City", "played": 16, "won": 5,
+        "drawn": 1, "lost": 10, "gf": 17, "ga": 34, "gd": -17,
+        "points": 16, "form": ["L", "W", "L", "L", "D"] }  // oldest → latest
+    ],
+    "opta": [                             // Opta relegation probabilities
+      { "team": "Coventry City", "predictedPoints": 39.1, "relegationPct": 39.2 }
+    ],
+    "optaTrend": [                        // our Opta history (mood chart)
+      { "label": "21 Dec", "relegationPct": 39.26, "predictedPoints": 39.03 }
+    ],
+    "odds": {
+      "coventry": "10/11", "manCity": "8/11", "ipswich": "2/5",
+      "asOf": "21 December 2026",
+      "rivals": { "Coventry City": "10/11", "Sunderland": "3/1" }  // best prices
+    },
+    "fixtures": [                         // our remaining league fixtures
+      { "matchweek": 17, "date": "Sun 27 Dec", "opponent": "Chelsea",
+        "venue": "H", "fdr": 3, "xPts": 0.88,
+        "oddsNote": "Bookies: us 17/5, Chelsea 8/11" }  // oddsNote when priced
+    ],
+    "cumulativePoints": [{ "matchweek": 16, "points": 16 }],
+    "updates": [                          // What Changed (last ~4 days, max 25)
+      { "date": "20 Dec 2026", "headline": "…", "detail": "…",
+        "impact": "helps | hurts | watch", "category": "Weekend result",
+        "sourceLabel": "Reuters", "sourceUrl": "https://…" }
+    ],
+    "tracker": [ /* same item shape: January window / injury tracker */ ],
+    "weekend": {                          // next matchweek rooting guide
+      "matchweek": 17,
+      "fixtures": [{ "home": "Everton", "away": "Sunderland", "date": "Sat 26 Dec" }]
+    },
+    "marketStrengthAsOf": "21 Dec 2026",  // when fixture ratings were priced
+    "sources": [{ "label": "…", "url": "https://…" }]
+  },
+  "status": {                             // refresh bookkeeping for the footer
+    "key": "league-snapshot",
+    "asOf": "2026-12-21T11:30:58.683Z",   // ISO time of last good refresh
+    "attemptedAt": "2026-12-21T11:30:17.259Z",
+    "error": null, "late": false, "running": false
+  }
+}
+```
+
+Impact tagging rules: Helps/Hurts only for results, confirmed signings/sales,
+confirmed injuries/suspensions and confirmed points deductions. Manager
+changes and transfer rumours are always Watch, and rumours are labelled as
+rumours in the headline.
+
+## Developing
+
+```bash
+bun install
+bun run build        # rebuilds assets/ from src/
+python3 -m http.server 8000   # then open http://localhost:8000
+```
+
+Edit `src/`, rebuild, and commit both `src/` and the built `assets/` —
+GitHub Pages serves the repo as-is, with no build step. Data-only refreshes
+commit just `data.json`.
+
+## Hosting
+
+GitHub Pages, served from the root of the `main` branch of the public repo.
+Every push to `main` (code or `data.json`) redeploys automatically.
