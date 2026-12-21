@@ -141,16 +141,16 @@ function applyImpactRules(updates: Snapshot["updates"]): Snapshot["updates"] {
   });
 }
 
-/** Only developments from the last four days relative to the latest data date, deduped. */
+/** Only developments from the last week relative to the latest data date, deduped, capped at 50. */
 function recentUpdates(snap: Snapshot): Snapshot["updates"] {
   const latest = parseDateLabel(snap.asOf);
   const sorted = [...snap.updates].sort((a, b) => (parseDateLabel(b.date) ?? 0) - (parseDateLabel(a.date) ?? 0));
-  if (latest === null) return applyImpactRules(dedupeUpdates(sorted).slice(0, 25));
+  if (latest === null) return applyImpactRules(dedupeUpdates(sorted).slice(0, 50));
   const DAY = 86_400_000;
   return applyImpactRules(dedupeUpdates(sorted.filter((u) => {
     const when = parseDateLabel(u.date);
-    return when !== null && latest - when <= 4 * DAY && when - latest <= DAY;
-  })).slice(0, 25));
+    return when !== null && latest - when <= 7 * DAY && when - latest <= DAY;
+  })).slice(0, 50));
 }
 
 function impliedPct(fractional: string): number {
@@ -1116,6 +1116,16 @@ export function App() {
   const snap = rawSnap;
   const updates = useMemo(() => (snap ? recentUpdates(snap) : []), [snap]);
   const [updateFilter, setUpdateFilter] = useState<"all" | "helps" | "hurts" | "watch">("all");
+  const [trackerFilter, setTrackerFilter] = useState<"all" | "helps" | "hurts" | "watch">("all");
+  const trackerItems = useMemo(
+    () =>
+      applyImpactRules(dedupeUpdates([...(snap?.tracker ?? [])].sort((a, b) => (parseDateLabel(b.date) ?? 0) - (parseDateLabel(a.date) ?? 0)))).slice(0, 30),
+    [snap],
+  );
+  const filteredTracker = useMemo(
+    () => (trackerFilter === "all" ? trackerItems : trackerItems.filter((u) => u.impact === trackerFilter)),
+    [trackerItems, trackerFilter],
+  );
   const filteredUpdates = useMemo(
     () => (updateFilter === "all" ? updates : updates.filter((u) => u.impact === updateFilter)),
     [updates, updateFilter],
@@ -1645,9 +1655,9 @@ export function App() {
           </div>
         </section>
 
-        {/* What changed — last few days (compact, internally scrolling) */}
+        {/* What changed — last week (compact, internally scrolling) */}
         <section id="changed" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle tight>What changed — last few days</SectionTitle>
+          <SectionTitle tight>What's changed in the last week</SectionTitle>
           <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Filter what changed">
             {(
               [
@@ -1689,7 +1699,7 @@ export function App() {
           </div>
           {filteredUpdates.length === 0 ? (
             <p className={BODY}>
-              Nothing here in the last few days.
+              Nothing here in the last week.
             </p>
           ) : (
           <div className="relative">
@@ -1699,7 +1709,7 @@ export function App() {
             className="updates-scroll max-h-[360px] overflow-x-hidden overflow-y-auto pr-5 sm:max-h-[330px]"
             tabIndex={0}
             role="region"
-            aria-label="What changed in the last few days — scroll for more"
+            aria-label="What changed in the last week — scroll for more"
           >
           <ol className="divide-y divide-white/10">
             {filteredUpdates.map((u) => (
@@ -2660,14 +2670,55 @@ export function App() {
 
         {/* January window & injury tracker */}
         <section id="window" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle sub="Signings, sales, rumours and confirmed absences for us and our rivals — kept beyond the four-day What Changed window, so the January story builds up in one place. Rumours stay labelled and Watch until a deal is confirmed.">
+          <SectionTitle sub="Signings, sales, rumours and confirmed absences for us and our rivals">
             January window &amp; injury tracker
           </SectionTitle>
-          {(snap.tracker ?? []).length === 0 ? (
+          <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Filter January window and injury tracker">
+            {(
+              [
+                { key: "all", label: "All", colour: null },
+                { key: "helps", label: "▲ Helps us", colour: survivalColour(85) },
+                { key: "hurts", label: "▼ Hurts us", colour: survivalColour(15) },
+                { key: "watch", label: "● Watch", colour: survivalColour(50) },
+              ] as const
+            ).map((f) => {
+              const count = f.key === "all" ? trackerItems.length : trackerItems.filter((u) => u.impact === f.key).length;
+              const active = trackerFilter === f.key;
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={`Show ${f.label.replace(/^[▲▼●] /, "")} (${count})`}
+                  onClick={() => setTrackerFilter(f.key)}
+                  className="min-h-10 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition"
+                  style={
+                    f.colour
+                      ? {
+                          background: active ? f.colour.bgStrong : f.colour.bg,
+                          color: f.colour.text,
+                          boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? f.colour.borderStrong : f.colour.border}`,
+                          opacity: active ? 1 : 0.75,
+                        }
+                      : {
+                          background: active ? "rgba(108,180,228,0.30)" : "rgba(108,180,228,0.12)",
+                          color: active ? "#ffffff" : "var(--dim)",
+                          boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? "var(--sky)" : "var(--border)"}`,
+                        }
+                  }
+                >
+                  {f.label} · {count}
+                </button>
+              );
+            })}
+          </div>
+          {trackerItems.length === 0 ? (
             <p className={BODY}>Nothing tracked yet — the next refresh will start filling this in.</p>
+          ) : filteredTracker.length === 0 ? (
+            <p className={BODY}>Nothing in this filter yet.</p>
           ) : (
             <ol className="grid gap-2.5 lg:grid-cols-2">
-              {(snap.tracker ?? []).map((u) => {
+              {filteredTracker.map((u) => {
                 const c = survivalColour(u.impact === "helps" ? 85 : u.impact === "hurts" ? 15 : 50);
                 return (
                   <li key={`${u.date}-${u.headline}`} className="rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3">
