@@ -5,6 +5,16 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 22 December 2026 — CI font-fallback fix
+- Layout made font-independent after GitHub Actions (wide DejaVu Sans
+  fallback, no Archivo) overflowed the pace-chart end label on tablet
+  and clipped the hero title / "Tap to view" on mobile: SVG end labels
+  now width-constrained, hero badge clearance only on the first line,
+  estimate buttons and 360px tiles/stats given room to fit wider fonts.
+- Visual check now forces the DejaVu Sans fallback locally, so the
+  publish gate reproduces CI rendering instead of passing on narrower
+  local fonts. Baseline refreshed under that fallback.
+
 ## 22 December 2026 — hardening batch
 - Hardening: privacy-friendly JS error monitoring (sanitised GoatCounter
   `js-error-*` events, no cookies/personal data, render-crash fallback),

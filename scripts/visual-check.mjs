@@ -322,6 +322,13 @@ async function main() {
       const ready = await cdp.eval(`/survival chance/i.test(document.body.innerText)`).catch(() => false);
       if (ready) break;
     }
+    // Worst-case font fallback: GitHub runners lack Archivo and fall
+    // back to wide DejaVu Sans, which overflowed the pace-chart label
+    // and clipped hero/estimate text in CI while local Noto passed.
+    // Force that fallback everywhere so layout is font-independent.
+    await cdp.eval(`(() => { const st = document.createElement('style');
+      st.textContent = '* { font-family: "DejaVu Sans", sans-serif !important; }';
+      document.head.appendChild(st); })()`);
     await sleep(300);
   }
   const consoleErrors = () => cdp.events

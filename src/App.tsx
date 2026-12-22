@@ -600,6 +600,8 @@ function PaceChart({ cumulative, played, points, predicted, optaSurvival }: Pace
             fontSize={16.5}
             fontWeight={900}
             letterSpacing="0.02em"
+            textLength={Math.min(118, 9 + l.text.length * 9.5)}
+            lengthAdjust="spacingAndGlyphs"
             fill={l.colour}
             style={{ fontFamily: "var(--font-display)" }}
           >
@@ -925,8 +927,8 @@ export function App() {
                 {/* Two lines exactly: white club name, sky-blue tracker.
                     Sizes are set so "Survival Tracker" (the longer line)
                     fits its column beside badge + metrics without wrapping. */}
-                <h1 className="mt-3 pr-16 sm:pr-24 lg:pr-0 font-[family-name:var(--font-display)] text-[7vw] font-black uppercase leading-[0.95] tracking-tighter sm:text-[3.2rem] lg:text-[2.55rem] xl:text-[3.1rem]">
-                  <span className="block whitespace-nowrap">Coventry City</span>
+                <h1 className="mt-3 font-[family-name:var(--font-display)] text-[6.6vw] font-black uppercase leading-[0.95] tracking-tighter sm:text-[3.2rem] lg:text-[2.55rem] xl:text-[3.1rem]">
+                  <span className="block whitespace-nowrap pr-16 sm:pr-24 lg:pr-0">Coventry City</span>
                   <span className="block whitespace-nowrap text-[var(--sky)] [text-shadow:0_0_30px_rgba(108,180,228,0.45)]">
                     Survival Tracker
                   </span>
@@ -1074,7 +1076,7 @@ export function App() {
                   aria-pressed={selected}
                   onClick={() => { setEstimate(key); track(`estimate-${key}`); }}
                   aria-label={`Show the ${name} estimate: ${value.toFixed(1)} percent to stay up`}
-                  className="min-h-11 cursor-pointer rounded-xl border-2 px-1 py-3 text-center sm:px-2 transition duration-150 hover:-translate-y-0.5 hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky)] active:translate-y-0 active:scale-[0.97]"
+                  className="min-h-11 cursor-pointer rounded-xl border-2 px-0 py-3 text-center sm:px-2 transition duration-150 hover:-translate-y-0.5 hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky)] active:translate-y-0 active:scale-[0.97]"
                   style={{
                     borderColor: selected ? c.borderStrong : c.border,
                     background: selected ? c.bgStrong : c.bg,
@@ -1084,7 +1086,7 @@ export function App() {
                     opacity: selected ? 1 : 0.82,
                   }}
                 >
-                  <span className="block whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[-0.02em] text-[var(--dim)] sm:tracking-[0.14em]">{name}</span>
+                  <span className="block whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[-0.06em] text-[var(--dim)] sm:tracking-[0.14em]">{name}</span>
                   <span
                     className="block whitespace-nowrap font-[family-name:var(--font-display)] text-2xl font-black tracking-tight sm:text-3xl"
                     style={{ color: c.text, textShadow: selected ? `0 0 18px ${c.glow}` : undefined }}
@@ -1092,7 +1094,7 @@ export function App() {
                     {value.toFixed(1)}%
                   </span>
                   <span
-                    className="mt-1 block whitespace-nowrap text-[12px] font-extrabold uppercase tracking-normal sm:tracking-[0.12em]"
+                    className="mt-1 block whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[-0.03em] sm:tracking-[0.12em]"
                     style={{ color: selected ? c.text : "var(--sky)" }}
                   >
                     {selected ? "● Viewing" : "Tap to view ›"}
@@ -1820,7 +1822,7 @@ export function App() {
                   return (
                     <li
                       key={`${p.pundit}-${p.date}-${p.sourceUrl}`}
-                      className="flex h-full flex-col rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
+                      className="flex h-full min-w-0 flex-col rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
                     >
                       <p className="flex flex-nowrap items-center gap-2">
                         <span
@@ -1951,7 +1953,7 @@ export function App() {
                 return (
                   <li
                     key={`${u.date}-${u.headline}`}
-                    className="flex h-full flex-col rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
+                    className="flex h-full min-w-0 flex-col rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
                   >
                     <p className="flex flex-nowrap items-center gap-2">
                       <span
@@ -2317,8 +2319,8 @@ export function App() {
                 <p className={MICRO}>The run-in at a glance</p>
                 <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-4">
                   {stats.map((stat) => (
-                    <div key={stat.label}>
-                      <p className="font-[family-name:var(--font-display)] text-2xl font-black leading-none tracking-tight" style={{ color: stat.colour.text, textShadow: `0 0 16px ${stat.colour.glow}` }}>
+                    <div key={stat.label} className="min-w-0">
+                      <p className="font-[family-name:var(--font-display)] text-[21px] min-[400px]:text-2xl font-black leading-none tracking-tight" style={{ color: stat.colour.text, textShadow: `0 0 16px ${stat.colour.glow}` }}>
                         {stat.value}
                       </p>
                       <p className="mt-1 text-[12px] font-extrabold uppercase tracking-[0.12em] text-white/90">{stat.label}</p>
