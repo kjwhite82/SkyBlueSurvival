@@ -121,15 +121,30 @@ commit just `data.json`.
 GitHub Pages, served from the root of the `main` branch of the public repo.
 Every push to `main` (code or `data.json`) redeploys automatically.
 
+## Refresh reliability: monotonic merge
+
+The Space refresh reconstructs data from web-search snippets and can
+regress (22 Dec 2026: Chelsea/Aston Villa back to 15 played after
+matchweek 16 completed, blocking fresh editorial for hours).
+`scripts/merge-snapshot.mjs` therefore merges every incoming snapshot
+into the last published `data.json` field by field: table, fixtures,
+weekend, Opta and verdict are accepted only if no club's
+played/W/D/L/GF/GA/points regress; editorial updates/tracker are
+union-merged and publish even when core is rejected; odds are
+date-guarded; kick-offs and priced fixture fields are preserved;
+`snapshot.provenance` records what was accepted/rejected and why.
+Last good core always stays live; validation remains fail-closed.
+
 ## Form xPts and match-leverage pipeline
 
 Before validation/publishing, run in this order:
 
 ```bash
-node scripts/compute-form-xpts.mjs data.json
-node scripts/compute-leverage.mjs data.json
-node scripts/validate-data.mjs data.json published.json
-node scripts/update-seo-pages.mjs data.json .
+node scripts/merge-snapshot.mjs new-snapshot.json data.json merged.json
+node scripts/compute-form-xpts.mjs merged.json
+node scripts/compute-leverage.mjs merged.json
+node scripts/validate-data.mjs merged.json data.json
+node scripts/update-seo-pages.mjs merged.json .
 ```
 
 `compute-leverage.mjs` adds match leverage to every remaining fixture:
