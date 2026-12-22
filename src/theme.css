@@ -136,6 +136,32 @@
   margin-right: auto;
 }
 
+/* Fixture filter row: one line, scrolls sideways on narrow screens
+   with no visible scrollbar (buttons stay 44px tap targets). Edge
+   fade + inline padding hint there is more and keep the first/last
+   buttons clear of the fade when scrolled fully. Reset sits outside
+   this scroller in the markup, so it is always visible. */
+.filter-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-inline: 16px;
+  padding-inline: 2px;
+  mask-image: linear-gradient(to right, transparent, black 18px, black calc(100% - 18px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 18px, black calc(100% - 18px), transparent);
+}
+.filter-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Print: drop the sticky nav and internal scrollers, keep it readable. */
+@media print {
+  .sticky-nav { display: none !important; }
+  .updates-scroll { max-height: none !important; overflow: visible !important; }
+  section[id] { break-inside: avoid; }
+}
+
 @layer base {
   button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
     min-height: 2rem;

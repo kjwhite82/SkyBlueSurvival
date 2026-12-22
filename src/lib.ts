@@ -1,0 +1,547 @@
+// Pure logic for the tracker: model, odds, dates, editorial rules.
+// Extracted from App.tsx so tests/ can unit-test it directly — the UI
+// imports everything from here, so tested code is shipped code.
+import type { Fixture, PunditItem, Snapshot, TeamRow } from "./api";
+export type { Fixture, Snapshot, TeamRow };
+
+export type Result = "W" | "D" | "L";
+
+/**
+ * One definition of "the scrap" everywhere — simulator, rooting guide,
+ * six-pointers and rival risk: the bottom nine clubs (12th–20th) in the
+ * current table. Derived from the live table, never a frozen name list,
+ * so it follows the season as clubs move in and out.
+ */
+export function scrapTeams(snap: Snapshot): string[] {
+  return snap.table.filter((t) => t.pos >= 12).map((t) => t.team);
+}
+export function isSixPointer(snap: Snapshot, opponent: string): boolean {
+  return opponent !== "Coventry City" && scrapTeams(snap).includes(opponent);
+}
+/**
+ * Blended expected points (50% market + 50% form) are a fixtures-section
+ * comparison/difficulty display only. They must not feed the headline
+ * site model, simulator, pace or projections.
+ */
+export function blendedXPts(f: Fixture): number {
+  if (f.blendedXPts != null) return f.blendedXPts;
+  return f.formXPts != null ? (marketXPts(f) + f.formXPts) / 2 : marketXPts(f);
+}
+/** Market expected points: the model-facing figure (xPts aliases this). */
+export function marketXPts(f: Fixture): number {
+  return f.marketXPts ?? f.xPts ?? 0;
+}
+export function formXPts(f: Fixture): number | null {
+  return f.formXPts ?? null;
+}
+
+/**
+ * Fixture bookmaker prices are always shown fractional (UK convention),
+ * whatever format the refresh stored. Decimal prices in an odds note
+ * (e.g. "Bookies: us 4.82, Chelsea 1.75") are converted at display time
+ * to the nearest standard fractional price; the stored data is untouched.
+ * Already-fractional prices ("17/2") pass through unchanged.
+ */
+export const FRACTIONAL_LADDER: [number, number][] = [
+  [1, 10], [1, 9], [1, 8], [1, 7], [1, 6], [1, 5], [2, 9], [1, 4], [2, 7],
+  [3, 10], [1, 3], [4, 11], [2, 5], [4, 9], [1, 2], [8, 15], [4, 7],
+  [8, 13], [2, 3], [7, 10], [3, 4], [4, 5], [5, 6], [10, 11], [1, 1],
+  [11, 10], [6, 5], [5, 4], [11, 8], [7, 5], [3, 2], [13, 8], [7, 4],
+  [15, 8], [2, 1], [21, 10], [11, 5], [9, 4], [12, 5], [5, 2], [13, 5],
+  [11, 4], [14, 5], [3, 1], [16, 5], [10, 3], [7, 2], [18, 5], [15, 4],
+  [4, 1], [9, 2], [5, 1], [11, 2], [6, 1], [13, 2], [7, 1], [15, 2],
+  [8, 1], [17, 2], [9, 1], [10, 1], [11, 1], [12, 1], [14, 1], [16, 1],
+  [20, 1], [25, 1], [33, 1], [40, 1], [50, 1], [66, 1], [100, 1],
+];
+export function decimalToFractional(decimal: number): string {
+  const profit = decimal - 1;
+  if (!Number.isFinite(profit) || profit <= 0) return String(decimal);
+  let best = FRACTIONAL_LADDER[0]!;
+  for (const candidate of FRACTIONAL_LADDER) {
+    if (Math.abs(candidate[0] / candidate[1] - profit) < Math.abs(best[0] / best[1] - profit)) {
+      best = candidate;
+    }
+  }
+  return `${best[0]}/${best[1]}`;
+}
+export function formatOddsNote(note: string): string {
+  return note.replace(/\b\d+\.\d+\b/g, (token) => decimalToFractional(Number(token)));
+}
+
+export const MONTHS: Record<string, number> = {
+  jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3,
+  may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7,
+  sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10,
+  dec: 11, december: 11,
+};
+
+/** Parses '20 Dec 2026' / '21 December 2026' (month-only dates count as the 1st). */
+export function parseDateLabel(label: string): number | null {
+  const full = label.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+  if (full) {
+    const month = MONTHS[(full[2] ?? "").toLowerCase()];
+    if (month === undefined) return null;
+    return Date.UTC(Number(full[3]), month, Number(full[1]));
+  }
+  const monthOnly = label.match(/([A-Za-z]+)\s+(\d{4})/);
+  if (monthOnly) {
+    const month = MONTHS[(monthOnly[1] ?? "").toLowerCase()];
+    if (month === undefined) return null;
+    return Date.UTC(Number(monthOnly[2]), month, 1);
+  }
+  return null;
+}
+
+export const UPDATE_STOPWORDS = new Set(["the","a","an","and","or","of","to","in","on","at","after","before","with","from","into","over","under","for","as","is","are","was","were","be","by","it","its","this","that","win","wins","won","defeat","loss","draw","game","match","league","premier"]);
+export function updateTokens(headline: string): Set<string> {
+  const canonical = headline.toLowerCase()
+    .replace(/\bman utd\b|\bman united\b/g, "manchester united")
+    .replace(/\bman city\b/g, "manchester city")
+    .replace(/\bspurs\b/g, "tottenham")
+    .replace(/\bsacked\b|\bsacking\b/g, "sack")
+    .replace(/\blose\b|\blost\b|\bloses\b|\bbeaten\b/g, "defeat")
+    .replace(/\bsnatch\w*\b|\bseal\w*\b/g, "earn");
+  return new Set(canonical.replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !UPDATE_STOPWORDS.has(w)));
+}
+
+export const TEAM_ALIASES: [string, string[]][] = [
+  ["arsenal", ["arsenal"]], ["aston villa", ["aston villa", "villa"]],
+  ["bournemouth", ["bournemouth"]], ["brentford", ["brentford"]],
+  ["brighton", ["brighton"]], ["chelsea", ["chelsea"]],
+  ["coventry", ["coventry"]], ["crystal palace", ["crystal palace", "palace"]],
+  ["everton", ["everton"]], ["fulham", ["fulham"]], ["hull", ["hull"]],
+  ["ipswich", ["ipswich"]], ["leeds", ["leeds"]], ["liverpool", ["liverpool"]],
+  ["manchester city", ["manchester city", "man city"]],
+  ["manchester united", ["manchester united", "man utd", "man united", "united"]],
+  ["newcastle", ["newcastle"]], ["nottingham forest", ["nottingham forest", "forest"]],
+  ["sunderland", ["sunderland"]], ["tottenham", ["tottenham", "spurs"]],
+];
+export function teamsIn(headline: string): Set<string> {
+  const text = ` ${headline.toLowerCase().replace(/[^a-z0-9\s]/g, " ")} `;
+  return new Set(TEAM_ALIASES.filter(([, aliases]) => aliases.some((a) => text.includes(` ${a} `) || text.includes(` ${a}s `))).map(([team]) => team));
+}
+/** Same event told twice (refresh merge / multiple outlets) counts once. */
+export function isSameStory(a: Snapshot["updates"][number], b: Snapshot["updates"][number]): boolean {
+  const norm = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (norm(a.headline) === norm(b.headline)) return true;
+  const ta = updateTokens(a.headline); const tb = updateTokens(b.headline);
+  if (ta.size === 0 || tb.size === 0) return false;
+  const shared = [...ta].filter((w) => tb.has(w)).length;
+  const jaccard = shared / new Set([...ta, ...tb]).size;
+  if (jaccard >= 0.45 || (a.date === b.date && shared >= 3 && jaccard >= 0.3)) return true;
+  // Same two teams in two result stories within two days is the same match,
+  // however differently the headlines are worded ("Man Utd lose at Arsenal"
+  // vs "Arsenal 3-2 Man Utd").
+  const resultish = (c: string) => /result/i.test(c);
+  if (resultish(a.category) && resultish(b.category)) {
+    const ta2 = teamsIn(a.headline);
+    const tb2 = teamsIn(b.headline);
+    const sharedTeams = [...ta2].filter((t) => tb2.has(t)).length;
+    const whenA = parseDateLabel(a.date);
+    const whenB = parseDateLabel(b.date);
+    if (sharedTeams >= 2 && whenA !== null && whenB !== null && Math.abs(whenA - whenB) <= 2 * 86_400_000) return true;
+  }
+  return false;
+}
+export function dedupeUpdates(updates: Snapshot["updates"]): Snapshot["updates"] {
+  const kept: Snapshot["updates"] = [];
+  for (const u of updates) {
+    const i = kept.findIndex((k) => isSameStory(k, u));
+    if (i === -1) kept.push(u);
+    else if ((kept[i]?.detail.length ?? 0) < u.detail.length) kept[i] = u;
+  }
+  return kept;
+}
+
+/**
+ * Impact tagging rules (mirrors the server): Helps/Hurts only for results,
+ * confirmed signings/sales, confirmed injuries/suspensions and points
+ * deductions. Manager changes and transfer rumours are always Watch, and
+ * rumours are labelled as rumours in the headline.
+ */
+export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["updates"] {
+  return updates.map((u) => {
+    const category = u.category.toLowerCase();
+    const headline = u.headline.toLowerCase();
+    const isRumour =
+      /rumour|rumor/.test(category) ||
+      /\(rumour\)|\(rumor\)|\brumours?\b|\brumors?\b/.test(headline) ||
+      (/\btransfer\b/.test(category) && !/confirmed|signing|sale|done deal/.test(category));
+    if (isRumour) {
+      return {
+        ...u,
+        impact: "watch" as const,
+        headline: /rumour|rumor/i.test(u.headline) ? u.headline : `${u.headline} (rumour)`,
+      };
+    }
+    const isManagerChange =
+      /manager|head coach/.test(category) ||
+      (!/result/.test(category) &&
+        /\b(sack|sacked|sacking|appoint|appointed|appointment|resign|resigned|departure|parts company|interim manager|new manager|managerial)\b/.test(headline));
+    if (isManagerChange) return { ...u, impact: "watch" as const };
+    return u;
+  });
+}
+
+/** Only developments from the last week relative to the latest data date, deduped, capped at 50. */
+export function recentUpdates(snap: Snapshot): Snapshot["updates"] {
+  const latest = parseDateLabel(snap.asOf);
+  const sorted = [...snap.updates].sort((a, b) => (parseDateLabel(b.date) ?? 0) - (parseDateLabel(a.date) ?? 0));
+  if (latest === null) return applyImpactRules(dedupeUpdates(sorted).slice(0, 50));
+  const DAY = 86_400_000;
+  return applyImpactRules(dedupeUpdates(sorted.filter((u) => {
+    const when = parseDateLabel(u.date);
+    return when !== null && latest - when <= 7 * DAY && when - latest <= DAY;
+  })).slice(0, 50));
+}
+
+export type Pundit = PunditItem;
+
+/** Sort time for a pundit take; ranges carry an ISO sortDate. */
+export function punditTime(p: Pundit): number | null {
+  if (p.sortDate) {
+    const t = Date.parse(p.sortDate);
+    if (!Number.isNaN(t)) return t;
+  }
+  return parseDateLabel(p.date);
+}
+
+export const PUNDIT_SENTIMENTS = [
+  { key: "backing", label: "Backing us", colourPct: 85 },
+  { key: "worried", label: "Worried", colourPct: 50 },
+  { key: "writing-off", label: "Writing us off", colourPct: 15 },
+] as const;
+
+export function impliedPct(fractional: string): number {
+  const [n = 1, d = 1] = fractional.split("/").map(Number);
+  return (d / (n + d)) * 100;
+}
+
+/**
+ * Margin-adjusted bookmaker probability. Raw implied percentages across a
+ * relegation book sum to more than the three places available (the
+ * bookmakers' margin) — or slightly less when best prices from several
+ * books are combined. Scaling every club so the book sums to exactly
+ * three relegations gives the market's fair read on us.
+ */
+export function bookiesFair(snap: Snapshot): { rawRelegation: number; fairRelegation: number; fairSurvival: number; bookTotal: number | null; residual: number } {
+  const rawRelegation = impliedPct(snap.odds.coventry);
+  const rivals = snap.odds.rivals;
+  if (!rivals || Object.keys(rivals).length < 5) {
+    return { rawRelegation, fairRelegation: rawRelegation, fairSurvival: 100 - rawRelegation, bookTotal: null, residual: 0 };
+  }
+  const bookTotal = Object.values(rivals).reduce((sum, price) => sum + impliedPct(price), 0);
+  // Residual chance for clubs the book does not price, taken from Opta's
+  // relegation % for those clubs (not an arbitrary allowance), so the
+  // priced book is scaled to the places it actually contests.
+  const residual = snap.opta
+    .filter((o) => !(o.team in rivals))
+    .reduce((sum, o) => sum + o.relegationPct, 0);
+  const fairRelegation = Math.min(97, Math.max(3, (rawRelegation * (300 - residual)) / bookTotal));
+  return { rawRelegation, fairRelegation, fairSurvival: 100 - fairRelegation, bookTotal, residual };
+}
+
+export function mulberry32(seed: number) {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export interface SimResult {
+  survivalPct: number;
+  medianPoints: number;
+  p10Points: number;
+  p90Points: number;
+  relegatedPctByTeam: Record<string, number>;
+}
+
+/**
+ * Joint Monte Carlo. The nine clubs in the scrap play each other (our real
+ * fixtures as scheduled, every other pair once), so points are conserved
+ * in those games. Coventry's fixtures use odds-implied market xPts
+ * (form/blend are fixtures-section display only); rivals' other games use
+ * an expected points-per-game that
+ * blends current pace (regressed to the league mean) with Opta's predicted
+ * final total where available. Deterministic seed: same inputs, same answer.
+ */
+export function simulate(
+  snap: Snapshot,
+  scenario: Record<number, Result>,
+  cityDeducted: boolean,
+  runs = 6000,
+): SimResult {
+  const rand = mulberry32(20261221);
+  const byTeam = new Map(snap.table.map((t) => [t.team, t]));
+  const optaByTeam = new Map(snap.opta.map((o) => [o.team, o]));
+  const cov = byTeam.get("Coventry City");
+  if (!cov) return { survivalPct: 0, medianPoints: 0, p10Points: 0, p90Points: 0, relegatedPctByTeam: {} };
+
+  const regressedPpg = (t: TeamRow) => 0.6 * (t.points / Math.max(1, t.played)) + 0.4 * 1.22;
+  const expectedPpg = (t: TeamRow) => {
+    const base = regressedPpg(t);
+    const opta = optaByTeam.get(t.team);
+    if (opta?.predictedPoints != null) {
+      const remaining = Math.max(1, 38 - t.played);
+      const optaPpg = (opta.predictedPoints - t.points) / remaining;
+      return (base + optaPpg) / 2;
+    }
+    return base;
+  };
+  const outcomePoints = (ppg: number, drawProb: number) => {
+    const winProb = Math.min(0.78, Math.max(0.04, (ppg - drawProb) / 3));
+    const r = rand();
+    if (r < winProb) return 3;
+    if (r < winProb + drawProb) return 1;
+    return 0;
+  };
+  const fdrAdj = (fdr: number) => (fdr <= 1 ? 0.36 : fdr === 2 ? 0.18 : fdr === 3 ? 0 : fdr === 4 ? -0.2 : -0.4);
+  // Expected points per fixture are market xPts only: bookmakers' odds
+  // where priced, else market-implied opponent strength. Form/blend are
+  // shown in the fixtures section and deliberately excluded here.
+
+  const slots = cityDeducted ? 2 : 3;
+  let survived = 0;
+  const covTotals: number[] = [];
+  const relegatedCount: Record<string, number> = {};
+
+  // Joint simulation: the nine clubs in the scrap actually play each other,
+  // so points are conserved in those games instead of every rival being
+  // free to win every week. Our real remaining fixtures against the other
+  // eight are used as scheduled (scenario results fixed); every other pair
+  // meets once in the run-in (the average remaining meetings between two
+  // clubs is just over one), with win/draw chances from each side's
+  // expected points per game and home advantage split evenly. Games
+  // against clubs outside the scrap are simulated from expected PPG.
+  const strength = new Map<string, number>();
+  for (const name of scrapTeams(snap)) {
+    const t = byTeam.get(name);
+    if (t) strength.set(name, expectedPpg(t));
+  }
+  const pairOutcome = (home: string, away: string): [number, number] => {
+    const diff = (strength.get(home) ?? 1.1) - (strength.get(away) ?? 1.1) + 0.22;
+    const drawProb = Math.max(0.18, 0.27 - Math.abs(diff) * 0.05);
+    const homeWin = Math.min(0.78, Math.max(0.06, 0.38 + diff * 0.28));
+    const r = rand();
+    if (r < homeWin) return [3, 0];
+    if (r < homeWin + drawProb) return [1, 1];
+    return [0, 3];
+  };
+  const scrap = scrapTeams(snap);
+  const ourJointFixtures = snap.fixtures.filter((f) => scrap.includes(f.opponent));
+  const otherPairs: [string, string][] = [];
+  const others = scrap.filter((n) => n !== "Coventry City");
+  for (let i = 0; i < others.length; i++) {
+    for (let j = i + 1; j < others.length; j++) {
+      const a = others[i]!;
+      const b = others[j]!;
+      // Alternate home advantage deterministically across pairs.
+      otherPairs.push((i + j) % 2 === 0 ? [a, b] : [b, a]);
+    }
+  }
+
+  for (let run = 0; run < runs; run++) {
+    const totals = new Map<string, number>();
+    const gamesPlayed = new Map<string, number>();
+    for (const name of scrapTeams(snap)) {
+      const t = byTeam.get(name);
+      if (!t) continue;
+      totals.set(name, t.points);
+      gamesPlayed.set(name, 0);
+    }
+    const add = (team: string, pts: number) => {
+      totals.set(team, (totals.get(team) ?? 0) + pts);
+      gamesPlayed.set(team, (gamesPlayed.get(team) ?? 0) + 1);
+    };
+    // Our games against the scrap, as scheduled.
+    for (const f of ourJointFixtures) {
+      const fixed =
+        scenario[f.matchweek] && f.matchweek <= (snap.fixtures[4]?.matchweek ?? 0)
+          ? scenario[f.matchweek]
+          : undefined;
+      if (fixed) {
+        add("Coventry City", fixed === "W" ? 3 : fixed === "D" ? 1 : 0);
+        add(f.opponent, fixed === "W" ? 0 : fixed === "D" ? 1 : 3);
+      } else {
+        const ppg = Math.min(2.3, Math.max(0.2, marketXPts(f) || 1));
+        const ourPts = outcomePoints(ppg, 0.16);
+        add("Coventry City", ourPts);
+        add(f.opponent, ourPts === 3 ? 0 : ourPts === 1 ? 1 : 3);
+      }
+    }
+    // Rivals against each other: points conserved.
+    for (const [home, away] of otherPairs) {
+      if (!totals.has(home) || !totals.has(away)) continue;
+      const [hp, ap] = pairOutcome(home, away);
+      add(home, hp);
+      add(away, ap);
+    }
+    // Everything else: our remaining fixtures fixture-by-fixture, rivals
+    // game by game from expected PPG.
+    const ourOtherFixtures = snap.fixtures.filter((f) => !scrap.includes(f.opponent));
+    for (const f of ourOtherFixtures) {
+      const fixed =
+        scenario[f.matchweek] && f.matchweek <= (snap.fixtures[4]?.matchweek ?? 0)
+          ? scenario[f.matchweek]
+          : undefined;
+      if (fixed) {
+        add("Coventry City", fixed === "W" ? 3 : fixed === "D" ? 1 : 0);
+      } else {
+        const base = expectedPpg(cov);
+        const ppg = Math.min(
+          2.3,
+          Math.max(0.2, (f.marketXPts ?? f.xPts) ?? base + fdrAdj(f.fdr) + (f.venue === "H" ? 0.07 : -0.07)),
+        );
+        add("Coventry City", outcomePoints(ppg, 0.16));
+      }
+    }
+    for (const name of others) {
+      const t = byTeam.get(name);
+      if (!t || !totals.has(name)) continue;
+      const remaining = Math.max(0, 38 - t.played - (gamesPlayed.get(name) ?? 0));
+      const ppg = expectedPpg(t);
+      for (let g = 0; g < remaining; g++) {
+        totals.set(name, (totals.get(name) ?? 0) + outcomePoints(ppg, 0.24));
+      }
+    }
+    const finals = [...totals.entries()].map(([team, total]) => ({
+      team,
+      score: total + (byTeam.get(team)?.gd ?? 0) / 1000 + rand() / 10000,
+    }));
+    covTotals.push(totals.get("Coventry City") ?? cov.points);
+    finals.sort((a, b) => a.score - b.score);
+    const down = finals.slice(0, slots).map((f) => f.team);
+    if (!down.includes("Coventry City")) survived++;
+    for (const team of down) relegatedCount[team] = (relegatedCount[team] ?? 0) + 1;
+  }
+
+  covTotals.sort((a, b) => a - b);
+  const pct = (p: number) => covTotals[Math.min(covTotals.length - 1, Math.floor(p * covTotals.length))] ?? 0;
+  const relegatedPctByTeam: Record<string, number> = {};
+  for (const [team, count] of Object.entries(relegatedCount)) {
+    relegatedPctByTeam[team] = (count / runs) * 100;
+  }
+  return {
+    survivalPct: (survived / runs) * 100,
+    medianPoints: pct(0.5),
+    p10Points: pct(0.1),
+    p90Points: pct(0.9),
+    relegatedPctByTeam,
+  };
+}
+
+/**
+ * Fan voice for update details: this site is for Coventry fans, so stored or
+ * freshly extracted copy that names Coventry in prose reads as us/we/our.
+ * Headlines keep the club name where a scoreline needs identifying.
+ */
+/** Tracker source labels often carry their own date; the tile meta
+ * line already shows the item date, so strip the duplicate. */
+export function cleanSourceLabel(label: string): string {
+  return label.replace(/,\s*(?:updated\s+)?\d{1,2}\s+\w{3,9}\s+\d{4}$/i, "").trim();
+}
+
+export function fanVoice(text: string): string {
+  return text
+    .replace(/(\d+)(st|nd|rd|th)-placed Coventry(?: City)?\b/g, "us in $1$2")
+    .replace(/^Coventry(?: City)?'s\b/, "Our")
+    .replace(/\bCoventry(?: City)?'s\b/g, "our")
+    .replace(/\bCoventry(?: City)? are\b/g, "We are")
+    .replace(/\bCoventry(?: City)? have\b/g, "We have")
+    .replace(/\bCoventry(?: City)?\b/g, "us");
+}
+
+/**
+ * Continuous survival-likelihood colour scale, muted to sit on navy:
+ * near 0% red, ~50% amber, near 100% green. Computed from the value, so
+ * refreshed estimates recolour automatically. Numbers stay the primary
+ * signal — colour is the at-a-glance read.
+ */
+export function survivalColour(pct: number) {
+  const clamped = Math.min(100, Math.max(0, pct));
+  // Piecewise hue: 4° (red) → 40° (amber) at 50% → 150° (green) at 100%.
+  const hue = clamped <= 50 ? 4 + (clamped / 50) * 36 : 40 + ((clamped - 50) / 50) * 110;
+  return {
+    /** Numerals / gauge arc: light enough for strong contrast on navy. */
+    text: `hsl(${hue.toFixed(0)} 68% 70%)`,
+    /** Pane border, unselected. */
+    border: `hsla(${hue.toFixed(0)}, 58%, 58%, 0.55)`,
+    /** Pane border / ring when selected. */
+    borderStrong: `hsl(${hue.toFixed(0)} 68% 66%)`,
+    /** Subtle tinted pane background. */
+    bg: `hsla(${hue.toFixed(0)}, 55%, 45%, 0.13)`,
+    bgStrong: `hsla(${hue.toFixed(0)}, 55%, 45%, 0.22)`,
+    glow: `hsla(${hue.toFixed(0)}, 70%, 60%, 0.45)`,
+  };
+}
+
+/**
+ * Hero verdict with its probabilities highlighted on the same
+ * red-amber-green survival scale: a survival % colours by its own value,
+ * a relegation % or relegation odds (10/11) by the survival chance they
+ * imply — so 60.8% glows yellow-green and 10/11 to go down glows amber.
+ */
+
+export function ordinal(n: number): string {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] ?? s[v] ?? s[0] ?? "th");
+}
+
+/**
+ * Fallback hero verdict, computed from the live numbers. The refresh writes
+ * a fresh provocative verdict into the snapshot every six hours; this only
+ * shows for snapshots stored before that existed, or if a refresh could not
+ * ground one — either way it is built from current data, never stale copy.
+ */
+export function computedVerdict(args: {
+  pos: number;
+  points: number;
+  cushion: number;
+  gamesLeft: number;
+  optaSurvival: number;
+  bookiesSurvival: number;
+  bookiesOdds: string;
+  nextOpponent?: string;
+  nextVenue?: "H" | "A";
+  nextDate?: string;
+}): { lead: string; rest: string } {
+  const { pos, cushion, gamesLeft, optaSurvival, bookiesSurvival, bookiesOdds } = args;
+  const next = args.nextOpponent
+    ? ` ${args.nextOpponent} ${args.nextVenue === "H" ? "at home" : "away"} next — prove them wrong.`
+    : "";
+  const opta = `${optaSurvival.toFixed(1)}%`;
+  if (pos >= 18) {
+    return {
+      lead: `${ordinal(pos)}, in the drop — written off already. Good.`,
+      rest: `Opta gives us ${opta} to climb out; the bookies make it ${bookiesOdds} we go down. ${Math.abs(cushion)} point${Math.abs(cushion) === 1 ? "" : "s"} from safety, ${gamesLeft} games left. Nobody fancies us — exactly when we're dangerous.${next}`,
+    };
+  }
+  if (cushion >= 7) {
+    return {
+      lead: `${ordinal(pos)}, ${cushion} points clear — and still getting doubted.`,
+      rest: `Opta has us at ${opta} to stay up; the bookies still want ${bookiesOdds} on us going down. Let them keep waiting for the collapse.${next}`,
+    };
+  }
+  if (optaSurvival >= 55 && bookiesSurvival < 52) {
+    return {
+      lead: `${ordinal(pos)}, ${cushion} point${cushion === 1 ? "" : "s"} clear — and still nobody believes in us.`,
+      rest: `Opta makes us ${opta} to stay up; the bookies price us at ${bookiesOdds} to go down. ${20 - pos} clubs below us, still written off. Fine — let them doubt us.`,
+    };
+  }
+  if (optaSurvival < 45 && bookiesSurvival < 45) {
+    return {
+      lead: `${ordinal(pos)} and nobody gives us a prayer. Perfect.`,
+      rest: `Opta says ${opta}, the bookies ${bookiesOdds} to go down, ${gamesLeft} games to survive. Underdogs is where we live — now fight like it.${next}`,
+    };
+  }
+  return {
+    lead: `${ordinal(pos)}, ${cushion} point${cushion === 1 ? "" : "s"} clear — safe? Not yet.`,
+    rest: `Opta puts us at ${opta} to stay up, the bookies at ${bookiesOdds} to go down. Above the line, in the fight, enjoying every doubter.${next}`,
+  };
+}
+

@@ -62,32 +62,52 @@ const pages = [
   },
 ];
 
-let changed = 0;
+// Pre-check every page and pattern before writing anything: a missing
+// page or pattern mismatch must leave ALL pages unchanged (fail-safe),
+// never a half-updated set. Replacer functions throughout so $-patterns
+// in data (odds, dates) cannot corrupt the output.
+const prepared = [];
 for (const p of pages) {
   const path = join(siteDir, p.file);
   if (!existsSync(path)) { console.error(`FAIL: ${p.file} missing, pages unchanged`); process.exit(1); }
-  let html = readFileSync(path, "utf8");
-  const before = html;
-  html = html
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(p.title)}</title>`)
-    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${esc(p.desc)}$2`)
-    .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${esc(p.title)}$2`)
-    .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${esc(p.desc)}$2`)
-    .replace(/(<div class="big" id="pct">)[^<]*(<\/div>)/, `$1${survival}%$2`)
-    .replace(/(<p id="line">)[^<]*(<\/p>)/, `$1${esc(line)}$2`);
-  // Guard: every replacement must have landed, else leave file alone.
-  if (!html.includes(esc(p.title)) || !html.includes(esc(p.desc)) || !html.includes(`${survival}%`)) {
-    console.error(`FAIL: pattern mismatch in ${p.file}, page unchanged`); continue;
+  const before = readFileSync(path, "utf8");
+  const patterns = [
+    /<title>[^<]*<\/title>/,
+    /<meta name="description" content="[^"]*"/,
+    /<meta property="og:title" content="[^"]*"/,
+    /<meta property="og:description" content="[^"]*"/,
+    /<div class="big" id="pct">[^<]*<\/div>/,
+    /<p id="line">[^<]*<\/p>/,
+  ];
+  if (!patterns.every((re) => re.test(before))) {
+    console.error(`FAIL: pattern mismatch in ${p.file}, pages unchanged`); process.exit(1);
   }
+  const html = before
+    .replace(patterns[0], () => `<title>${esc(p.title)}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(")/, (_m, a, b) => `${a}${esc(p.desc)}${b}`)
+    .replace(/(<meta property="og:title" content=")[^"]*(")/, (_m, a, b) => `${a}${esc(p.title)}${b}`)
+    .replace(/(<meta property="og:description" content=")[^"]*(")/, (_m, a, b) => `${a}${esc(p.desc)}${b}`)
+    .replace(/(<div class="big" id="pct">)[^<]*(<\/div>)/, (_m, a, b) => `${a}${survival}%${b}`)
+    .replace(/(<p id="line">)[^<]*(<\/p>)/, (_m, a, b) => `${a}${esc(line)}${b}`);
+  prepared.push({ p, path, before, html });
+}
+let changed = 0;
+for (const { p, path, before, html } of prepared) {
   if (html !== before) { writeFileSync(path, html); changed++; console.log(`updated ${p.file}`); }
   else console.log(`unchanged ${p.file}`);
 }
 // Refresh sitemap lastmod to the snapshot date so crawlers recheck.
+// Parse the label as a UTC calendar date: local-midnight parsing under
+// BST would stamp the previous day.
 const smPath = join(siteDir, "sitemap.xml");
 if (existsSync(smPath)) {
-  const iso = new Date(asOf).toISOString().slice(0, 10);
+  const months = { january: 0, february: 1, march: 2, april: 3, may: 4, june: 5, july: 6, august: 7, september: 8, october: 9, november: 10, december: 11 };
+  const m = String(asOf).match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+  const iso = m && months[m[2].toLowerCase()] !== undefined
+    ? new Date(Date.UTC(+m[3], months[m[2].toLowerCase()], +m[1])).toISOString().slice(0, 10)
+    : new Date(asOf).toISOString().slice(0, 10);
   const sm = readFileSync(smPath, "utf8");
-  const next = sm.replace(/<lastmod>[^<]*<\/lastmod>/g, `<lastmod>${iso}</lastmod>`);
+  const next = sm.replace(/<lastmod>[^<]*<\/lastmod>/g, () => `<lastmod>${iso}</lastmod>`);
   if (next !== sm) { writeFileSync(smPath, next); console.log("updated sitemap.xml lastmod " + iso); }
 }
 console.log(`OK: survival ${survival}%, ${pos}, ${pts} pts, odds ${odds}, market run-in ${marketTotal == null ? "n/a" : marketTotal.toFixed(1)}, as of ${asOf}; ${changed} page(s) changed`);

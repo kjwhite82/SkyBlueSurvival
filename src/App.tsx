@@ -1,9 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api, type ApiResponse } from "./api";
-const badgeUrl = "./assets/badge.png"; // served alongside the bundle; see build.mjs
+import { api } from "./api";
+import {
+  MONTHS, PUNDIT_SENTIMENTS, applyImpactRules, blendedXPts, bookiesFair,
+  cleanSourceLabel, computedVerdict, dedupeUpdates, fanVoice, formXPts,
+  formatOddsNote, impliedPct, isSixPointer, marketXPts, ordinal,
+  parseDateLabel, punditTime, recentUpdates, scrapTeams, simulate,
+  survivalColour, type Fixture, type Pundit, type Result, type Snapshot,
+} from "./lib";
+const badgeUrl = typeof window !== "undefined" && window.location.pathname.includes("/staging/")
+  ? "../assets/badge.png" // staging mirror shares the live badge; see build.mjs
+  : "./assets/badge.png";
 
-type Snapshot = ApiResponse<typeof api, "getSnapshot">["snapshot"];
 const SafeAreaTopScrim = (_: { backgroundColor?: string }) => null;
 const RefreshStatusLine = ({ status }: { status: unknown; text?: unknown }) => {
   const st = status as { error?: string | null; late?: boolean } | null;
@@ -19,483 +27,6 @@ function track(event: string) {
   } catch { /* analytics must never break the page */ }
 }
 
-type TeamRow = Snapshot["table"][number];
-type Fixture = Snapshot["fixtures"][number];
-type Result = "W" | "D" | "L";
-
-/**
- * One definition of "the scrap" everywhere — simulator, rooting guide,
- * six-pointers and rival risk: the bottom nine clubs (12th–20th) in the
- * current table. Derived from the live table, never a frozen name list,
- * so it follows the season as clubs move in and out.
- */
-function scrapTeams(snap: Snapshot): string[] {
-  return snap.table.filter((t) => t.pos >= 12).map((t) => t.team);
-}
-function isSixPointer(snap: Snapshot, opponent: string): boolean {
-  return opponent !== "Coventry City" && scrapTeams(snap).includes(opponent);
-}
-/**
- * Blended expected points (50% market + 50% form) are a fixtures-section
- * comparison/difficulty display only. They must not feed the headline
- * site model, simulator, pace or projections.
- */
-function blendedXPts(f: Fixture): number {
-  if (f.blendedXPts != null) return f.blendedXPts;
-  return f.formXPts != null ? (marketXPts(f) + f.formXPts) / 2 : marketXPts(f);
-}
-/** Market expected points: the model-facing figure (xPts aliases this). */
-function marketXPts(f: Fixture): number {
-  return f.marketXPts ?? f.xPts ?? 0;
-}
-function formXPts(f: Fixture): number | null {
-  return f.formXPts ?? null;
-}
-
-/**
- * Fixture bookmaker prices are always shown fractional (UK convention),
- * whatever format the refresh stored. Decimal prices in an odds note
- * (e.g. "Bookies: us 4.82, Chelsea 1.75") are converted at display time
- * to the nearest standard fractional price; the stored data is untouched.
- * Already-fractional prices ("17/2") pass through unchanged.
- */
-const FRACTIONAL_LADDER: [number, number][] = [
-  [1, 10], [1, 9], [1, 8], [1, 7], [1, 6], [1, 5], [2, 9], [1, 4], [2, 7],
-  [3, 10], [1, 3], [4, 11], [2, 5], [4, 9], [1, 2], [8, 15], [4, 7],
-  [8, 13], [2, 3], [7, 10], [3, 4], [4, 5], [5, 6], [10, 11], [1, 1],
-  [11, 10], [6, 5], [5, 4], [11, 8], [7, 5], [3, 2], [13, 8], [7, 4],
-  [15, 8], [2, 1], [21, 10], [11, 5], [9, 4], [12, 5], [5, 2], [13, 5],
-  [11, 4], [14, 5], [3, 1], [16, 5], [10, 3], [7, 2], [18, 5], [15, 4],
-  [4, 1], [9, 2], [5, 1], [11, 2], [6, 1], [13, 2], [7, 1], [15, 2],
-  [8, 1], [17, 2], [9, 1], [10, 1], [11, 1], [12, 1], [14, 1], [16, 1],
-  [20, 1], [25, 1], [33, 1], [40, 1], [50, 1], [66, 1], [100, 1],
-];
-function decimalToFractional(decimal: number): string {
-  const profit = decimal - 1;
-  if (!Number.isFinite(profit) || profit <= 0) return String(decimal);
-  let best = FRACTIONAL_LADDER[0]!;
-  for (const candidate of FRACTIONAL_LADDER) {
-    if (Math.abs(candidate[0] / candidate[1] - profit) < Math.abs(best[0] / best[1] - profit)) {
-      best = candidate;
-    }
-  }
-  return `${best[0]}/${best[1]}`;
-}
-function formatOddsNote(note: string): string {
-  return note.replace(/\b\d+\.\d+\b/g, (token) => decimalToFractional(Number(token)));
-}
-
-const MONTHS: Record<string, number> = {
-  jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3,
-  may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7,
-  sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10,
-  dec: 11, december: 11,
-};
-
-/** Parses '20 Dec 2026' / '21 December 2026' (month-only dates count as the 1st). */
-function parseDateLabel(label: string): number | null {
-  const full = label.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
-  if (full) {
-    const month = MONTHS[(full[2] ?? "").toLowerCase()];
-    if (month === undefined) return null;
-    return Date.UTC(Number(full[3]), month, Number(full[1]));
-  }
-  const monthOnly = label.match(/([A-Za-z]+)\s+(\d{4})/);
-  if (monthOnly) {
-    const month = MONTHS[(monthOnly[1] ?? "").toLowerCase()];
-    if (month === undefined) return null;
-    return Date.UTC(Number(monthOnly[2]), month, 1);
-  }
-  return null;
-}
-
-const UPDATE_STOPWORDS = new Set(["the","a","an","and","or","of","to","in","on","at","after","before","with","from","into","over","under","for","as","is","are","was","were","be","by","it","its","this","that","win","wins","won","defeat","loss","draw","game","match","league","premier"]);
-function updateTokens(headline: string): Set<string> {
-  const canonical = headline.toLowerCase()
-    .replace(/\bman utd\b|\bman united\b/g, "manchester united")
-    .replace(/\bman city\b/g, "manchester city")
-    .replace(/\bspurs\b/g, "tottenham")
-    .replace(/\bsacked\b|\bsacking\b/g, "sack")
-    .replace(/\blose\b|\blost\b|\bloses\b|\bbeaten\b/g, "defeat")
-    .replace(/\bsnatch\w*\b|\bseal\w*\b/g, "earn");
-  return new Set(canonical.replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !UPDATE_STOPWORDS.has(w)));
-}
-
-const TEAM_ALIASES: [string, string[]][] = [
-  ["arsenal", ["arsenal"]], ["aston villa", ["aston villa", "villa"]],
-  ["bournemouth", ["bournemouth"]], ["brentford", ["brentford"]],
-  ["brighton", ["brighton"]], ["chelsea", ["chelsea"]],
-  ["coventry", ["coventry"]], ["crystal palace", ["crystal palace", "palace"]],
-  ["everton", ["everton"]], ["fulham", ["fulham"]], ["hull", ["hull"]],
-  ["ipswich", ["ipswich"]], ["leeds", ["leeds"]], ["liverpool", ["liverpool"]],
-  ["manchester city", ["manchester city", "man city"]],
-  ["manchester united", ["manchester united", "man utd", "man united", "united"]],
-  ["newcastle", ["newcastle"]], ["nottingham forest", ["nottingham forest", "forest"]],
-  ["sunderland", ["sunderland"]], ["tottenham", ["tottenham", "spurs"]],
-];
-function teamsIn(headline: string): Set<string> {
-  const text = ` ${headline.toLowerCase().replace(/[^a-z0-9\s]/g, " ")} `;
-  return new Set(TEAM_ALIASES.filter(([, aliases]) => aliases.some((a) => text.includes(` ${a} `) || text.includes(` ${a}s `))).map(([team]) => team));
-}
-/** Same event told twice (refresh merge / multiple outlets) counts once. */
-function isSameStory(a: Snapshot["updates"][number], b: Snapshot["updates"][number]): boolean {
-  const norm = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (norm(a.headline) === norm(b.headline)) return true;
-  const ta = updateTokens(a.headline); const tb = updateTokens(b.headline);
-  if (ta.size === 0 || tb.size === 0) return false;
-  const shared = [...ta].filter((w) => tb.has(w)).length;
-  const jaccard = shared / new Set([...ta, ...tb]).size;
-  if (jaccard >= 0.45 || (a.date === b.date && shared >= 3 && jaccard >= 0.3)) return true;
-  // Same two teams in two result stories within two days is the same match,
-  // however differently the headlines are worded ("Man Utd lose at Arsenal"
-  // vs "Arsenal 3-2 Man Utd").
-  const resultish = (c: string) => /result/i.test(c);
-  if (resultish(a.category) && resultish(b.category)) {
-    const ta2 = teamsIn(a.headline);
-    const tb2 = teamsIn(b.headline);
-    const sharedTeams = [...ta2].filter((t) => tb2.has(t)).length;
-    const whenA = parseDateLabel(a.date);
-    const whenB = parseDateLabel(b.date);
-    if (sharedTeams >= 2 && whenA !== null && whenB !== null && Math.abs(whenA - whenB) <= 2 * 86_400_000) return true;
-  }
-  return false;
-}
-function dedupeUpdates(updates: Snapshot["updates"]): Snapshot["updates"] {
-  const kept: Snapshot["updates"] = [];
-  for (const u of updates) {
-    const i = kept.findIndex((k) => isSameStory(k, u));
-    if (i === -1) kept.push(u);
-    else if ((kept[i]?.detail.length ?? 0) < u.detail.length) kept[i] = u;
-  }
-  return kept;
-}
-
-/**
- * Impact tagging rules (mirrors the server): Helps/Hurts only for results,
- * confirmed signings/sales, confirmed injuries/suspensions and points
- * deductions. Manager changes and transfer rumours are always Watch, and
- * rumours are labelled as rumours in the headline.
- */
-function applyImpactRules(updates: Snapshot["updates"]): Snapshot["updates"] {
-  return updates.map((u) => {
-    const category = u.category.toLowerCase();
-    const headline = u.headline.toLowerCase();
-    const isRumour =
-      /rumour|rumor/.test(category) ||
-      /\(rumour\)|\(rumor\)|\brumours?\b|\brumors?\b/.test(headline) ||
-      (/\btransfer\b/.test(category) && !/confirmed|signing|sale|done deal/.test(category));
-    if (isRumour) {
-      return {
-        ...u,
-        impact: "watch" as const,
-        headline: /rumour|rumor/i.test(u.headline) ? u.headline : `${u.headline} (rumour)`,
-      };
-    }
-    const isManagerChange =
-      /manager|head coach/.test(category) ||
-      (!/result/.test(category) &&
-        /\b(sack|sacked|sacking|appoint|appointed|appointment|resign|resigned|departure|parts company|interim manager|new manager|managerial)\b/.test(headline));
-    if (isManagerChange) return { ...u, impact: "watch" as const };
-    return u;
-  });
-}
-
-/** Only developments from the last week relative to the latest data date, deduped, capped at 50. */
-function recentUpdates(snap: Snapshot): Snapshot["updates"] {
-  const latest = parseDateLabel(snap.asOf);
-  const sorted = [...snap.updates].sort((a, b) => (parseDateLabel(b.date) ?? 0) - (parseDateLabel(a.date) ?? 0));
-  if (latest === null) return applyImpactRules(dedupeUpdates(sorted).slice(0, 50));
-  const DAY = 86_400_000;
-  return applyImpactRules(dedupeUpdates(sorted.filter((u) => {
-    const when = parseDateLabel(u.date);
-    return when !== null && latest - when <= 7 * DAY && when - latest <= DAY;
-  })).slice(0, 50));
-}
-
-type Pundit = NonNullable<Snapshot["pundits"]>[number];
-
-/** Sort time for a pundit take; ranges carry an ISO sortDate. */
-function punditTime(p: Pundit): number | null {
-  if (p.sortDate) {
-    const t = Date.parse(p.sortDate);
-    if (!Number.isNaN(t)) return t;
-  }
-  return parseDateLabel(p.date);
-}
-
-const PUNDIT_SENTIMENTS = [
-  { key: "backing", label: "Backing us", colourPct: 85 },
-  { key: "worried", label: "Worried", colourPct: 50 },
-  { key: "writing-off", label: "Writing us off", colourPct: 15 },
-] as const;
-
-function impliedPct(fractional: string): number {
-  const [n = 1, d = 1] = fractional.split("/").map(Number);
-  return (d / (n + d)) * 100;
-}
-
-/**
- * Margin-adjusted bookmaker probability. Raw implied percentages across a
- * relegation book sum to more than the three places available (the
- * bookmakers' margin) — or slightly less when best prices from several
- * books are combined. Scaling every club so the book sums to exactly
- * three relegations gives the market's fair read on us.
- */
-function bookiesFair(snap: Snapshot): { rawRelegation: number; fairRelegation: number; fairSurvival: number; bookTotal: number | null; residual: number } {
-  const rawRelegation = impliedPct(snap.odds.coventry);
-  const rivals = snap.odds.rivals;
-  if (!rivals || Object.keys(rivals).length < 5) {
-    return { rawRelegation, fairRelegation: rawRelegation, fairSurvival: 100 - rawRelegation, bookTotal: null, residual: 0 };
-  }
-  const bookTotal = Object.values(rivals).reduce((sum, price) => sum + impliedPct(price), 0);
-  // Residual chance for clubs the book does not price, taken from Opta's
-  // relegation % for those clubs (not an arbitrary allowance), so the
-  // priced book is scaled to the places it actually contests.
-  const residual = snap.opta
-    .filter((o) => !(o.team in rivals))
-    .reduce((sum, o) => sum + o.relegationPct, 0);
-  const fairRelegation = Math.min(97, Math.max(3, (rawRelegation * (300 - residual)) / bookTotal));
-  return { rawRelegation, fairRelegation, fairSurvival: 100 - fairRelegation, bookTotal, residual };
-}
-
-function mulberry32(seed: number) {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-interface SimResult {
-  survivalPct: number;
-  medianPoints: number;
-  p10Points: number;
-  p90Points: number;
-  relegatedPctByTeam: Record<string, number>;
-}
-
-/**
- * Joint Monte Carlo. The nine clubs in the scrap play each other (our real
- * fixtures as scheduled, every other pair once), so points are conserved
- * in those games. Coventry's fixtures use odds-implied market xPts
- * (form/blend are fixtures-section display only); rivals' other games use
- * an expected points-per-game that
- * blends current pace (regressed to the league mean) with Opta's predicted
- * final total where available. Deterministic seed: same inputs, same answer.
- */
-function simulate(
-  snap: Snapshot,
-  scenario: Record<number, Result>,
-  cityDeducted: boolean,
-  runs = 6000,
-): SimResult {
-  const rand = mulberry32(20261221);
-  const byTeam = new Map(snap.table.map((t) => [t.team, t]));
-  const optaByTeam = new Map(snap.opta.map((o) => [o.team, o]));
-  const cov = byTeam.get("Coventry City");
-  if (!cov) return { survivalPct: 0, medianPoints: 0, p10Points: 0, p90Points: 0, relegatedPctByTeam: {} };
-
-  const regressedPpg = (t: TeamRow) => 0.6 * (t.points / Math.max(1, t.played)) + 0.4 * 1.22;
-  const expectedPpg = (t: TeamRow) => {
-    const base = regressedPpg(t);
-    const opta = optaByTeam.get(t.team);
-    if (opta?.predictedPoints != null) {
-      const remaining = Math.max(1, 38 - t.played);
-      const optaPpg = (opta.predictedPoints - t.points) / remaining;
-      return (base + optaPpg) / 2;
-    }
-    return base;
-  };
-  const outcomePoints = (ppg: number, drawProb: number) => {
-    const winProb = Math.min(0.78, Math.max(0.04, (ppg - drawProb) / 3));
-    const r = rand();
-    if (r < winProb) return 3;
-    if (r < winProb + drawProb) return 1;
-    return 0;
-  };
-  const fdrAdj = (fdr: number) => (fdr <= 1 ? 0.36 : fdr === 2 ? 0.18 : fdr === 3 ? 0 : fdr === 4 ? -0.2 : -0.4);
-  // Expected points per fixture are market xPts only: bookmakers' odds
-  // where priced, else market-implied opponent strength. Form/blend are
-  // shown in the fixtures section and deliberately excluded here.
-
-  const slots = cityDeducted ? 2 : 3;
-  let survived = 0;
-  const covTotals: number[] = [];
-  const relegatedCount: Record<string, number> = {};
-
-  // Joint simulation: the nine clubs in the scrap actually play each other,
-  // so points are conserved in those games instead of every rival being
-  // free to win every week. Our real remaining fixtures against the other
-  // eight are used as scheduled (scenario results fixed); every other pair
-  // meets once in the run-in (the average remaining meetings between two
-  // clubs is just over one), with win/draw chances from each side's
-  // expected points per game and home advantage split evenly. Games
-  // against clubs outside the scrap are simulated from expected PPG.
-  const strength = new Map<string, number>();
-  for (const name of scrapTeams(snap)) {
-    const t = byTeam.get(name);
-    if (t) strength.set(name, expectedPpg(t));
-  }
-  const pairOutcome = (home: string, away: string): [number, number] => {
-    const diff = (strength.get(home) ?? 1.1) - (strength.get(away) ?? 1.1) + 0.22;
-    const drawProb = Math.max(0.18, 0.27 - Math.abs(diff) * 0.05);
-    const homeWin = Math.min(0.78, Math.max(0.06, 0.38 + diff * 0.28));
-    const r = rand();
-    if (r < homeWin) return [3, 0];
-    if (r < homeWin + drawProb) return [1, 1];
-    return [0, 3];
-  };
-  const scrap = scrapTeams(snap);
-  const ourJointFixtures = snap.fixtures.filter((f) => scrap.includes(f.opponent));
-  const otherPairs: [string, string][] = [];
-  const others = scrap.filter((n) => n !== "Coventry City");
-  for (let i = 0; i < others.length; i++) {
-    for (let j = i + 1; j < others.length; j++) {
-      const a = others[i]!;
-      const b = others[j]!;
-      // Alternate home advantage deterministically across pairs.
-      otherPairs.push((i + j) % 2 === 0 ? [a, b] : [b, a]);
-    }
-  }
-
-  for (let run = 0; run < runs; run++) {
-    const totals = new Map<string, number>();
-    const gamesPlayed = new Map<string, number>();
-    for (const name of scrapTeams(snap)) {
-      const t = byTeam.get(name);
-      if (!t) continue;
-      totals.set(name, t.points);
-      gamesPlayed.set(name, 0);
-    }
-    const add = (team: string, pts: number) => {
-      totals.set(team, (totals.get(team) ?? 0) + pts);
-      gamesPlayed.set(team, (gamesPlayed.get(team) ?? 0) + 1);
-    };
-    // Our games against the scrap, as scheduled.
-    for (const f of ourJointFixtures) {
-      const fixed =
-        scenario[f.matchweek] && f.matchweek <= (snap.fixtures[4]?.matchweek ?? 0)
-          ? scenario[f.matchweek]
-          : undefined;
-      if (fixed) {
-        add("Coventry City", fixed === "W" ? 3 : fixed === "D" ? 1 : 0);
-        add(f.opponent, fixed === "W" ? 0 : fixed === "D" ? 1 : 3);
-      } else {
-        const ppg = Math.min(2.3, Math.max(0.2, marketXPts(f) || 1));
-        const ourPts = outcomePoints(ppg, 0.16);
-        add("Coventry City", ourPts);
-        add(f.opponent, ourPts === 3 ? 0 : ourPts === 1 ? 1 : 3);
-      }
-    }
-    // Rivals against each other: points conserved.
-    for (const [home, away] of otherPairs) {
-      if (!totals.has(home) || !totals.has(away)) continue;
-      const [hp, ap] = pairOutcome(home, away);
-      add(home, hp);
-      add(away, ap);
-    }
-    // Everything else: our remaining fixtures fixture-by-fixture, rivals
-    // game by game from expected PPG.
-    const ourOtherFixtures = snap.fixtures.filter((f) => !scrap.includes(f.opponent));
-    for (const f of ourOtherFixtures) {
-      const fixed =
-        scenario[f.matchweek] && f.matchweek <= (snap.fixtures[4]?.matchweek ?? 0)
-          ? scenario[f.matchweek]
-          : undefined;
-      if (fixed) {
-        add("Coventry City", fixed === "W" ? 3 : fixed === "D" ? 1 : 0);
-      } else {
-        const base = expectedPpg(cov);
-        const ppg = Math.min(
-          2.3,
-          Math.max(0.2, (f.marketXPts ?? f.xPts) ?? base + fdrAdj(f.fdr) + (f.venue === "H" ? 0.07 : -0.07)),
-        );
-        add("Coventry City", outcomePoints(ppg, 0.16));
-      }
-    }
-    for (const name of others) {
-      const t = byTeam.get(name);
-      if (!t || !totals.has(name)) continue;
-      const remaining = Math.max(0, 38 - t.played - (gamesPlayed.get(name) ?? 0));
-      const ppg = expectedPpg(t);
-      for (let g = 0; g < remaining; g++) {
-        totals.set(name, (totals.get(name) ?? 0) + outcomePoints(ppg, 0.24));
-      }
-    }
-    const finals = [...totals.entries()].map(([team, total]) => ({
-      team,
-      score: total + (byTeam.get(team)?.gd ?? 0) / 1000 + rand() / 10000,
-    }));
-    covTotals.push(totals.get("Coventry City") ?? cov.points);
-    finals.sort((a, b) => a.score - b.score);
-    const down = finals.slice(0, slots).map((f) => f.team);
-    if (!down.includes("Coventry City")) survived++;
-    for (const team of down) relegatedCount[team] = (relegatedCount[team] ?? 0) + 1;
-  }
-
-  covTotals.sort((a, b) => a - b);
-  const pct = (p: number) => covTotals[Math.min(covTotals.length - 1, Math.floor(p * covTotals.length))] ?? 0;
-  const relegatedPctByTeam: Record<string, number> = {};
-  for (const [team, count] of Object.entries(relegatedCount)) {
-    relegatedPctByTeam[team] = (count / runs) * 100;
-  }
-  return {
-    survivalPct: (survived / runs) * 100,
-    medianPoints: pct(0.5),
-    p10Points: pct(0.1),
-    p90Points: pct(0.9),
-    relegatedPctByTeam,
-  };
-}
-
-/**
- * Fan voice for update details: this site is for Coventry fans, so stored or
- * freshly extracted copy that names Coventry in prose reads as us/we/our.
- * Headlines keep the club name where a scoreline needs identifying.
- */
-function fanVoice(text: string): string {
-  return text
-    .replace(/(\d+)(st|nd|rd|th)-placed Coventry(?: City)?\b/g, "us in $1$2")
-    .replace(/^Coventry(?: City)?'s\b/, "Our")
-    .replace(/\bCoventry(?: City)?'s\b/g, "our")
-    .replace(/\bCoventry(?: City)? are\b/g, "We are")
-    .replace(/\bCoventry(?: City)? have\b/g, "We have")
-    .replace(/\bCoventry(?: City)?\b/g, "us");
-}
-
-/**
- * Continuous survival-likelihood colour scale, muted to sit on navy:
- * near 0% red, ~50% amber, near 100% green. Computed from the value, so
- * refreshed estimates recolour automatically. Numbers stay the primary
- * signal — colour is the at-a-glance read.
- */
-function survivalColour(pct: number) {
-  const clamped = Math.min(100, Math.max(0, pct));
-  // Piecewise hue: 4° (red) → 40° (amber) at 50% → 150° (green) at 100%.
-  const hue = clamped <= 50 ? 4 + (clamped / 50) * 36 : 40 + ((clamped - 50) / 50) * 110;
-  return {
-    /** Numerals / gauge arc: light enough for strong contrast on navy. */
-    text: `hsl(${hue.toFixed(0)} 68% 70%)`,
-    /** Pane border, unselected. */
-    border: `hsla(${hue.toFixed(0)}, 58%, 58%, 0.55)`,
-    /** Pane border / ring when selected. */
-    borderStrong: `hsl(${hue.toFixed(0)} 68% 66%)`,
-    /** Subtle tinted pane background. */
-    bg: `hsla(${hue.toFixed(0)}, 55%, 45%, 0.13)`,
-    bgStrong: `hsla(${hue.toFixed(0)}, 55%, 45%, 0.22)`,
-    glow: `hsla(${hue.toFixed(0)}, 70%, 60%, 0.45)`,
-  };
-}
-
-/**
- * Hero verdict with its probabilities highlighted on the same
- * red-amber-green survival scale: a survival % colours by its own value,
- * a relegation % or relegation odds (10/11) by the survival chance they
- * imply — so 60.8% glows yellow-green and 10/11 to go down glows amber.
- */
 function HighlightedVerdict({ text }: { text: string }) {
   const parts = text.split(/(\d+(?:\.\d+)?%|\d+\/\d+)/g);
   return (
@@ -730,10 +261,10 @@ function MoodChart({ points }: { points: MoodPoint[] }) {
         <>
           <line x1={46} x2={width} y1={y(50)} y2={y(50)} stroke="var(--danger)" strokeWidth={1.5} strokeDasharray="5 4" />
               <text
-                x={width - 6}
-                y={y(50) - 7}
+                x={width - 128}
+                y={y(50) - 8}
                 textAnchor="end"
-                fontSize={10}
+                fontSize={12}
                 fontWeight={800}
                 letterSpacing="0.14em"
                 fill="var(--danger)"
@@ -780,7 +311,7 @@ function MoodChart({ points }: { points: MoodPoint[] }) {
                   x={c.cx}
                   y={height - 14}
                   textAnchor="middle"
-                  fontSize={10.5}
+                  fontSize={13}
                   fontWeight={800}
                   letterSpacing="0.1em"
                   fill="var(--dim)"
@@ -805,7 +336,7 @@ function MoodChart({ points }: { points: MoodPoint[] }) {
  */
 const PUNCHY = "text-base font-semibold leading-snug text-white/95 sm:text-lg";
 const BODY = "text-base font-medium leading-relaxed text-[var(--dim)] sm:text-base";
-const MICRO = "text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]";
+const MICRO = "break-words text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)] sm:tracking-[0.12em]";
 
 function SectionTitle({
   children,
@@ -833,9 +364,9 @@ function SectionTitle({
         <h2
           className={
             longOneLine
-              ? "whitespace-nowrap font-[family-name:var(--font-display)] text-[13px] font-black uppercase leading-[1.1] tracking-[-0.03em] text-white min-[400px]:text-[15px] sm:text-[26px] lg:text-[22px] xl:text-[26px]"
+              ? "text-balance font-[family-name:var(--font-display)] text-xl font-black uppercase leading-[1.05] tracking-tight text-white sm:text-[26px] lg:text-[22px] xl:text-[26px]"
               : oneLine
-                ? "whitespace-nowrap font-[family-name:var(--font-display)] text-[17px] font-black uppercase leading-[1.1] tracking-[-0.03em] text-white min-[400px]:text-[19px] sm:text-3xl lg:text-[25px] xl:text-3xl"
+                ? "whitespace-nowrap font-[family-name:var(--font-display)] text-[19px] font-black uppercase leading-[1.1] tracking-[-0.03em] text-white min-[400px]:text-[21px] sm:text-3xl lg:text-[25px] xl:text-3xl"
                 : "font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-3xl"
           }
         >
@@ -850,68 +381,9 @@ function SectionTitle({
 }
 
 /** The one card treatment used by every section. */
-const CARD = "relative overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[linear-gradient(155deg,#0e365c_0%,#0b2a4a_52%,#08223d_100%)] p-5 shadow-[0_18px_44px_rgba(0,0,0,0.38)] sm:p-6";
+const CARD = "relative overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[linear-gradient(155deg,#0e365c_0%,#0b2a4a_52%,#08223d_100%)] p-4 shadow-[0_18px_44px_rgba(0,0,0,0.38)] sm:p-6";
 /** The one inner-panel treatment used inside cards. */
 const INNER = "rounded-xl border border-white/10 bg-[var(--hero-chip)] p-4";
-
-function ordinal(n: number): string {
-  const s = ["th", "st", "nd", "rd"];
-  const v = n % 100;
-  return n + (s[(v - 20) % 10] ?? s[v] ?? s[0] ?? "th");
-}
-
-/**
- * Fallback hero verdict, computed from the live numbers. The refresh writes
- * a fresh provocative verdict into the snapshot every six hours; this only
- * shows for snapshots stored before that existed, or if a refresh could not
- * ground one — either way it is built from current data, never stale copy.
- */
-function computedVerdict(args: {
-  pos: number;
-  points: number;
-  cushion: number;
-  gamesLeft: number;
-  optaSurvival: number;
-  bookiesSurvival: number;
-  bookiesOdds: string;
-  nextOpponent?: string;
-  nextVenue?: "H" | "A";
-  nextDate?: string;
-}): { lead: string; rest: string } {
-  const { pos, cushion, gamesLeft, optaSurvival, bookiesSurvival, bookiesOdds } = args;
-  const next = args.nextOpponent
-    ? ` ${args.nextOpponent} ${args.nextVenue === "H" ? "at home" : "away"} next — prove them wrong.`
-    : "";
-  const opta = `${optaSurvival.toFixed(1)}%`;
-  if (pos >= 18) {
-    return {
-      lead: `${ordinal(pos)}, in the drop — written off already. Good.`,
-      rest: `Opta gives us ${opta} to climb out; the bookies make it ${bookiesOdds} we go down. ${Math.abs(cushion)} point${Math.abs(cushion) === 1 ? "" : "s"} from safety, ${gamesLeft} games left. Nobody fancies us — exactly when we're dangerous.${next}`,
-    };
-  }
-  if (cushion >= 7) {
-    return {
-      lead: `${ordinal(pos)}, ${cushion} points clear — and still getting doubted.`,
-      rest: `Opta has us at ${opta} to stay up; the bookies still want ${bookiesOdds} on us going down. Let them keep waiting for the collapse.${next}`,
-    };
-  }
-  if (optaSurvival >= 55 && bookiesSurvival < 52) {
-    return {
-      lead: `${ordinal(pos)}, ${cushion} point${cushion === 1 ? "" : "s"} clear — and still nobody believes in us.`,
-      rest: `Opta makes us ${opta} to stay up; the bookies price us at ${bookiesOdds} to go down. ${20 - pos} clubs below us, still written off. Fine — let them doubt us.`,
-    };
-  }
-  if (optaSurvival < 45 && bookiesSurvival < 45) {
-    return {
-      lead: `${ordinal(pos)} and nobody gives us a prayer. Perfect.`,
-      rest: `Opta says ${opta}, the bookies ${bookiesOdds} to go down, ${gamesLeft} games to survive. Underdogs is where we live — now fight like it.${next}`,
-    };
-  }
-  return {
-    lead: `${ordinal(pos)}, ${cushion} point${cushion === 1 ? "" : "s"} clear — safe? Not yet.`,
-    rest: `Opta puts us at ${opta} to stay up, the bookies at ${bookiesOdds} to go down. Above the line, in the fight, enjoying every doubter.${next}`,
-  };
-}
 
 interface PaceChartProps {
   cumulative: { matchweek: number; points: number }[];
@@ -1144,7 +616,7 @@ function PaceChart({ cumulative, played, points, predicted, optaSurvival }: Pace
         value={sel}
         onChange={(event) => setSelected(Number(event.target.value))}
         aria-label="Matchweek shown on the pace chart"
-        className="mb-3 mt-1 w-full accent-[#6cb4e4]"
+        className="mb-3 mt-1 h-11 w-full accent-[#6cb4e4]"
       />
 
       {/* Readout for the selected matchweek */}
@@ -1187,6 +659,9 @@ export function App() {
   const [scenario, setScenario] = useState<Record<number, Result>>({});
   const [cityDeducted, setCityDeducted] = useState(false);
   const [fixtureFilter, setFixtureFilter] = useState<"all" | "six" | "home" | "away">("all");
+  // Difficulty facet (1 Banker … 5 Free hit), combinable with the
+  // All / Six-pointers / Home / Away facet above; null = any difficulty.
+  const [difficultyFilter, setDifficultyFilter] = useState<number | null>(null);
 
   const rawSnap = query.data?.snapshot;
   // Fixtures arrive rated by the server from bookmakers' odds / market
@@ -1195,6 +670,7 @@ export function App() {
   const updates = useMemo(() => (snap ? recentUpdates(snap) : []), [snap]);
   const [updateFilter, setUpdateFilter] = useState<"all" | "helps" | "hurts" | "watch">("all");
   const [trackerFilter, setTrackerFilter] = useState<"all" | "helps" | "hurts" | "watch">("all");
+  const [trackerExpanded, setTrackerExpanded] = useState(false);
   const trackerItems = useMemo(
     () =>
       applyImpactRules(dedupeUpdates([...(snap?.tracker ?? [])].sort((a, b) => (parseDateLabel(b.date) ?? 0) - (parseDateLabel(a.date) ?? 0)))).slice(0, 30),
@@ -1215,17 +691,18 @@ export function App() {
     [snap],
   );
   const [punditFilter, setPunditFilter] = useState<"all" | Pundit["sentiment"]>("all");
-  // Four tiles by default on single-column mobile (nine single-column
+  // Pundit and January-window tiles share one format and paging:
+  // four by default on single-column mobile (nine single-column
   // tiles would bury everything below), nine on wider screens; the
-  // rest sit behind Show more. Changing the filter collapses again.
+  // rest sit behind Show more. Changing a filter collapses again.
   // The 768px cut matches the grid's md two-column breakpoint.
-  const [punditPage, setPunditPage] = useState(() =>
+  const [tilePage, setTilePage] = useState(() =>
     typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches ? 4 : 9,
   );
   const [punditExpanded, setPunditExpanded] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
-    const apply = () => setPunditPage(mq.matches ? 4 : 9);
+    const apply = () => setTilePage(mq.matches ? 4 : 9);
     apply();
     mq.addEventListener("change", apply);
     return () => mq.removeEventListener("change", apply);
@@ -1234,7 +711,8 @@ export function App() {
     () => (punditFilter === "all" ? pundits : pundits.filter((p) => p.sentiment === punditFilter)),
     [pundits, punditFilter],
   );
-  const visiblePundits = punditExpanded ? filteredPundits : filteredPundits.slice(0, punditPage);
+  const visiblePundits = punditExpanded ? filteredPundits : filteredPundits.slice(0, tilePage);
+  const visibleTracker = trackerExpanded ? filteredTracker : filteredTracker.slice(0, tilePage);
 
   // Visible scroll track for the compact updates panel (native overlay
   // scrollbars paint invisibly on some platforms).
@@ -1268,17 +746,21 @@ export function App() {
     if (event.type === "pointerdown") event.currentTarget.setPointerCapture(event.pointerId);
   };
 
-  const baseSim = useMemo(() => (snap ? simulate(snap, {}, cityDeducted) : null), [snap, cityDeducted]);
-  const scenarioSim = useMemo(
-    () => (snap ? simulate(snap, scenario, cityDeducted) : null),
-    [snap, scenario, cityDeducted],
-  );
+  // Fixed-seed Monte Carlo, 6,000 seasons (see lib.ts). Identical inputs
+  // reuse one run: base is whichever of city/no-city is toggled, and an
+  // empty scenario is the base — saves ~2 runs (~0.5s) on first paint.
+  const noCitySim = useMemo(() => (snap ? simulate(snap, {}, false) : null), [snap]);
   const citySim = useMemo(() => (snap ? simulate(snap, {}, true) : null), [snap]);
+  const baseSim = cityDeducted ? citySim : noCitySim;
+  const scenarioEmpty = Object.keys(scenario).length === 0;
+  const scenarioSim = useMemo(
+    () => (snap ? (scenarioEmpty ? baseSim : simulate(snap, scenario, cityDeducted)) : null),
+    [snap, scenario, scenarioEmpty, cityDeducted, baseSim],
+  );
   const nextMw = snap?.fixtures[0]?.matchweek;
   const winSim = useMemo(() => (snap && nextMw ? simulate(snap, { [nextMw]: "W" }, false) : null), [snap, nextMw]);
   const drawSim = useMemo(() => (snap && nextMw ? simulate(snap, { [nextMw]: "D" }, false) : null), [snap, nextMw]);
   const loseSim = useMemo(() => (snap && nextMw ? simulate(snap, { [nextMw]: "L" }, false) : null), [snap, nextMw]);
-  const noCitySim = useMemo(() => (snap ? simulate(snap, {}, false) : null), [snap]);
 
   if (query.isPending) {
     return (
@@ -1443,7 +925,7 @@ export function App() {
                 {/* Two lines exactly: white club name, sky-blue tracker.
                     Sizes are set so "Survival Tracker" (the longer line)
                     fits its column beside badge + metrics without wrapping. */}
-                <h1 className="mt-3 pr-16 sm:pr-24 lg:pr-0 font-[family-name:var(--font-display)] text-[7.9vw] font-black uppercase leading-[0.95] tracking-tighter sm:text-[3.2rem] lg:text-[2.55rem] xl:text-[3.1rem]">
+                <h1 className="mt-3 pr-16 sm:pr-24 lg:pr-0 font-[family-name:var(--font-display)] text-[7vw] font-black uppercase leading-[0.95] tracking-tighter sm:text-[3.2rem] lg:text-[2.55rem] xl:text-[3.1rem]">
                   <span className="block whitespace-nowrap">Coventry City</span>
                   <span className="block whitespace-nowrap text-[var(--sky)] [text-shadow:0_0_30px_rgba(108,180,228,0.45)]">
                     Survival Tracker
@@ -1489,9 +971,9 @@ export function App() {
               ].map((stat) => (
                 <div
                   key={stat.label}
-                  className="min-w-0 rounded-xl border border-white/10 bg-[var(--hero-chip)] px-2.5 py-2.5 sm:px-4 sm:py-3"
+                  className="h-full min-w-0 rounded-xl border border-white/10 bg-[var(--hero-chip)] px-2.5 py-2.5 sm:px-4 sm:py-3"
                 >
-                  <p style={"tone" in stat && stat.tone ? { color: stat.tone } : undefined} className={`truncate font-[family-name:var(--font-display)] font-black leading-none tracking-tight text-[var(--sky)] ${stat.value.length > 10 ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>
+                  <p style={"tone" in stat && stat.tone ? { color: stat.tone } : undefined} className={`break-words font-[family-name:var(--font-display)] font-black leading-[0.95] tracking-tight text-[var(--sky)] ${stat.value.length > 10 ? "text-xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>
                     {stat.value}
                   </p>
                   <p className="mt-1.5 text-[12px] font-extrabold uppercase leading-snug tracking-[0.12em] text-[var(--hero-dim)] sm:tracking-[0.12em]">
@@ -1575,7 +1057,7 @@ export function App() {
               Tap an estimate to compare
               <span aria-hidden="true" className="inline-block h-px w-6 bg-[var(--sky)]/60" />
             </p>
-            <div className="mt-2.5 grid grid-cols-3 gap-2" role="group" aria-label="Choose survival estimate">
+            <div className="mt-2.5 grid grid-cols-3 gap-1.5 sm:gap-2" role="group" aria-label="Choose survival estimate">
               {(
                 [
                   ["opta", "Opta", optaSurvival],
@@ -1592,7 +1074,7 @@ export function App() {
                   aria-pressed={selected}
                   onClick={() => { setEstimate(key); track(`estimate-${key}`); }}
                   aria-label={`Show the ${name} estimate: ${value.toFixed(1)} percent to stay up`}
-                  className="cursor-pointer rounded-xl border-2 px-2 py-3 text-center transition duration-150 hover:-translate-y-0.5 hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky)] active:translate-y-0 active:scale-[0.97]"
+                  className="min-h-11 cursor-pointer rounded-xl border-2 px-1 py-3 text-center sm:px-2 transition duration-150 hover:-translate-y-0.5 hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky)] active:translate-y-0 active:scale-[0.97]"
                   style={{
                     borderColor: selected ? c.borderStrong : c.border,
                     background: selected ? c.bgStrong : c.bg,
@@ -1602,7 +1084,7 @@ export function App() {
                     opacity: selected ? 1 : 0.82,
                   }}
                 >
-                  <span className="block whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[0.06em] text-[var(--dim)] sm:text-[12px] sm:tracking-[0.14em]">{name}</span>
+                  <span className="block whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[-0.02em] text-[var(--dim)] sm:tracking-[0.14em]">{name}</span>
                   <span
                     className="block whitespace-nowrap font-[family-name:var(--font-display)] text-2xl font-black tracking-tight sm:text-3xl"
                     style={{ color: c.text, textShadow: selected ? `0 0 18px ${c.glow}` : undefined }}
@@ -1610,7 +1092,7 @@ export function App() {
                     {value.toFixed(1)}%
                   </span>
                   <span
-                    className="mt-1 block whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[0.06em] min-[400px]:text-[12px] sm:text-[12px] sm:tracking-[0.12em]"
+                    className="mt-1 block whitespace-nowrap text-[12px] font-extrabold uppercase tracking-normal sm:tracking-[0.12em]"
                     style={{ color: selected ? c.text : "var(--sky)" }}
                   >
                     {selected ? "● Viewing" : "Tap to view ›"}
@@ -1758,6 +1240,9 @@ export function App() {
                           ? `Predicted ${p.predictedPoints.toFixed(1)} pts`
                           : "No points prediction"}
                       </span>
+                      <span className="mt-2 block h-2 w-40 max-w-full overflow-hidden rounded-full bg-white/12" role="img" aria-label={`${p.label}: ${p.survival.toFixed(1)} percent safe`}>
+                        <span className="block h-full rounded-full" style={{ width: `${Math.min(100, Math.max(0, p.survival))}%`, background: colour.text }} />
+                      </span>
                     </span>
                     <span className="shrink-0 text-right">
                       <span
@@ -1805,7 +1290,7 @@ export function App() {
                           background: active ? f.colour.bgStrong : f.colour.bg,
                           color: f.colour.text,
                           boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? f.colour.borderStrong : f.colour.border}`,
-                          opacity: active ? 1 : 0.75,
+                          opacity: active ? 1 : 0.88,
                         }
                       : {
                           background: active ? "rgba(108,180,228,0.30)" : "rgba(108,180,228,0.12)",
@@ -1855,7 +1340,7 @@ export function App() {
                       href={u.sourceUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4"
+                      className="inline-block max-w-full break-words px-1 py-2.5 -my-2.5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4"
                     >
                       Source: {u.sourceLabel}
                     </a>
@@ -1954,7 +1439,7 @@ export function App() {
                         <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-black text-white" : "font-medium text-[var(--dim)]"}`}>{why}</span>
                       </span>
                       <span
-                        className="inline-flex min-h-11 w-[15rem] max-w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full px-2.5 py-1.5 text-center font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.05em]"
+                        className="inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-full px-2.5 py-1.5 text-center leading-tight sm:w-[15rem] font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.05em]"
                         style={ours ? { background: "var(--sky)", color: "#05182b", boxShadow: "0 0 14px rgba(108,180,228,0.55)" } : { background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
                       >
                         {root}
@@ -2007,30 +1492,69 @@ export function App() {
               const easterProjected = cov.points + easterXPts;
               const to36ByEaster = Math.max(0, 36 - cov.points);
               const easterPpg = beforeEaster.length > 0 ? to36ByEaster / beforeEaster.length : 0;
+              const route = (needed: number) => {
+                const wins = Math.floor(needed / 3);
+                const draws = needed - wins * 3;
+                return needed === 0 ? "Already there" : `${wins} win${wins === 1 ? "" : "s"}${draws ? ` + ${draws} draw${draws === 1 ? "" : "s"}` : ""}`;
+              };
               const tiles = [
                 {
                   label: "Points to the safety line",
                   value: `${magicNeeded}`,
                   note: `to reach ${safetyTarget} pts — one above the projected 18th (${eighteenthProjected.toFixed(1)}${predicted.length >= 3 ? ", Opta" : ", at their current pace"})`,
                   colour: survivalColour(50 + (gamesLeft - magicNeeded) * 1.2),
+                  bar: { pct: safetyTarget > 0 ? (cov.points / safetyTarget) * 100 : 100,
+                    left: `${cov.points} banked`, right: `${safetyTarget} target`,
+                    aria: `${cov.points} of ${safetyTarget} points banked` },
+                  rows: [
+                    ["Cheapest route", route(magicNeeded)],
+                    ["Pace needed", gamesLeft > 0 ? `${(magicNeeded / gamesLeft).toFixed(2)}/game` : "—"],
+                    ["Our current pace", `${(cov.points / Math.max(1, cov.played)).toFixed(2)}/game`],
+                    ["Games left", `${gamesLeft}`],
+                  ] as [string, string][],
                 },
                 {
                   label: "Safe by Easter?",
                   value: `${beforeEaster.length} games`,
                   note: `to Easter Sunday (28 Mar): ${to36ByEaster} pts for 36 by then is ${easterPpg.toFixed(2)}/game; the market view expects ≈${easterXPts.toFixed(1)}, landing us on ≈${easterProjected.toFixed(0)}`,
                   colour: survivalColour(50 + (easterProjected - 34) * 7),
+                  bar: { pct: Math.min(100, (easterProjected / 36) * 100),
+                    left: `≈${easterProjected.toFixed(0)} projected`, right: "36 by Easter",
+                    aria: `Market view projects about ${easterProjected.toFixed(0)} points by Easter, against 36 for safety` },
+                  rows: [
+                    ["Needed for 36", `${to36ByEaster} pts`],
+                    ["Cheapest route", route(to36ByEaster)],
+                    ["Market expects", `≈${easterXPts.toFixed(1)} pts`],
+                    ["Shortfall on market view", easterProjected >= 36 ? "None — safe" : `≈${(36 - easterProjected).toFixed(0)} pts`],
+                  ] as [string, string][],
                 },
               ];
               return (
                 <>
                   <div className="grid flex-1 gap-2.5">
                     {tiles.map((tile) => (
-                      <div key={tile.label} className="flex flex-col justify-center rounded-xl border px-4 py-3" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
+                      <div key={tile.label} className="flex flex-col rounded-xl border px-4 py-3.5" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
                         <p className={MICRO}>{tile.label}</p>
                         <p className="mt-1 font-[family-name:var(--font-display)] text-4xl font-black leading-none tracking-tight" style={{ color: tile.colour.text, textShadow: `0 0 20px ${tile.colour.glow}` }}>
                           {tile.value}
                         </p>
                         <p className="mt-1.5 text-sm font-medium leading-snug text-[var(--dim)]">{tile.note}</p>
+                        <div className="mt-3.5">
+                          <div className="h-3 overflow-hidden rounded-full bg-white/12" role="img" aria-label={tile.bar.aria}>
+                            <div className="h-full rounded-full" style={{ width: `${Math.min(100, Math.max(0, tile.bar.pct))}%`, background: tile.colour.text, boxShadow: `0 0 12px ${tile.colour.glow}` }} />
+                          </div>
+                          <p className="mt-1.5 flex justify-between text-[12px] font-extrabold uppercase tracking-[0.08em] text-[var(--dim)]">
+                            <span>{tile.bar.left}</span><span>{tile.bar.right}</span>
+                          </p>
+                        </div>
+                        <dl className="mt-2 grid flex-1 grid-cols-2 content-evenly gap-x-4 gap-y-2.5 pt-2">
+                          {tile.rows.map(([k, v]) => (
+                            <div key={k} className="border-t border-white/10 pt-2">
+                              <dt className={MICRO}>{k}</dt>
+                              <dd className="mt-0.5 font-[family-name:var(--font-display)] text-lg font-black leading-tight tracking-tight text-white">{v}</dd>
+                            </div>
+                          ))}
+                        </dl>
                       </div>
                     ))}
                   </div>
@@ -2215,12 +1739,12 @@ export function App() {
                     },
                   ];
                   return tiles.map((tile) => (
-                    <div key={tile.label} className="rounded-xl border px-3 py-3 text-center" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
+                    <div key={tile.label} className="rounded-xl border px-2 py-3 text-center sm:px-3" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
                       <p className={MICRO}>{tile.label}</p>
                       <p className="mt-1 font-[family-name:var(--font-display)] text-3xl font-black leading-none tracking-tight sm:text-4xl" style={{ color: tile.colour.text, textShadow: `0 0 18px ${tile.colour.glow}` }}>
                         {tile.value}
                       </p>
-                      <p className="mt-1 text-xs font-semibold text-[var(--dim)]">{tile.note}</p>
+                      <p className="mt-1 break-words text-xs font-semibold text-[var(--dim)]">{tile.note}</p>
                     </div>
                   ));
                 })()}
@@ -2271,7 +1795,7 @@ export function App() {
                               background: active ? f.colour.bgStrong : f.colour.bg,
                               color: f.colour.text,
                               boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? f.colour.borderStrong : f.colour.border}`,
-                              opacity: active ? 1 : 0.75,
+                              opacity: active ? 1 : 0.88,
                             }
                           : {
                               background: active ? "rgba(108,180,228,0.30)" : "rgba(108,180,228,0.12)",
@@ -2300,7 +1824,7 @@ export function App() {
                     >
                       <p className="flex flex-nowrap items-center gap-2">
                         <span
-                          className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[11px] font-black uppercase tracking-wide"
+                          className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
                           style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
                         >
                           {meta.label}
@@ -2308,18 +1832,18 @@ export function App() {
                         {p.kicker ? (
                           <span
                             title={p.kicker}
-                            className="min-w-0 truncate text-[11px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
+                            className="min-w-0 truncate text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
                           >
                             {p.kicker}
                           </span>
                         ) : null}
                       </p>
-                      <h3 className="mt-2.5 flex flex-nowrap items-center gap-x-2 font-[family-name:var(--font-display)] text-[17px] font-black leading-tight tracking-tight text-white sm:text-lg">
+                      <h3 className="mt-2.5 flex flex-nowrap items-center gap-x-2 font-[family-name:var(--font-display)] text-[16px] font-black leading-tight tracking-tight text-white xl:text-lg">
                         <span className="shrink-0 whitespace-nowrap">{p.pundit}</span>
                         {p.background ? (
                           <span
                             title={p.background}
-                            className="min-w-0 truncate rounded-full border border-white/15 bg-white/[0.06] px-2 py-1 font-sans text-[11px] font-bold leading-tight tracking-normal text-[var(--dim)]"
+                            className="min-w-0 truncate rounded-full border border-white/15 bg-white/[0.06] px-1.5 py-1 font-sans text-[12px] font-bold leading-tight tracking-normal text-[var(--dim)]"
                           >
                             {p.background}
                           </span>
@@ -2346,7 +1870,7 @@ export function App() {
                   );
                 })}
               </ol>
-              {filteredPundits.length > punditPage ? (
+              {filteredPundits.length > tilePage ? (
                 <p className="mt-4 text-center">
                   <button
                     type="button"
@@ -2360,7 +1884,7 @@ export function App() {
                   >
                     {punditExpanded
                       ? "Show fewer"
-                      : `Show ${filteredPundits.length - punditPage} more`}
+                      : `Show ${filteredPundits.length - tilePage} more`}
                   </button>
                 </p>
               ) : null}
@@ -2375,7 +1899,7 @@ export function App() {
           <SectionTitle sub="Signings, sales, rumours and confirmed absences for us and our rivals">
             January window &amp; injury tracker
           </SectionTitle>
-          <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Filter January window and injury tracker">
+          <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter January window and injury tracker">
             {(
               [
                 { key: "all", label: "All", colour: null },
@@ -2392,15 +1916,15 @@ export function App() {
                   type="button"
                   aria-pressed={active}
                   aria-label={`Show ${f.label.replace(/^[▲▼●] /, "")} (${count})`}
-                  onClick={() => { setTrackerFilter(f.key); track(`window-filter-${f.key}`); }}
-                  className="min-h-11 rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition"
+                  onClick={() => { setTrackerFilter(f.key); setTrackerExpanded(false); track(`window-filter-${f.key}`); }}
+                  className="min-h-11 rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                   style={
                     f.colour
                       ? {
                           background: active ? f.colour.bgStrong : f.colour.bg,
                           color: f.colour.text,
                           boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? f.colour.borderStrong : f.colour.border}`,
-                          opacity: active ? 1 : 0.75,
+                          opacity: active ? 1 : 0.88,
                         }
                       : {
                           background: active ? "rgba(108,180,228,0.30)" : "rgba(108,180,228,0.12)",
@@ -2419,33 +1943,73 @@ export function App() {
           ) : filteredTracker.length === 0 ? (
             <p className={BODY}>Nothing in this filter yet.</p>
           ) : (
-            <ol className="grid gap-2.5 lg:grid-cols-2">
-              {filteredTracker.map((u) => {
+            <>
+            <ol className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+              {visibleTracker.map((u) => {
                 const c = survivalColour(u.impact === "helps" ? 85 : u.impact === "hurts" ? 15 : 50);
+                const source = cleanSourceLabel(u.sourceLabel);
                 return (
-                  <li key={`${u.date}-${u.headline}`} className="rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3">
-                    <p className="flex flex-wrap items-center gap-2 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
-                      <span>{u.date} · {u.category}</span>
+                  <li
+                    key={`${u.date}-${u.headline}`}
+                    className="flex h-full flex-col rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
+                  >
+                    <p className="flex flex-nowrap items-center gap-2">
                       <span
-                        className="rounded-full px-2.5 py-1 font-[family-name:var(--font-display)] text-[12px] font-black tracking-wide"
+                        className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
                         style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
                       >
-                        {u.impact === "helps" ? "▲ Helps" : u.impact === "hurts" ? "▼ Hurts" : "● Watch"}
+                        {u.impact === "helps" ? "▲ Helps us" : u.impact === "hurts" ? "▼ Hurts us" : "● Watch"}
+                      </span>
+                      <span
+                        title={u.category}
+                        className="min-w-0 truncate text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
+                      >
+                        {u.category}
                       </span>
                     </p>
-                    <h3 className="mt-1 font-[family-name:var(--font-display)] text-base font-black leading-tight tracking-tight text-white">
+                    <h3 className="mt-2.5 text-balance font-[family-name:var(--font-display)] text-[17px] font-black leading-tight tracking-tight text-white sm:text-lg">
                       {u.headline}
                     </h3>
-                    <p className="mt-1 text-base font-medium leading-relaxed text-[var(--dim)] sm:text-sm">
-                      {fanVoice(u.detail)}{" "}
-                      <a href={u.sourceUrl} target="_blank" rel="noreferrer" className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4">
-                        Source: {u.sourceLabel}
+                    <p className="mt-1.5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
+                      {source} · {u.date}
+                    </p>
+                    <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
+                      {fanVoice(u.detail)}
+                    </p>
+                    <p className="mt-2">
+                      <a
+                        href={u.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={() => track("window-source-click")}
+                        className="inline-flex min-h-11 items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                      >
+                        Source: {source}
                       </a>
                     </p>
                   </li>
                 );
               })}
             </ol>
+            {filteredTracker.length > tilePage ? (
+              <p className="mt-4 text-center">
+                <button
+                  type="button"
+                  aria-expanded={trackerExpanded}
+                  onClick={() => {
+                    track(trackerExpanded ? "window-show-fewer" : "window-show-more");
+                    setTrackerExpanded((v) => !v);
+                  }}
+                  className="min-h-11 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                  style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
+                >
+                  {trackerExpanded
+                    ? "Show fewer"
+                    : `Show ${filteredTracker.length - tilePage} more`}
+                </button>
+              </p>
+            ) : null}
+            </>
           )}
         </section>
 
@@ -2615,8 +2179,8 @@ export function App() {
                 return (
                   <div key={target} className={`${INNER} flex flex-1 flex-col justify-center`} style={{ borderColor: c.border, background: c.bg }}>
                     <div className="flex items-baseline justify-between">
-                      <span className="font-[family-name:var(--font-display)] text-[2.6rem] font-black leading-none tracking-tight sm:text-5xl" style={{ color: c.text }}>{target}<span className="ml-2 text-sm font-extrabold uppercase tracking-[0.14em] text-[var(--dim)]">points</span></span>
-                      <span className="text-base font-bold text-white/90">
+                      <span className="font-[family-name:var(--font-display)] text-4xl font-black leading-none tracking-tight sm:text-5xl" style={{ color: c.text }}>{target}<span className="ml-2 text-sm font-extrabold uppercase tracking-[0.14em] text-[var(--dim)]">points</span></span>
+                      <span className="whitespace-nowrap text-sm font-bold text-white/90 sm:text-base">
                         {needed} more · {ppg.toFixed(2)}/game
                       </span>
                     </div>
@@ -2671,12 +2235,12 @@ export function App() {
                   return tiles.map((tile) => {
                     const c = survivalColour(50 + (tile.value - 38) * 9);
                     return (
-                      <div key={tile.label} className="rounded-xl border px-2 py-2.5 text-center" style={{ borderColor: c.border, background: c.bg }}>
+                      <div key={tile.label} className="rounded-xl border px-1.5 py-2.5 text-center sm:px-2" style={{ borderColor: c.border, background: c.bg }}>
                         <p className={MICRO}>{tile.label}</p>
                         <p className="mt-1 font-[family-name:var(--font-display)] text-2xl font-black leading-none tracking-tight sm:text-3xl" style={{ color: c.text, textShadow: `0 0 18px ${c.glow}` }}>
                           {tile.value.toFixed(1)}
                         </p>
-                        <p className="mt-1 text-xs font-semibold text-[var(--dim)]">{tile.note}</p>
+                        <p className="mt-1 break-words text-xs font-semibold text-[var(--dim)]">{tile.note}</p>
                       </div>
                     );
                   });
@@ -2781,58 +2345,121 @@ export function App() {
               </div>
             );
           })()}
-          <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Filter remaining fixtures">
-            {(
-              [
-                ["all", `All · ${snap.fixtures.length}`],
-                ["six", `★ Six-pointers · ${snap.fixtures.filter((f) => isSixPointer(snap, f.opponent)).length}`],
-                ["home", `Home · ${snap.fixtures.filter((f) => f.venue === "H").length}`],
-                ["away", `Away · ${snap.fixtures.filter((f) => f.venue === "A").length}`],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={fixtureFilter === key}
-                aria-label={`Show ${label} fixtures`}
-                onClick={() => { setFixtureFilter(key); track(`fixtures-filter-${key}`); }}
-                className="min-h-11 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                style={
-                  fixtureFilter === key
-                    ? { background: "rgba(108,180,228,0.30)", color: "#ffffff", boxShadow: "inset 0 0 0 2px var(--sky)" }
-                    : { background: "rgba(108,180,228,0.12)", color: "var(--dim)", boxShadow: "inset 0 0 0 1px var(--border)" }
-                }
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className="mb-3.5 flex flex-wrap gap-1.5 text-[12px] font-extrabold uppercase tracking-[0.1em] text-[var(--dim)]" aria-label="Difficulty scale">
-            {[
-              [1, "Banker"],
-              [2, "Winnable"],
-              [3, "Scrap"],
-              [4, "Underdogs"],
-              [5, "Free hit"],
-            ].map(([n, label]) => (
-              <span
-                key={n}
-                className="rounded-full px-3 py-1.5"
-                style={(() => { const c = survivalColour(85 - (Number(n) - 1) * 17.5); return { background: c.bg, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }; })()}
-              >
-                {n} · {label}
-              </span>
-            ))}
-          </div>
           {(() => {
-            const visible = snap.fixtures.filter((f) =>
-              fixtureFilter === "all"
-                ? true
-                : fixtureFilter === "six"
-                  ? isSixPointer(snap, f.opponent)
-                  : fixtureFilter === "home"
-                    ? f.venue === "H"
-                    : f.venue === "A",
+            const matchesPrimary = (f: Fixture, key: typeof fixtureFilter) =>
+              key === "all" ? true : key === "six" ? isSixPointer(snap, f.opponent) : key === "home" ? f.venue === "H" : f.venue === "A";
+            // Stable counts: each button always shows its own total in
+            // the run-in, whatever the other facet is set to. Faceted
+            // counts collapsed to a row of zeroes when an empty
+            // difficulty (Banker, currently 0) was selected, which
+            // read as broken. The "Showing X of Y" line below carries
+            // the combined result instead.
+            const primaryCount = (key: typeof fixtureFilter) =>
+              snap.fixtures.filter((f) => matchesPrimary(f, key)).length;
+            const difficultyCount = (n: number) =>
+              snap.fixtures.filter((f) => f.fdr === n).length;
+            const showing = snap.fixtures.filter(
+              (f) => matchesPrimary(f, fixtureFilter) && (difficultyFilter == null || f.fdr === difficultyFilter),
+            ).length;
+            const anyFilter = fixtureFilter !== "all" || difficultyFilter != null;
+            const resetFilters = () => {
+              setFixtureFilter("all");
+              setDifficultyFilter(null);
+              track("fixtures-filter-reset");
+            };
+            return (
+              <div className="mb-3.5">
+              <div className="flex items-center gap-2">
+              <div className="filter-scroll flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Filter remaining fixtures">
+                {(
+                  [
+                    ["all", "All"],
+                    ["six", "★ Six-pointers"],
+                    ["home", "Home"],
+                    ["away", "Away"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={fixtureFilter === key}
+                    aria-label={`Show ${label} fixtures (${primaryCount(key)} in the run-in)`}
+                    onClick={() => { setFixtureFilter(key); track(`fixtures-filter-${key}`); }}
+                    className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-3 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                    style={
+                      fixtureFilter === key
+                        ? { background: "rgba(108,180,228,0.30)", color: "#ffffff", boxShadow: "inset 0 0 0 2px var(--sky)" }
+                        : { background: "rgba(108,180,228,0.12)", color: "var(--dim)", boxShadow: "inset 0 0 0 1px var(--border)" }
+                    }
+                  >
+                    {label} · {primaryCount(key)}
+                  </button>
+                ))}
+                <span aria-hidden="true" className="h-6 w-px shrink-0 bg-white/15" />
+                {(
+                  [
+                    [1, "Banker"],
+                    [2, "Winnable"],
+                    [3, "Scrap"],
+                    [4, "Underdogs"],
+                    [5, "Free hit"],
+                  ] as const
+                ).map(([n, label]) => {
+                  const c = survivalColour(85 - (n - 1) * 17.5);
+                  const active = difficultyFilter === n;
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      aria-pressed={active}
+                      aria-label={`Filter by difficulty ${n} ${label} (${difficultyCount(n)} fixtures in the run-in)`}
+                      onClick={() => {
+                        setDifficultyFilter(active ? null : n);
+                        track(active ? "fixtures-difficulty-off" : `fixtures-difficulty-${n}`);
+                      }}
+                      className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                      style={{
+                        background: active ? c.bgStrong : c.bg,
+                        color: c.text,
+                        boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? c.borderStrong : c.border}`,
+                        opacity: active || difficultyFilter == null ? 1 : 0.82,
+                      }}
+                    >
+                      {n} {label} · {difficultyCount(n)}
+                    </button>
+                  );
+                })}
+              </div>
+              {anyFilter ? (
+                <button
+                  type="button"
+                  aria-label="Reset fixture filters"
+                  onClick={resetFilters}
+                  className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                  style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
+                >
+                  Reset
+                </button>
+              ) : null}
+              </div>
+              <p aria-live="polite" className="mt-1.5 text-[13px] font-semibold text-[var(--dim)]">
+                Showing {showing} of {snap.fixtures.length} fixtures
+                {anyFilter ? " — counts on the buttons are run-in totals" : ""}
+              </p>
+              </div>
+            );
+          })()}
+          {(() => {
+            const visible = snap.fixtures.filter(
+              (f) =>
+                (fixtureFilter === "all"
+                  ? true
+                  : fixtureFilter === "six"
+                    ? isSixPointer(snap, f.opponent)
+                    : fixtureFilter === "home"
+                      ? f.venue === "H"
+                      : f.venue === "A") &&
+                (difficultyFilter == null || f.fdr === difficultyFilter),
             );
             const monthName = (date: string) => {
               const word = date.split(/\s+/).find((w) => MONTHS[w.toLowerCase()] !== undefined);
@@ -2847,7 +2474,20 @@ export function App() {
               if (last && last.month === month) last.items.push(f);
               else groups.push({ month, items: [f] });
             }
-            if (visible.length === 0) return <p className={BODY}>No fixtures match that filter.</p>;
+            if (visible.length === 0)
+              return (
+                <div>
+                  <p className={BODY}>No fixtures match that combination.</p>
+                  <button
+                    type="button"
+                    onClick={() => { setFixtureFilter("all"); setDifficultyFilter(null); track("fixtures-filter-reset"); }}
+                    className="mt-2 min-h-11 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                    style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
+                  >
+                    Reset filters
+                  </button>
+                </div>
+              );
             return groups.map((group) => (
               <div key={group.month} className="mb-4 last:mb-0">
                 <h3 className="mb-2 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.12em] text-[var(--sky)]">
@@ -2883,7 +2523,7 @@ export function App() {
                             >
                               {f.fdr}
                             </span>
-                            <span className="whitespace-nowrap text-[11px] font-medium uppercase tracking-wide text-[var(--dim)]">
+                            <span className="whitespace-nowrap text-[12px] font-medium uppercase tracking-wide text-[var(--dim)]">
                               {["", "Banker", "Winnable", "Scrap", "Underdogs", "Free hit"][f.fdr] ?? ""}
                             </span>
                           </span>
@@ -2909,7 +2549,7 @@ export function App() {
                             ["Blend", `≈${blendedXPts(f).toFixed(2)}`, true],
                           ] as const).map(([label, value, strong]) => (
                             <span key={label} className="flex flex-col">
-                              <span className="text-[11px] font-medium uppercase tracking-wide text-[var(--dim)]">{label}</span>
+                              <span className="text-[12px] font-medium uppercase tracking-wide text-[var(--dim)]">{label}</span>
                               <span className={`text-sm tabular-nums ${strong ? "font-semibold text-white" : "font-medium text-white/75"}`}>{value}</span>
                             </span>
                           ))}
@@ -2970,10 +2610,10 @@ export function App() {
                 aria-checked={cityDeducted}
                 aria-label="Assume Manchester City are deducted into the relegation places"
                 onClick={() => { setCityDeducted((v) => !v); track("city-deduction-toggle"); }}
-                className={`relative h-9 w-16 shrink-0 rounded-full border border-white/20 transition ${cityDeducted ? "bg-[var(--sky)] shadow-[0_0_16px_rgba(108,180,228,0.6)]" : "bg-white/12"}`}
+                className={`relative h-11 w-[4.5rem] shrink-0 rounded-full border border-white/20 transition ${cityDeducted ? "bg-[var(--sky)] shadow-[0_0_16px_rgba(108,180,228,0.6)]" : "bg-white/12"}`}
               >
                 <span
-                  className={`absolute top-1 h-7 w-7 rounded-full bg-white shadow transition-all ${cityDeducted ? "left-8" : "left-1"}`}
+                  className={`absolute top-1 h-8 w-8 rounded-full bg-white shadow transition-all ${cityDeducted ? "left-9" : "left-1"}`}
                 />
               </button>
             </div>
@@ -3156,7 +2796,7 @@ export function App() {
             <ul className="space-y-2 text-[15px] sm:text-base">
               {snap.sources.map((s) => (
                 <li key={s.url}>
-                  <a href={s.url} target="_blank" rel="noreferrer" className="font-bold text-[var(--sky)] underline decoration-dotted underline-offset-4">
+                  <a href={s.url} target="_blank" rel="noreferrer" className="flex min-h-11 items-center font-bold text-[var(--sky)] underline decoration-dotted underline-offset-4">
                     {s.label}
                   </a>
                 </li>

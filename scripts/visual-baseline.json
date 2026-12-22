@@ -1,0 +1,26 @@
+{
+ "pc-1440-top.png": {
+  "sha256": "ebd68016c802b37a",
+  "bytes": 489030
+ },
+ "pc-1440-fixtures.png": {
+  "sha256": "08a46ba1d79bb517",
+  "bytes": 676403
+ },
+ "tablet-834-top.png": {
+  "sha256": "47afc99b66391fd0",
+  "bytes": 323802
+ },
+ "tablet-834-fixtures.png": {
+  "sha256": "6fbd4d8a4d1d899c",
+  "bytes": 566264
+ },
+ "mobile-390-top.png": {
+  "sha256": "b80f2d9bb344be7e",
+  "bytes": 171243
+ },
+ "mobile-390-fixtures.png": {
+  "sha256": "3dcd9ad6528ec806",
+  "bytes": 193973
+ }
+}

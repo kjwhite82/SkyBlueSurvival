@@ -1,0 +1,70 @@
+// Hardening batch (22 Dec 2026): error monitoring, cache-busting,
+// prerendered hero, staging mirror, bus-factor doc.
+import { describe, expect, test } from "bun:test";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (f) => readFileSync(join(root, f), "utf8");
+const snap = JSON.parse(read("data.json")).snapshot;
+const hash = (f) => createHash("sha256").update(readFileSync(join(root, f))).digest("hex").slice(0, 10);
+
+describe("error monitoring (privacy-friendly)", () => {
+  test("monitor installed, sanitised slug, staging excluded, capped", () => {
+    const src = read("src/error-monitor.ts");
+    expect(src).toContain("js-error-");
+    expect(src).toContain("/staging/");
+    expect(src).toContain("unhandledrejection");
+    expect(read("src/main.tsx")).toContain("installErrorMonitor()");
+    expect(read("src/main.tsx")).toContain("ErrorBoundary");
+    // No stack traces or cookies sent anywhere.
+    expect(src).not.toContain(".stack");
+    expect(src).not.toContain("document.cookie");
+  });
+});
+
+describe("cache-busting", () => {
+  test("index asset URLs carry the current content hash", () => {
+    const html = read("index.html");
+    expect(html).toContain(`./assets/app.js?v=${hash("assets/app.js")}`);
+    expect(html).toContain(`./assets/app.css?v=${hash("assets/app.css")}`);
+  });
+});
+
+describe("prerendered hero", () => {
+  test("headline facts baked into index.html match data.json", () => {
+    const html = read("index.html");
+    const cov = snap.table.find((t) => t.team === "Coventry City");
+    const opta = snap.opta.find((o) => o.team === "Coventry City");
+    expect(html).toContain("data-prerendered-hero");
+    expect(html).toContain(`${cov.points} points from ${cov.played} games`);
+    expect(html).toContain(`${(100 - opta.relegationPct).toFixed(1)}% survival chance`);
+    expect(html).toContain(snap.asOf);
+  });
+});
+
+describe("staging mirror", () => {
+  test("staging is noindex, analytics-free, same bundle, robots-disallowed", () => {
+    const html = read("staging/index.html");
+    expect(html).toContain('content="noindex,nofollow"');
+    expect(html).not.toContain("goatcounter");
+    expect(html).toContain("(staging)");
+    expect(read("staging/assets/app.js")).toBe(read("assets/app.js"));
+    expect(JSON.parse(read("staging/data.json")).snapshot.asOf).toBe(snap.asOf);
+    expect(read("robots.txt")).toContain("Disallow: /staging/");
+    expect(read("sitemap.xml")).not.toContain("staging");
+  });
+});
+
+describe("bus factor", () => {
+  test("handover doc exists and covers accounts, pipeline, rollback", () => {
+    expect(existsSync(join(root, "BUS-FACTOR.md"))).toBe(true);
+    const doc = read("BUS-FACTOR.md");
+    for (const needle of ["Porkbun", "GoatCounter", "test:all", "Rollback", "staging"])
+      expect(doc).toContain(needle);
+    // No secret-shaped values in the doc.
+    expect(doc).not.toMatch(/(password|secret|token)\s*[:=]\s*\S+/i);
+  });
+});

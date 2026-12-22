@@ -1,0 +1,71 @@
+# Changelog
+
+All notable changes to the Coventry City Survival Tracker. Data refreshes
+(every 6 hours) are not listed; this is for features, fixes and methodology.
+Newest first. Every publish that changes code or methodology adds an entry
+here and a release-highlights pack (see README, "Release highlights").
+
+## 22 December 2026 — hardening batch
+- Hardening: privacy-friendly JS error monitoring (sanitised GoatCounter
+  `js-error-*` events, no cookies/personal data, render-crash fallback),
+  content-hash cache-busting for app.js/app.css, hero facts prerendered
+  into index.html from data.json, noindex staging mirror at /staging/
+  (no analytics) for real-device checks, and BUS-FACTOR.md handover doc.
+  CI workflow now publishes with the site.
+- Fixture filters fixed: counts are stable run-in totals (they no longer
+  collapse to 0 when a difficulty is picked), Reset is always visible,
+  "Showing X of 22" line added, filter row fits on PC and scroll-fades on
+  tablet/mobile.
+- Magic Number / Safe by Easter tiles filled usefully: progress bars,
+  cheapest route, pace needed vs current pace, Easter projection and
+  shortfall — no more huge empty panels. Mood snapshot rows gained bars.
+- Styling audit across PC/laptop/tablet/mobile: clipped labels, 11px text,
+  small tap targets, mood-chart labels, hero stat truncation and contrast
+  all fixed; print styles added.
+- Automated tests: 62 unit/pipeline/data/SEO/security/perf tests plus a
+  headless-Chromium visual check (6 widths, interactions, stale/empty/
+  large data states, keyboard focus). One command: `bun run test:all`.
+  Publish gate blocks on serious issues.
+- SEO pages: ordinal bug fixed (was "15th" correct but "1th" for other
+  positions), Open Graph basics added, figures baked fail-closed (no
+  partial writes), sitemap date fixed for BST.
+- Data validator hardened: https-only source URLs, table arithmetic and
+  duplicate checks. Analytics script pinned to https.
+- Dependencies audited (0 known vulnerabilities via OSV) and safe
+  updates applied: React 19.2.9, TanStack Query 5.108.9, Tailwind 4.3.5.
+  TypeScript 6/7 flagged as breaking, deferred.
+- Monte Carlo: already fixed-seed (20261221) at 6,000 seasons; identical
+  runs now reused, saving ~2 simulations on first paint.
+
+## 22 December 2026
+- Sections reordered by change frequency × importance; nav mirrors order.
+  Pundits show 4 tiles on mobile, 9 on wider screens.
+- Sticky nav overflow fixed: both ends scroll-reachable, scrollbar hidden.
+- Pundit sentiment section launched: named pundits, dated paraphrases,
+  sentiment filters, background tags, refreshed every 6 hours, opinion
+  only — never feeds the model. Up to 30 stored, newest first.
+- Match leverage: every remaining fixture ranked by survival swing
+  (50,000 simulated seasons, common random numbers), Season-defining /
+  Huge / Big labels, fractional odds everywhere, difficulty labels
+  Banker / Winnable / Scrap / Underdogs / Free hit.
+- Form xPts (goals-based, not xG) shown beside market xPts in fixtures,
+  blended for difficulty; hero/model/simulator stay market-based.
+- Refresh rebuilt for reliability: table/fixtures computed deterministically
+  hourly from the Fantasy Premier League API with a never-go-backwards
+  guard; Opta/odds/news isolated so one failure cannot freeze the page;
+  monotonic merge keeps last good core while editorial still publishes.
+- January Window tiles aligned to pundit tile format; fixture difficulty
+  labels became filters.
+- Analytics events (estimate tabs, simulator, filters, wildcard) via
+  GoatCounter, no cookies. Matchday SEO figures baked into landing pages.
+- Google Search Console and Bing Webmaster verified; sitemap submitted.
+
+## 21 December 2026
+- Launched at skybluesurvival.co.uk (GitHub Pages, HTTPS enforced).
+- Survival gauge with Opta / site model / bookmakers estimates, mood
+  chart, what's-changed feed with Helps/Hurts/Watch tagging, weekend
+  rooting guide, points pace, rival risk, table, next-five simulator,
+  Man City deduction toggle, remaining fixtures, January window tracker.
+- Original badge (not the official crest), unofficial-fan-site disclaimer,
+  privacy-friendly analytics, no cookies.
+- Soft-launched on r/ccfc.

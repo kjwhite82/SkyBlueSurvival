@@ -1,0 +1,197 @@
+// Unit tests for src/lib.ts — the pure logic shipped in the bundle.
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import {
+  applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
+  computedVerdict, decimalToFractional, dedupeUpdates, fanVoice,
+  formatOddsNote, impliedPct, isSixPointer, marketXPts, mulberry32,
+  ordinal, parseDateLabel, punditTime, recentUpdates, scrapTeams,
+  simulate, survivalColour, type Snapshot,
+} from "../src/lib";
+
+const snap = (JSON.parse(readFileSync(new URL("../data.json", import.meta.url), "utf8")) as { snapshot: Snapshot }).snapshot;
+const item = (over: Partial<Snapshot["updates"][number]> = {}): Snapshot["updates"][number] => ({
+  date: "21 Dec 2026", headline: "Coventry City beat Chelsea", detail: "Detail.",
+  impact: "helps", category: "Coventry result",
+  sourceLabel: "BBC", sourceUrl: "https://example.com/x", ...over,
+});
+
+describe("odds conversion", () => {
+  test("decimal to nearest standard fractional", () => {
+    expect(decimalToFractional(4.82)).toBe("15/4");
+    expect(decimalToFractional(1.75)).toBe("3/4");
+    expect(decimalToFractional(3.8)).toBe("14/5");
+    expect(decimalToFractional(1.83)).toBe("5/6");
+    expect(decimalToFractional(2)).toBe("1/1");
+    expect(decimalToFractional(9.5)).toBe("17/2");
+  });
+  test("edge cases pass through, never crash", () => {
+    expect(decimalToFractional(1)).toBe("1");
+    expect(decimalToFractional(0.5)).toBe("0.5");
+    expect(decimalToFractional(Number.NaN)).toBe("NaN");
+    expect(decimalToFractional(1000)).toBe("100/1"); // ladder cap
+  });
+  test("odds notes convert decimals, keep fractional", () => {
+    expect(formatOddsNote("Bookies: us 4.82, Chelsea 1.75")).toBe("Bookies: us 15/4, Chelsea 3/4");
+    expect(formatOddsNote("Bookies: us 17/2, Liverpool 4/13")).toBe("Bookies: us 17/2, Liverpool 4/13");
+  });
+  test("implied percentage", () => {
+    expect(impliedPct("10/11")).toBeCloseTo(52.381, 2);
+    expect(impliedPct("2/5")).toBeCloseTo(71.429, 2);
+    expect(impliedPct("1/1")).toBe(50);
+  });
+  test("bookies fair scaling on live data shape", () => {
+    const fair = bookiesFair(snap);
+    expect(fair.rawRelegation).toBeCloseTo(52.381, 2);
+    expect(fair.bookTotal).toBeGreaterThan(250);
+    expect(fair.fairSurvival + fair.fairRelegation).toBeCloseTo(100, 6);
+    expect(fair.fairRelegation).toBeGreaterThan(3);
+    expect(fair.fairRelegation).toBeLessThan(97);
+  });
+  test("bookies fair falls back to raw with too few rivals", () => {
+    const thin = structuredClone(snap);
+    thin.odds.rivals = { "Coventry City": "10/11" };
+    const fair = bookiesFair(thin);
+    expect(fair.bookTotal).toBeNull();
+    expect(fair.fairRelegation).toBeCloseTo(fair.rawRelegation, 6);
+  });
+});
+
+describe("dates and ordinals", () => {
+  test("parseDateLabel", () => {
+    expect(parseDateLabel("20 Dec 2026")).toBe(Date.UTC(2026, 11, 20));
+    expect(parseDateLabel("21 December 2026")).toBe(Date.UTC(2026, 11, 21));
+    expect(parseDateLabel("December 2026")).toBe(Date.UTC(2026, 11, 1));
+    expect(parseDateLabel("Sat 27 Dec")).toBeNull(); // no year: fixture label, not a date
+    expect(parseDateLabel("garbage")).toBeNull();
+    expect(parseDateLabel("")).toBeNull();
+  });
+  test("ordinal", () => {
+    const cases: [number, string][] = [[1, "1st"], [2, "2nd"], [3, "3rd"], [4, "4th"],
+      [11, "11th"], [12, "12th"], [13, "13th"], [15, "15th"], [21, "21st"], [22, "22nd"], [23, "23rd"]];
+    for (const [n, want] of cases) expect(ordinal(n)).toBe(want);
+  });
+  test("punditTime prefers sortDate for ranges", () => {
+    const p = { pundit: "X", outlet: "Y", date: "2–3 Dec 2026", sortDate: "2026-12-03",
+      paraphrase: "p", sentiment: "backing" as const, sourceUrl: "https://example.com" };
+    expect(punditTime(p)).toBe(Date.parse("2026-12-03"));
+  });
+});
+
+describe("scrap and six-pointers", () => {
+  test("scrap is bottom nine by position, derived not frozen", () => {
+    const scrap = scrapTeams(snap);
+    expect(scrap).toHaveLength(9);
+    expect(scrap).toContain("Coventry City");
+    const moved = structuredClone(snap);
+    moved.table = moved.table.map((t) => t.team === "Coventry City" ? { ...t, pos: 5 } : t);
+    expect(scrapTeams(moved)).not.toContain("Coventry City");
+  });
+  test("six-pointer only against scrap rivals", () => {
+    expect(isSixPointer(snap, "Coventry City")).toBe(false);
+    expect(isSixPointer(snap, "Arsenal")).toBe(false);
+    const rival = scrapTeams(snap).find((t) => t !== "Coventry City")!;
+    expect(isSixPointer(snap, rival)).toBe(true);
+  });
+});
+
+describe("xPts accessors", () => {
+  test("market aliases, blend is fixtures-only midpoint", () => {
+    const f = snap.fixtures[0]!;
+    expect(marketXPts(f)).toBe(f.marketXPts ?? f.xPts ?? 0);
+    expect(blendedXPts(f)).toBeCloseTo(((f.marketXPts ?? 0) + (f.formXPts ?? 0)) / 2, 2);
+    expect(blendedXPts({ ...f, blendedXPts: null, formXPts: null })).toBe(marketXPts(f));
+  });
+});
+
+describe("editorial rules", () => {
+  test("rumours forced to Watch and labelled once", () => {
+    const [r] = applyImpactRules([item({ category: "Transfer rumour", headline: "Coventry eye striker", impact: "helps" })]);
+    expect(r!.impact).toBe("watch");
+    expect(r!.headline).toContain("(rumour)");
+    const [again] = applyImpactRules([r!]);
+    expect(again!.headline.match(/\(rumour\)/g)).toHaveLength(1);
+  });
+  test("manager changes forced to Watch", () => {
+    const [r] = applyImpactRules([item({ category: "Managerial", headline: "Ipswich sack Gary O'Neil", impact: "helps" })]);
+    expect(r!.impact).toBe("watch");
+  });
+  test("confirmed signing keeps its impact", () => {
+    const [r] = applyImpactRules([item({ category: "Confirmed signing", headline: "Coventry sign striker", impact: "helps" })]);
+    expect(r!.impact).toBe("helps");
+  });
+  test("dedupe keeps the longer detail of the same story", () => {
+    const a = item({ detail: "Short." });
+    const b = item({ detail: "A much longer detail of the same story." });
+    const kept = dedupeUpdates([a, b]);
+    expect(kept).toHaveLength(1);
+    expect(kept[0]!.detail).toContain("longer");
+  });
+  test("recentUpdates windows to last week and caps", () => {
+    const s = structuredClone(snap);
+    s.asOf = "22 December 2026";
+    s.updates = [
+      item({ date: "22 Dec 2026", headline: "Coventry City beat Chelsea" }),
+      item({ date: "1 Dec 2026", headline: "Arsenal beat Liverpool in a thriller" }),
+      item({ date: "25 Dec 2026", headline: "Future story about Everton" }),
+    ];
+    const recent = recentUpdates(s);
+    expect(recent.map((u) => u.headline)).toEqual(["Coventry City beat Chelsea"]);
+  });
+  test("fan voice and source label cleanup", () => {
+    expect(fanVoice("Coventry City are 15th. Coventry's form is poor."))
+      .toBe("We are 15th. our form is poor.");
+    expect(cleanSourceLabel("ESPN transfer rumours, 22 Dec 2026")).toBe("ESPN transfer rumours");
+    expect(cleanSourceLabel("Reuters")).toBe("Reuters");
+  });
+});
+
+describe("model sanity", () => {
+  test("mulberry32 deterministic and in range", () => {
+    const a = mulberry32(42), b = mulberry32(42);
+    for (let i = 0; i < 100; i++) {
+      const v = a();
+      expect(v).toBe(b());
+      expect(v).toBeGreaterThanOrEqual(0);
+      expect(v).toBeLessThan(1);
+    }
+  });
+  test("simulate deterministic, sane, monotonic in scenario", () => {
+    const base = simulate(snap, {}, false, 2000);
+    expect(simulate(snap, {}, false, 2000).survivalPct).toBe(base.survivalPct);
+    expect(base.survivalPct).toBeGreaterThan(5);
+    expect(base.survivalPct).toBeLessThan(95);
+    expect(base.medianPoints).toBeGreaterThan(25);
+    expect(base.medianPoints).toBeLessThan(55);
+    expect(base.p10Points).toBeLessThanOrEqual(base.medianPoints);
+    expect(base.medianPoints).toBeLessThanOrEqual(base.p90Points);
+    const nextFive = snap.fixtures.slice(0, 5);
+    const winAll = simulate(snap, Object.fromEntries(nextFive.map((f) => [f.matchweek, "W"])), false, 2000);
+    const loseAll = simulate(snap, Object.fromEntries(nextFive.map((f) => [f.matchweek, "L"])), false, 2000);
+    expect(winAll.survivalPct).toBeGreaterThan(base.survivalPct);
+    expect(loseAll.survivalPct).toBeLessThan(base.survivalPct);
+  });
+  test("city deduction never hurts us", () => {
+    const off = simulate(snap, {}, false, 2000);
+    const on = simulate(snap, {}, true, 2000);
+    expect(on.survivalPct).toBeGreaterThanOrEqual(off.survivalPct);
+  });
+  test("scenario beyond next five is ignored by design", () => {
+    const far = snap.fixtures[10]!;
+    const base = simulate(snap, {}, false, 1000);
+    expect(simulate(snap, { [far.matchweek]: "W" }, false, 1000).survivalPct).toBe(base.survivalPct);
+  });
+  test("survival colour scale endpoints and clamping", () => {
+    expect(survivalColour(0).text).toContain("hsl(4 ");
+    expect(survivalColour(50).text).toContain("hsl(40 ");
+    expect(survivalColour(100).text).toContain("hsl(150 ");
+    expect(survivalColour(-20).text).toBe(survivalColour(0).text);
+    expect(survivalColour(140).text).toBe(survivalColour(100).text);
+  });
+  test("computed verdict branches", () => {
+    const base = { points: 16, gamesLeft: 22, optaSurvival: 60.8, bookiesSurvival: 49, bookiesOdds: "10/11" };
+    expect(computedVerdict({ ...base, pos: 19, cushion: -2 }).lead).toContain("in the drop");
+    expect(computedVerdict({ ...base, pos: 12, cushion: 9 }).lead).toContain("points clear");
+    expect(computedVerdict({ ...base, pos: 15, cushion: 4 }).rest).toContain("60.8%");
+  });
+});

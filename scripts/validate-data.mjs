@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Validation gate for tracker data.json. Fail closed: exit 1 = do not publish.
-// Usage: node scripts/validate-data.mjs <new.json> [published.json]
+// Usage: node scripts/validate-data.mjs <new.json> [published.json] [--allow-spread] [--allow-stale]
+// --allow-stale is for CI/code checks only; the publish gate stays strict.
 import { readFileSync } from "node:fs";
 
 const [newPath, pubPath] = process.argv.slice(2);
@@ -29,9 +30,9 @@ if (!snap.weekend?.fixtures?.length) warnings.push("no weekend fixtures");
 // as-of must not be older than yesterday (last completed matchday guard)
 const asOf = Date.parse(snap.asOf ?? "");
 if (Number.isNaN(asOf)) errors.push(`snapshot asOf unparseable: ${snap.asOf}`);
-else if (Date.now() - asOf > 36 * 3600e3) errors.push(`snapshot asOf ${snap.asOf} is over 36h old`);
+else if (!process.argv.includes("--allow-stale") && Date.now() - asOf > 36 * 3600e3) errors.push(`snapshot asOf ${snap.asOf} is over 36h old`);
 const statusAsOf = Date.parse(data.status?.asOf ?? "");
-if (!Number.isNaN(statusAsOf) && Date.now() - statusAsOf > 12 * 3600e3)
+if (!process.argv.includes("--allow-stale") && !Number.isNaN(statusAsOf) && Date.now() - statusAsOf > 12 * 3600e3)
   errors.push(`refresh status.asOf ${data.status.asOf} is over 12h old; refresh did not complete`);
 if (pub) for (const r of table) {
   const old = (pub.snapshot?.table ?? []).find(x => x.team === r.team);
@@ -218,6 +219,31 @@ if (pundits == null || (Array.isArray(pundits) && pundits.length === 0)) {
     seen.add(key);
   }
   punditSummary = `pundits ${pundits.length} (${tally.backing} backing / ${tally.worried} worried / ${tally["writing-off"]} writing off)`;
+}
+// Every outbound link must be https: source URLs arrive via LLM
+// extraction, and a javascript:/data: URL must never publish.
+for (const [field, items] of [["updates", snap.updates], ["tracker", snap.tracker], ["sources", snap.sources]]) {
+  for (const [i, item] of (items ?? []).entries()) {
+    const url = item?.sourceUrl ?? item?.url;
+    if (typeof url !== "string" || !/^https:\/\//.test(url))
+      errors.push(`${field}[${i}] url is not https: ${url}`);
+  }
+}
+// Table arithmetic and uniqueness (defence in depth beside merge checks).
+{
+  const teams = new Set(), positions = new Set();
+  for (const r of table) {
+    if (teams.has(r.team)) errors.push(`duplicate team in table: ${r.team}`);
+    teams.add(r.team);
+    if (!Number.isInteger(r.pos) || r.pos < 1 || r.pos > 20 || positions.has(r.pos))
+      errors.push(`bad/duplicate position ${r.pos} (${r.team})`);
+    positions.add(r.pos);
+    if (r.played !== r.won + r.drawn + r.lost) errors.push(`${r.team} played != W+D+L`);
+    if (r.gd !== r.gf - r.ga) errors.push(`${r.team} gd != gf-ga`);
+    if (r.points > 3 * r.won + r.drawn) errors.push(`${r.team} points exceed 3W+D`);
+    if (r.form && (!Array.isArray(r.form) || r.form.some((x) => !["W", "D", "L"].includes(x))))
+      errors.push(`${r.team} form contains non-W/D/L entries`);
+  }
 }
 warnings.forEach(w => console.warn("WARN:", w));
 if (errors.length) { errors.forEach(e => console.error("FAIL:", e)); process.exit(1); }
