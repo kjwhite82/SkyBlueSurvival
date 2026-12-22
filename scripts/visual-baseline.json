@@ -12,12 +12,12 @@
   "bytes": 2354668
  },
  "laptop-1280-top.png": {
-  "sha256": "968fd0fcbd0df1f2",
-  "bytes": 391788
+  "sha256": "0aca08946af777f0",
+  "bytes": 395342
  },
  "tablet-1024-top.png": {
-  "sha256": "c15ddc7058d398c3",
-  "bytes": 333415
+  "sha256": "0d0ebf06c895a8a6",
+  "bytes": 336507
  },
  "tablet-834-top.png": {
   "sha256": "87bc2ceada78f578",
@@ -40,7 +40,7 @@
   "bytes": 3512350
  },
  "mobile-360-top.png": {
-  "sha256": "b1c925a97289a321",
-  "bytes": 143739
+  "sha256": "2465d0c84ec91c2c",
+  "bytes": 146272
  }
 }

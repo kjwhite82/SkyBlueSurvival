@@ -32,12 +32,14 @@
 //   Local (default): drift only warns — eyeball the contact sheet
 //     (visual-check-output/report.html); data.json refreshes change
 //     percentages/dates and legitimately move pixels.
-//   Strict (--strict, STRICT_VISUAL=1, or CI / GitHub Actions):
-//     material drift FAILS the run. Material = hash changed AND
-//     PNG byte size moved >1%. The 1% floor absorbs cross-machine
-//     noise (Chrome version, font anti-aliasing, a data-only number
-//     change) that flips the hash without changing the look; a real
-//     layout/design regression moves far more than that. Minor
+//   Strict (--strict or STRICT_VISUAL=1, used by the local publish
+//     gate in scripts/publish.mjs): material drift FAILS the run.
+//     Material = hash changed AND PNG byte size moved >1%. Strict is
+//     deliberately NOT auto-enabled in CI: the baseline is captured
+//     with real Archivo locally, GitHub runners fall back to DejaVu
+//     and every screenshot legitimately moves 4-5% (seen 22 Dec 2026,
+//     staging run #14). CI still fails on overflow/clipping/console/
+//     interaction regressions; drift there warns. Minor
 //     drift (hash only, <=1%) still just warns, even in strict mode.
 //   Screenshots with no baseline entry (e.g. full-mode extras beyond
 //   the quick set the baseline was captured with) warn, never fail.
@@ -65,13 +67,10 @@ const argVal = (name, fallback) => {
 };
 const QUICK = args.includes("--quick");
 const UPDATE_BASELINE = args.includes("--update-baseline");
-// Strict drift: explicit flag/env, or any CI run (GitHub Actions sets
-// both CI=true and GITHUB_ACTIONS=true). Local runs warn only, so the
-// publish gate stays usable while iterating on design/data.
+// Strict drift: explicit flag/env only (publish gate). Never auto in
+// CI — cross-font PNG sizes differ by design, see header.
 const STRICT_VISUAL = args.includes("--strict")
-  || /^(1|true|yes)$/i.test(process.env.STRICT_VISUAL ?? "")
-  || /^(1|true)$/i.test(process.env.CI ?? "")
-  || Boolean(process.env.GITHUB_ACTIONS);
+  || /^(1|true|yes)$/i.test(process.env.STRICT_VISUAL ?? "");
 const MATERIAL_DRIFT = 0.01; // >1% PNG byte-size change = material
 const OUT = argVal("--out", join(siteDir, "visual-check-output"));
 const EXTERNAL_URL = argVal("--url", null);
@@ -424,6 +423,13 @@ async function main() {
     }
     // Wait for the real display font before measuring/screenshotting.
     await cdp.eval(`document.fonts.ready.then(() => true)`).catch(() => {});
+    // Wait for worker simulations to land: screenshots taken with
+    // ––.–% placeholders drift non-deterministically vs baseline.
+    for (let i = 0; i < 80; i++) {
+      const busy = await cdp.eval(`document.body.innerText.includes('––') || !!document.querySelector('[aria-busy="true"]')`).catch(() => false);
+      if (!busy) break;
+      await sleep(100);
+    }
     await sleep(200);
   }
   const consoleErrors = () => cdp.events
@@ -570,7 +576,7 @@ async function main() {
   }
 
   // Baseline drift: warn locally, fail on material drift in strict
-  // mode (CI / STRICT_VISUAL=1 / --strict). See header for process.
+  // mode (STRICT_VISUAL=1 / --strict). See header for process.
   const baselinePath = join(here, "visual-baseline.json");
   const current = Object.fromEntries(shots.map((s) => [s.file, { sha256: s.sha256, bytes: s.bytes }]));
   report.strictVisual = STRICT_VISUAL;
@@ -597,7 +603,7 @@ async function main() {
       if (material && STRICT_VISUAL)
         report.serious.push(`baseline drift ${file}: ${pct} (strict visual: material drift >1% fails) — eyeball contact sheet; if intentional, --update-baseline and commit visual-baseline.json with the change`);
       else if (material)
-        report.warnings.push(`baseline drift ${file}: ${pct} (material; would FAIL in CI/strict) — eyeball contact sheet, --update-baseline if intentional`);
+        report.warnings.push(`baseline drift ${file}: ${pct} (material; would FAIL in strict publish gate) — eyeball contact sheet, --update-baseline if intentional`);
       else
         report.warnings.push(`baseline drift ${file}: ${pct} (minor, within 1% — font/AA/data noise) — eyeball contact sheet, --update-baseline if intentional`);
     }

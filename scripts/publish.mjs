@@ -27,6 +27,8 @@ const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
 const message = opt("--message");
 const dryRun = args.includes("--dry-run");
+const branch = opt("--branch") ?? "main";
+if (!["main", "staging"].includes(branch)) { console.error("REFUSED: --branch must be main or staging"); process.exit(2); }
 let paths = [];
 const pi = args.indexOf("--paths");
 if (pi >= 0) for (let i = pi + 1; i < args.length && !args[i].startsWith("--"); i++) paths.push(args[i]);
@@ -46,7 +48,7 @@ for (const p of paths) {
 }
 
 console.log(`Publish gate: bun run test:all (${paths.length} files queued, message: ${message})`);
-const gate = spawnSync("bun", ["run", "test:all"], { cwd: root, stdio: "inherit", env: process.env });
+const gate = spawnSync("bun", ["run", "test:all", "--", "--strict-visual"], { cwd: root, stdio: "inherit", env: process.env });
 if (gate.status !== 0) {
   console.error(`\nGATE FAILED (exit ${gate.status}) — nothing pushed, live site untouched.`);
   process.exit(1);
@@ -59,8 +61,10 @@ const bin = join(cache, "skyblue-publish-paths.bin");
 writeFileSync(bin, paths.join("\0") + "\0");
 const push = spawnSync("/opt/hatch/bin/github",
   ["push-files", "--owner", "kjwhite82", "--repo", "SkyBlueSurvival",
-   "--branch", "main", "--message", message,
+   "--branch", branch, "--message", message,
    "--source-dir", root, "--paths-file", bin],
   { stdio: "inherit", env: process.env });
 if (push.status !== 0) { console.error(`Push failed (exit ${push.status}).`); process.exit(push.status ?? 1); }
-console.log("Pushed. Actions deploy gate re-tests in GitHub; Pages updates only on green.");
+console.log(branch === "staging"
+  ? "Pushed to staging. Wait for CI green on staging, then re-run with --branch main to promote the identical files."
+  : "Pushed to main. Actions deploy gate re-tests in GitHub; Pages updates only on green.");

@@ -63,7 +63,7 @@ if (!args.includes("--skip-visual")) {
   if (args.includes("--quick")) visualArgs.push("--quick");
   // Local gate warns on baseline drift by default; --strict-visual
   // opts into the CI behaviour (material drift fails). CI itself is
-  // strict without the flag (visual-check reads CI/STRICT_VISUAL).
+  // strict without the flag (publish.mjs passes --strict-visual).
   if (args.includes("--strict-visual")) visualArgs.push("--strict");
   step("Visual check PC/tablet/mobile", "node", visualArgs);
 }

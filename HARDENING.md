@@ -36,14 +36,22 @@ changed. Two kinds of step remain, and they are different:
    auto-rollback is needed: a bad build never replaces the good one.
    Rollback (`ROLLBACK.md`) is then just revert-the-commit, which
    itself passes through the same gate.
-3. **Branch ruleset** (section 6): restrict deletions + block force
-   pushes + linear history. Deliberately *not* required PRs/status
-   checks: they would break the 6-hourly direct data pushes, and with
-   layer 2 a direct push can no longer put untested code live. A red
-   `main` blocks later deploys until fixed — that is the safe failure
-   mode, and the publish job alerts on it. A staging-branch + PR +
-   auto-merge flow was evaluated and rejected: extra approval taps
-   and moving parts for no extra safety over layer 2.
+3. **Staging branch for code publishes.** Code/methodology changes go
+   `publish.mjs --branch staging` first; CI (`tests` workflow, triggers
+   on any branch push) must go green on `staging`; only then promote
+   the identical files with `--branch main`. So `main` itself never
+   carries a red commit, not just the live site. The 6-hourly data
+   publish stays direct-to-`main` (local gate + layer 2 protect it;
+   staging would double approval taps every 6 hours for data that
+   already passed the same gate locally).
+4. **Branch rulesets** (section 6) on both `main` and `staging`:
+   restrict deletions + block force pushes + linear history.
+   Deliberately *not* required PRs/status checks on `main`: they would
+   break the 6-hourly direct data pushes, and layers 1–3 already stop
+   untested code reaching live or `main`. Manual work is one-time
+   only: paste workflows, switch Pages source, create rulesets,
+   enable security switches. Everything after that is automated
+   apart from Kevin's existing approval tap per push.
 
 **Kevin one-time UI steps, in this order:**
 
