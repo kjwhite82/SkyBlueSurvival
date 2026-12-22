@@ -721,6 +721,131 @@
       }
     ],
     "season": "2026/27 Premier League",
+    "pundits": [
+      {
+        "pundit": "Alan Shearer",
+        "background": "PL record scorer",
+        "outlet": "Betfair",
+        "date": "18 Dec 2026",
+        "sortDate": "2026-12-18",
+        "paraphrase": "Tipped Bournemouth to beat us, but said we have been competitive and roughly where expected, so there is no need to panic yet after the Villa thrashing.",
+        "sentiment": "worried",
+        "kicker": "No panic yet",
+        "sourceUrl": "https://www.walesgazette.com/breaking-news/alan-shearer-premier-league-predictions/"
+      },
+      {
+        "pundit": "Pete O'Rourke",
+        "background": "Transfer insider",
+        "outlet": "Football Insider",
+        "date": "18 Dec 2026",
+        "sortDate": "2026-12-18",
+        "paraphrase": "Says there is no immediate pressure on Lampard, praises the job done so far, and reports the club hope he leads us to survival — with away form the key improvement needed.",
+        "sentiment": "backing",
+        "kicker": "No immediate pressure",
+        "sourceUrl": "https://www.gunners.com/news/journalist-coventry-city-make-frank-lampard-decision"
+      },
+      {
+        "pundit": "Mick Brown",
+        "background": "Ex-Coventry assistant",
+        "outlet": "Football Insider",
+        "date": "17 Dec 2026",
+        "sortDate": "2026-12-17",
+        "paraphrase": "Former Coventry assistant manager: says Lampard will inevitably come under pressure after the 6–0 Villa defeat, though the club want to back the manager who got us promoted.",
+        "sentiment": "worried",
+        "kicker": "Pressure after Villa",
+        "sourceUrl": "https://www.footballinsider247.com/premier-league-news/experts-verdict-on-coventry-citys-updated-frank-lampard-plan-after-embarrassment"
+      },
+      {
+        "pundit": "Tony Cascarino",
+        "background": "Ex-pro talkSPORT voice",
+        "outlet": "The Times",
+        "date": "11 Dec 2026",
+        "sortDate": "2026-12-11",
+        "paraphrase": "Sees the final relegation place coming down to Fulham or us, with us just about surviving at Fulham's expense.",
+        "sentiment": "backing",
+        "kicker": "Backing us, just",
+        "sourceUrl": "https://www.thetimes.com/sport/football/article/premier-league-relegation-campaign-season-zxgj8wnd0"
+      },
+      {
+        "pundit": "Kit Shepard",
+        "background": "Times football writer",
+        "outlet": "The Times",
+        "date": "11 Dec 2026",
+        "sortDate": "2026-12-11",
+        "paraphrase": "Does not have us going down, pointing to our home form and Lampard as a smart, flexible tactician.",
+        "sentiment": "backing",
+        "kicker": "Home form keeps us up",
+        "sourceUrl": "https://www.thetimes.com/sport/football/article/premier-league-relegation-campaign-season-zxgj8wnd0"
+      },
+      {
+        "pundit": "Martin Hardy",
+        "background": "Times football writer",
+        "outlet": "The Times",
+        "date": "11 Dec 2026",
+        "sortDate": "2026-12-11",
+        "paraphrase": "Has Ipswich, Palace and Man City (punishment) going down, giving us a lifeline — though he warns we could fall into the bottom three if home form drops.",
+        "sentiment": "backing",
+        "kicker": "Backing, with a warning",
+        "sourceUrl": "https://www.thetimes.com/sport/football/article/premier-league-relegation-campaign-season-zxgj8wnd0"
+      },
+      {
+        "pundit": "Gregor Robertson",
+        "background": "Ex-pro Times journo",
+        "outlet": "The Times",
+        "date": "11 Dec 2026",
+        "sortDate": "2026-12-11",
+        "paraphrase": "Has us going down, falling narrowly short despite being pragmatic and competitive; Rudoni outstanding, and Haji Wright's return could tip it.",
+        "sentiment": "writing-off",
+        "kicker": "Narrowly down",
+        "sourceUrl": "https://www.thetimes.com/sport/football/article/premier-league-relegation-campaign-season-zxgj8wnd0"
+      },
+      {
+        "pundit": "Richard Keys",
+        "background": "Veteran broadcaster",
+        "outlet": "Keys & Gray Unleashed",
+        "date": "8 Dec 2026",
+        "sortDate": "2026-12-08",
+        "paraphrase": "Says survival depends on winning a lot of home matches, because we are too open away from home.",
+        "sentiment": "worried",
+        "kicker": "Home wins or trouble",
+        "sourceUrl": "https://onefootball.com/en/news/very-strongly-richard-keys-outlines-path-for-coventry-city-to-survive-43919514"
+      },
+      {
+        "pundit": "Stuart Pearce",
+        "background": "England 'Psycho'",
+        "outlet": "Coventry Telegraph",
+        "date": "2–3 Dec 2026",
+        "sortDate": "2026-12-03",
+        "paraphrase": "Backs us to stay up, credits Lampard with steadying the club after a poor start, and points to Leeds as the build-year-on-year model.",
+        "sentiment": "backing",
+        "kicker": "Backing Lampard",
+        "sourceUrl": "https://www.coventrytelegraph.net/sport/football/football-news/stuart-pearce-backs-coventry-city-34988465"
+      },
+      {
+        "pundit": "Micah Richards",
+        "background": "Ex-Man City defender",
+        "outlet": "The Rest Is Football",
+        "date": "28 Aug 2026",
+        "sortDate": "2026-08-28",
+        "paraphrase": "Backed Lampard to guide us to safety in the show's pre-season predictions.",
+        "sentiment": "backing",
+        "kicker": "Pre-season backing",
+        "sourceUrl": "https://metapodcast.ai/podcasts/the-rest-is-football/all-20-pl-clubs-predicted-2627-949c93",
+        "note": "Pre-season"
+      },
+      {
+        "pundit": "Alan Shearer",
+        "background": "PL record scorer",
+        "outlet": "The Rest Is Football",
+        "date": "28 Aug 2026",
+        "sortDate": "2026-08-28",
+        "paraphrase": "Named us among his three to go down in the show's pre-season predictions.",
+        "sentiment": "writing-off",
+        "kicker": "Pre-season write-off",
+        "sourceUrl": "https://metapodcast.ai/podcasts/the-rest-is-football/all-20-pl-clubs-predicted-2627-949c93",
+        "note": "Pre-season"
+      }
+    ],
     "sources": [
       {
         "label": "Premier League table updated 21 Dec 2026",

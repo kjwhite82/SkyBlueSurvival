@@ -55,6 +55,28 @@ export interface UpdateItem {
   impact: "helps" | "hurts" | "watch"; category: string;
   sourceLabel: string; sourceUrl: string;
 }
+/**
+ * Pundit sentiment: named opinion, paraphrased with attribution and a
+ * link. Display only — never an input to the model or simulator.
+ */
+export interface PunditItem {
+  pundit: string;
+  /** Punchy but factual background tag, max 24 chars, e.g. "PL record scorer". */
+  background?: string;
+  outlet: string;
+  /** Human-readable date as reported, e.g. "11 Dec 2026" or "2–3 Dec 2026". */
+  date: string;
+  /** ISO date used only for sorting when `date` is a range. */
+  sortDate?: string;
+  /** One-line paraphrase in our words — never a lifted quote. */
+  paraphrase: string;
+  sentiment: "backing" | "worried" | "writing-off";
+  /** Short headline for the tile, max 24 chars, e.g. "Backing, with a warning". */
+  kicker?: string;
+  sourceUrl: string;
+  /** Optional context tag, e.g. "Pre-season" or "Match preview". */
+  note?: string;
+}
 export interface Snapshot {
   asOf: string;
   season: string;
@@ -70,6 +92,7 @@ export interface Snapshot {
   cumulativePoints: { matchweek: number; points: number }[];
   updates: UpdateItem[];
   tracker: UpdateItem[];
+  pundits?: PunditItem[];
   weekend?: { matchweek: number; fixtures: { home: string; away: string; date: string; kickoff?: string }[] };
   marketStrength?: Record<string, number>;
   /** Clubs whose marketStrength is a labelled estimate, team -> value. */

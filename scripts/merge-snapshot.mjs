@@ -144,6 +144,32 @@ function mergeItems(pubItems, incItems, cap) {
   report.fieldsAccepted.push("updates", "tracker");
 }
 
+// ---- pundit sentiment: editorial union merge, opinion only ----
+// Incoming takes win on the same pundit+date+source (a corrected tag or
+// paraphrase replaces the old one); a refresh that omits pundits keeps
+// the published set, so the section can never be silently stripped.
+{
+  const valid = p => p && p.pundit && p.outlet && p.date && p.paraphrase &&
+    ["backing", "worried", "writing-off"].includes(p.sentiment) &&
+    typeof p.sourceUrl === "string" && p.sourceUrl.startsWith("https://");
+  const key = p => `${p.pundit.toLowerCase().trim()}|${p.date}|${p.sourceUrl}`;
+  const byKey = new Map((pub.pundits ?? []).filter(valid).map(p => [key(p), p]));
+  let added = 0;
+  for (const p of inc.pundits ?? []) {
+    if (!valid(p)) continue;
+    if (!byKey.has(key(p))) added++;
+    // A refresh that re-sends a take without its kicker/note/background
+    // must not strip the published headline/context/tag.
+    const prev = byKey.get(key(p));
+    byKey.set(key(p), prev ? { ...prev, ...p, kicker: p.kicker ?? prev.kicker, note: p.note ?? prev.note, background: p.background ?? prev.background } : p);
+  }
+  const when = p => parseDate(p.sortDate) ?? parseDate(p.date) ?? 0;
+  out.pundits = [...byKey.values()].sort((a, b) => when(b) - when(a)).slice(0, 30);
+  report.editorialMerged += added;
+  if ((inc.pundits ?? []).some(valid)) report.fieldsAccepted.push("pundits");
+  else report.fieldsKept.push("pundits");
+}
+
 // ---- verdict only with accepted core (its numbers describe the table) ----
 if (report.coreAccepted && inc.heroVerdict?.lead) {
   out.heroVerdict = structuredClone(inc.heroVerdict); report.fieldsAccepted.push("heroVerdict");

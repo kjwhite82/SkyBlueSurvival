@@ -32,7 +32,8 @@ build.mjs           bun build script
   simulator, filters, charts and the rooting guide are all client-side.
 - **`data.json` is refreshed every 6 hours by Muse** (Kevin's AI assistant),
   which re-reads the live sources — league table, Opta probabilities,
-  bookmaker prices, fixtures, results and transfer/injury news — runs
+  bookmaker prices, fixtures, results, transfer/injury news and pundit
+  sentiment — runs
   `scripts/compute-form-xpts.mjs`, then validates the new snapshot
   (complete 20-team table, full fixture list, dated and sourced news
   items, sane market/form/blended xPts) and pushes an updated
@@ -79,6 +80,15 @@ build.mjs           bun build script
         "sourceLabel": "Reuters", "sourceUrl": "https://…" }
     ],
     "tracker": [ /* same item shape: January window / injury tracker */ ],
+    "pundits": [                          // What they're saying: opinion only
+      { "pundit": "Tony Cascarino",
+        "background": "Ex-pro talkSPORT voice", // punchy, factual, max 24 chars
+        "outlet": "The Times",
+        "date": "11 Dec 2026", "sortDate": "2026-12-11",
+        "paraphrase": "One line in our words — never a lifted quote.",
+        "sentiment": "backing | worried | writing-off",
+        "sourceUrl": "https://…", "note": "Pre-season" }  // note optional
+    ],
     "weekend": {                          // next matchweek rooting guide
       "matchweek": 17,
       "fixtures": [{ "home": "Everton", "away": "Sunderland", "date": "Sat 26 Dec" }]
@@ -130,10 +140,43 @@ matchweek 16 completed, blocking fresh editorial for hours).
 into the last published `data.json` field by field: table, fixtures,
 weekend, Opta and verdict are accepted only if no club's
 played/W/D/L/GF/GA/points regress; editorial updates/tracker are
-union-merged and publish even when core is rejected; odds are
+union-merged and publish even when core is rejected; pundit sentiment
+is union-merged the same way (opinion only, never a model input, and
+the validator blocks a refresh stripping it once published); odds are
 date-guarded; kick-offs and priced fixture fields are preserved;
 `snapshot.provenance` records what was accepted/rejected and why.
 Last good core always stays live; validation remains fail-closed.
+
+## Pundit sentiment refresh
+
+Every 6-hour editorial refresh also searches for new dated pundit
+takes on Coventry's survival (named pundits/journalists, credible
+outlets — no content-farm rewrites or unattributed quote pieces).
+Add only genuinely new, sourced takes as one-line paraphrases in our
+words (never lifted quotes), each with pundit, a punchy but factual
+`background` tag (e.g. "PL record scorer",
+"Ex-pro Times journo" — hype the wording, never invent a
+claim; max 24 characters so it sits beside the name on one line), outlet, date,
+`sortDate`, sentiment (`backing` / `worried` / `writing-off`), a
+short `kicker` headline for the tile (e.g. "Backing, with a
+warning", "No panic yet"; max 24 characters so it sits beside
+the sentiment pill on one line), an
+https source link. Keep `outlet` to the plain outlet name (e.g.
+"Betfair", "Football Insider" — no "via …" syndication clutter; the
+link itself carries the exact source). Add an honest `note` only
+where it adds context the kicker and paraphrase don't already give
+(e.g. "Pre-season").
+Dedupe on pundit + date + source, order newest first, retrieve/store
+up to the newest 30. If nothing credible and new has appeared, add nothing —
+never force a card, and never drop or quietly re-tag an older take;
+a pundit changing their mind is a new dated entry. The section shows
+the most recent nine tiles by default; Show more reveals the rest of
+the filtered stored set (up to 30), Show fewer returns to nine.
+Filter counts cover the full stored set. Pundit
+sentiment is reading material only and never feeds the model,
+simulator or any percentage. (The merge script already union-merges
+pundits and caps at 30; the validator blocks stripping them and
+rejects more than 30.)
 
 ## Form xPts and match-leverage pipeline
 

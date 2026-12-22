@@ -212,6 +212,23 @@ function recentUpdates(snap: Snapshot): Snapshot["updates"] {
   })).slice(0, 50));
 }
 
+type Pundit = NonNullable<Snapshot["pundits"]>[number];
+
+/** Sort time for a pundit take; ranges carry an ISO sortDate. */
+function punditTime(p: Pundit): number | null {
+  if (p.sortDate) {
+    const t = Date.parse(p.sortDate);
+    if (!Number.isNaN(t)) return t;
+  }
+  return parseDateLabel(p.date);
+}
+
+const PUNDIT_SENTIMENTS = [
+  { key: "backing", label: "Backing us", colourPct: 85 },
+  { key: "worried", label: "Worried", colourPct: 50 },
+  { key: "writing-off", label: "Writing us off", colourPct: 15 },
+] as const;
+
 function impliedPct(fractional: string): number {
   const [n = 1, d = 1] = fractional.split("/").map(Number);
   return (d / (n + d)) * 100;
@@ -1191,6 +1208,23 @@ export function App() {
     () => (updateFilter === "all" ? updates : updates.filter((u) => u.impact === updateFilter)),
     [updates, updateFilter],
   );
+  // Pundit sentiment is reading material only: sorted newest first and
+  // never fed into any estimate, simulation or projection on the page.
+  const pundits = useMemo(
+    () => [...(snap?.pundits ?? [])].sort((a, b) => (punditTime(b) ?? 0) - (punditTime(a) ?? 0)),
+    [snap],
+  );
+  const [punditFilter, setPunditFilter] = useState<"all" | Pundit["sentiment"]>("all");
+  // Nine tiles by default (three rows on desktop); the rest sit behind
+  // Show more so older takes never push the page around. Changing the
+  // filter resets back to nine.
+  const PUNDIT_PAGE = 9;
+  const [punditVisible, setPunditVisible] = useState(PUNDIT_PAGE);
+  const filteredPundits = useMemo(
+    () => (punditFilter === "all" ? pundits : pundits.filter((p) => p.sentiment === punditFilter)),
+    [pundits, punditFilter],
+  );
+  const visiblePundits = filteredPundits.slice(0, punditVisible);
 
   // Visible scroll track for the compact updates panel (native overlay
   // scrollbars paint invisibly on some platforms).
@@ -1492,6 +1526,7 @@ export function App() {
             ["Wildcard", "#wildcard"],
             ["Fixtures", "#fixtures"],
             ["Window", "#window"],
+            ["Pundits", "#pundits"],
             ["Method", "#method"],
           ].map(([label, href]) => (
             <a
@@ -2869,6 +2904,135 @@ export function App() {
           )}
         </section>
 
+        {/* Pundit sentiment: opinion only, never a model input */}
+        <section id="pundits" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
+          <SectionTitle>What they&apos;re saying</SectionTitle>
+          {pundits.length === 0 ? (
+            <p className={BODY}>No pundit takes tracked yet — the next editorial refresh will start filling this in.</p>
+          ) : (
+            <>
+              <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter pundit sentiment">
+                {(
+                  [
+                    { key: "all", label: "All", colour: null },
+                    ...PUNDIT_SENTIMENTS.map((s) => ({ key: s.key, label: s.label, colour: survivalColour(s.colourPct) })),
+                  ] as const
+                ).map((f) => {
+                  const count = f.key === "all" ? pundits.length : pundits.filter((p) => p.sentiment === f.key).length;
+                  const active = punditFilter === f.key;
+                  return (
+                    <button
+                      key={f.key}
+                      type="button"
+                      aria-pressed={active}
+                      aria-label={`Show ${f.label} (${count})`}
+                      onClick={() => { setPunditFilter(f.key); setPunditVisible(PUNDIT_PAGE); track(`pundits-filter-${f.key}`); }}
+                      className="min-h-11 rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                      style={
+                        f.colour
+                          ? {
+                              background: active ? f.colour.bgStrong : f.colour.bg,
+                              color: f.colour.text,
+                              boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? f.colour.borderStrong : f.colour.border}`,
+                              opacity: active ? 1 : 0.75,
+                            }
+                          : {
+                              background: active ? "rgba(108,180,228,0.30)" : "rgba(108,180,228,0.12)",
+                              color: active ? "#ffffff" : "var(--dim)",
+                              boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? "var(--sky)" : "var(--border)"}`,
+                            }
+                      }
+                    >
+                      {f.label} · {count}
+                    </button>
+                  );
+                })}
+              </div>
+              {filteredPundits.length === 0 ? (
+                <p className={BODY}>Nothing in this filter yet.</p>
+              ) : (
+              <>
+              <ol className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+                {visiblePundits.map((p) => {
+                  const meta = PUNDIT_SENTIMENTS.find((s) => s.key === p.sentiment) ?? PUNDIT_SENTIMENTS[1];
+                  const c = survivalColour(meta.colourPct);
+                  return (
+                    <li
+                      key={`${p.pundit}-${p.date}-${p.sourceUrl}`}
+                      className="flex h-full flex-col rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
+                    >
+                      <p className="flex flex-nowrap items-center gap-2">
+                        <span
+                          className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[11px] font-black uppercase tracking-wide"
+                          style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
+                        >
+                          {meta.label}
+                        </span>
+                        {p.kicker ? (
+                          <span
+                            title={p.kicker}
+                            className="min-w-0 truncate text-[11px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
+                          >
+                            {p.kicker}
+                          </span>
+                        ) : null}
+                      </p>
+                      <h3 className="mt-2.5 flex flex-nowrap items-center gap-x-2 font-[family-name:var(--font-display)] text-[17px] font-black leading-tight tracking-tight text-white sm:text-lg">
+                        <span className="shrink-0 whitespace-nowrap">{p.pundit}</span>
+                        {p.background ? (
+                          <span
+                            title={p.background}
+                            className="min-w-0 truncate rounded-full border border-white/15 bg-white/[0.06] px-2 py-1 font-sans text-[11px] font-bold leading-tight tracking-normal text-[var(--dim)]"
+                          >
+                            {p.background}
+                          </span>
+                        ) : null}
+                      </h3>
+                      <p className="mt-1.5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
+                        {p.outlet} · {p.date}{p.note ? ` · ${p.note}` : ""}
+                      </p>
+                      <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
+                        {p.paraphrase}
+                      </p>
+                      <p className="mt-2">
+                        <a
+                          href={p.sourceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => track("pundit-source-click")}
+                          className="inline-flex min-h-11 items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                        >
+                          Source: {p.outlet}
+                        </a>
+                      </p>
+                    </li>
+                  );
+                })}
+              </ol>
+              {filteredPundits.length > PUNDIT_PAGE ? (
+                <p className="mt-4 text-center">
+                  <button
+                    type="button"
+                    aria-expanded={punditVisible > PUNDIT_PAGE}
+                    onClick={() => {
+                      setPunditVisible((v) => (v > PUNDIT_PAGE ? PUNDIT_PAGE : filteredPundits.length));
+                      track(punditVisible > PUNDIT_PAGE ? "pundits-show-fewer" : "pundits-show-more");
+                    }}
+                    className="min-h-11 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                    style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
+                  >
+                    {punditVisible > PUNDIT_PAGE
+                      ? "Show fewer"
+                      : `Show ${filteredPundits.length - PUNDIT_PAGE} more`}
+                  </button>
+                </p>
+              ) : null}
+              </>
+              )}
+            </>
+          )}
+        </section>
+
         {/* Methodology + sources */}
         <section id="method" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-2">
           <div className={CARD}>
@@ -2939,8 +3103,9 @@ export function App() {
               </li>
               <li>
                 <strong className="text-[var(--text)]">Simplifications:</strong> non-Coventry pairings meet
-                once rather than on their real dates, injuries, transfers and the January window are tracked
-                on the page but not fed into the model, and goal difference only breaks ties. Treat the three
+                once rather than on their real dates, injuries, transfers, the January window and pundit
+                sentiment are tracked on the page but not fed into the model, and goal difference only breaks
+                ties. Treat the three
                 estimates as a range, not a verdict.
               </li>
               <li>

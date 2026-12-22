@@ -175,6 +175,50 @@ if (!leverageAvailable) {
     errors.push(`biggest leverage swing (${topSwing.opponent} ${topSwing.swingPp}pp) is rank ${topSwing.rank}, expected 1`);
   if (topSwing) leverageSummary = `leverage top swing ${topSwing.swingPp.toFixed(1)}pp (${topSwing.opponent})`;
 }
+// Pundit sentiment layer: opinion only, never a model input. Optional
+// until first published, but once published it must not be stripped by
+// a refresh that simply omitted it (merge-snapshot.mjs union-merges it).
+// Every entry needs a named pundit, outlet, date, a one-line paraphrase
+// in our words, a sentiment tag and an https source link.
+const pundits = snap.pundits;
+let punditSummary = "pundits n/a";
+if (pundits == null || (Array.isArray(pundits) && pundits.length === 0)) {
+  if ((pub?.snapshot?.pundits?.length ?? 0) > 0)
+    errors.push("pundits stripped vs published (merge must preserve them)");
+  else warnings.push("pundit sentiment unavailable; section shows its empty state");
+} else if (!Array.isArray(pundits)) {
+  errors.push(`pundits is not an array: ${typeof pundits}`);
+} else {
+  if (pundits.length > 30) errors.push(`pundits has ${pundits.length} entries, expected at most 30`);
+  const seen = new Set();
+  const tally = { backing: 0, worried: 0, "writing-off": 0 };
+  for (const [i, p] of pundits.entries()) {
+    const label = `pundits[${i}] ${p?.pundit ?? "?"}`;
+    if (!p || typeof p !== "object") { errors.push(`${label} is not an object`); continue; }
+    for (const field of ["pundit", "outlet", "date", "paraphrase", "sourceUrl"])
+      if (typeof p[field] !== "string" || !p[field].trim())
+        errors.push(`${label} ${field} missing/empty`);
+    if (!Object.hasOwn(tally, p.sentiment))
+      errors.push(`${label} sentiment missing/invalid: ${p.sentiment}`);
+    else tally[p.sentiment]++;
+    if (typeof p.paraphrase === "string" && p.paraphrase.length > 320)
+      errors.push(`${label} paraphrase over 320 chars (keep it one line, in our words)`);
+    if (typeof p.sourceUrl === "string" && !/^https:\/\//.test(p.sourceUrl))
+      errors.push(`${label} sourceUrl is not https: ${p.sourceUrl}`);
+    if (p.sortDate != null && Number.isNaN(Date.parse(p.sortDate)))
+      errors.push(`${label} sortDate unparseable: ${p.sortDate}`);
+    if (p.note != null && (typeof p.note !== "string" || p.note.length > 60))
+      errors.push(`${label} note missing/too long`);
+    if (p.kicker != null && (typeof p.kicker !== "string" || !p.kicker.trim() || p.kicker.length > 24))
+      errors.push(`${label} kicker empty/too long (max 24 chars so it fits beside the pill)`);
+    if (p.background != null && (typeof p.background !== "string" || !p.background.trim() || p.background.length > 24))
+      errors.push(`${label} background empty/too long (max 24 chars so it fits beside the name)`);
+    const key = `${(p.pundit ?? "").toLowerCase().trim()}|${p.date ?? ""}|${p.sourceUrl ?? ""}`;
+    if (seen.has(key)) errors.push(`${label} duplicates an earlier pundit entry`);
+    seen.add(key);
+  }
+  punditSummary = `pundits ${pundits.length} (${tally.backing} backing / ${tally.worried} worried / ${tally["writing-off"]} writing off)`;
+}
 warnings.forEach(w => console.warn("WARN:", w));
 if (errors.length) { errors.forEach(e => console.error("FAIL:", e)); process.exit(1); }
-console.log(`OK: 20 teams, played ${Math.min(...played)}-${Math.max(...played)}, ${fixtures.length} fixtures, market xPts ${marketTotal.toFixed(2)}, form xPts ${formAvailable ? formTotal.toFixed(2) : "n/a"}, blended xPts ${blendedTotal.toFixed(2)}, ${leverageSummary}, asOf ${snap.asOf}`);
+console.log(`OK: 20 teams, played ${Math.min(...played)}-${Math.max(...played)}, ${fixtures.length} fixtures, market xPts ${marketTotal.toFixed(2)}, form xPts ${formAvailable ? formTotal.toFixed(2) : "n/a"}, blended xPts ${blendedTotal.toFixed(2)}, ${leverageSummary}, ${punditSummary}, asOf ${snap.asOf}`);
