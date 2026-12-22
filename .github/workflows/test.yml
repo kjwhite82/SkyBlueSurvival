@@ -1,0 +1,16 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: bun run typecheck
+      - run: bun test tests/
+      - run: node scripts/validate-data.mjs data.json data.json --allow-stale
+      - run: node scripts/visual-check.mjs --quick
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
