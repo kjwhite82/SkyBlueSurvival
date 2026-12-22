@@ -9,6 +9,16 @@ const RefreshStatusLine = ({ status }: { status: unknown; text?: unknown }) => {
   const st = status as { error?: string | null; late?: boolean } | null;
   return <span>{st?.error ? "last refresh failed — showing last good data" : st?.late ? "refresh overdue — showing last good data" : ""}</span>;
 };
+
+// Privacy-friendly GoatCounter events: no cookies, no personal data.
+// Guarded so the site works if analytics is blocked/absent.
+function track(event: string) {
+  try {
+    const gc = (window as unknown as { goatcounter?: { count?: (o: { path: string; event: boolean }) => void } }).goatcounter;
+    gc?.count?.({ path: event, event: true });
+  } catch { /* analytics must never break the page */ }
+}
+
 type TeamRow = Snapshot["table"][number];
 type Fixture = Snapshot["fixtures"][number];
 type Result = "W" | "D" | "L";
@@ -1476,7 +1486,7 @@ export function App() {
                   key={key}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => setEstimate(key)}
+                  onClick={() => { setEstimate(key); track(`estimate-${key}`); }}
                   aria-label={`Show the ${name} estimate: ${value.toFixed(1)} percent to stay up`}
                   className="cursor-pointer rounded-xl border-2 px-2 py-3 text-center transition duration-150 hover:-translate-y-0.5 hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky)] active:translate-y-0 active:scale-[0.97]"
                   style={{
@@ -1683,7 +1693,7 @@ export function App() {
                   type="button"
                   aria-pressed={active}
                   aria-label={`Show ${f.label.replace(/^[▲▼●] /, "")} (${count})`}
-                  onClick={() => setUpdateFilter(f.key)}
+                  onClick={() => { setUpdateFilter(f.key); track(`updates-filter-${f.key}`); }}
                   className="min-h-11 rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition"
                   style={
                     f.colour
@@ -2267,14 +2277,15 @@ export function App() {
                         type="button"
                         aria-pressed={scenario[f.matchweek] === r}
                         aria-label={`${r === "W" ? "Win" : r === "D" ? "Draw" : "Lose"} against ${f.opponent}`}
-                        onClick={() =>
+                        onClick={() => {
+                          track(`simulator-pick-${r.toLowerCase()}`);
                           setScenario((prev) => {
                             const next = { ...prev };
                             if (next[f.matchweek] === r) delete next[f.matchweek];
                             else next[f.matchweek] = r;
                             return next;
-                          })
-                        }
+                          });
+                        }}
                         className={`h-11 w-12 rounded-lg font-[family-name:var(--font-display)] text-lg font-black transition ${
                           scenario[f.matchweek] === r
                             ? r === "W"
@@ -2294,28 +2305,28 @@ export function App() {
               <div className="flex flex-wrap gap-2 pt-1">
                 <button
                   type="button"
-                  onClick={() => setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "W" as Result])))}
+                  onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "W" as Result]))); track("simulator-win-all"); }}
                   className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
                 >
                   Win all five
                 </button>
                 <button
                   type="button"
-                  onClick={() => setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "D" as Result])))}
+                  onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "D" as Result]))); track("simulator-draw-all"); }}
                   className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
                 >
                   Draw all five
                 </button>
                 <button
                   type="button"
-                  onClick={() => setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "L" as Result])))}
+                  onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "L" as Result]))); track("simulator-lose-all"); }}
                   className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
                 >
                   Lose all five
                 </button>
                 <button
                   type="button"
-                  onClick={() => setScenario({})}
+                  onClick={() => { setScenario({}); track("simulator-reset"); }}
                   className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
                 >
                   Reset
@@ -2375,7 +2386,7 @@ export function App() {
                 role="switch"
                 aria-checked={cityDeducted}
                 aria-label="Assume Manchester City are deducted into the relegation places"
-                onClick={() => setCityDeducted((v) => !v)}
+                onClick={() => { setCityDeducted((v) => !v); track("city-deduction-toggle"); }}
                 className={`relative h-9 w-16 shrink-0 rounded-full border border-white/20 transition ${cityDeducted ? "bg-[var(--sky)] shadow-[0_0_16px_rgba(108,180,228,0.6)]" : "bg-white/12"}`}
               >
                 <span
@@ -2546,7 +2557,7 @@ export function App() {
                 type="button"
                 aria-pressed={fixtureFilter === key}
                 aria-label={`Show ${label} fixtures`}
-                onClick={() => setFixtureFilter(key)}
+                onClick={() => { setFixtureFilter(key); track(`fixtures-filter-${key}`); }}
                 className="min-h-11 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                 style={
                   fixtureFilter === key
@@ -2701,7 +2712,7 @@ export function App() {
                   type="button"
                   aria-pressed={active}
                   aria-label={`Show ${f.label.replace(/^[▲▼●] /, "")} (${count})`}
-                  onClick={() => setTrackerFilter(f.key)}
+                  onClick={() => { setTrackerFilter(f.key); track(`window-filter-${f.key}`); }}
                   className="min-h-11 rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition"
                   style={
                     f.colour
