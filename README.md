@@ -121,22 +121,43 @@ commit just `data.json`.
 GitHub Pages, served from the root of the `main` branch of the public repo.
 Every push to `main` (code or `data.json`) redeploys automatically.
 
-## Form xPts pipeline
+## Form xPts and match-leverage pipeline
 
 Before validation/publishing, run in this order:
 
 ```bash
 node scripts/compute-form-xpts.mjs data.json
+node scripts/compute-leverage.mjs data.json
 node scripts/validate-data.mjs data.json published.json
 node scripts/update-seo-pages.mjs data.json .
 ```
+
+`compute-leverage.mjs` adds match leverage to every remaining fixture:
+the site model's survival % with that result fixed as a win, draw and
+loss, the swing between win and loss in percentage points, each
+outcome's delta against the unfixed baseline, and a rank across the
+run-in. It is an offline replica of the browser Monte Carlo (same
+scrap, market-xPts simulation and seed) run over 50,000 seasons with
+common random numbers — each simulated season is recorded once and
+every win/draw/loss counterfactual is derived from that same season,
+so swings are paired comparisons, not independent re-runs. It takes
+about two seconds. Leverage is shown only on the fixture cards and in
+the run-in summary; the hero estimates are unchanged. Card labels are
+relative by rank (top five season-defining, next seven huge, rest
+big) and ranks read "2nd biggest of 22"; the validator enforces the
+label bands. Fixture bookmaker prices (`oddsNote`) are always displayed
+fractional — decimal prices are converted at display time to the
+nearest standard fractional price, stored data unchanged. If the snapshot
+cannot support it, leverage is null and the validator warns instead of
+blocking publication.
 
 `compute-form-xpts.mjs` preserves odds-implied `marketXPts`, derives
 `formXPts` from goals scored/conceded this season (attack/defence-leak
 ratings shrunk toward the league average with an eight-game prior,
 home advantage, Poisson scoreline grid), and sets
 `blendedXPts = 50% market + 50% form`. Form/blend are shown only in the
-fixtures section, where the blend also sets difficulty; `xPts` aliases
+fixtures section, where the blend also sets difficulty (1 Banker, 2 Winnable,
+3 Scrap, 4 Underdogs, 5 Free hit); `xPts` aliases
 `marketXPts`, so the headline survival estimates, simulator, pace,
 projections and SEO totals remain market-based. Form xPts are not xG.
 If form data is missing/invalid, the fixtures-only blend falls back to market

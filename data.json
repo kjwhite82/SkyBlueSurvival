@@ -81,7 +81,18 @@
         "formXPts": 1.159,
         "formExpectedGoalsFor": 1.611,
         "formExpectedGoalsAgainst": 1.997,
-        "blendedXPts": 0.99
+        "blendedXPts": 0.99,
+        "leverage": {
+          "winSurvivalPct": 66.5,
+          "drawSurvivalPct": 55.1,
+          "lossSurvivalPct": 49.1,
+          "swingPp": 17.4,
+          "winDeltaPp": 12.6,
+          "drawDeltaPp": 1.2,
+          "lossDeltaPp": -4.8,
+          "rank": 15,
+          "label": "Big swing"
+        }
       },
       {
         "date": "Wed 30 Dec",
@@ -96,7 +107,18 @@
         "formXPts": 0.871,
         "formExpectedGoalsFor": 1.132,
         "formExpectedGoalsAgainst": 1.949,
-        "blendedXPts": 0.965
+        "blendedXPts": 0.965,
+        "leverage": {
+          "winSurvivalPct": 65.2,
+          "drawSurvivalPct": 53.7,
+          "lossSurvivalPct": 47.5,
+          "swingPp": 17.7,
+          "winDeltaPp": 11.3,
+          "drawDeltaPp": -0.2,
+          "lossDeltaPp": -6.4,
+          "rank": 9,
+          "label": "Huge swing"
+        }
       },
       {
         "date": "Sat 2 Jan",
@@ -111,7 +133,18 @@
         "formXPts": 0.569,
         "formExpectedGoalsFor": 0.825,
         "formExpectedGoalsAgainst": 2.194,
-        "blendedXPts": 0.524
+        "blendedXPts": 0.524,
+        "leverage": {
+          "winSurvivalPct": 68.2,
+          "drawSurvivalPct": 57,
+          "lossSurvivalPct": 51.2,
+          "swingPp": 17,
+          "winDeltaPp": 14.3,
+          "drawDeltaPp": 3.1,
+          "lossDeltaPp": -2.7,
+          "rank": 22,
+          "label": "Big swing"
+        }
       },
       {
         "date": "Wed 6 Jan",
@@ -125,7 +158,18 @@
         "formXPts": 1.089,
         "formExpectedGoalsFor": 1.399,
         "formExpectedGoalsAgainst": 1.875,
-        "blendedXPts": 1.234
+        "blendedXPts": 1.234,
+        "leverage": {
+          "winSurvivalPct": 64.9,
+          "drawSurvivalPct": 52.3,
+          "lossSurvivalPct": 44.3,
+          "swingPp": 20.7,
+          "winDeltaPp": 11.1,
+          "drawDeltaPp": -1.6,
+          "lossDeltaPp": -9.6,
+          "rank": 3,
+          "label": "Season-defining swing"
+        }
       },
       {
         "date": "Sat 16 Jan",
@@ -139,7 +183,18 @@
         "formXPts": 1.342,
         "formExpectedGoalsFor": 1.371,
         "formExpectedGoalsAgainst": 1.417,
-        "blendedXPts": 1.346
+        "blendedXPts": 1.346,
+        "leverage": {
+          "winSurvivalPct": 64.3,
+          "drawSurvivalPct": 51.8,
+          "lossSurvivalPct": 45.4,
+          "swingPp": 18.9,
+          "winDeltaPp": 10.4,
+          "drawDeltaPp": -2.1,
+          "lossDeltaPp": -8.5,
+          "rank": 6,
+          "label": "Huge swing"
+        }
       },
       {
         "date": "Sun 24 Jan",
@@ -153,7 +208,18 @@
         "formXPts": 1.021,
         "formExpectedGoalsFor": 1.097,
         "formExpectedGoalsAgainst": 1.619,
-        "blendedXPts": 1.135
+        "blendedXPts": 1.135,
+        "leverage": {
+          "winSurvivalPct": 65.8,
+          "drawSurvivalPct": 53.1,
+          "lossSurvivalPct": 45.2,
+          "swingPp": 20.6,
+          "winDeltaPp": 11.9,
+          "drawDeltaPp": -0.8,
+          "lossDeltaPp": -8.7,
+          "rank": 5,
+          "label": "Season-defining swing"
+        }
       },
       {
         "date": "Sun 31 Jan",
@@ -167,7 +233,18 @@
         "formXPts": 0.903,
         "formExpectedGoalsFor": 0.932,
         "formExpectedGoalsAgainst": 1.611,
-        "blendedXPts": 0.981
+        "blendedXPts": 0.981,
+        "leverage": {
+          "winSurvivalPct": 65.2,
+          "drawSurvivalPct": 53.6,
+          "lossSurvivalPct": 47.6,
+          "swingPp": 17.6,
+          "winDeltaPp": 11.3,
+          "drawDeltaPp": -0.3,
+          "lossDeltaPp": -6.3,
+          "rank": 12,
+          "label": "Huge swing"
+        }
       },
       {
         "date": "Sat 6 Feb",
@@ -181,7 +258,18 @@
         "formXPts": 1.013,
         "formExpectedGoalsFor": 1.49,
         "formExpectedGoalsAgainst": 2.13,
-        "blendedXPts": 1.172
+        "blendedXPts": 1.172,
+        "leverage": {
+          "winSurvivalPct": 65.4,
+          "drawSurvivalPct": 52.6,
+          "lossSurvivalPct": 44.5,
+          "swingPp": 20.9,
+          "winDeltaPp": 11.5,
+          "drawDeltaPp": -1.3,
+          "lossDeltaPp": -9.4,
+          "rank": 2,
+          "label": "Season-defining swing"
+        }
       },
       {
         "date": "Wed 10 Feb",
@@ -195,7 +283,18 @@
         "formXPts": 0.994,
         "formExpectedGoalsFor": 1.092,
         "formExpectedGoalsAgainst": 1.659,
-        "blendedXPts": 0.912
+        "blendedXPts": 0.912,
+        "leverage": {
+          "winSurvivalPct": 66.6,
+          "drawSurvivalPct": 54.9,
+          "lossSurvivalPct": 48.9,
+          "swingPp": 17.7,
+          "winDeltaPp": 12.7,
+          "drawDeltaPp": 1,
+          "lossDeltaPp": -4.9,
+          "rank": 11,
+          "label": "Huge swing"
+        }
       },
       {
         "date": "Sat 20 Feb",
@@ -209,7 +308,18 @@
         "formXPts": 0.459,
         "formExpectedGoalsFor": 0.856,
         "formExpectedGoalsAgainst": 2.578,
-        "blendedXPts": 0.64
+        "blendedXPts": 0.64,
+        "leverage": {
+          "winSurvivalPct": 66.5,
+          "drawSurvivalPct": 55.1,
+          "lossSurvivalPct": 49.2,
+          "swingPp": 17.3,
+          "winDeltaPp": 12.6,
+          "drawDeltaPp": 1.2,
+          "lossDeltaPp": -4.7,
+          "rank": 19,
+          "label": "Big swing"
+        }
       },
       {
         "date": "Sat 27 Feb",
@@ -223,7 +333,18 @@
         "formXPts": 1.193,
         "formExpectedGoalsFor": 1.331,
         "formExpectedGoalsAgainst": 1.611,
-        "blendedXPts": 1.191
+        "blendedXPts": 1.191,
+        "leverage": {
+          "winSurvivalPct": 64.5,
+          "drawSurvivalPct": 52.8,
+          "lossSurvivalPct": 46.8,
+          "swingPp": 17.7,
+          "winDeltaPp": 10.6,
+          "drawDeltaPp": -1.1,
+          "lossDeltaPp": -7.1,
+          "rank": 10,
+          "label": "Huge swing"
+        }
       },
       {
         "date": "Wed 3 Mar",
@@ -236,7 +357,18 @@
         "formXPts": 0.632,
         "formExpectedGoalsFor": 1.218,
         "formExpectedGoalsAgainst": 2.642,
-        "blendedXPts": 0.716
+        "blendedXPts": 0.716,
+        "leverage": {
+          "winSurvivalPct": 66.8,
+          "drawSurvivalPct": 55.3,
+          "lossSurvivalPct": 49.3,
+          "swingPp": 17.4,
+          "winDeltaPp": 12.9,
+          "drawDeltaPp": 1.4,
+          "lossDeltaPp": -4.6,
+          "rank": 14,
+          "label": "Big swing"
+        }
       },
       {
         "date": "Sat 13 Mar",
@@ -249,7 +381,18 @@
         "formXPts": 0.905,
         "formExpectedGoalsFor": 1.291,
         "formExpectedGoalsAgainst": 2.094,
-        "blendedXPts": 0.838
+        "blendedXPts": 0.838,
+        "leverage": {
+          "winSurvivalPct": 66.7,
+          "drawSurvivalPct": 55.4,
+          "lossSurvivalPct": 49.6,
+          "swingPp": 17.1,
+          "winDeltaPp": 12.8,
+          "drawDeltaPp": 1.5,
+          "lossDeltaPp": -4.3,
+          "rank": 21,
+          "label": "Big swing"
+        }
       },
       {
         "date": "Sat 20 Mar",
@@ -262,7 +405,18 @@
         "formXPts": 0.321,
         "formExpectedGoalsFor": 0.674,
         "formExpectedGoalsAgainst": 2.77,
-        "blendedXPts": 0.45
+        "blendedXPts": 0.45,
+        "leverage": {
+          "winSurvivalPct": 67.9,
+          "drawSurvivalPct": 56.4,
+          "lossSurvivalPct": 50.5,
+          "swingPp": 17.4,
+          "winDeltaPp": 14,
+          "drawDeltaPp": 2.5,
+          "lossDeltaPp": -3.4,
+          "rank": 17,
+          "label": "Big swing"
+        }
       },
       {
         "date": "Sat 10 Apr",
@@ -275,7 +429,18 @@
         "formXPts": 0.813,
         "formExpectedGoalsFor": 1.012,
         "formExpectedGoalsAgainst": 1.901,
-        "blendedXPts": 0.642
+        "blendedXPts": 0.642,
+        "leverage": {
+          "winSurvivalPct": 68.4,
+          "drawSurvivalPct": 57.1,
+          "lossSurvivalPct": 51.2,
+          "swingPp": 17.1,
+          "winDeltaPp": 14.5,
+          "drawDeltaPp": 3.2,
+          "lossDeltaPp": -2.7,
+          "rank": 20,
+          "label": "Big swing"
+        }
       },
       {
         "date": "Sat 17 Apr",
@@ -288,7 +453,18 @@
         "formXPts": 0.593,
         "formExpectedGoalsFor": 0.825,
         "formExpectedGoalsAgainst": 2.13,
-        "blendedXPts": 0.741
+        "blendedXPts": 0.741,
+        "leverage": {
+          "winSurvivalPct": 66.2,
+          "drawSurvivalPct": 54.6,
+          "lossSurvivalPct": 48.7,
+          "swingPp": 17.5,
+          "winDeltaPp": 12.3,
+          "drawDeltaPp": 0.7,
+          "lossDeltaPp": -5.2,
+          "rank": 13,
+          "label": "Big swing"
+        }
       },
       {
         "date": "Sat 24 Apr",
@@ -301,7 +477,18 @@
         "formXPts": 0.556,
         "formExpectedGoalsFor": 1.037,
         "formExpectedGoalsAgainst": 2.578,
-        "blendedXPts": 0.693
+        "blendedXPts": 0.693,
+        "leverage": {
+          "winSurvivalPct": 66.6,
+          "drawSurvivalPct": 55.1,
+          "lossSurvivalPct": 49.2,
+          "swingPp": 17.3,
+          "winDeltaPp": 12.7,
+          "drawDeltaPp": 1.2,
+          "lossDeltaPp": -4.7,
+          "rank": 18,
+          "label": "Big swing"
+        }
       },
       {
         "date": "Sat 1 May",
@@ -314,7 +501,18 @@
         "formXPts": 1.567,
         "formExpectedGoalsFor": 1.851,
         "formExpectedGoalsAgainst": 1.562,
-        "blendedXPts": 1.563
+        "blendedXPts": 1.563,
+        "leverage": {
+          "winSurvivalPct": 63.9,
+          "drawSurvivalPct": 50.9,
+          "lossSurvivalPct": 42.6,
+          "swingPp": 21.3,
+          "winDeltaPp": 10,
+          "drawDeltaPp": -3,
+          "lossDeltaPp": -11.3,
+          "rank": 1,
+          "label": "Season-defining swing"
+        }
       },
       {
         "date": "Sat 8 May",
@@ -327,7 +525,18 @@
         "formXPts": 0.612,
         "formExpectedGoalsFor": 0.976,
         "formExpectedGoalsAgainst": 2.322,
-        "blendedXPts": 0.716
+        "blendedXPts": 0.716,
+        "leverage": {
+          "winSurvivalPct": 66.6,
+          "drawSurvivalPct": 55.1,
+          "lossSurvivalPct": 49.2,
+          "swingPp": 17.4,
+          "winDeltaPp": 12.7,
+          "drawDeltaPp": 1.2,
+          "lossDeltaPp": -4.7,
+          "rank": 16,
+          "label": "Big swing"
+        }
       },
       {
         "date": "Sat 15 May",
@@ -340,7 +549,18 @@
         "formXPts": 1.197,
         "formExpectedGoalsFor": 1.132,
         "formExpectedGoalsAgainst": 1.369,
-        "blendedXPts": 1.218
+        "blendedXPts": 1.218,
+        "leverage": {
+          "winSurvivalPct": 64.4,
+          "drawSurvivalPct": 52.6,
+          "lossSurvivalPct": 46.5,
+          "swingPp": 18,
+          "winDeltaPp": 10.5,
+          "drawDeltaPp": -1.3,
+          "lossDeltaPp": -7.4,
+          "rank": 8,
+          "label": "Huge swing"
+        }
       },
       {
         "date": "Sun 23 May",
@@ -353,7 +573,18 @@
         "formXPts": 0.942,
         "formExpectedGoalsFor": 1.037,
         "formExpectedGoalsAgainst": 1.683,
-        "blendedXPts": 1.091
+        "blendedXPts": 1.091,
+        "leverage": {
+          "winSurvivalPct": 65.9,
+          "drawSurvivalPct": 53,
+          "lossSurvivalPct": 45.2,
+          "swingPp": 20.6,
+          "winDeltaPp": 12,
+          "drawDeltaPp": -0.9,
+          "lossDeltaPp": -8.7,
+          "rank": 4,
+          "label": "Season-defining swing"
+        }
       },
       {
         "date": "Sun 30 May",
@@ -366,7 +597,18 @@
         "formXPts": 1.316,
         "formExpectedGoalsFor": 1.291,
         "formExpectedGoalsAgainst": 1.369,
-        "blendedXPts": 1.338
+        "blendedXPts": 1.338,
+        "leverage": {
+          "winSurvivalPct": 63.9,
+          "drawSurvivalPct": 52,
+          "lossSurvivalPct": 45.5,
+          "swingPp": 18.5,
+          "winDeltaPp": 10,
+          "drawDeltaPp": -1.9,
+          "lossDeltaPp": -8.4,
+          "rank": 7,
+          "label": "Huge swing"
+        }
       }
     ],
     "marketStrength": {
@@ -1359,6 +1601,14 @@
         "formXPts": 20.07,
         "blendedXPts": 21.1
       }
+    },
+    "leverageModel": {
+      "available": true,
+      "asOf": "22 December 2026",
+      "runs": 50000,
+      "seed": 20261221,
+      "baselineSurvivalPct": 53.9,
+      "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     }
   },
   "status": {

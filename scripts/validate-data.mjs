@@ -111,6 +111,70 @@ if (fixtures.length) {
       errors.push(`formModel blended total ${totals.blendedXPts} != fixture sum ${blendedTotal.toFixed(2)}`);
   }
 }
+// Match leverage layer (scripts/compute-leverage.mjs runs after
+// compute-form-xpts.mjs, before this validator). Optional like form:
+// absent/unavailable warns rather than blocking publication, but if it
+// claims to be available every figure must be internally consistent —
+// swing is win minus loss, outcomes are monotonic (win >= draw >=
+// loss, which common-random-number counterfactuals guarantee), deltas
+// are against the stated baseline, and ranks are a permutation.
+const leverageAvailable = snap.leverageModel?.available === true;
+let leverageSummary = "leverage n/a";
+if (!leverageAvailable) {
+  warnings.push("match leverage unavailable; fixtures show no swing");
+} else {
+  const lm = snap.leverageModel;
+  if (!finite(lm.baselineSurvivalPct) || lm.baselineSurvivalPct < 0 || lm.baselineSurvivalPct > 100)
+    errors.push(`leverageModel baselineSurvivalPct missing/out of range: ${lm.baselineSurvivalPct}`);
+  if (!Number.isInteger(lm.runs) || lm.runs < 1000)
+    errors.push(`leverageModel runs missing/too few: ${lm.runs}`);
+  const ranks = [];
+  let topSwing = null;
+  for (const f of fixtures) {
+    const label = `${f.opponent ?? "?"} (${f.venue ?? "?"}) MW${f.matchweek ?? "?"}`;
+    const lev = f.leverage;
+    if (!lev || typeof lev !== "object") { errors.push(`${label} leverage missing`); continue; }
+    for (const field of ["winSurvivalPct", "drawSurvivalPct", "lossSurvivalPct"]) {
+      if (!finite(lev[field]) || lev[field] < 0 || lev[field] > 100)
+        errors.push(`${label} leverage.${field} missing/out of range 0-100: ${lev[field]}`);
+    }
+    if (!finite(lev.swingPp) || lev.swingPp < 0 || lev.swingPp > 100)
+      errors.push(`${label} leverage.swingPp missing/out of range 0-100: ${lev.swingPp}`);
+    if (finite(lev.winSurvivalPct) && finite(lev.drawSurvivalPct) && finite(lev.lossSurvivalPct)) {
+      if (!(lev.winSurvivalPct >= lev.drawSurvivalPct && lev.drawSurvivalPct >= lev.lossSurvivalPct))
+        errors.push(`${label} leverage not monotonic W>=D>=L: ${lev.winSurvivalPct}/${lev.drawSurvivalPct}/${lev.lossSurvivalPct}`);
+      if (finite(lev.swingPp) && Math.abs(lev.swingPp - (lev.winSurvivalPct - lev.lossSurvivalPct)) > 0.11)
+        errors.push(`${label} leverage.swingPp ${lev.swingPp} != win-loss ${(lev.winSurvivalPct - lev.lossSurvivalPct).toFixed(1)}`);
+    }
+    if (finite(lm.baselineSurvivalPct)) {
+      for (const [delta, pct] of [["winDeltaPp", lev.winSurvivalPct], ["drawDeltaPp", lev.drawSurvivalPct], ["lossDeltaPp", lev.lossSurvivalPct]]) {
+        if (!finite(lev[delta]) || (finite(pct) && Math.abs(lev[delta] - (pct - lm.baselineSurvivalPct)) > 0.11))
+          errors.push(`${label} leverage.${delta} ${lev[delta]} inconsistent with baseline ${lm.baselineSurvivalPct}`);
+      }
+    }
+    if (!Number.isInteger(lev.rank) || lev.rank < 1 || lev.rank > fixtures.length)
+      errors.push(`${label} leverage.rank missing/out of range: ${lev.rank}`);
+    else ranks.push(lev.rank);
+    if (typeof lev.label !== "string" || !lev.label)
+      errors.push(`${label} leverage.label missing`);
+    // Labels are relative to the run-in by rank: top 5 season-defining,
+    // next 7 huge, rest big. Absolute swing bands inflated every
+    // label when swings sat in a narrow range.
+    else if (Number.isInteger(lev.rank)) {
+      const expectedLabel = lev.rank <= 5 ? "Season-defining swing"
+        : lev.rank <= 12 ? "Huge swing" : "Big swing";
+      if (lev.label !== expectedLabel)
+        errors.push(`${label} leverage.label "${lev.label}" != "${expectedLabel}" for rank ${lev.rank}`);
+    }
+    if (finite(lev.swingPp) && (!topSwing || lev.swingPp > topSwing.swingPp))
+      topSwing = { opponent: f.opponent, swingPp: lev.swingPp, rank: lev.rank };
+  }
+  if (ranks.length === fixtures.length && new Set(ranks).size !== fixtures.length)
+    errors.push(`leverage ranks are not a permutation of 1-${fixtures.length}`);
+  if (topSwing && topSwing.rank !== 1)
+    errors.push(`biggest leverage swing (${topSwing.opponent} ${topSwing.swingPp}pp) is rank ${topSwing.rank}, expected 1`);
+  if (topSwing) leverageSummary = `leverage top swing ${topSwing.swingPp.toFixed(1)}pp (${topSwing.opponent})`;
+}
 warnings.forEach(w => console.warn("WARN:", w));
 if (errors.length) { errors.forEach(e => console.error("FAIL:", e)); process.exit(1); }
-console.log(`OK: 20 teams, played ${Math.min(...played)}-${Math.max(...played)}, ${fixtures.length} fixtures, market xPts ${marketTotal.toFixed(2)}, form xPts ${formAvailable ? formTotal.toFixed(2) : "n/a"}, blended xPts ${blendedTotal.toFixed(2)}, asOf ${snap.asOf}`);
+console.log(`OK: 20 teams, played ${Math.min(...played)}-${Math.max(...played)}, ${fixtures.length} fixtures, market xPts ${marketTotal.toFixed(2)}, form xPts ${formAvailable ? formTotal.toFixed(2) : "n/a"}, blended xPts ${blendedTotal.toFixed(2)}, ${leverageSummary}, asOf ${snap.asOf}`);

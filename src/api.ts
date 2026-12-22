@@ -22,6 +22,20 @@ export interface Fixture {
   formExpectedGoalsFor?: number | null;
   formExpectedGoalsAgainst?: number | null;
   oddsNote?: string;
+  /** Match leverage: model survival % with this result fixed W/D/L. */
+  leverage?: FixtureLeverage | null;
+}
+export interface FixtureLeverage {
+  winSurvivalPct: number; drawSurvivalPct: number; lossSurvivalPct: number;
+  /** winSurvivalPct − lossSurvivalPct, percentage points. */
+  swingPp: number;
+  winDeltaPp: number; drawDeltaPp: number; lossDeltaPp: number;
+  /** 1 = biggest swing among remaining fixtures. */
+  rank: number; label: string;
+}
+export interface LeverageModel {
+  available: boolean; asOf: string | null; runs: number; seed: number;
+  baselineSurvivalPct: number | null; label: string; fallback?: string;
 }
 export interface FormRating {
   attack: number; defenceLeak: number;
@@ -63,6 +77,7 @@ export interface Snapshot {
   marketStrengthAsOf?: string;
   formRatings?: Record<string, FormRating>;
   formModel?: FormModel;
+  leverageModel?: LeverageModel;
   sources: { label: string; url: string }[];
 }
 export interface RefreshStatus {

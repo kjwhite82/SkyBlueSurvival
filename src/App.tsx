@@ -52,6 +52,39 @@ function formXPts(f: Fixture): number | null {
   return f.formXPts ?? null;
 }
 
+/**
+ * Fixture bookmaker prices are always shown fractional (UK convention),
+ * whatever format the refresh stored. Decimal prices in an odds note
+ * (e.g. "Bookies: us 4.82, Chelsea 1.75") are converted at display time
+ * to the nearest standard fractional price; the stored data is untouched.
+ * Already-fractional prices ("17/2") pass through unchanged.
+ */
+const FRACTIONAL_LADDER: [number, number][] = [
+  [1, 10], [1, 9], [1, 8], [1, 7], [1, 6], [1, 5], [2, 9], [1, 4], [2, 7],
+  [3, 10], [1, 3], [4, 11], [2, 5], [4, 9], [1, 2], [8, 15], [4, 7],
+  [8, 13], [2, 3], [7, 10], [3, 4], [4, 5], [5, 6], [10, 11], [1, 1],
+  [11, 10], [6, 5], [5, 4], [11, 8], [7, 5], [3, 2], [13, 8], [7, 4],
+  [15, 8], [2, 1], [21, 10], [11, 5], [9, 4], [12, 5], [5, 2], [13, 5],
+  [11, 4], [14, 5], [3, 1], [16, 5], [10, 3], [7, 2], [18, 5], [15, 4],
+  [4, 1], [9, 2], [5, 1], [11, 2], [6, 1], [13, 2], [7, 1], [15, 2],
+  [8, 1], [17, 2], [9, 1], [10, 1], [11, 1], [12, 1], [14, 1], [16, 1],
+  [20, 1], [25, 1], [33, 1], [40, 1], [50, 1], [66, 1], [100, 1],
+];
+function decimalToFractional(decimal: number): string {
+  const profit = decimal - 1;
+  if (!Number.isFinite(profit) || profit <= 0) return String(decimal);
+  let best = FRACTIONAL_LADDER[0]!;
+  for (const candidate of FRACTIONAL_LADDER) {
+    if (Math.abs(candidate[0] / candidate[1] - profit) < Math.abs(best[0] / best[1] - profit)) {
+      best = candidate;
+    }
+  }
+  return `${best[0]}/${best[1]}`;
+}
+function formatOddsNote(note: string): string {
+  return note.replace(/\b\d+\.\d+\b/g, (token) => decimalToFractional(Number(token)));
+}
+
 const MONTHS: Record<string, number> = {
   jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3,
   may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7,
@@ -1857,8 +1890,8 @@ export function App() {
                   }
                   const c = survivalColour(ours ? 72 : root === "Root for a draw" ? 55 : 82);
                   return (
-                    <li key={`${f.home}-${f.away}`} className={`flex min-h-[5.25rem] flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border px-3.5 py-2.5 ${ours ? "border-[var(--sky)]/70 bg-[rgba(108,180,228,0.16)] shadow-[0_0_18px_rgba(108,180,228,0.25)]" : "border-white/12 bg-white/[0.04]"}`}>
-                      <span className="min-w-[min(100%,15rem)] flex-1">
+                    <li key={`${f.home}-${f.away}`} className={`flex min-h-[5.25rem] flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5 ${ours ? "border-[var(--sky)]/70 bg-[rgba(108,180,228,0.16)] shadow-[0_0_18px_rgba(108,180,228,0.25)]" : "border-white/12 bg-white/[0.04]"}`}>
+                      <span className="min-w-[min(100%,12rem)] flex-1">
                         <span className="flex flex-wrap items-baseline gap-x-2">
                           <span className="font-[family-name:var(--font-display)] text-[17px] font-black uppercase leading-tight tracking-tight text-white sm:text-base">
                             {f.home} v {f.away}
@@ -1868,7 +1901,7 @@ export function App() {
                         <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-black text-white" : "font-medium text-[var(--dim)]"}`}>{why}</span>
                       </span>
                       <span
-                        className="inline-flex min-h-11 w-[14rem] max-w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3 py-1.5 text-center font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.08em]"
+                        className="inline-flex min-h-11 w-[15rem] max-w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full px-2.5 py-1.5 text-center font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.05em]"
                         style={ours ? { background: "var(--sky)", color: "#05182b", boxShadow: "0 0 14px rgba(108,180,228,0.55)" } : { background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
                       >
                         {root}
@@ -2491,7 +2524,7 @@ export function App() {
         {/* Fixtures: run-in summary first, filters, grouped by month.
             Bookmaker prices stay listed wherever we have them. */}
         <section id="fixtures" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle sub={`Difficulty 1–5 comes from blended expected points: half market, half form. Market xPts are odds-implied (match odds where priced${snap.marketStrengthAsOf ? `, otherwise market-implied strength as of ${snap.marketStrengthAsOf}` : ""}); form xPts use goals scored and conceded this season, shrunk toward the league average — not xG. Each card shows market, form and their blend; the blend is used for difficulty in this fixtures section only — the site model and simulator stay market-based.`}>
+          <SectionTitle sub={`Difficulty 1–5 comes from blended expected points: half market, half form. Market xPts are odds-implied (match odds where priced${snap.marketStrengthAsOf ? `, otherwise market-implied strength as of ${snap.marketStrengthAsOf}` : ""}); form xPts use goals scored and conceded this season, shrunk toward the league average — not xG. Each card shows market, form and their blend; the blend is used for difficulty in this fixtures section only — the site model and simulator stay market-based. Swing is match leverage: how far our model survival chance moves between winning and losing that game, in percentage points. Each card ranks that swing against the rest of the run-in — "2nd biggest of ${snap.fixtures.length}" means only one remaining game matters more. Labels are relative to this run-in: the five biggest swings are season-defining, the next seven huge, the rest big. Bookmaker prices are shown fractional.`}>
             Remaining fixtures ({snap.fixtures.length})
           </SectionTitle>
           {(() => {
@@ -2501,6 +2534,11 @@ export function App() {
             const formValues = fixtures.map(formXPts).filter((v): v is number => v != null);
             const formTotalXPts = formValues.length ? formValues.reduce((sum, v) => sum + v, 0) : null;
             const sixPointers = fixtures.filter((f) => isSixPointer(snap, f.opponent));
+            const leverageRanked = fixtures
+              .filter((f) => f.leverage != null)
+              .sort((a, b) => (a.leverage?.rank ?? 99) - (b.leverage?.rank ?? 99));
+            const biggestSwing = leverageRanked[0];
+            const smallestSwing = leverageRanked[leverageRanked.length - 1];
             const homeXPts = fixtures.filter((f) => f.venue === "H").reduce((sum, f) => sum + blendedXPts(f), 0);
             const awayXPts = totalXPts - homeXPts;
             const windowSize = Math.min(5, fixtures.length);
@@ -2563,6 +2601,17 @@ export function App() {
                   Market ≈{marketTotalXPts.toFixed(1)} · Form {formTotalXPts != null ? `≈${formTotalXPts.toFixed(1)}` : "unavailable"} ·
                   Blend ≈{totalXPts.toFixed(1)}. The blended view expects ≈{homeXPts.toFixed(1)} of those points
                   at home and ≈{awayXPts.toFixed(1)} away — our home form has to carry us.
+                  {biggestSwing?.leverage && smallestSwing?.leverage ? (
+                    <>
+                      {" "}Biggest swing of the {snap.fixtures.length} games left: {biggestSwing.opponent} ({biggestSwing.venue}) moves our survival
+                      chance by ≈{biggestSwing.leverage.swingPp.toFixed(1)} points between a win and a loss;
+                      even the smallest swing, {smallestSwing.opponent} ({smallestSwing.venue}), is
+                      ≈{smallestSwing.leverage.swingPp.toFixed(1)} points. That narrow range is why the
+                      card labels are relative — top five season-defining, next seven huge, the rest
+                      big. Every game matters; the six-pointers matter most, because the rival&apos;s
+                      points move too.
+                    </>
+                  ) : null}
                 </p>
               </div>
             );
@@ -2595,11 +2644,11 @@ export function App() {
           </div>
           <div className="mb-3.5 flex flex-wrap gap-1.5 text-[12px] font-extrabold uppercase tracking-[0.1em] text-[var(--dim)]" aria-label="Difficulty scale">
             {[
-              [1, "Clear favourites"],
+              [1, "Banker"],
               [2, "Winnable"],
-              [3, "Tough"],
-              [4, "Big underdogs"],
-              [5, "Elite opponent"],
+              [3, "Scrap"],
+              [4, "Underdogs"],
+              [5, "Free hit"],
             ].map(([n, label]) => (
               <span
                 key={n}
@@ -2645,41 +2694,61 @@ export function App() {
                     return (
                       <div
                         key={f.matchweek}
-                        className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-3 ${
+                        className={`flex h-full flex-col rounded-xl border px-3.5 py-3 ${
                           sixPointer
-                            ? "border-[var(--sky)] bg-[var(--hero-chip)] shadow-[0_0_16px_rgba(108,180,228,0.35)]"
-                            : "border-white/12 bg-white/[0.04]"
+                            ? "border-[var(--sky)]/70 bg-[var(--hero-chip)]"
+                            : "border-white/10 bg-white/[0.03]"
                         }`}
                       >
-                        <div>
-                          <p className="font-[family-name:var(--font-display)] font-black uppercase leading-tight tracking-tight text-white">
-                            {f.opponent} <span className="text-[var(--sky)]">({f.venue})</span>
-                          </p>
-                          <p className="mt-0.5 text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--dim)]">
-                            {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}
-                            {sixPointer ? <span className="ml-1.5 font-black text-[var(--sky)]">★ Six-pointer</span> : null}
-                          </p>
-                          {f.oddsNote ? (
-                            <p className="mt-0.5 text-xs font-semibold text-[var(--dim)]">{f.oddsNote}</p>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="font-[family-name:var(--font-display)] text-[15px] font-extrabold uppercase leading-tight tracking-tight text-white [text-wrap:balance]">
+                              {f.opponent} <span className="font-bold text-[var(--sky)]">({f.venue})</span>
+                            </p>
+                            <p className="mt-1 text-xs font-medium leading-snug text-[var(--dim)]">
+                              {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}
+                              {sixPointer ? <span className="font-semibold text-[var(--sky)]"> · ★ Six-pointer</span> : null}
+                            </p>
+                          </div>
+                          <span className="flex shrink-0 flex-col items-center gap-1">
+                            <span
+                              className="rounded-md px-2.5 py-1 font-[family-name:var(--font-display)] text-base font-extrabold leading-none"
+                              style={(() => { const c = survivalColour(85 - (f.fdr - 1) * 17.5); return { background: c.bg, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }; })()}
+                              aria-label={`Difficulty ${f.fdr} of 5`}
+                            >
+                              {f.fdr}
+                            </span>
+                            <span className="whitespace-nowrap text-[11px] font-medium uppercase tracking-wide text-[var(--dim)]">
+                              {["", "Banker", "Winnable", "Scrap", "Underdogs", "Free hit"][f.fdr] ?? ""}
+                            </span>
+                          </span>
+                        </div>
+                        <div className="mt-2 space-y-0.5 text-[13px] font-normal leading-snug text-[var(--dim)]">
+                          {f.oddsNote ? <p>{formatOddsNote(f.oddsNote)}</p> : null}
+                          {f.leverage ? (
+                            <p
+                              className="[text-wrap:pretty]"
+                              title={`${f.leverage.label}: model survival ${f.leverage.winSurvivalPct.toFixed(1)}% if we win, ${f.leverage.drawSurvivalPct.toFixed(1)}% if we draw, ${f.leverage.lossSurvivalPct.toFixed(1)}% if we lose`}
+                            >
+                              Swing <span className="font-semibold text-white/90">≈{f.leverage.swingPp.toFixed(1)}pp</span>
+                              {" "}· {ordinal(f.leverage.rank)} biggest of {snap.fixtures.length}
+                              {" "}· {f.leverage.label.replace(/ swing$/, "")}
+                            </p>
                           ) : null}
                         </div>
-                        <span className="flex shrink-0 flex-col items-center gap-0.5">
-                          <span
-                            className="rounded-lg px-3 py-1.5 font-[family-name:var(--font-display)] text-lg font-black"
-                            style={(() => { const c = survivalColour(85 - (f.fdr - 1) * 17.5); return { background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1.5px ${c.borderStrong}, 0 0 12px ${c.glow}` }; })()}
-                            aria-label={`Difficulty ${f.fdr} of 5`}
-                          >
-                            {f.fdr}
-                          </span>
-                          <span className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-[var(--dim)]">
-                            {["", "Clear favourites", "Winnable", "Tough", "Big underdogs", "Elite opponent"][f.fdr] ?? ""}
-                          </span>
-                          <span className="mt-1 grid min-w-[7.5rem] gap-0.5 text-[12px] font-semibold leading-tight text-[var(--dim)]">
-                            <span className="flex justify-between gap-2"><span>Market</span><span>≈{marketXPts(f).toFixed(2)}</span></span>
-                            <span className="flex justify-between gap-2"><span>Form</span><span>{formXPts(f) != null ? `≈${formXPts(f)!.toFixed(2)}` : "—"}</span></span>
-                            <span className="flex justify-between gap-2 font-black text-white"><span>Blend</span><span>≈{blendedXPts(f).toFixed(2)}</span></span>
-                          </span>
-                        </span>
+                        <div aria-hidden="true" className="min-h-3 flex-1" />
+                        <div className="grid grid-cols-3 gap-2 border-t border-white/10 pt-2.5">
+                          {([
+                            ["Market", `≈${marketXPts(f).toFixed(2)}`, false],
+                            ["Form", formXPts(f) != null ? `≈${formXPts(f)!.toFixed(2)}` : "—", false],
+                            ["Blend", `≈${blendedXPts(f).toFixed(2)}`, true],
+                          ] as const).map(([label, value, strong]) => (
+                            <span key={label} className="flex flex-col">
+                              <span className="text-[11px] font-medium uppercase tracking-wide text-[var(--dim)]">{label}</span>
+                              <span className={`text-sm tabular-nums ${strong ? "font-semibold text-white" : "font-medium text-white/75"}`}>{value}</span>
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     );
                   })}
@@ -2700,7 +2769,7 @@ export function App() {
                   {ones === 0 ? (
                     <>
                       There are <strong className="text-[var(--text)]">no 1s left</strong> in this run-in —
-                      no remaining game makes us clear favourites. Even the kindest fixtures are only 2s:
+                      no remaining game is a banker. Even the kindest fixtures are only 2s:
                       winnable, not gimmes.{" "}
                     </>
                   ) : null}
@@ -2830,9 +2899,31 @@ export function App() {
               </li>
               <li>
                 <strong className="text-[var(--text)]">Difficulty 1–5</strong> in the fixtures section is the blended expected-points figure banded:
-                1 clear favourites (1.7+ expected points), 2 winnable (1.15+), 3 tough (0.85+), 4 big underdogs
-                (0.55+), 5 elite opponent (under 0.55). It is not spread to fill the scale — if no game left makes us
-                clear favourites, there are no 1s, and that is the honest picture.
+                1 banker (1.7+ expected points), 2 winnable (1.15+), 3 scrap (0.85+), 4 underdogs
+                (0.55+), 5 free hit (under 0.55). It is not spread to fill the scale — if no game left is a
+                banker, there are no 1s, and that is the honest picture.
+              </li>
+              <li>
+                <strong className="text-[var(--text)]">Match leverage (swing).</strong> Each fixture card
+                shows how far our model survival chance moves between winning and losing that game —
+                win% minus loss%, in percentage points — ranked across the run-in. It comes from the same
+                model as the simulator, run offline over{" "}
+                {snap.leverageModel?.available
+                  ? `${snap.leverageModel.runs.toLocaleString("en-GB")} simulated seasons`
+                  : "tens of thousands of simulated seasons"}{" "}
+                with each result fixed in turn and every other result held identical, so the swing is the
+                pure effect of that one game. The rank on each card is that swing ranked against the
+                other remaining games — "2nd biggest of {snap.fixtures.length}" means only one game
+                left matters more. Labels are relative to this run-in, not absolute: the five biggest
+                swings are called season-defining, the next seven huge, and the rest big, because
+                the swings currently sit in a narrow band and absolute labels would call everything
+                season-defining. It is model-based and as of {snap.asOf}; it will move as the
+                table moves, and the baseline can differ a touch from the headline model because it uses
+                more simulated seasons. Two honest quirks: a hard game does not matter more just for being
+                hard — difficulty changes how likely a win is, not what it is worth — and a draw can be
+                worse than the baseline in a winnable game, yet better than baseline away at a giant.
+                What really lifts a swing is the opponent being in the scrap with us, because their
+                points move as well as ours.
               </li>
               <li>
                 <strong className="text-[var(--text)]">Boom or bust.</strong> We have drawn {cov.drawn} of {cov.played}
