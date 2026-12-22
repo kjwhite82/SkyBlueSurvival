@@ -137,3 +137,5 @@ html {
 /* Orphan control: no single word stranded on last line */
 p, li { text-wrap: pretty; }
 h1, h2, h3 { text-wrap: balance; }
+
+section[id] { scroll-margin-top: 84px; }
