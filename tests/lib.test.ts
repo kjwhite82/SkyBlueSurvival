@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, decimalToFractional, dedupeUpdates, fanVoice,
-  formatFixtureOdds, formatOddsNote, impliedPct, isSixPointer, marketXPts, mulberry32,
+  formatFixtureOdds, formatOddsNote, impliedPct, isSixPointer, marketXPts, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, punditTime, recentUpdates, scrapTeams,
   simulate, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
@@ -208,5 +208,29 @@ describe("model sanity", () => {
     expect(computedVerdict({ ...base, pos: 19, cushion: -2 }).lead).toContain("in the drop");
     expect(computedVerdict({ ...base, pos: 12, cushion: 9 }).lead).toContain("points clear");
     expect(computedVerdict({ ...base, pos: 15, cushion: 4 }).rest).toContain("60.8%");
+  });
+});
+
+describe("matchweek timing wording", () => {
+  const fx = (...dates: string[]) => dates.map((date) => ({ date }));
+  test("Sat/Sun round is a weekend, Fri/Mon shoulders included", () => {
+    expect(matchweekTiming(fx("Sat 26 Dec", "Sun 27 Dec")))
+      .toEqual({ title: "What matters this weekend", nav: "Weekend" });
+    expect(matchweekTiming(fx("Fri 8 Jan", "Sat 9 Jan", "Mon 11 Jan")).nav).toBe("Weekend");
+  });
+  test("Tue/Wed/Thu round is midweek", () => {
+    expect(matchweekTiming(fx("Tue 29 Dec", "Wed 30 Dec", "Thu 31 Dec")))
+      .toEqual({ title: "What matters in midweek", nav: "Midweek" });
+  });
+  test("mixed, shoulder-only, unknown and empty fall back to matchweek", () => {
+    expect(matchweekTiming(fx("Sat 26 Dec", "Tue 29 Dec")).nav).toBe("Matchweek");
+    expect(matchweekTiming(fx("Mon 28 Dec")).nav).toBe("Matchweek");
+    expect(matchweekTiming(fx("TBC")).nav).toBe("Matchweek");
+    expect(matchweekTiming([]).nav).toBe("Matchweek");
+    expect(matchweekTiming(null).title).toBe("What matters this matchweek");
+  });
+  test("ISO and full dates parse by weekday", () => {
+    expect(matchweekTiming(fx("2026-12-29", "2026-12-30")).nav).toBe("Midweek"); // Tue/Wed
+    expect(matchweekTiming(fx("26 December 2026")).nav).toBe("Weekend"); // Saturday
   });
 });

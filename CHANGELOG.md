@@ -5,6 +5,14 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 22 December 2026 — dynamic weekend/midweek title
+- "What matters this weekend" now follows the round's fixture dates:
+  Sat/Sun rounds (Fri/Mon shoulders included) stay "this weekend",
+  Tue–Thu rounds read "What matters in midweek", and mixed or
+  unparseable rounds fall back to "this matchweek". The nav label
+  follows suit (Weekend / Midweek / Matchweek). Unit tests cover
+  each branch, ISO/full date labels included.
+
 ## 22 December 2026 — publish-gate test de-pinned from prices
 - The pipeline test hard-coded the market xPts run-in total (22.13);
   when bookmaker prices moved it to 22.53 the 17:45 publish gate

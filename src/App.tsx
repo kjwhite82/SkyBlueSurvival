@@ -4,7 +4,7 @@ import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, applyImpactRules, blendedXPts, bookiesFair,
   cleanSourceLabel, computedVerdict, dedupeUpdates, fanVoice, formXPts,
-  formatFixtureOdds, impliedPct, isSixPointer, marketXPts, ordinal,
+  formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   parseDateLabel, punditTime, recentUpdates, scrapTeams, simulate,
   survivalColour, swingSignificance, type Fixture, type Pundit, type Result, type Snapshot,
 } from "./lib";
@@ -788,6 +788,10 @@ export function App() {
   }
 
   const cov = snap.table.find((t) => t.team === "Coventry City") ?? snap.table[14]!;
+  // Weekend/midweek/matchweek wording follows the round's fixture dates.
+  const timing = matchweekTiming(
+    snap.weekend && snap.weekend.matchweek > cov.played ? snap.weekend.fixtures : null,
+  );
   const eighteenth = snap.table.find((t) => t.pos === 18);
   const cushion = eighteenth ? cov.points - eighteenth.points : 0;
   const gamesLeft = 38 - cov.played;
@@ -1043,7 +1047,7 @@ export function App() {
             {[
               ["Chance", "#chance"],
               ["Changed", "#changed"],
-              ["Weekend", "#weekend"],
+              [timing.nav, "#weekend"],
               ["Rivals", "#rivals"],
               ["Table", "#table"],
               ["Pundits", "#pundits"],
@@ -1416,7 +1420,7 @@ export function App() {
           )}
         </section>
 
-        {/* What matters this weekend + magic number / safe by Easter */}
+        {/* What matters (weekend/midweek/matchweek) + magic number / safe by Easter */}
         <section id="weekend" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.25fr_1fr]">
           <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
             <SectionTitle
@@ -1426,7 +1430,7 @@ export function App() {
                   : "The next matchweek's rival fixtures will appear here after the next refresh."
               }
             >
-              What matters this weekend
+              {timing.title}
             </SectionTitle>
             {snap.weekend && snap.weekend.matchweek > cov.played ? (
               <ul className="flex flex-1 flex-col justify-between gap-2">

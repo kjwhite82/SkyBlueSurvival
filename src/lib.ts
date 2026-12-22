@@ -104,6 +104,47 @@ export function parseDateLabel(label: string): number | null {
   return null;
 }
 
+const WEEKDAYS: Record<string, number> = {
+  sun: 0, sunday: 0, mon: 1, monday: 1, tue: 2, tues: 2, tuesday: 2,
+  wed: 3, wednesday: 3, thu: 4, thur: 4, thurs: 4, thursday: 4,
+  fri: 5, friday: 5, sat: 6, saturday: 6,
+};
+
+/**
+ * "What matters…" wording from the round's actual fixture dates.
+ * A normal Fri–Mon round is a weekend; a Tue–Thu round is midweek;
+ * anything mixed, shoulder-only or unparseable falls back to the
+ * neutral "matchweek" rather than guessing.
+ */
+export function matchweekTiming(
+  fixtures: { date: string }[] | undefined | null,
+): { title: string; nav: string } {
+  let weekend = 0; // Sat/Sun
+  let shoulder = 0; // Fri/Mon — part of a weekend round
+  let midweek = 0; // Tue/Wed/Thu
+  for (const f of fixtures ?? []) {
+    const label = (f.date ?? "").trim();
+    let day: number | undefined;
+    const iso = label.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    const named = label.match(/^([A-Za-z]+)\b/);
+    if (iso) day = new Date(Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]))).getUTCDay();
+    else if (named) day = WEEKDAYS[(named[1] ?? "").toLowerCase()];
+    if (day === undefined) {
+      const parsed = parseDateLabel(label);
+      if (parsed !== null) day = new Date(parsed).getUTCDay();
+    }
+    if (day === undefined) continue;
+    if (day === 0 || day === 6) weekend++;
+    else if (day === 1 || day === 5) shoulder++;
+    else midweek++;
+  }
+  if (midweek > 0 && weekend + shoulder === 0)
+    return { title: "What matters in midweek", nav: "Midweek" };
+  if (weekend > 0 && midweek === 0)
+    return { title: "What matters this weekend", nav: "Weekend" };
+  return { title: "What matters this matchweek", nav: "Matchweek" };
+}
+
 export const UPDATE_STOPWORDS = new Set(["the","a","an","and","or","of","to","in","on","at","after","before","with","from","into","over","under","for","as","is","are","was","were","be","by","it","its","this","that","win","wins","won","defeat","loss","draw","game","match","league","premier"]);
 export function updateTokens(headline: string): Set<string> {
   const canonical = headline.toLowerCase()
