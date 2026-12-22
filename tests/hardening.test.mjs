@@ -75,3 +75,35 @@ describe("bus factor", () => {
     expect(doc).not.toMatch(/(password|secret|token)\s*[:=]\s*\S+/i);
   });
 });
+
+describe("single-file preview (embedded data fallback)", () => {
+  test("api falls back to window.__DATA__ when data.json cannot load", () => {
+    const src = read("src/api.ts");
+    expect(src).toContain("window.__DATA__");
+    expect(src).toContain("embeddedSnapshot()");
+    // Fetch is still attempted first; embedded is only the fallback.
+    expect(src.indexOf('fetch("./data.json"')).toBeLessThan(src.indexOf("embeddedSnapshot();"));
+  });
+
+  test("make-preview embeds data, CSS, JS and badge; no external assets", async () => {
+    const { execFileSync } = await import("node:child_process");
+    const { mkdtempSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const out = join(mkdtempSync(join(tmpdir(), "preview-")), "preview.html");
+    execFileSync("node", [join(root, "scripts/make-preview.mjs"), out], { stdio: "pipe" });
+    const html = readFileSync(out, "utf8");
+    expect(html).toContain("window.__DATA__=");
+    expect(html).toContain(snap.asOf);
+    expect(html).toContain("<style>");
+    expect(html).toContain("data:image/png;base64,");
+    expect(html).not.toContain('src="./assets/app.js');
+    expect(html).not.toContain('href="./assets/app.css');
+    // Analytics script stripped (the word goatcounter remains in bundle code).
+    expect(html).not.toContain("data-goatcounter");
+    expect(html).not.toContain("gc.zgo.at");
+    // Embedded payload parses back to the current snapshot.
+    const m = html.match(/window\.__DATA__=(\{[\s\S]*?\});<\/script>/);
+    expect(m).not.toBeNull();
+    expect(JSON.parse(m[1]).snapshot.table).toHaveLength(20);
+  });
+});

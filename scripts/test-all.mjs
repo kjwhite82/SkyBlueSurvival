@@ -56,6 +56,9 @@ if (!args.includes("--skip-visual")) {
   if (args.includes("--quick")) visualArgs.push("--quick");
   step("Visual check PC/tablet/mobile", "node", visualArgs);
 }
+if (!args.includes("--skip-a11y-perf"))
+  step("axe-core + Lighthouse (mobile)", "node",
+    [join(root, "scripts", "a11y-perf-check.mjs"), "--quick"]);
 step("Dependency audit (optional)", "bun", ["audit"], { optional: true });
 summary();
 console.log("\nGate passed. Publishing still needs Kevin's approval tap on the GitHub push.");

@@ -40,7 +40,9 @@ export function formXPts(f: Fixture): number | null {
  * whatever format the refresh stored. Decimal prices in an odds note
  * (e.g. "Bookies: us 4.82, Chelsea 1.75") are converted at display time
  * to the nearest standard fractional price; the stored data is untouched.
- * Already-fractional prices ("17/2") pass through unchanged.
+ * Already-fractional prices ("17/2") pass through unchanged. Display
+ * labels are normalised too: Coventry is capitalised "Us" and the draw
+ * outcome is capitalised ("Draw"), matching the opponent name.
  */
 export const FRACTIONAL_LADDER: [number, number][] = [
   [1, 10], [1, 9], [1, 8], [1, 7], [1, 6], [1, 5], [2, 9], [1, 4], [2, 7],
@@ -65,7 +67,17 @@ export function decimalToFractional(decimal: number): string {
   return `${best[0]}/${best[1]}`;
 }
 export function formatOddsNote(note: string): string {
-  return note.replace(/\b\d+\.\d+\b/g, (token) => decimalToFractional(Number(token)));
+  return note
+    .replace(/\b\d+\.\d+\b/g, (token) => decimalToFractional(Number(token)))
+    .replace(/\bus\b/gi, "Us")
+    .replace(/\bdraw\b/gi, "Draw");
+}
+/** Fixture prices always show all three outcomes: Us, Draw, opponent. */
+export function formatFixtureOdds(f: Fixture): string | null {
+  if (!f.oddsNote) return null;
+  const note = formatOddsNote(f.oddsNote);
+  if (/\bdraw\b/i.test(note) || !f.drawOdds) return note;
+  return `${note}, Draw ${formatOddsNote(f.drawOdds)}`;
 }
 
 export const MONTHS: Record<string, number> = {
@@ -156,8 +168,11 @@ export function dedupeUpdates(updates: Snapshot["updates"]): Snapshot["updates"]
 /**
  * Impact tagging rules (mirrors the server): Helps/Hurts only for results,
  * confirmed signings/sales, confirmed injuries/suspensions and points
- * deductions. Manager changes and transfer rumours are always Watch, and
- * rumours are labelled as rumours in the headline.
+ * deductions. Manager changes and transfer rumours are always Watch.
+ * Rumours are labelled exactly once: the "Transfer rumour" category
+ * kicker is the label, so a trailing "(rumour)" is stripped from the
+ * headline; only when the category does not say rumour is the suffix
+ * added to the headline.
  */
 export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["updates"] {
   return updates.map((u) => {
@@ -168,10 +183,15 @@ export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["update
       /\(rumour\)|\(rumor\)|\brumours?\b|\brumors?\b/.test(headline) ||
       (/\btransfer\b/.test(category) && !/confirmed|signing|sale|done deal/.test(category));
     if (isRumour) {
+      const categoryLabelsRumour = /rumour|rumor/.test(category);
       return {
         ...u,
         impact: "watch" as const,
-        headline: /rumour|rumor/i.test(u.headline) ? u.headline : `${u.headline} (rumour)`,
+        headline: categoryLabelsRumour
+          ? u.headline.replace(/\s*\(rumours?\)\s*$/i, "").replace(/\s*\(rumors?\)\s*$/i, "")
+          : /rumour|rumor/i.test(u.headline)
+            ? u.headline
+            : `${u.headline} (rumour)`,
       };
     }
     const isManagerChange =
@@ -477,6 +497,22 @@ export function survivalColour(pct: number) {
     bgStrong: `hsla(${hue.toFixed(0)}, 55%, 45%, 0.22)`,
     glow: `hsla(${hue.toFixed(0)}, 70%, 60%, 0.45)`,
   };
+}
+
+/**
+ * Fixture swing significance label ("Big" / "Huge" / "Season-defining",
+ * stored with a " swing" suffix): display text plus a heat colour so the
+ * label stands out on the card — amber → orange → red as significance
+ * rises. Unknown labels fall back to white.
+ */
+export function swingSignificance(label: string): { text: string; colour: string } {
+  const text = label.replace(/ swing$/, "");
+  const colour =
+    text === "Season-defining" ? "hsl(4 92% 74%)"
+    : text === "Huge" ? "hsl(24 96% 68%)"
+    : text === "Big" ? "hsl(40 90% 70%)"
+    : "#ffffff";
+  return { text, colour };
 }
 
 /**

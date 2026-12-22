@@ -4,9 +4,9 @@ import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, decimalToFractional, dedupeUpdates, fanVoice,
-  formatOddsNote, impliedPct, isSixPointer, marketXPts, mulberry32,
+  formatFixtureOdds, formatOddsNote, impliedPct, isSixPointer, marketXPts, mulberry32,
   ordinal, parseDateLabel, punditTime, recentUpdates, scrapTeams,
-  simulate, survivalColour, type Snapshot,
+  simulate, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
 
 const snap = (JSON.parse(readFileSync(new URL("../data.json", import.meta.url), "utf8")) as { snapshot: Snapshot }).snapshot;
@@ -32,8 +32,13 @@ describe("odds conversion", () => {
     expect(decimalToFractional(1000)).toBe("100/1"); // ladder cap
   });
   test("odds notes convert decimals, keep fractional", () => {
-    expect(formatOddsNote("Bookies: us 4.82, Chelsea 1.75")).toBe("Bookies: us 15/4, Chelsea 3/4");
-    expect(formatOddsNote("Bookies: us 17/2, Liverpool 4/13")).toBe("Bookies: us 17/2, Liverpool 4/13");
+    expect(formatOddsNote("Bookies: us 4.82, Chelsea 1.75")).toBe("Bookies: Us 15/4, Chelsea 3/4");
+    expect(formatOddsNote("Bookies: us 17/2, Liverpool 4/13")).toBe("Bookies: Us 17/2, Liverpool 4/13");
+    expect(formatFixtureOdds({ oddsNote: "Bookies: us 4.82, Chelsea 1.75", drawOdds: "10/3" } as never))
+      .toBe("Bookies: Us 15/4, Chelsea 3/4, Draw 10/3");
+    expect(formatFixtureOdds({ oddsNote: "Bookies: us 3.80, draw 3.70, Brentford 1.83" } as never))
+      .toBe("Bookies: Us 14/5, Draw 11/4, Brentford 5/6");
+    expect(formatFixtureOdds({} as never)).toBeNull();
   });
   test("implied percentage", () => {
     expect(impliedPct("10/11")).toBeCloseTo(52.381, 2);
@@ -106,11 +111,15 @@ describe("xPts accessors", () => {
 
 describe("editorial rules", () => {
   test("rumours forced to Watch and labelled once", () => {
-    const [r] = applyImpactRules([item({ category: "Transfer rumour", headline: "Coventry eye striker", impact: "helps" })]);
+    // Category kicker is the rumour label: no "(rumour)" suffix repeat.
+    const [r] = applyImpactRules([item({ category: "Transfer rumour", headline: "Coventry eye striker (rumour)", impact: "helps" })]);
     expect(r!.impact).toBe("watch");
-    expect(r!.headline).toContain("(rumour)");
+    expect(r!.headline).toBe("Coventry eye striker");
     const [again] = applyImpactRules([r!]);
-    expect(again!.headline.match(/\(rumour\)/g)).toHaveLength(1);
+    expect(again!.headline).toBe("Coventry eye striker");
+    // Category does not say rumour: headline carries the label instead.
+    const [t] = applyImpactRules([item({ category: "Transfer", headline: "Coventry eye striker", impact: "helps" })]);
+    expect(t!.headline).toBe("Coventry eye striker (rumour)");
   });
   test("manager changes forced to Watch", () => {
     const [r] = applyImpactRules([item({ category: "Managerial", headline: "Ipswich sack Gary O'Neil", impact: "helps" })]);
@@ -187,6 +196,12 @@ describe("model sanity", () => {
     expect(survivalColour(100).text).toContain("hsl(150 ");
     expect(survivalColour(-20).text).toBe(survivalColour(0).text);
     expect(survivalColour(140).text).toBe(survivalColour(100).text);
+  });
+  test("swing significance label text and heat colour", () => {
+    expect(swingSignificance("Big swing")).toEqual({ text: "Big", colour: "hsl(40 90% 70%)" });
+    expect(swingSignificance("Huge swing")).toEqual({ text: "Huge", colour: "hsl(24 96% 68%)" });
+    expect(swingSignificance("Season-defining swing")).toEqual({ text: "Season-defining", colour: "hsl(4 92% 74%)" });
+    expect(swingSignificance("Odd label")).toEqual({ text: "Odd label", colour: "#ffffff" });
   });
   test("computed verdict branches", () => {
     const base = { points: 16, gamesLeft: 22, optaSurvival: 60.8, bookiesSurvival: 49, bookiesOdds: "10/11" };

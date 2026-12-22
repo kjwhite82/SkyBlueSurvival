@@ -154,10 +154,10 @@ accepted design change with `--update-baseline` (data changes pixels
 legitimately, so drift only warns). Needs a headless Chromium: set
 `CHROME_PATH`, or install free with
 `npx -y @puppeteer/browsers install chrome-headless-shell@stable --path ~/workspace/.cache/browsers`
-(keep downloads out of a small /tmp). Google Fonts/GoatCounter are
-blocked during checks, so screenshots use fallback fonts — structure,
-not exact type rendering. No Lighthouse/axe in the sandbox; budgets and
-a11y basics are covered by tests/visual check instead (see
+(keep downloads out of a small /tmp). Screenshots use the real Archivo font (Google Fonts allowed, load
+verified); a second DejaVu Sans worst-case metrics pass keeps layout
+font-independent. Only GoatCounter is blocked. axe-core + Lighthouse
+run in the gate via `scripts/a11y-perf-check.mjs` (see
 TESTING-AND-DEPLOYMENT.md).
 
 ## Changelog and release highlights

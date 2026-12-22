@@ -81,7 +81,8 @@ if (report.coreAccepted && Array.isArray(inc.fixtures) && cov && inc.fixtures.le
       const old = pubByMw.get(f.matchweek) ?? {};
       const marketXPts = finite(f.marketXPts) ? f.marketXPts : finite(f.xPts) ? f.xPts : old.marketXPts;
       return { ...old, ...f, marketXPts, xPts: marketXPts,
-        kickoff: f.kickoff ?? old.kickoff, oddsNote: f.oddsNote ?? old.oddsNote };
+        kickoff: f.kickoff ?? old.kickoff, oddsNote: f.oddsNote ?? old.oddsNote,
+        drawOdds: f.drawOdds ?? (f.oddsNote && f.oddsNote !== old.oddsNote ? undefined : old.drawOdds) };
     });
     report.fieldsAccepted.push("fixtures");
   } else report.fieldsKept.push("fixtures");
@@ -111,6 +112,11 @@ if (inc.odds?.coventry && /^\d+\/\d+$/.test(inc.odds.coventry) &&
     (parseDate(inc.odds.asOf) ?? 0) >= (parseDate(pub.odds?.asOf) ?? 0)) {
   out.odds = structuredClone(inc.odds); report.fieldsAccepted.push("odds");
 } else report.fieldsKept.push("odds");
+// Surface stale odds in the report so the publish run can alert/recheck
+// instead of silently carrying yesterday's date (22 Dec 2026).
+report.oddsAsOf = out.odds?.asOf ?? null;
+const oddsAgeMs = (parseDate(inc.asOf) ?? parseDate(pub.asOf) ?? 0) - (parseDate(out.odds?.asOf) ?? 0);
+report.oddsStale = !(oddsAgeMs >= 0 && oddsAgeMs <= 48 * 3600e3);
 
 // ---- market strength: per-team merge, published fills gaps ----
 if (inc.marketStrength && Object.keys(inc.marketStrength).length >= 6) {
@@ -137,8 +143,14 @@ function mergeItems(pubItems, incItems, cap) {
   return { items, added };
 }
 {
-  const u = mergeItems(pub.updates, inc.updates, 25);
-  const t = mergeItems(pub.tracker, inc.tracker, 30);
+  // Rumour labelled once: "Transfer rumour" category is the label, so
+  // strip a duplicate trailing "(rumour)" from headlines on the way in.
+  const stripRumourSuffix = items => (items ?? []).map(u =>
+    /rumour|rumor/i.test(u.category ?? "")
+      ? { ...u, headline: String(u.headline ?? "").replace(/\s*\(rumours?\)\s*$/i, "").replace(/\s*\(rumors?\)\s*$/i, "") }
+      : u);
+  const u = mergeItems(stripRumourSuffix(pub.updates), stripRumourSuffix(inc.updates), 25);
+  const t = mergeItems(stripRumourSuffix(pub.tracker), stripRumourSuffix(inc.tracker), 30);
   out.updates = u.items; out.tracker = t.items;
   report.editorialMerged = u.added + t.added;
   report.fieldsAccepted.push("updates", "tracker");

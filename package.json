@@ -4,9 +4,11 @@
     "react": "19.2.9",
     "react-dom": "19.2.9"
   },
-  "description": "Coventry City Survival Tracker — unofficial fan site, static front end driven by data.json",
+  "description": "Coventry City Survival Tracker \u2014 unofficial fan site, static front end driven by data.json",
   "devDependencies": {
+    "axe-core": "4.14.1",
     "bun-plugin-tailwind": "0.1.2",
+    "lighthouse": "13.9.1",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
   },
@@ -18,7 +20,10 @@
     "test": "bun test tests/",
     "test:all": "node scripts/test-all.mjs",
     "visual": "node scripts/visual-check.mjs",
-    "typecheck": "./node_modules/.bin/tsc --noEmit --jsx react-jsx --module esnext --moduleResolution bundler --target es2022 --skipLibCheck src/main.tsx"
+    "typecheck": "./node_modules/.bin/tsc --noEmit --jsx react-jsx --module esnext --moduleResolution bundler --target es2022 --skipLibCheck src/main.tsx",
+    "a11y-perf": "node scripts/a11y-perf-check.mjs",
+    "a11y-perf:quick": "node scripts/a11y-perf-check.mjs --quick",
+    "preview": "node scripts/make-preview.mjs"
   },
   "type": "module"
 }

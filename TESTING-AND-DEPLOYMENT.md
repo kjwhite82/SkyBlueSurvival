@@ -53,19 +53,33 @@ tests, 1,094 assertions, ~4s, all passing.**
 | Print/reduced motion | Print CSS (nav hidden, sections unbroken); reduced-motion emulated in visual check | theme.css |
 | 404 | Deliberately no 404.html (GitHub Pages default; a SPA fallback would mask missing assets) — asserted in tests | static test |
 
-### Tools: used vs not available (honest gaps)
+### Tools: axe-core + Lighthouse (gaps closed 22 Dec 2026)
 
-- **Used:** chrome-headless-shell 159 (free, via @puppeteer/browsers) over
-  CDP — real screenshots/metrics/interactions. Bun test runner. TypeScript.
-- **Not run:** Lighthouse and axe — not installed in the sandbox and the
-  npm registry is partially unreachable (bun audit POST returned 403 on
-  22 Dec). Substitutes: static perf budgets, contrast sampling, a11y
-  basics. A real Lighthouse run from Kevin's PC (Chrome DevTools) once a
-  month would close this properly; scores would also reflect real fonts,
-  which visual-check blocks (fallback fonts — structure, not exact type).
+- **axe-core 4.14.1 + Lighthouse 13.9.1** installed as devDependencies
+  (exact pins, £0) and wired into `bun run test:all` via
+  `scripts/a11y-perf-check.mjs --quick` (axe mobile + Lighthouse mobile;
+  full run adds desktop axe + desktop Lighthouse). CI step added to the
+  workflow file locally — Kevin must paste it into GitHub (integration
+  lacks workflow scope). Floors (regression guards): performance 45,
+  accessibility 95, best-practices 90, SEO 95; axe serious/critical fail.
+- **First real results (22 Dec 2026, mobile):** performance 51,
+  accessibility 100, best-practices 96, SEO 100; LCP 4.2s, CLS 0.111,
+  TBT ~3.9s. Performance is the honest weak spot: long page + Monte
+  Carlo on load under throttling. Deferring simulations / code-splitting
+  is the known optimisation, not yet done.
+- **axe found and we fixed:** 19 label-content-name mismatches (estimate
+  tabs + filter pills carried aria-labels that hid their visible text)
+  and 3 colour-contrast failures (pace-bar "banked/to go" labels over
+  light fills). Axe now reports 0 violations at mobile width.
+- **Real fonts in screenshots:** visual check no longer blocks Google
+  Fonts; it waits for Archivo (`document.fonts.check` verified true)
+  before measuring/screenshotting, then runs a second DejaVu Sans
+  worst-case metrics pass so layout stays font-independent. Baseline
+  refreshed under real Archivo. Caveat: if fonts are unreachable in a
+  given sandbox/CI run, that viewport warns and falls back.
 - **Dependency audit:** attempted in gate, warn-only while registry
-  unreachable. Versions pinned exact in package.json + bun.lock integrity
-  hashes; monthly cron reviews. See dependency section below.
+  audit endpoint unreachable. Versions pinned exact + bun.lock integrity
+  hashes; monthly cron reviews.
 
 ## Monte Carlo methodology (Kevin asked: fixed seed, keep 6,000)
 
@@ -113,7 +127,7 @@ inline JSON-LD — documented accepted risk for a read-only fan site.
 | Backups | GitHub repo is the backup; local workspace copy | Domain/DNS/account recovery depends on Kevin | Medium | Export DNS + account list to password manager: 15m Kevin |
 | Security | See above; monthly review cron | No CSP headers possible on Pages; GoatCounter trust; FPL API unofficial | Medium | Cloudflare free tier in front would add headers/WAF: ~1h + DNS change |
 | Privacy/legal | No cookies, disclaimer, original badge, attribution, not betting advice | Opta/odds systematic reuse is the legal grey area; no privacy page (arguably fine, no personal data) | Medium | One-paragraph privacy note in footer/method: 15m |
-| Accessibility | Basics tested; 44px targets; contrast sampled; keyboard focus checked | No axe/Lighthouse audit; screen-reader pass never done | Medium | Monthly Lighthouse from Kevin's PC; one NVDA/VoiceOver pass: 1h |
+| Accessibility | axe-core in gate (0 violations mobile), Lighthouse a11y 100, 44px targets, contrast, keyboard focus | Screen-reader pass never done | Low | One NVDA/VoiceOver pass: 1h |
 | Performance | Budgets tested; sim dedupe done | Unhashed assets + Pages caching can serve stale bundle vs fresh data; badge 127KB | Medium | Cache-bust query on app.js/css per build: 30m |
 | Analytics | Events + weekly digest | Referrer attribution needs UTM discipline | Low | Keep using UTM links |
 | Release notes | CHANGELOG.md + footer "What's new" + highlights packs | New process, needs habit | Done | — |

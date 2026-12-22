@@ -154,6 +154,14 @@
 .filter-scroll::-webkit-scrollbar {
   display: none;
 }
+/* On PC the whole row fits, so drop the edge fade — otherwise the
+   last button (Free hit) looks cut off even when fully visible. */
+@media (min-width: 1280px) {
+  .filter-scroll {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}
 
 /* Print: drop the sticky nav and internal scrollers, keep it readable. */
 @media print {

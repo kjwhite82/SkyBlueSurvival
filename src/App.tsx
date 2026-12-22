@@ -4,9 +4,9 @@ import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, applyImpactRules, blendedXPts, bookiesFair,
   cleanSourceLabel, computedVerdict, dedupeUpdates, fanVoice, formXPts,
-  formatOddsNote, impliedPct, isSixPointer, marketXPts, ordinal,
+  formatFixtureOdds, impliedPct, isSixPointer, marketXPts, ordinal,
   parseDateLabel, punditTime, recentUpdates, scrapTeams, simulate,
-  survivalColour, type Fixture, type Pundit, type Result, type Snapshot,
+  survivalColour, swingSignificance, type Fixture, type Pundit, type Result, type Snapshot,
 } from "./lib";
 const badgeUrl = typeof window !== "undefined" && window.location.pathname.includes("/staging/")
   ? "../assets/badge.png" // staging mirror shares the live badge; see build.mjs
@@ -194,7 +194,7 @@ interface MoodPoint {
  * three most recent metrics, sized to balance the Survival Chance panel
  * beside it — no scrolling.
  */
-function MoodChart({ points }: { points: MoodPoint[] }) {
+function MoodChart({ points, selectedIndex }: { points: MoodPoint[]; selectedIndex?: number }) {
   const height = 184;
   const top = 30;
   const bottom = 34;
@@ -283,16 +283,17 @@ function MoodChart({ points }: { points: MoodPoint[] }) {
           {coords.map((c, i) => {
             const colour = survivalColour(c.survival);
             const isLatest = i === coords.length - 1;
+            const isSelected = i === (selectedIndex ?? coords.length - 1);
             return (
               <g key={`${c.label}-${i}`}>
                 <title>{`${c.label}: ${c.survival.toFixed(1)}% safe`}</title>
                 <circle
                   cx={c.cx}
                   cy={c.cy}
-                  r={isLatest ? 7.5 : 6}
+                  r={isSelected ? 9 : isLatest ? 7.5 : 6}
                   fill={colour.text}
-                  stroke={isLatest ? "#ffffff" : "#08223d"}
-                  strokeWidth={2.5}
+                  stroke={isSelected ? "#ffffff" : "#08223d"}
+                  strokeWidth={isSelected ? 3.5 : 2.5}
                   style={{ filter: `drop-shadow(0 0 7px ${colour.glow})` }}
                 />
                 <text
@@ -344,6 +345,7 @@ function SectionTitle({
   tight,
   oneLine,
   longOneLine,
+  subClassName,
   action,
 }: {
   children: ReactNode;
@@ -353,6 +355,7 @@ function SectionTitle({
   oneLine?: boolean;
   /** Single line for a long title: smaller steps so it fits at every width. */
   longOneLine?: boolean;
+  subClassName?: string;
   /** Control shown beside the title (e.g. the wildcard switch). */
   action?: ReactNode;
 }) {
@@ -366,7 +369,7 @@ function SectionTitle({
             longOneLine
               ? "text-balance font-[family-name:var(--font-display)] text-xl font-black uppercase leading-[1.05] tracking-tight text-white sm:text-[26px] lg:text-[22px] xl:text-[26px]"
               : oneLine
-                ? "whitespace-nowrap font-[family-name:var(--font-display)] text-[19px] font-black uppercase leading-[1.1] tracking-[-0.03em] text-white min-[400px]:text-[21px] sm:text-3xl lg:text-[25px] xl:text-3xl"
+                ? "whitespace-nowrap font-[family-name:var(--font-display)] text-[19px] font-black uppercase leading-[1.1] tracking-[-0.04em] text-white min-[400px]:text-[21px] sm:text-2xl lg:text-[21px] xl:text-2xl"
                 : "font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-3xl"
           }
         >
@@ -375,7 +378,32 @@ function SectionTitle({
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
-      {sub ? <p className={`mt-2.5 pl-[18px] ${BODY}`}>{sub}</p> : null}
+      {sub ? <p className={`mt-2.5 pl-[18px] ${subClassName ?? BODY}`}>{sub}</p> : null}
+    </div>
+  );
+}
+
+/**
+ * Title + filter pebbles for the tile sections (Changed / Pundits /
+ * Window): one shared row on PC, wrapping sensibly below that —
+ * filters drop under the title, then pebbles wrap among themselves.
+ */
+function FilterSectionTitle({
+  children,
+  filters,
+}: {
+  children: ReactNode;
+  filters?: ReactNode;
+}) {
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 lg:flex-nowrap">
+      <div className="flex min-w-0 shrink items-stretch gap-3">
+        <span aria-hidden="true" className="w-1.5 shrink-0 -skew-x-12 rounded-full bg-[var(--sky)] shadow-[0_0_14px_rgba(108,180,228,0.8)]" />
+        <h2 className="font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-3xl lg:whitespace-nowrap lg:text-[20px] xl:text-[24px]">
+          {children}
+        </h2>
+      </div>
+      {filters}
     </div>
   );
 }
@@ -673,6 +701,8 @@ export function App() {
   const [updateFilter, setUpdateFilter] = useState<"all" | "helps" | "hurts" | "watch">("all");
   const [trackerFilter, setTrackerFilter] = useState<"all" | "helps" | "hurts" | "watch">("all");
   const [trackerExpanded, setTrackerExpanded] = useState(false);
+  const [updatesExpanded, setUpdatesExpanded] = useState(false);
+  const [moodSelected, setMoodSelected] = useState<number | null>(null);
   const trackerItems = useMemo(
     () =>
       applyImpactRules(dedupeUpdates([...(snap?.tracker ?? [])].sort((a, b) => (parseDateLabel(b.date) ?? 0) - (parseDateLabel(a.date) ?? 0)))).slice(0, 30),
@@ -715,38 +745,7 @@ export function App() {
   );
   const visiblePundits = punditExpanded ? filteredPundits : filteredPundits.slice(0, tilePage);
   const visibleTracker = trackerExpanded ? filteredTracker : filteredTracker.slice(0, tilePage);
-
-  // Visible scroll track for the compact updates panel (native overlay
-  // scrollbars paint invisibly on some platforms).
-  const updatesScrollRef = useRef<HTMLDivElement>(null);
-  const [scrollThumb, setScrollThumb] = useState<{ heightPct: number; topPct: number } | null>(null);
-  const measureUpdatesScroll = () => {
-    const el = updatesScrollRef.current;
-    if (!el || el.scrollHeight <= el.clientHeight + 4) {
-      setScrollThumb(null);
-      return;
-    }
-    setScrollThumb({
-      heightPct: Math.max(14, (el.clientHeight / el.scrollHeight) * 100),
-      topPct: (el.scrollTop / el.scrollHeight) * 100,
-    });
-  };
-  useEffect(() => {
-    if (updatesScrollRef.current) updatesScrollRef.current.scrollTop = 0;
-    measureUpdatesScroll();
-  }, [filteredUpdates.length, updateFilter]);
-  useEffect(() => {
-    window.addEventListener("resize", measureUpdatesScroll);
-    return () => window.removeEventListener("resize", measureUpdatesScroll);
-  }, []);
-  const dragUpdatesScroll = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const el = updatesScrollRef.current;
-    if (!el) return;
-    const track = event.currentTarget.getBoundingClientRect();
-    const ratio = Math.min(1, Math.max(0, (event.clientY - track.top) / track.height));
-    el.scrollTop = ratio * (el.scrollHeight - el.clientHeight);
-    if (event.type === "pointerdown") event.currentTarget.setPointerCapture(event.pointerId);
-  };
+  const visibleUpdates = updatesExpanded ? filteredUpdates : filteredUpdates.slice(0, tilePage);
 
   // Fixed-seed Monte Carlo, 6,000 seasons (see lib.ts). Identical inputs
   // reuse one run: base is whichever of city/no-city is toggled, and an
@@ -823,6 +822,9 @@ export function App() {
     (low, p) => (!low || p.survival < low.survival ? p : low),
     undefined,
   );
+  const moodSelectedIndex = Math.min(moodSelected ?? moodPoints.length - 1, moodPoints.length - 1);
+  const moodPoint = moodPoints[moodSelectedIndex];
+  const moodPointPrevious = moodPoints[moodSelectedIndex - 1];
 
   // Hero verdict: written fresh by every refresh; computed from the live
   // numbers when the stored snapshot predates that (never stale copy).
@@ -840,6 +842,14 @@ export function App() {
       nextVenue: snap.fixtures[0]?.venue,
       nextDate: snap.fixtures[0]?.date,
     });
+
+  const nextFixture = snap.fixtures[0];
+  // Split "Sun 27 Dec" so the kick-off can bind to "27 Dec" with
+  // non-breaking spaces: the time never orphans onto its own line
+  // ("· 14:00" alone) at widths where the hero label wraps.
+  const nextDateParts = (nextFixture?.date ?? "").split(" ");
+  const nextDateHead = nextDateParts.slice(0, -2).join(" ");
+  const nextDateTail = nextDateParts.slice(-2).join("\u00a0");
 
   const nextFive = snap.fixtures.slice(0, 5);
   const scenarioPoints = nextFive.reduce((sum, f) => {
@@ -960,32 +970,47 @@ export function App() {
               </div>
             </div>
 
-            {/* Key stats as mini versions of the percentage block */}
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-2.5 lg:grid-cols-4" aria-label="Key stats">
+            {/* Key stats as mini versions of the percentage block.
+                On PC (xl+) the next-fixture tile gets a wider column and
+                tighter label tracking so "Next · home · Sun 27 Dec ·
+                14:00" sits on one line; below that it wraps with the
+                kick-off bound to the date, never orphaned. */}
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-2.5 lg:grid-cols-4 xl:grid-cols-[0.92fr_0.92fr_0.92fr_1.24fr]" aria-label="Key stats">
               {[
-                { value: ordinal(cov.pos), label: `Position · ${cov.points} points` },
-                { value: `${cushion >= 0 ? "+" : ""}${cushion}`, label: cushion >= 0 ? "Clear of the drop" : "Points from safety", tone: survivalColour(Math.min(95, Math.max(5, 50 + cushion * 7))).text },
-                { value: `${gamesLeft}`, label: "Games left" },
+                { id: "position", value: ordinal(cov.pos), label: `Position · ${cov.points} points` },
+                { id: "cushion", value: `${cushion >= 0 ? "+" : ""}${cushion}`, label: cushion >= 0 ? "Clear of the drop" : "Points from safety", tone: survivalColour(Math.min(95, Math.max(5, 50 + cushion * 7))).text },
+                { id: "games-left", value: `${gamesLeft}`, label: "Games left" },
                 {
-                  value: snap.fixtures[0]?.opponent ?? "—",
-                  label: `Next · ${snap.fixtures[0]?.venue === "H" ? "home" : "away"} · ${snap.fixtures[0]?.date ?? ""}${snap.fixtures[0]?.kickoff ? ` · ${snap.fixtures[0].kickoff}` : ""}`,
+                  id: "next-fixture",
+                  value: nextFixture?.opponent ?? "—",
+                  label: (
+                    <>
+                      Next · {nextFixture?.venue === "H" ? "home" : "away"}
+                      {nextDateHead ? ` · ${nextDateHead}` : ""}{" "}
+                      <span className="whitespace-nowrap">
+                        {nextDateTail}
+                        {nextFixture?.kickoff ? `\u00a0·\u00a0${nextFixture.kickoff}` : ""}
+                      </span>
+                    </>
+                  ),
+                  labelClass: "xl:whitespace-nowrap xl:tracking-[0.06em]",
                 },
               ].map((stat) => (
                 <div
-                  key={stat.label}
+                  key={stat.id}
                   className="h-full min-w-0 rounded-xl border border-white/10 bg-[var(--hero-chip)] px-2.5 py-2.5 sm:px-4 sm:py-3"
                 >
                   <p style={"tone" in stat && stat.tone ? { color: stat.tone } : undefined} className={`break-words font-[family-name:var(--font-display)] font-black leading-[0.95] tracking-tight text-[var(--sky)] ${stat.value.length > 10 ? "text-xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>
                     {stat.value}
                   </p>
-                  <p className="mt-1.5 text-[12px] font-extrabold uppercase leading-snug tracking-[0.12em] text-[var(--hero-dim)] sm:tracking-[0.12em]">
+                  <p className={`mt-1.5 text-[12px] font-extrabold uppercase leading-snug tracking-[0.12em] text-[var(--hero-dim)] ${"labelClass" in stat ? stat.labelClass : ""}`}>
                     {stat.label}
                   </p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-5 border-t border-white/10 pt-4 text-center text-[12px] font-medium leading-relaxed text-[var(--hero-dim)] sm:text-left sm:text-xs">
+            <div className="mt-5 border-t border-white/10 pt-4 text-center text-[12px] font-medium leading-relaxed text-[var(--hero-dim)] sm:text-xs">
               <p className="inline">
                 As of {snap.asOf} · after matchweek {cov.played}
                 {updatedLabel && !showRefreshLine ? <> · <span className="font-bold text-white">updated {updatedLabel}</span></> : ""}
@@ -1075,7 +1100,6 @@ export function App() {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => { setEstimate(key); track(`estimate-${key}`); }}
-                  aria-label={`Show the ${name} estimate: ${value.toFixed(1)} percent to stay up`}
                   className="min-h-11 cursor-pointer rounded-xl border-2 px-0 py-3 text-center sm:px-2 transition duration-150 hover:-translate-y-0.5 hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky)] active:translate-y-0 active:scale-[0.97]"
                   style={{
                     borderColor: selected ? c.borderStrong : c.border,
@@ -1182,31 +1206,31 @@ export function App() {
           {/* Trend: last three Opta snapshots only, no scrolling */}
           <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
             <SectionTitle tight oneLine>How the mood has swung</SectionTitle>
-            <MoodChart points={moodPoints} />
-            {moodLatest ? (
-              <p className={`mt-3 text-center ${PUNCHY}`}>
-                Latest:{" "}
+            <MoodChart points={moodPoints} selectedIndex={moodSelectedIndex} />
+            {moodPoint ? (
+              <p className={`mt-3 text-center ${PUNCHY}`} aria-live="polite">
+                {moodSelectedIndex === moodPoints.length - 1 ? "Latest" : moodPoint.label}:{" "}
                 <strong
                   className="whitespace-nowrap font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl"
                   style={{
-                    color: survivalColour(moodLatest.survival).text,
-                    textShadow: `0 0 18px ${survivalColour(moodLatest.survival).glow}`,
+                    color: survivalColour(moodPoint.survival).text,
+                    textShadow: `0 0 18px ${survivalColour(moodPoint.survival).glow}`,
                   }}
                 >
-                  {moodLatest.survival.toFixed(1)}% safe
+                  {moodPoint.survival.toFixed(1)}% safe
                 </strong>
                 .{" "}
-                {moodPrevious
-                  ? Math.abs(moodLatest.survival - moodPrevious.survival) < 0.05
-                    ? `Level with the previous snapshot (${moodPrevious.label}) — `
-                    : `${moodLatest.survival > moodPrevious.survival ? "Up" : "Down"} ${Math.abs(moodLatest.survival - moodPrevious.survival).toFixed(1)} points on the previous snapshot (${moodPrevious.label}) — `
-                  : ""}
-                {moodLatest.survival >= 60
+                {moodPointPrevious
+                  ? Math.abs(moodPoint.survival - moodPointPrevious.survival) < 0.05
+                    ? `Level with the previous snapshot (${moodPointPrevious.label}) — `
+                    : `${moodPoint.survival > moodPointPrevious.survival ? "Up" : "Down"} ${Math.abs(moodPoint.survival - moodPointPrevious.survival).toFixed(1)} points on the previous snapshot (${moodPointPrevious.label}) — `
+                  : "Earliest of the three snapshots — "}
+                {moodPoint.survival >= 60
                   ? "favourites to stay up, not safe yet."
-                  : moodLatest.survival >= 40
+                  : moodPoint.survival >= 40
                     ? "coin-flip territory. Every point counts."
                     : "backs to the wall. We need wins, fast."}
-                {moodLow && moodLow.label !== moodLatest.label
+                {moodLow && moodLow.label !== moodPoint.label
                   ? ` Lowest of the three: ${moodLow.survival.toFixed(1)}% (${moodLow.label}).`
                   : ""}
               </p>
@@ -1218,14 +1242,19 @@ export function App() {
               {[...moodPoints].reverse().map((p, i) => {
                 const colour = survivalColour(p.survival);
                 const isLatest = i === 0;
+                const pointIndex = moodPoints.length - 1 - i;
+                const isSelected = pointIndex === moodSelectedIndex;
                 return (
-                  <li
-                    key={`${p.label}-${i}`}
-                    className="flex flex-1 items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5"
+                  <li key={`${p.label}-${i}`} className="flex flex-1">
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => { setMoodSelected(pointIndex); track("mood-snapshot-select"); }}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition hover:border-white/30 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                     style={{
-                      borderColor: isLatest ? colour.borderStrong : "rgba(255,255,255,0.1)",
-                      background: isLatest ? colour.bgStrong : "var(--hero-chip)",
-                      boxShadow: isLatest ? `0 0 16px ${colour.glow}` : undefined,
+                      borderColor: isSelected ? colour.borderStrong : "rgba(255,255,255,0.1)",
+                      background: isSelected ? colour.bgStrong : "var(--hero-chip)",
+                      boxShadow: isSelected ? `0 0 16px ${colour.glow}` : undefined,
                     }}
                   >
                     <span className="min-w-0">
@@ -1257,6 +1286,7 @@ export function App() {
                         safe
                       </span>
                     </span>
+                  </button>
                   </li>
                 );
               })}
@@ -1264,110 +1294,125 @@ export function App() {
           </div>
         </section>
 
-        {/* What changed — last week (compact, internally scrolling) */}
+        {/* What changed — last week, same tile format as pundits/window */}
         <section id="changed" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle tight>What's changed in the last week</SectionTitle>
-          <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Filter what changed">
-            {(
-              [
-                { key: "all", label: "All", colour: null },
-                { key: "helps", label: "▲ Helps us", colour: survivalColour(85) },
-                { key: "hurts", label: "▼ Hurts us", colour: survivalColour(15) },
-                { key: "watch", label: "● Watch", colour: survivalColour(50) },
-              ] as const
-            ).map((f) => {
-              const count = f.key === "all" ? updates.length : updates.filter((u) => u.impact === f.key).length;
-              const active = updateFilter === f.key;
-              return (
-                <button
-                  key={f.key}
-                  type="button"
-                  aria-pressed={active}
-                  aria-label={`Show ${f.label.replace(/^[▲▼●] /, "")} (${count})`}
-                  onClick={() => { setUpdateFilter(f.key); track(`updates-filter-${f.key}`); }}
-                  className="min-h-11 rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition"
-                  style={
-                    f.colour
-                      ? {
-                          background: active ? f.colour.bgStrong : f.colour.bg,
-                          color: f.colour.text,
-                          boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? f.colour.borderStrong : f.colour.border}`,
-                          opacity: active ? 1 : 0.88,
-                        }
-                      : {
-                          background: active ? "rgba(108,180,228,0.30)" : "rgba(108,180,228,0.12)",
-                          color: active ? "#ffffff" : "var(--dim)",
-                          boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? "var(--sky)" : "var(--border)"}`,
-                        }
-                  }
-                >
-                  {f.label} · {count}
-                </button>
-              );
-            })}
-          </div>
+          <FilterSectionTitle
+            filters={
+              <div className="flex flex-wrap gap-2 lg:flex-nowrap lg:shrink-0 lg:gap-1.5" role="group" aria-label="Filter what changed">
+              {(
+                [
+                  { key: "all", label: "All", colour: null },
+                  { key: "helps", label: "▲ Helps us", colour: survivalColour(85) },
+                  { key: "hurts", label: "▼ Hurts us", colour: survivalColour(15) },
+                  { key: "watch", label: "● Watch", colour: survivalColour(50) },
+                ] as const
+              ).map((f) => {
+                const count = f.key === "all" ? updates.length : updates.filter((u) => u.impact === f.key).length;
+                const active = updateFilter === f.key;
+                return (
+                  <button
+                    key={f.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => { setUpdateFilter(f.key); setUpdatesExpanded(false); track(`updates-filter-${f.key}`); }}
+                    className="min-h-11 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition lg:px-2.5 lg:text-[11px] lg:tracking-normal xl:px-3"
+                    style={
+                      f.colour
+                        ? {
+                            background: active ? f.colour.bgStrong : f.colour.bg,
+                            color: f.colour.text,
+                            boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? f.colour.borderStrong : f.colour.border}`,
+                            opacity: active ? 1 : 0.88,
+                          }
+                        : {
+                            background: active ? "rgba(108,180,228,0.30)" : "rgba(108,180,228,0.12)",
+                            color: active ? "#ffffff" : "var(--dim)",
+                            boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? "var(--sky)" : "var(--border)"}`,
+                          }
+                    }
+                  >
+                    {f.label} · {count}
+                  </button>
+                );
+              })}
+              </div>
+            }
+          >
+            What's changed in the last week
+          </FilterSectionTitle>
           {filteredUpdates.length === 0 ? (
             <p className={BODY}>
               Nothing here in the last week.
             </p>
           ) : (
-          <div className="relative">
-          <div
-            ref={updatesScrollRef}
-            onScroll={measureUpdatesScroll}
-            className="updates-scroll updates-fade max-h-[360px] overflow-x-hidden overflow-y-auto pr-5 sm:max-h-[330px]"
-            tabIndex={0}
-            role="region"
-            aria-label="What changed in the last week — scroll for more"
-          >
-          <ol className="divide-y divide-white/10">
-            {filteredUpdates.map((u) => (
-              <li key={`${u.date}-${u.headline}`} className="flex gap-3 py-3 first:pt-0 last:pb-0 sm:gap-4">
-                <span
-                  className="mt-1 h-fit w-[76px] shrink-0 whitespace-nowrap rounded-full px-1 py-1 text-center font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide sm:w-[118px] sm:py-1.5 sm:text-xs"
-                  style={(() => { const c = survivalColour(u.impact === "helps" ? 85 : u.impact === "hurts" ? 15 : 50); return { background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }; })()}
+            <>
+            <ol className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+              {visibleUpdates.map((u) => {
+                const c = survivalColour(u.impact === "helps" ? 85 : u.impact === "hurts" ? 15 : 50);
+                const source = cleanSourceLabel(u.sourceLabel);
+                const category = u.category === "Coventry result" ? "Our result" : u.category;
+                return (
+                  <li
+                    key={`${u.date}-${u.headline}`}
+                    className="flex h-full min-w-0 flex-col rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
+                  >
+                    <p className="flex flex-nowrap items-center gap-2">
+                      <span
+                        className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                        style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
+                      >
+                        {u.impact === "helps" ? "▲ Helps us" : u.impact === "hurts" ? "▼ Hurts us" : "● Watch"}
+                      </span>
+                      <span
+                        title={category}
+                        className="min-w-0 truncate text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
+                      >
+                        {category}
+                      </span>
+                    </p>
+                    <h3 className="mt-2.5 text-balance font-[family-name:var(--font-display)] text-[17px] font-black leading-tight tracking-tight text-white sm:text-lg">
+                      {u.headline}
+                    </h3>
+                    <p className="mt-1.5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
+                      {source} · {u.date}
+                    </p>
+                    <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
+                      {fanVoice(u.detail)}
+                    </p>
+                    <p className="mt-2">
+                      <a
+                        href={u.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={() => track("updates-source-click")}
+                        className="inline-flex min-h-11 items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                      >
+                        Source: {source}
+                      </a>
+                    </p>
+                  </li>
+                );
+              })}
+            </ol>
+            {filteredUpdates.length > tilePage ? (
+              <p className="mt-4 text-center">
+                <button
+                  type="button"
+                  aria-expanded={updatesExpanded}
+                  onClick={() => {
+                    track(updatesExpanded ? "updates-show-fewer" : "updates-show-more");
+                    setUpdatesExpanded((v) => !v);
+                  }}
+                  className="min-h-11 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                  style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
                 >
-                  {u.impact === "helps" ? "▲ Helps" : u.impact === "hurts" ? "▼ Hurts" : "● Watch"}
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
-                    {u.date} · {u.category === "Coventry result" ? "Our result" : u.category}
-                  </p>
-                  <h3 className="mt-0.5 font-[family-name:var(--font-display)] text-[17px] font-black leading-tight tracking-tight text-white sm:text-[17px]">
-                    {u.headline}
-                  </h3>
-                  <p className="mt-1 text-base font-medium leading-relaxed text-[var(--dim)] sm:text-sm">
-                    {fanVoice(u.detail)}{" "}
-                    <a
-                      href={u.sourceUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-block max-w-full break-words px-1 py-2.5 -my-2.5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4"
-                    >
-                      Source: {u.sourceLabel}
-                    </a>
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          </div>
-          {scrollThumb ? (
-            <div
-              aria-hidden="true"
-              className="absolute bottom-0 right-0 top-0 w-[7px] cursor-pointer touch-none rounded-full bg-[rgba(108,180,228,0.22)]"
-              onPointerDown={dragUpdatesScroll}
-              onPointerMove={(event) => {
-                if (event.buttons > 0) dragUpdatesScroll(event);
-              }}
-            >
-              <div
-                className="absolute left-0 w-full rounded-full bg-[var(--sky)] shadow-[0_0_8px_rgba(108,180,228,0.7)]"
-                style={{ height: `${scrollThumb.heightPct}%`, top: `${scrollThumb.topPct}%` }}
-              />
-            </div>
-          ) : null}
-          </div>
+                  {updatesExpanded
+                    ? "Show fewer"
+                    : `Show ${filteredUpdates.length - tilePage} more`}
+                </button>
+              </p>
+            ) : null}
+            </>
           )}
         </section>
 
@@ -1636,16 +1681,16 @@ export function App() {
             <SectionTitle sub="Bottom half of the table. Red line: the drop. Form is the last five, oldest to newest — latest on the right.">
               The table
             </SectionTitle>
-            <div className="flex-1 overflow-x-auto">
+            <div className="flex-1 overflow-x-auto" tabIndex={0} role="region" aria-label="League table, bottom half">
               <table className="h-full w-full text-sm sm:text-[15px]">
                 <thead>
                   <tr className="border-b-2 border-[var(--sky)]/50 text-left text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
-                    <th className="py-2 pr-1.5 font-semibold sm:pr-2">#</th>
-                    <th className="py-2 pr-1.5 font-semibold sm:pr-2">Team</th>
-                    <th className="py-2 pr-1.5 text-right font-semibold sm:pr-2">P</th>
-                    <th className="py-2 pr-1.5 text-right font-semibold sm:pr-2">GD</th>
-                    <th className="py-2 pr-2 text-right font-semibold sm:pr-3">Pts</th>
-                    <th className="py-2 text-right font-semibold">Form</th>
+                    <th className="py-2.5 pl-2.5 pr-2 font-semibold sm:pl-3.5 sm:pr-2.5">#</th>
+                    <th className="py-2.5 pr-2 font-semibold sm:pr-2.5">Team</th>
+                    <th className="py-2.5 pr-2 text-right font-semibold sm:pr-2.5">P</th>
+                    <th className="py-2.5 pr-2 text-right font-semibold sm:pr-2.5">GD</th>
+                    <th className="py-2.5 pr-2.5 text-right font-semibold sm:pr-3.5">Pts</th>
+                    <th className="py-2.5 pr-2.5 text-right font-semibold sm:pr-3.5">Form</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1671,15 +1716,15 @@ export function App() {
                           : "font-medium text-white/90"
                       } ${t.pos === 18 ? "border-t-[3px] border-t-[var(--danger)]" : ""}`}
                     >
-                      <td className="py-3 pr-1.5 sm:pr-2">{t.pos}</td>
-                      <td className="py-3 pr-1.5 sm:pr-2">
+                      <td className="py-3.5 pl-2.5 pr-2 sm:pl-3.5 sm:pr-2.5">{t.pos}</td>
+                      <td className="py-3.5 pr-2 sm:pr-2.5">
                         <span className="sm:hidden">{shortName}</span>
                         <span className="hidden sm:inline">{t.team}</span>
                       </td>
-                      <td className="py-3 pr-1.5 text-right sm:pr-2">{t.played}</td>
-                      <td className="py-3 pr-1.5 text-right sm:pr-2">{t.gd > 0 ? `+${t.gd}` : t.gd}</td>
-                      <td className="py-3 pr-2 text-right font-[family-name:var(--font-display)] text-lg font-black sm:pr-3" style={isCov ? undefined : { color: survivalColour(t.pos >= 18 ? 18 : t.pos >= 16 ? 45 : 78).text }}>{t.points}</td>
-                      <td className="py-3">
+                      <td className="py-3.5 pr-2 text-right sm:pr-2.5">{t.played}</td>
+                      <td className="py-3.5 pr-2 text-right sm:pr-2.5">{t.gd > 0 ? `+${t.gd}` : t.gd}</td>
+                      <td className="py-3.5 pr-2.5 text-right font-[family-name:var(--font-display)] text-lg font-black sm:pr-3.5" style={isCov ? undefined : { color: survivalColour(t.pos >= 18 ? 18 : t.pos >= 16 ? 45 : 78).text }}>{t.points}</td>
+                      <td className="py-3.5 pr-2.5 sm:pr-3.5">
                         {t.form && t.form.length > 0 ? (
                           <span
                             className="flex justify-end gap-0.5 sm:gap-1"
@@ -1769,12 +1814,10 @@ export function App() {
 
         {/* Pundit sentiment: opinion only, never a model input */}
         <section id="pundits" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle>What they&apos;re saying</SectionTitle>
-          {pundits.length === 0 ? (
-            <p className={BODY}>No pundit takes tracked yet — the next editorial refresh will start filling this in.</p>
-          ) : (
-            <>
-              <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter pundit sentiment">
+          <FilterSectionTitle
+            filters={
+              pundits.length === 0 ? null : (
+                <div className="flex flex-wrap gap-2 lg:flex-nowrap lg:shrink-0 lg:gap-1.5" role="group" aria-label="Filter pundit sentiment">
                 {(
                   [
                     { key: "all", label: "All", colour: null },
@@ -1788,9 +1831,8 @@ export function App() {
                       key={f.key}
                       type="button"
                       aria-pressed={active}
-                      aria-label={`Show ${f.label} (${count})`}
                       onClick={() => { setPunditFilter(f.key); setPunditExpanded(false); track(`pundits-filter-${f.key}`); }}
-                      className="min-h-11 rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                      className="min-h-11 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition lg:px-2.5 lg:text-[11px] lg:tracking-normal xl:px-3 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                       style={
                         f.colour
                           ? {
@@ -1810,7 +1852,16 @@ export function App() {
                     </button>
                   );
                 })}
-              </div>
+                </div>
+              )
+            }
+          >
+            What they&apos;re saying
+          </FilterSectionTitle>
+          {pundits.length === 0 ? (
+            <p className={BODY}>No pundit takes tracked yet — the next editorial refresh will start filling this in.</p>
+          ) : (
+            <>
               {filteredPundits.length === 0 ? (
                 <p className={BODY}>Nothing in this filter yet.</p>
               ) : (
@@ -1898,10 +1949,9 @@ export function App() {
 
         {/* January window & injury tracker */}
         <section id="window" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle sub="Signings, sales, rumours and confirmed absences for us and our rivals">
-            January window &amp; injury tracker
-          </SectionTitle>
-          <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter January window and injury tracker">
+          <FilterSectionTitle
+            filters={
+              <div className="flex flex-wrap gap-2 lg:flex-nowrap lg:shrink-0 lg:gap-1.5" role="group" aria-label="Filter January window and injury tracker">
             {(
               [
                 { key: "all", label: "All", colour: null },
@@ -1917,9 +1967,8 @@ export function App() {
                   key={f.key}
                   type="button"
                   aria-pressed={active}
-                  aria-label={`Show ${f.label.replace(/^[▲▼●] /, "")} (${count})`}
                   onClick={() => { setTrackerFilter(f.key); setTrackerExpanded(false); track(`window-filter-${f.key}`); }}
-                  className="min-h-11 rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                  className="min-h-11 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition lg:px-2.5 lg:text-[11px] lg:tracking-normal xl:px-3 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                   style={
                     f.colour
                       ? {
@@ -1939,7 +1988,11 @@ export function App() {
                 </button>
               );
             })}
-          </div>
+              </div>
+            }
+          >
+            January window &amp; injury tracker
+          </FilterSectionTitle>
           {trackerItems.length === 0 ? (
             <p className={BODY}>Nothing tracked yet — the next refresh will start filling this in.</p>
           ) : filteredTracker.length === 0 ? (
@@ -2042,7 +2095,7 @@ export function App() {
                         key={r}
                         type="button"
                         aria-pressed={scenario[f.matchweek] === r}
-                        aria-label={`${r === "W" ? "Win" : r === "D" ? "Draw" : "Lose"} against ${f.opponent}`}
+                        aria-label={`${r} — ${r === "W" ? "Win" : r === "D" ? "Draw" : "Lose"} against ${f.opponent}`}
                         onClick={() => {
                           track(`simulator-pick-${r.toLowerCase()}`);
                           setScenario((prev) => {
@@ -2200,8 +2253,8 @@ export function App() {
                         }}
                       />
                       <span className="absolute inset-0 flex items-center justify-between px-2.5 text-[12px] font-extrabold uppercase tracking-[0.1em] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
-                        <span>{cov.points} banked</span>
-                        <span>{needed} to go</span>
+                        <span className="rounded-full bg-[#07182c]/85 px-1.5 py-0.5">{cov.points} banked</span>
+                        <span className="rounded-full bg-[#07182c]/85 px-1.5 py-0.5">{needed} to go</span>
                       </span>
                     </div>
                     <p className="mt-2.5 text-[15px] font-semibold leading-snug text-white/95 sm:text-base">
@@ -2255,7 +2308,7 @@ export function App() {
         {/* Fixtures: run-in summary first, filters, grouped by month.
             Bookmaker prices stay listed wherever we have them. */}
         <section id="fixtures" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle sub={`Difficulty 1–5 comes from blended expected points: half market, half form. Market xPts are odds-implied (match odds where priced${snap.marketStrengthAsOf ? `, otherwise market-implied strength as of ${snap.marketStrengthAsOf}` : ""}); form xPts use goals scored and conceded this season, shrunk toward the league average — not xG. Each card shows market, form and their blend; the blend is used for difficulty in this fixtures section only — the site model and simulator stay market-based. Swing is match leverage: how far our model survival chance moves between winning and losing that game, in percentage points. Each card ranks that swing against the rest of the run-in — "2nd biggest of ${snap.fixtures.length}" means only one remaining game matters more. Labels are relative to this run-in: the five biggest swings are season-defining, the next seven huge, the rest big. Bookmaker prices are shown fractional.`}>
+          <SectionTitle subClassName="text-[17px] font-medium leading-relaxed text-[var(--dim)] sm:text-lg" sub={`Difficulty 1–5 comes from blended expected points: half market, half form. Market xPts are odds-implied (match odds where priced${snap.marketStrengthAsOf ? `, otherwise market-implied strength as of ${snap.marketStrengthAsOf}` : ""}); form xPts use goals scored and conceded this season, shrunk toward the league average — not xG. Each card shows market, form and their blend; the blend is used for difficulty in this fixtures section only — the site model and simulator stay market-based. Swing is match leverage: how far our model survival chance moves between winning and losing that game, in percentage points. Each card ranks that swing against the rest of the run-in — "2nd biggest of ${snap.fixtures.length}" means only one remaining game matters more. Labels are relative to this run-in: the five biggest swings are season-defining, the next seven huge, the rest big. Bookmaker prices are shown fractional.`}>
             Remaining fixtures ({snap.fixtures.length})
           </SectionTitle>
           {(() => {
@@ -2323,12 +2376,12 @@ export function App() {
                       <p className="font-[family-name:var(--font-display)] text-[21px] min-[400px]:text-2xl font-black leading-none tracking-tight" style={{ color: stat.colour.text, textShadow: `0 0 16px ${stat.colour.glow}` }}>
                         {stat.value}
                       </p>
-                      <p className="mt-1 text-[12px] font-extrabold uppercase tracking-[0.12em] text-white/90">{stat.label}</p>
-                      <p className="mt-0.5 text-xs font-medium leading-snug text-[var(--dim)]">{stat.note}</p>
+                      <p className="mt-1 text-[13px] font-extrabold uppercase tracking-[0.1em] text-white/90">{stat.label}</p>
+                      <p className="mt-0.5 text-sm font-medium leading-snug text-[var(--dim)]">{stat.note}</p>
                     </div>
                   ))}
                 </div>
-                <p className="mt-2.5 text-[13px] font-medium leading-relaxed text-[var(--dim)]">
+                <p className="mt-2.5 text-[15px] font-medium leading-relaxed text-[var(--dim)] sm:text-base">
                   Market ≈{marketTotalXPts.toFixed(1)} · Form {formTotalXPts != null ? `≈${formTotalXPts.toFixed(1)}` : "unavailable"} ·
                   Blend ≈{totalXPts.toFixed(1)}. The blended view expects ≈{homeXPts.toFixed(1)} of those points
                   at home and ≈{awayXPts.toFixed(1)} away — our home form has to carry us.
@@ -2354,8 +2407,8 @@ export function App() {
             // the run-in, whatever the other facet is set to. Faceted
             // counts collapsed to a row of zeroes when an empty
             // difficulty (Banker, currently 0) was selected, which
-            // read as broken. The "Showing X of Y" line below carries
-            // the combined result instead.
+            // read as broken. A screen-reader-only live count below
+            // carries the combined result instead.
             const primaryCount = (key: typeof fixtureFilter) =>
               snap.fixtures.filter((f) => matchesPrimary(f, key)).length;
             const difficultyCount = (n: number) =>
@@ -2372,7 +2425,7 @@ export function App() {
             return (
               <div className="mb-3.5">
               <div className="flex items-center gap-2">
-              <div className="filter-scroll flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Filter remaining fixtures">
+              <div className="filter-scroll flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 lg:gap-1" role="group" aria-label="Filter remaining fixtures">
                 {(
                   [
                     ["all", "All"],
@@ -2385,9 +2438,8 @@ export function App() {
                     key={key}
                     type="button"
                     aria-pressed={fixtureFilter === key}
-                    aria-label={`Show ${label} fixtures (${primaryCount(key)} in the run-in)`}
                     onClick={() => { setFixtureFilter(key); track(`fixtures-filter-${key}`); }}
-                    className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-3 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                    className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-2 py-2 font-[family-name:var(--font-display)] text-[13px] font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] lg:px-1.5 lg:text-[12px]"
                     style={
                       fixtureFilter === key
                         ? { background: "rgba(108,180,228,0.30)", color: "#ffffff", boxShadow: "inset 0 0 0 2px var(--sky)" }
@@ -2414,12 +2466,12 @@ export function App() {
                       key={n}
                       type="button"
                       aria-pressed={active}
-                      aria-label={`Filter by difficulty ${n} ${label} (${difficultyCount(n)} fixtures in the run-in)`}
+                      aria-label={`${n} ${label} · ${difficultyCount(n)} — filter by difficulty`}
                       onClick={() => {
                         setDifficultyFilter(active ? null : n);
                         track(active ? "fixtures-difficulty-off" : `fixtures-difficulty-${n}`);
                       }}
-                      className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                      className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-2 py-2 font-[family-name:var(--font-display)] text-[13px] font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] lg:px-1.5 lg:text-[12px]"
                       style={{
                         background: active ? c.bgStrong : c.bg,
                         color: c.text,
@@ -2435,18 +2487,18 @@ export function App() {
               {anyFilter ? (
                 <button
                   type="button"
-                  aria-label="Reset fixture filters"
+                  aria-label="Reset — clear fixture filters"
                   onClick={resetFilters}
-                  className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                  className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 font-[family-name:var(--font-display)] text-[11px] font-black uppercase tracking-normal text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                   style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
                 >
                   Reset
                 </button>
               ) : null}
               </div>
-              <p aria-live="polite" className="mt-1.5 text-[13px] font-semibold text-[var(--dim)]">
+              {/* Count kept for screen readers only — no visible line. */}
+              <p aria-live="polite" className="sr-only">
                 Showing {showing} of {snap.fixtures.length} fixtures
-                {anyFilter ? " — counts on the buttons are run-in totals" : ""}
               </p>
               </div>
             );
@@ -2492,7 +2544,7 @@ export function App() {
               );
             return groups.map((group) => (
               <div key={group.month} className="mb-4 last:mb-0">
-                <h3 className="mb-2 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.12em] text-[var(--sky)]">
+                <h3 className="mb-2.5 font-[family-name:var(--font-display)] text-[17px] font-black uppercase tracking-[0.12em] text-[#8fd0ff]">
                   {group.month}
                 </h3>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -2501,7 +2553,7 @@ export function App() {
                     return (
                       <div
                         key={f.matchweek}
-                        className={`flex h-full flex-col rounded-xl border px-3.5 py-3 ${
+                        className={`flex h-full flex-col rounded-xl border px-4 py-3.5 ${
                           sixPointer
                             ? "border-[var(--sky)]/70 bg-[var(--hero-chip)]"
                             : "border-white/10 bg-white/[0.03]"
@@ -2509,50 +2561,59 @@ export function App() {
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="font-[family-name:var(--font-display)] text-[15px] font-extrabold uppercase leading-tight tracking-tight text-white [text-wrap:balance]">
+                            <p className="font-[family-name:var(--font-display)] text-[17px] font-extrabold uppercase leading-tight tracking-tight text-white [text-wrap:balance] sm:text-lg">
                               {f.opponent} <span className="font-bold text-[var(--sky)]">({f.venue})</span>
                             </p>
-                            <p className="mt-1 text-xs font-medium leading-snug text-[var(--dim)]">
+                            <p data-fixture-date className="mt-1.5 text-[15px] font-semibold leading-snug text-[#eaf5fd] sm:text-base">
                               {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}
-                              {sixPointer ? <span className="font-semibold text-[var(--sky)]"> · ★ Six-pointer</span> : null}
+                              {sixPointer ? <>{" "}<span data-fixture-six-pointer className="whitespace-nowrap font-bold text-[#8fd0ff]">★ Six-pointer ★</span></> : null}
                             </p>
                           </div>
                           <span className="flex shrink-0 flex-col items-center gap-1">
                             <span
-                              className="rounded-md px-2.5 py-1 font-[family-name:var(--font-display)] text-base font-extrabold leading-none"
+                              className="rounded-md px-2.5 py-1 font-[family-name:var(--font-display)] text-lg font-extrabold leading-none"
                               style={(() => { const c = survivalColour(85 - (f.fdr - 1) * 17.5); return { background: c.bg, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }; })()}
                               aria-label={`Difficulty ${f.fdr} of 5`}
                             >
                               {f.fdr}
                             </span>
-                            <span className="whitespace-nowrap text-[12px] font-medium uppercase tracking-wide text-[var(--dim)]">
+                            <span className="whitespace-nowrap text-sm font-bold uppercase tracking-wide text-white/90">
                               {["", "Banker", "Winnable", "Scrap", "Underdogs", "Free hit"][f.fdr] ?? ""}
                             </span>
                           </span>
                         </div>
-                        <div className="mt-2 space-y-0.5 text-[13px] font-normal leading-snug text-[var(--dim)]">
-                          {f.oddsNote ? <p>{formatOddsNote(f.oddsNote)}</p> : null}
+                        <div className="mt-2.5 space-y-1.5 text-[15px] font-medium leading-snug text-white/95 sm:text-base lg:text-sm lg:font-semibold lg:tracking-[-0.015em] xl:text-[15px]">
+                          {formatFixtureOdds(f) ? <p data-fixture-odds className="lg:whitespace-nowrap">{formatFixtureOdds(f)}</p> : null}
                           {f.leverage ? (
                             <p
-                              className="[text-wrap:pretty]"
+                              data-fixture-swing
+                              className="lg:whitespace-nowrap"
+                              aria-label={`Swing approximately ${f.leverage.swingPp.toFixed(1)} percentage points, ${ordinal(f.leverage.rank)} biggest of ${snap.fixtures.length}, ${f.leverage.label.replace(/ swing$/, "")}`}
                               title={`${f.leverage.label}: model survival ${f.leverage.winSurvivalPct.toFixed(1)}% if we win, ${f.leverage.drawSurvivalPct.toFixed(1)}% if we draw, ${f.leverage.lossSurvivalPct.toFixed(1)}% if we lose`}
                             >
-                              Swing <span className="font-semibold text-white/90">≈{f.leverage.swingPp.toFixed(1)}pp</span>
-                              {" "}· {ordinal(f.leverage.rank)} biggest of {snap.fixtures.length}
-                              {" "}· {f.leverage.label.replace(/ swing$/, "")}
+                              Swing <span className="font-extrabold text-white">≈{f.leverage.swingPp.toFixed(1)}pp</span>
+                              {" "}· #{f.leverage.rank}/{snap.fixtures.length}
+                              {" "}·{" "}
+                              <span
+                                data-fixture-swing-label
+                                className="font-black"
+                                style={{ color: swingSignificance(f.leverage.label).colour }}
+                              >
+                                {swingSignificance(f.leverage.label).text}
+                              </span>
                             </p>
                           ) : null}
                         </div>
                         <div aria-hidden="true" className="min-h-3 flex-1" />
-                        <div className="grid grid-cols-3 gap-2 border-t border-white/10 pt-2.5">
+                        <div className="grid grid-cols-3 gap-2 border-t border-white/20 pt-3">
                           {([
                             ["Market", `≈${marketXPts(f).toFixed(2)}`, false],
                             ["Form", formXPts(f) != null ? `≈${formXPts(f)!.toFixed(2)}` : "—", false],
                             ["Blend", `≈${blendedXPts(f).toFixed(2)}`, true],
                           ] as const).map(([label, value, strong]) => (
                             <span key={label} className="flex flex-col">
-                              <span className="text-[12px] font-medium uppercase tracking-wide text-[var(--dim)]">{label}</span>
-                              <span className={`text-sm tabular-nums ${strong ? "font-semibold text-white" : "font-medium text-white/75"}`}>{value}</span>
+                              <span data-fixture-xpts-label className="text-sm font-bold uppercase tracking-[0.06em] text-[#d9edfb]">{label}</span>
+                              <span data-fixture-xpts-value className={`text-lg tabular-nums leading-snug ${strong ? "font-extrabold text-white" : "font-semibold text-white/95"}`}>{value}</span>
                             </span>
                           ))}
                         </div>

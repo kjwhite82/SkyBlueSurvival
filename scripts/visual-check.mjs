@@ -92,8 +92,9 @@ function serve(dataOverride) {
       if (!file.startsWith(siteDir) || !existsSync(file) || statSync(file).isDirectory()) {
         res.writeHead(404); return res.end("not found");
       }
-      res.writeHead(200, { "content-type": MIME[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
-      res.end(readFileSync(file));
+      const body = readFileSync(file);
+      res.writeHead(200, { "content-type": MIME[extname(file)] ?? "application/octet-stream", "cache-control": "no-store", "content-length": body.length, connection: "close" });
+      res.end(body);
     });
     server.listen(0, "127.0.0.1", () => resolve({ server, url: `http://127.0.0.1:${server.address().port}/` }));
   });
@@ -144,6 +145,7 @@ const METRICS_JS = `(() => {
   for (const el of document.querySelectorAll('body *')) {
     const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden' || !r.width || !r.height) continue;
+    if (el.classList?.contains('sr-only')) continue; // screen-reader-only by design
     if (!inScroller(el) && (r.right > vw + 1 || r.left < -1))
       out.overflowX.push({ el: label(el), left: Math.round(r.left), right: Math.round(r.right) });
     if (el.children.length === 0 && el.innerText?.trim()) {
@@ -194,7 +196,53 @@ const METRICS_JS = `(() => {
     if (ratio < (large ? 3 : 4.5))
       out.contrast.push({ el: label(el), ratio: +ratio.toFixed(2), fs: cs.fontSize });
   }
+  const fr = document.querySelector('#fixtures .filter-scroll');
+  out.fixtureRow = fr ? { scrollW: fr.scrollWidth, clientW: fr.clientWidth } : null;
+  // Title + filter pebbles must share one row on PC (Changed/Pundits/Window)
+  out.titleFilterRows = {};
+  for (const id of ['changed','pundits','window']) {
+    const sec = document.querySelector('#' + id);
+    const h = sec?.querySelector('h2')?.getBoundingClientRect();
+    const g = sec?.querySelector('[role=group]')?.getBoundingClientRect();
+    if (h && g) out.titleFilterRows[id] = {
+      sameRow: g.top < h.bottom - 4 && g.bottom > h.top + 4 && g.left > h.left,
+      titleTop: Math.round(h.top), groupTop: Math.round(g.top),
+      titleRight: Math.round(h.right), groupLeft: Math.round(g.left), groupRight: Math.round(g.right),
+    };
+  }
   out.sections = [...document.querySelectorAll('section[id]')].map(s => s.id);
+  out.swingLines = [...document.querySelectorAll('#fixtures p')].filter(e => /^Swing/.test(e.innerText.trim()))
+    .map(e => Math.round(e.getBoundingClientRect().height));
+  // Fixture card readability floor (Kevin: date/odds/swing/xPts too
+  // hard to read): computed sizes + no clipped one-line PC rows.
+  const fxSize = sel => [...document.querySelectorAll(sel)]
+    .map(e => parseFloat(getComputedStyle(e).fontSize));
+  out.fixtureText = {
+    date: Math.min(...fxSize('[data-fixture-date]')),
+    odds: Math.min(...fxSize('[data-fixture-odds]')),
+    swing: Math.min(...fxSize('[data-fixture-swing]')),
+    xptsLabel: Math.min(...fxSize('[data-fixture-xpts-label]')),
+    xptsValue: Math.min(...fxSize('[data-fixture-xpts-value]')),
+    clippedLines: [...document.querySelectorAll('[data-fixture-odds],[data-fixture-swing]')]
+      .filter(e => e.scrollWidth > e.clientWidth + 2)
+      .map(e => ({ el: label(e), scrollW: e.scrollWidth, clientW: e.clientWidth })),
+    // Swing significance label (Big/Huge/Season-defining) must stand
+    // out: extra-bold, heat-coloured per label.
+    swingLabels: (() => {
+      const els = [...document.querySelectorAll('[data-fixture-swing-label]')];
+      return {
+        count: els.length,
+        minWeight: els.length ? Math.min(...els.map(e => parseInt(getComputedStyle(e).fontWeight) || 0)) : 0,
+        colours: [...new Set(els.map(e => e.innerText.trim() + '=' + getComputedStyle(e).color))].sort(),
+      };
+    })(),
+    // Six-pointer tag must wrap as one unit (Kevin: star was left on
+    // the date line): exact "★ Six-pointer ★", nowrap, single line box.
+    sixPointerLabels: [...document.querySelectorAll('[data-fixture-six-pointer]')]
+      .map(e => ({ text: e.innerText.trim(), whiteSpace: getComputedStyle(e).whiteSpace,
+        rects: e.getClientRects().length,
+        height: Math.round(e.getBoundingClientRect().height) })),
+  };
   out.rawJsLeak = /function\\s*\\(|=>\\s*\\{|const\\s+\\w+\\s*=/.test(document.querySelector('[data-app-root]')?.innerText ?? '');
   out.cookies = document.cookie;
   out.analyticsEvents = window.__gcEvents ?? [];
@@ -217,13 +265,22 @@ const INTERACTIONS_JS = `(async () => {
   const reset = [...document.querySelectorAll('#fixtures button')].find(b => b.innerText.trim().toLowerCase() === 'reset');
   if (reset) { const r = reset.getBoundingClientRect();
     res.resetVisible = r.left >= 0 && r.right <= innerWidth && r.width > 0; }
-  res.showingAfterBanker = document.querySelector('#fixtures')?.innerText.match(/Showing \\d+ of \\d+/)?.[0];
+  // Filtered state: whole pill row incl. Free hit + Reset must fit on PC
+  const frEl = document.querySelector('#fixtures .filter-scroll');
+  const freeHit = [...document.querySelectorAll('#fixtures button')].find(b => /free hit/i.test(b.innerText));
+  if (frEl && freeHit && reset) {
+    const frR = frEl.getBoundingClientRect(), fhR = freeHit.getBoundingClientRect(), rsR = reset.getBoundingClientRect();
+    res.fixtureRowFiltered = { scrollW: frEl.scrollWidth, clientW: frEl.clientWidth,
+      freeHitRight: Math.round(fhR.right), rowRight: Math.round(frR.right),
+      resetRight: Math.round(rsR.right), innerWidth };
+  }
+  res.showingAfterBanker = document.querySelector('#fixtures')?.textContent.match(/Showing \d+ of \d+/)?.[0];
   res.emptyState = /No fixtures match/.test(document.querySelector('#fixtures')?.innerText ?? '');
   reset?.click(); await sleep(150);
   res.afterReset = fixtureBtns();
   btn('★ Six-pointers')?.click(); await sleep(100);
   btn('3 Scrap')?.click(); await sleep(150);
-  res.showingSixScrap = document.querySelector('#fixtures')?.innerText.match(/Showing \\d+ of \\d+/)?.[0];
+  res.showingSixScrap = document.querySelector('#fixtures')?.textContent.match(/Showing \d+ of \d+/)?.[0];
   [...document.querySelectorAll('#fixtures button')].find(b => b.innerText.trim().toLowerCase() === 'reset')?.click(); await sleep(100);
   // Nav scroll ends reachable
   const nav = document.querySelector('.sticky-nav');
@@ -241,19 +298,28 @@ const INTERACTIONS_JS = `(async () => {
   // Tile paging counts
   res.punditTiles = document.querySelectorAll('#pundits ol > li').length;
   res.windowTiles = document.querySelectorAll('#window ol > li').length;
+  res.changedTiles = document.querySelectorAll('#changed ol > li').length;
   // Estimate tab, simulator pick, wildcard switch
   const before = document.querySelector('#chance')?.innerText.match(/\\d+\\.\\d+%/)?.[0];
   [...document.querySelectorAll('#chance button')].find(b => /bookmakers/i.test(b.innerText))?.click();
   await sleep(150);
   res.estimateChanged = document.querySelector('#chance')?.innerText.match(/\\d+\\.\\d+%/)?.[0] !== before;
   const simBefore = document.querySelector('#simulator')?.innerText.match(/\\d+\\.\\d+%/)?.[0];
-  document.querySelector('#simulator [aria-label^="Win against"]')?.click(); await sleep(250);
+  document.querySelector('#simulator [aria-label*="Win against"]')?.click(); await sleep(250);
   res.simulatorChanged = document.querySelector('#simulator')?.innerText.match(/\\d+\\.\\d+%/)?.[0] !== simBefore;
   const sw = document.querySelector('#wildcard [role=switch]');
   const swBefore = sw?.getAttribute('aria-checked');
   sw?.click(); await sleep(150);
   res.wildcardToggled = sw?.getAttribute('aria-checked') !== swBefore;
   sw?.click(); await sleep(100);
+  const moodBtns = [...document.querySelectorAll('#chance ul button')];
+  res.moodButtons = moodBtns.length;
+  const moodSummaryEl = [...document.querySelectorAll('#chance [aria-live]')].find(e => /safe/i.test(e.innerText));
+  const moodSummaryBefore = moodSummaryEl?.innerText;
+  moodBtns[moodBtns.length - 1]?.click(); await sleep(200);
+  res.moodSelectedPressed = moodBtns[moodBtns.length - 1]?.getAttribute('aria-pressed') === 'true';
+  res.moodSummaryChanged = !!moodSummaryBefore && moodSummaryEl.innerText !== moodSummaryBefore;
+  moodBtns[0]?.click(); await sleep(150);
   res.analyticsEvents = window.__gcEvents ?? [];
   return res;
 })()`;
@@ -293,10 +359,11 @@ async function main() {
   const cdp = new Cdp(ws);
   await cdp.send("Page.enable"); await cdp.send("Runtime.enable"); await cdp.send("Log.enable");
   await cdp.send("Network.enable"); await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
-  // Sandbox has no route to Google Fonts/GoatCounter; blocking avoids
-  // 10s+ tunnel timeouts per viewport. Layout uses fallback fonts —
-  // screenshots are for structure/overflow, not exact type rendering.
-  await cdp.send("Network.setBlockedURLs", { urls: ["*fonts.googleapis.com*", "*fonts.gstatic.com*", "*gc.zgo.at*"] });
+  // Real fonts: Google Fonts (Archivo) stays allowed so screenshots
+  // show the type users see; only analytics is blocked. A separate
+  // DejaVu worst-case metrics pass (below) keeps layout honest when
+  // Archivo is missing, as on GitHub runners without network fonts.
+  await cdp.send("Network.setBlockedURLs", { urls: ["*gc.zgo.at*"] });
   await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: `
     window.__gcEvents = [];
@@ -322,14 +389,9 @@ async function main() {
       const ready = await cdp.eval(`/survival chance/i.test(document.body.innerText)`).catch(() => false);
       if (ready) break;
     }
-    // Worst-case font fallback: GitHub runners lack Archivo and fall
-    // back to wide DejaVu Sans, which overflowed the pace-chart label
-    // and clipped hero/estimate text in CI while local Noto passed.
-    // Force that fallback everywhere so layout is font-independent.
-    await cdp.eval(`(() => { const st = document.createElement('style');
-      st.textContent = '* { font-family: "DejaVu Sans", sans-serif !important; }';
-      document.head.appendChild(st); })()`);
-    await sleep(300);
+    // Wait for the real display font before measuring/screenshotting.
+    await cdp.eval(`document.fonts.ready.then(() => true)`).catch(() => {});
+    await sleep(200);
   }
   const consoleErrors = () => cdp.events
     .filter((e) => (e.method === "Runtime.consoleAPICalled" && e.params.type === "error")
@@ -371,10 +433,44 @@ async function main() {
           outline: el ? getComputedStyle(el).outlineStyle : null }; })()`);
       if (!keyboard || keyboard.tag === "BODY") report.warnings.push("pc-1440: Tab did not reach a focusable element");
     }
-    report.viewports[vp.name] = { metrics, consoleErrors: errors, interactions, keyboard };
+    const fontLoaded = await cdp.eval(`document.fonts.check('900 32px Archivo')`).catch(() => false);
+    if (!fontLoaded) report.warnings.push(`${vp.name}: Archivo did not load — screenshots use fallback fonts`);
+    // Worst-case fallback pass: wide DejaVu Sans (GitHub runner
+    // fallback) must not overflow/clip either. Metrics only, after
+    // the real-font screenshots above.
+    await cdp.eval(`(() => { const st = document.createElement('style');
+      st.textContent = '* { font-family: "DejaVu Sans", sans-serif !important; }';
+      document.head.appendChild(st); })()`);
+    await sleep(250);
+    const fallbackMetrics = await cdp.eval(METRICS_JS);
+    if (fallbackMetrics.overflowX.length)
+      report.serious.push(`${vp.name} (DejaVu fallback): horizontal overflow ${JSON.stringify(fallbackMetrics.overflowX.slice(0, 3))}`);
+    if (fallbackMetrics.clipped.length)
+      report.serious.push(`${vp.name} (DejaVu fallback): clipped text ${JSON.stringify(fallbackMetrics.clipped.slice(0, 3))}`);
+    report.viewports[vp.name] = { metrics, fontLoaded, fallbackOverflow: fallbackMetrics.overflowX.length,
+      fallbackClipped: fallbackMetrics.clipped.length, consoleErrors: errors, interactions, keyboard };
     if (metrics.overflowX.length) report.serious.push(`${vp.name}: horizontal overflow ${JSON.stringify(metrics.overflowX.slice(0, 3))}`);
     if (metrics.clipped.length) report.serious.push(`${vp.name}: clipped text ${JSON.stringify(metrics.clipped.slice(0, 3))}`);
     if (metrics.rawJsLeak) report.serious.push(`${vp.name}: raw JS visible in page`);
+    // Fixture filter row must fit whole on PC (Free hit not cut off);
+    // below that it scrolls sideways by design.
+    if (vp.w >= 1024) for (const [id, r] of Object.entries(metrics.titleFilterRows ?? {}))
+      if (!r.sameRow) report.serious.push(`${vp.name}: #${id} filters not on title row ${JSON.stringify(r)}`);
+    if (vp.w >= 1024 && (metrics.swingLines ?? []).some(h => h > 26))
+      report.serious.push(`${vp.name}: fixture swing line wraps (${metrics.swingLines.join(",")})`);
+    { const ft = metrics.fixtureText; const lineFloor = vp.w >= 1024 && vp.w < 1280 ? 14 : 15;
+      if (ft && (ft.date < 15 || ft.odds < lineFloor || ft.swing < lineFloor || ft.xptsLabel < 14 || ft.xptsValue < 18))
+        report.serious.push(`${vp.name}: fixture card text below readability floor ${JSON.stringify(ft)}`);
+      if (vp.w >= 1024 && ft?.clippedLines?.length)
+        report.serious.push(`${vp.name}: fixture odds/swing line clipped ${JSON.stringify(ft.clippedLines.slice(0, 3))}`);
+      const sl = ft?.swingLabels;
+      if (sl && sl.count && (sl.minWeight < 800 || new Set(sl.colours.map(c => c.split('=')[1])).size < Math.min(3, new Set(sl.colours.map(c => c.split('=')[0])).size)))
+        report.serious.push(`${vp.name}: swing significance label not bold/heat-coloured ${JSON.stringify(sl)}`);
+      const sp = ft?.sixPointerLabels ?? [];
+      if (sp.some(l => l.text !== '★ Six-pointer ★' || l.whiteSpace !== 'nowrap' || l.rects !== 1))
+        report.serious.push(`${vp.name}: six-pointer tag split/wrong ${JSON.stringify(sp.slice(0, 3))}`); }
+    if (vp.w >= 1280 && metrics.fixtureRow && metrics.fixtureRow.scrollW > metrics.fixtureRow.clientW + 2)
+      report.serious.push(`${vp.name}: fixture filter row overflows (${metrics.fixtureRow.scrollW} > ${metrics.fixtureRow.clientW})`);
     if (errors.length) report.serious.push(`${vp.name}: console errors ${errors.slice(0, 3).join(" | ")}`);
     if (metrics.a11y.length) report.warnings.push(`${vp.name}: a11y ${metrics.a11y.slice(0, 5).join("; ")}`);
     if (metrics.contrast.length) report.warnings.push(`${vp.name}: contrast samples below AA ${JSON.stringify(metrics.contrast.slice(0, 3))}`);
@@ -386,12 +482,23 @@ async function main() {
       if (allBtn && !/·\s*22$/.test(allBtn) && !/·\s*\d{2}$/.test(allBtn))
         report.serious.push(`${vp.name}: fixture counts collapsed after Banker (${interactions.afterBanker.join(", ")})`);
       if (interactions.resetVisible === false) report.serious.push(`${vp.name}: fixture Reset not visible without scrolling`);
+      if (vp.w >= 1024 && interactions.fixtureRowFiltered) {
+        const f = interactions.fixtureRowFiltered;
+        if (f.scrollW > f.clientW + 2 || f.freeHitRight > f.rowRight + 2 || f.resetRight > f.innerWidth)
+          report.serious.push(`${vp.name}: fixture row + Reset does not fit filtered ${JSON.stringify(f)}`);
+      }
       if (interactions.navLastReachable === false || interactions.navFirstReachable === false)
         report.serious.push(`${vp.name}: nav ends not scroll-reachable`);
+      const tileCap = vp.w < 768 ? 4 : 9;
+      for (const k of ["changedTiles", "punditTiles", "windowTiles"])
+        if (interactions[k] > tileCap)
+          report.serious.push(`${vp.name}: ${k} ${interactions[k]} exceeds default cap ${tileCap}`);
+      if (interactions.moodButtons > 0 && (interactions.moodSelectedPressed === false || interactions.moodSummaryChanged === false))
+        report.serious.push(`${vp.name}: mood snapshot button did not update selection/summary`);
       for (const k of ["estimateChanged", "simulatorChanged", "wildcardToggled"])
         if (interactions[k] === false) report.serious.push(`${vp.name}: interaction ${k} had no effect`);
     }
-    console.log(`${vp.name}: pageH ${metrics.pageH}, overflow ${metrics.overflowX.length}, clipped ${metrics.clipped.length}, console ${errors.length}, a11y ${metrics.a11y.length}`);
+    console.log(`${vp.name}: pageH ${metrics.pageH}, overflow ${metrics.overflowX.length}, clipped ${metrics.clipped.length}, console ${errors.length}, a11y ${metrics.a11y.length}, Archivo ${fontLoaded}, changedTiles ${interactions?.changedTiles ?? "-"}`);
   }
 
   // Data states: stale banner, empty sections, large caps (mobile)

@@ -22,6 +22,8 @@ export interface Fixture {
   formExpectedGoalsFor?: number | null;
   formExpectedGoalsAgainst?: number | null;
   oddsNote?: string;
+  /** Quoted bookmaker draw price (fractional), shown wherever oddsNote is. */
+  drawOdds?: string;
   /** Match leverage: model survival % with this result fixed W/D/L. */
   leverage?: FixtureLeverage | null;
 }
@@ -115,11 +117,34 @@ export interface RefreshStatus {
 }
 export interface SnapshotResponse { snapshot: Snapshot; status: RefreshStatus; }
 
+/**
+ * Single-file previews (scripts/make-preview.mjs) embed the snapshot as
+ * window.__DATA__ because there is no sibling data.json to fetch — e.g.
+ * inside a Muse artifact, where "./data.json" 404s. The live site never
+ * sets __DATA__, so production behaviour is unchanged: fetch first, and
+ * only fall back to the embedded copy when the fetch fails, returns a
+ * non-OK status, or does not parse as a snapshot.
+ */
+function embeddedSnapshot(): SnapshotResponse | null {
+  if (typeof window === "undefined") return null;
+  const data = (window as unknown as { __DATA__?: SnapshotResponse }).__DATA__;
+  return data?.snapshot && Array.isArray(data.snapshot.table) ? data : null;
+}
+
 export const api = {
   async getSnapshot(_args: Record<string, never> = {}): Promise<SnapshotResponse> {
-    const res = await fetch("./data.json", { cache: "no-cache" });
-    if (!res.ok) throw new Error(`data.json ${res.status}`);
-    return (await res.json()) as SnapshotResponse;
+    try {
+      const res = await fetch("./data.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error(`data.json ${res.status}`);
+      const data = (await res.json()) as SnapshotResponse;
+      if (!data?.snapshot || !Array.isArray(data.snapshot.table))
+        throw new Error("data.json: not a snapshot");
+      return data;
+    } catch (err) {
+      const embedded = embeddedSnapshot();
+      if (embedded) return embedded;
+      throw err;
+    }
   },
 };
 export type ApiResponse<T, K extends keyof T> = Awaited<ReturnType<T[K] & ((...a: never[]) => unknown)>>;

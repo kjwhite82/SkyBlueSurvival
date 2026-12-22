@@ -31,6 +31,15 @@ if (!snap.weekend?.fixtures?.length) warnings.push("no weekend fixtures");
 const asOf = Date.parse(snap.asOf ?? "");
 if (Number.isNaN(asOf)) errors.push(`snapshot asOf unparseable: ${snap.asOf}`);
 else if (!process.argv.includes("--allow-stale") && Date.now() - asOf > 36 * 3600e3) errors.push(`snapshot asOf ${snap.asOf} is over 36h old`);
+// Odds freshness: prices dated by when they were last checked, not by
+// the article they came from. Warn (never block core) when the odds
+// date lags the snapshot by over 48h — the 22 Dec 2026 History panel
+// still said "Odds as of 21 December" because nothing forced a recheck.
+const oddsAsOf = Date.parse(snap.odds?.asOf ?? "");
+if (!snap.odds?.coventry || Number.isNaN(oddsAsOf))
+  warnings.push(`odds missing or odds.asOf unparseable: ${snap.odds?.asOf}`);
+else if (!Number.isNaN(asOf) && asOf - oddsAsOf > 48 * 3600e3)
+  warnings.push(`odds as of ${snap.odds.asOf} lag snapshot ${snap.asOf} by over 48h; recheck prices`);
 const statusAsOf = Date.parse(data.status?.asOf ?? "");
 if (!process.argv.includes("--allow-stale") && !Number.isNaN(statusAsOf) && Date.now() - statusAsOf > 12 * 3600e3)
   errors.push(`refresh status.asOf ${data.status.asOf} is over 12h old; refresh did not complete`);
@@ -92,6 +101,10 @@ for (const f of fixtures) {
   }
   if (finite(f.xPts) && finite(f.marketXPts) && Math.abs(f.xPts - f.marketXPts) > 0.02)
     errors.push(`${label} xPts ${f.xPts} != marketXPts ${f.marketXPts} (xPts must stay market-based)`);
+  if (f.oddsNote && !/\bdraw\b/i.test(f.oddsNote) && !/^(\d+\/\d+|\d+\.\d+)$/.test(f.drawOdds ?? ""))
+    errors.push(`${label} oddsNote shown without a quoted drawOdds price`);
+  if (f.drawOdds && !/^(\d+\/\d+|\d+\.\d+)$/.test(f.drawOdds))
+    errors.push(`${label} drawOdds not a fractional/decimal price: ${f.drawOdds}`);
   if (!Number.isInteger(f.fdr) || f.fdr < 1 || f.fdr > 5)
     errors.push(`${label} fdr missing/out of range 1-5: ${f.fdr}`);
   if (finite(f.marketXPts)) marketTotal += f.marketXPts;

@@ -5,6 +5,59 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 22 December 2026 — fixture card readability
+- League-table scroll region is keyboard-focusable (axe
+  scrollable-region-focusable fix found by the full publish gate).
+- Six-pointer tag is now "★ Six-pointer ★" as one nowrap unit, so
+  the star wraps with the words instead of being left on the date
+  line; visual check asserts the tag never splits.
+- Fixture swing significance label (Big / Huge / Season-defining)
+  extra-bold and heat-coloured amber → orange → red so it stands
+  out; visual check asserts weight and per-label colour.
+- Fixture odds labels normalised: capitalised "Us" and "Draw"
+  capitalised, matching the opponent name.
+- Fixture card date, odds, swing and xPts labels/values larger,
+  heavier and higher-contrast on PC and mobile (odds/swing 13px dim
+  on PC was too hard to read); visual check asserts a readability
+  floor and no clipped odds/swing lines.
+
+## 22 December 2026 — title/filter rows, table padding, draw odds
+- Changed/Pundits/Window filter pebbles sit on the title row on PC
+  (smaller desktop title, compact pills, nowrap from 1024px); visual
+  check asserts same-row at 1024/1280/1440.
+- League table rows gain edge/vertical padding, Coventry highlight
+  included, PC and mobile.
+- Fixture filter row fits whole on PC including Reset (compact pills);
+  visual check asserts the filtered state too.
+- Fixture cards show the quoted draw price wherever bookmaker odds are
+  shown (Chelsea draw 10/3, Brentford 3/1, Liverpool 17/4, checked
+  22 Dec 2026); `drawOdds` preserved by merge, required by validator.
+- Swing line shortened to `#rank/22`, one line on PC, full wording in
+  aria-label; visual check asserts no wrap.
+
+## 22 December 2026 — axe/Lighthouse, real-font screenshots, tiles + mood
+- Test gaps closed: axe-core + Lighthouse in the publish gate (mobile
+  performance 51, accessibility 100, best-practices 96, SEO 100).
+  Axe-found fixes: 19 label/name mismatches, 3 contrast failures.
+- Visual screenshots now use real Archivo, with a DejaVu fallback
+  metrics pass retained.
+- "What's changed" is now tiles like pundits/window (filters/counts,
+  4 mobile / 9 desktop default, Show more). Rumour labelled once:
+  "Transfer rumour" kicker, no "(rumour)" headline suffix.
+- Mood snapshot boxes are clickable buttons updating chart highlight
+  and summary; mood title one line on PC; hero as-of footer centred.
+- Fixtures type bumped up across intro, run-in panel and cards.
+- Hero next-fixture tile: kick-off on one line on PC, bound to the
+  date so it never orphans on mobile.
+- Changed / Pundits / Window: title and filter pebbles share one row
+  on PC, wrapping sensibly below that; Window subtext removed.
+- Fixture filter row fits whole on PC (Free hit no longer cut off),
+  scrolls on mobile; "Showing X of 22" line removed (screen-reader
+  live count kept).
+- Odds freshness: publish run rechecks relegation prices every time
+  and dates them by check date; validator/merge flag odds lagging
+  the snapshot by over 48h.
+
 ## 22 December 2026 — publish pipeline prerender/staging freshness
 - Data-only publishes now explicitly run `bun run build` and push
   `index.html` + `staging/*` (plus bundle/SEO/sitemap) with `data.json`,
