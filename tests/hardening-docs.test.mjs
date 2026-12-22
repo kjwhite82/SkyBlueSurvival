@@ -97,9 +97,8 @@ describe(".github/workflows/codeql.yml", () => {
     expect(text).toMatch(/github\/codeql-action\/init@v\d+/);
     expect(text).toMatch(/github\/codeql-action\/analyze@v\d+/);
     expect(text).toContain("security-events: write");
-    // Kevin-pastes-via-UI constraint must stay documented in-file.
-    expect(text).toContain("workflow");
-    expect(text).toContain("HARDENING.md");
+    // Note: Kevin pasted a comment-free version via UI on 22 Dec 2026;
+    // do not require in-file documentation comments here.
   });
 });
 
