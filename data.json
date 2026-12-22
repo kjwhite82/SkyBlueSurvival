@@ -1086,12 +1086,14 @@
         {
           "away": "Nottingham Forest",
           "date": "Sun 27 Dec",
-          "home": "Manchester United"
+          "home": "Manchester United",
+          "kickoff": "16:30"
         },
         {
           "away": "Arsenal",
           "date": "Sun 27 Dec",
-          "home": "Crystal Palace"
+          "home": "Crystal Palace",
+          "kickoff": "19:00"
         }
       ],
       "matchweek": 17
