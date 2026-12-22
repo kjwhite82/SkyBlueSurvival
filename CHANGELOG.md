@@ -5,6 +5,16 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 22 December 2026 — publish-gate test de-pinned from prices
+- The pipeline test hard-coded the market xPts run-in total (22.13);
+  when bookmaker prices moved it to 22.53 the 17:45 publish gate
+  failed on valid data and nothing shipped. The test now computes the
+  expected market/form/blended totals from the fixture rows and checks
+  the script preserves and totals them faithfully. The SEO bake test
+  likewise computes the expected Opta survival percentage from the
+  data instead of pinning 60.8%. Tests must assert invariants, never
+  snapshot a number that legitimately moves every refresh.
+
 ## 22 December 2026 — favicons and Rival risk label
 - Proper square icon set generated from the badge
   (`scripts/generate-icons.py`): `/favicon.ico` (16/32/48),

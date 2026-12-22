@@ -119,7 +119,15 @@ describe("merge-snapshot monotonicity", () => {
 
 describe("compute-form-xpts", () => {
   test("idempotent on current data; xPts stays market alias", () => {
-    const { path } = tmpData();
+    const { path, data: input } = tmpData();
+    // Expected totals are computed from the fixture rows, never pinned
+    // to a price snapshot: market xPts move whenever bookmaker prices
+    // move (22.13 -> 22.53 on 22 Dec 2026 broke a hard-coded total and
+    // blocked a valid publish). The script must preserve the market
+    // figures it was given and total them faithfully.
+    const round2 = (n) => Math.round(n * 100) / 100;
+    const expectedMarketTotal = round2(input.snapshot.fixtures
+      .reduce((sum, f) => sum + (f.marketXPts ?? f.xPts), 0));
     expect(run("compute-form-xpts.mjs", [path]).status).toBe(0);
     const once = readFileSync(path, "utf8");
     expect(run("compute-form-xpts.mjs", [path]).status).toBe(0);
@@ -132,7 +140,13 @@ describe("compute-form-xpts", () => {
       expect(f.fdr).toBeLessThanOrEqual(5);
     }
     expect(d.snapshot.formModel.available).toBe(true);
-    expect(d.snapshot.formModel.totals.marketXPts).toBeCloseTo(22.13, 1);
+    const totals = d.snapshot.formModel.totals;
+    expect(totals.fixtures).toBe(d.snapshot.fixtures.length);
+    expect(totals.marketXPts).toBe(expectedMarketTotal);
+    expect(totals.formXPts).toBe(round2(d.snapshot.fixtures
+      .reduce((sum, f) => sum + f.formXPts, 0)));
+    expect(totals.blendedXPts).toBe(round2(d.snapshot.fixtures
+      .reduce((sum, f) => sum + f.blendedXPts, 0)));
   });
   test("missing form data falls back to market, does not crash", () => {
     const { path } = tmpData((d) => { for (const t of d.snapshot.table) { delete t.gf; delete t.ga; } });
@@ -182,10 +196,13 @@ describe("update-seo-pages", () => {
   }
   test("bakes current figures and is idempotent", () => {
     const dir = seoDir();
-    const { path } = tmpData();
+    const { path, data } = tmpData();
     expect(run("update-seo-pages.mjs", [path, dir]).status).toBe(0);
     const html = readFileSync(join(dir, "coventry-relegation-odds.html"), "utf8");
-    expect(html).toContain("60.8% Survival Chance");
+    // Computed from the data, not pinned: the Opta figure moves with
+    // every refresh and a hard-coded percentage would block publishing.
+    const covOpta = data.snapshot.opta.find((o) => o.team === "Coventry City");
+    expect(html).toContain(`${(100 - covOpta.relegationPct).toFixed(1)}% Survival Chance`);
     const second = run("update-seo-pages.mjs", [path, dir]);
     expect(second.stdout).toContain("0 page(s) changed");
   });
