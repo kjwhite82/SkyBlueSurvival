@@ -1,6 +1,6 @@
 {
   "snapshot": {
-    "asOf": "21 December 2026",
+    "asOf": "22 December 2026",
     "cumulativePoints": [
       {
         "matchweek": 1,
@@ -559,6 +559,25 @@
         "won": 6
       },
       {
+        "drawn": 7,
+        "form": [
+          "D",
+          "W",
+          "D",
+          "W",
+          "W"
+        ],
+        "ga": 23,
+        "gd": 6,
+        "gf": 29,
+        "lost": 3,
+        "played": 16,
+        "points": 25,
+        "pos": 7,
+        "team": "Aston Villa",
+        "won": 6
+      },
+      {
         "drawn": 4,
         "form": [
           "W",
@@ -573,7 +592,7 @@
         "lost": 5,
         "played": 16,
         "points": 25,
-        "pos": 7,
+        "pos": 8,
         "team": "Newcastle United",
         "won": 7
       },
@@ -592,7 +611,7 @@
         "lost": 4,
         "played": 16,
         "points": 24,
-        "pos": 8,
+        "pos": 9,
         "team": "Hull City",
         "won": 6
       },
@@ -600,18 +619,18 @@
         "drawn": 2,
         "form": [
           "L",
-          "L",
           "W",
           "W",
-          "D"
+          "D",
+          "L"
         ],
-        "ga": 27,
-        "gd": 3,
+        "ga": 29,
+        "gd": 1,
         "gf": 30,
-        "lost": 6,
-        "played": 15,
+        "lost": 7,
+        "played": 16,
         "points": 23,
-        "pos": 9,
+        "pos": 10,
         "team": "Chelsea",
         "won": 7
       },
@@ -630,28 +649,9 @@
         "lost": 5,
         "played": 16,
         "points": 23,
-        "pos": 10,
+        "pos": 11,
         "team": "AFC Bournemouth",
         "won": 6
-      },
-      {
-        "drawn": 7,
-        "form": [
-          "D",
-          "D",
-          "W",
-          "D",
-          "W"
-        ],
-        "ga": 23,
-        "gd": 4,
-        "gf": 27,
-        "lost": 3,
-        "played": 15,
-        "points": 22,
-        "pos": 11,
-        "team": "Aston Villa",
-        "won": 5
       },
       {
         "drawn": 5,
