@@ -170,9 +170,15 @@ Dedupe on pundit + date + source, order newest first, retrieve/store
 up to the newest 30. If nothing credible and new has appeared, add nothing —
 never force a card, and never drop or quietly re-tag an older take;
 a pundit changing their mind is a new dated entry. The section shows
-the most recent nine tiles by default; Show more reveals the rest of
-the filtered stored set (up to 30), Show fewer returns to nine.
-Filter counts cover the full stored set. Pundit
+the most recent four tiles by default on mobile and nine on wider
+screens; Show more reveals the rest of the filtered stored set
+(up to 30), Show fewer collapses back to the default count.
+Filter counts cover the full stored set. Page order runs frequent
+first, rare last — Chance, Changed, Weekend, Rivals/Table, Pundits,
+Window, Simulator, Pace, Fixtures, Wildcard, Method — and the sticky
+nav mirrors it (anchors unchanged). Pundit filter, Show more/fewer
+and source clicks fire GoatCounter events (`pundits-filter-*`,
+`pundits-show-more`/`pundits-show-fewer`, `pundit-source-click`). Pundit
 sentiment is reading material only and never feeds the model,
 simulator or any percentage. (The merge script already union-merges
 pundits and caps at 30; the validator blocks stripping them and
