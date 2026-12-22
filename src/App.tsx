@@ -1273,7 +1273,14 @@ export function App() {
   const showRefreshLine = Boolean(refreshStatus?.running || refreshStatus?.error || refreshStatus?.late);
   const asOfMs = parseDateLabel(snap.asOf);
   const staleDays = asOfMs !== null ? Math.floor((Date.now() - asOfMs) / 86_400_000) : 0;
-  const isStale = Boolean(refreshStatus?.error || refreshStatus?.late) || staleDays >= 3;
+  // Stale if refresh failed/late, snapshot is 2+ days old, refresh status
+  // is 12h+ old, or played counts differ (a completed round may be missing).
+  const playedCounts = snap.table.map((r) => r.played);
+  const playedSpread = Math.max(...playedCounts) - Math.min(...playedCounts);
+  const statusAgeHrs = updatedDate ? (Date.now() - updatedDate.getTime()) / 3_600_000 : 0;
+  const isStale =
+    Boolean(refreshStatus?.error || refreshStatus?.late) ||
+    staleDays >= 2 || statusAgeHrs > 12 || playedSpread > 1;
 
   return (
     <div
@@ -1437,7 +1444,7 @@ export function App() {
         </nav>
 
         {isStale ? (
-          <p role="alert" className="mt-4 rounded-xl border px-4 py-3 text-sm font-semibold text-white" style={{ borderColor: survivalColour(32).borderStrong, background: survivalColour(32).bgStrong }}>
+          <p role="alert" className="mt-4 text-balance rounded-xl border px-4 py-3 text-base font-semibold leading-relaxed text-white" style={{ borderColor: survivalColour(32).borderStrong, background: survivalColour(32).bgStrong }}>
             Heads up: this data may be stale — last verified as of {snap.asOf}
             {refreshStatus?.error ? ", and the latest automatic refresh didn't complete" : ""}. It retries
             every 6 hours; treat the percentages as the last confirmed picture, not live.
