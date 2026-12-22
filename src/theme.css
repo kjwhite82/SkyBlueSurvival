@@ -100,6 +100,42 @@
   outline-offset: 4px;
 }
 
+/* Sticky mini-nav: horizontally scrollable on narrow screens, no visible
+   scrollbar, edge fade hints there is more. First/last link auto margins
+   centre the row when it fits (desktop) and collapse when it overflows,
+   so both ends remain scroll-reachable. End spacers in the markup keep
+   the first/last items clear of the fade when scrolled fully. */
+.sticky-nav {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-inline: 16px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 24px,
+    black calc(100% - 24px),
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 24px,
+    black calc(100% - 24px),
+    transparent
+  );
+}
+.sticky-nav::-webkit-scrollbar {
+  display: none;
+}
+.sticky-nav > a:first-of-type {
+  margin-left: auto;
+}
+.sticky-nav > a:last-of-type {
+  margin-right: auto;
+}
+
 @layer base {
   button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
     min-height: 2rem;

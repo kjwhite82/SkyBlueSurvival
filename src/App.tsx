@@ -1510,34 +1510,42 @@ export function App() {
           </div>
         </header>
 
-        {/* Sticky mini-nav */}
-        <nav
-          aria-label="Jump to a section"
-          className="nav-fade sticky top-2 z-20 mt-4 flex flex-nowrap justify-start gap-1.5 overflow-x-auto rounded-full border border-[var(--border)] bg-[rgba(8,34,61,0.92)] p-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur sm:justify-center"
-        >
-          {[
-            ["Chance", "#chance"],
-            ["Changed", "#changed"],
-            ["Weekend", "#weekend"],
-            ["Pace", "#pace"],
-            ["Rivals", "#rivals"],
-            ["Table", "#table"],
-            ["Simulator", "#simulator"],
-            ["Wildcard", "#wildcard"],
-            ["Fixtures", "#fixtures"],
-            ["Window", "#window"],
-            ["Pundits", "#pundits"],
-            ["Method", "#method"],
-          ].map(([label, href]) => (
-            <a
-              key={href}
-              href={href}
-              className="min-h-11 shrink-0 rounded-full px-3.5 py-2.5 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.1em] text-[var(--dim)] transition hover:bg-[rgba(108,180,228,0.22)] hover:text-white focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
+        {/* Sticky mini-nav. Outer pill clips; inner row scrolls. Never
+            justify-center an overflowing flex row — centred overflow
+            clips both ends beyond scroll reach. Auto margins on the
+            first/last links centre the row when it fits and collapse
+            to zero when it scrolls, so every item stays reachable. */}
+        <div className="sticky top-2 z-20 mt-4 overflow-hidden rounded-full border border-[var(--border)] bg-[rgba(8,34,61,0.92)] shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur">
+          <nav
+            aria-label="Jump to a section"
+            className="sticky-nav flex flex-nowrap justify-start gap-1 overflow-x-auto p-1.5"
+          >
+            <span aria-hidden="true" className="w-2 shrink-0" />
+            {[
+              ["Chance", "#chance"],
+              ["Changed", "#changed"],
+              ["Weekend", "#weekend"],
+              ["Pace", "#pace"],
+              ["Rivals", "#rivals"],
+              ["Table", "#table"],
+              ["Simulator", "#simulator"],
+              ["Wildcard", "#wildcard"],
+              ["Fixtures", "#fixtures"],
+              ["Window", "#window"],
+              ["Pundits", "#pundits"],
+              ["Method", "#method"],
+            ].map(([label, href]) => (
+              <a
+                key={href}
+                href={href}
+                className="flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-2.5 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.06em] text-[var(--dim)] transition hover:bg-[rgba(108,180,228,0.22)] hover:text-white focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+              >
+                {label}
+              </a>
+            ))}
+            <span aria-hidden="true" className="w-2 shrink-0" />
+          </nav>
+        </div>
 
         {isStale ? (
           <p role="alert" className="mt-4 text-balance rounded-xl border px-4 py-3 text-base font-semibold leading-relaxed text-white" style={{ borderColor: survivalColour(32).borderStrong, background: survivalColour(32).bgStrong }}>
