@@ -40,8 +40,11 @@ this site.
    data/SEO/security/perf tests, fail-closed validator, headless visual
    check at PC/tablet/mobile widths. Serious issue = no publish.
 6. **Publish**: push changed text files to `main` (never binaries via
-   push-files — it corrupts PNGs); every push needs Kevin's approval
-   tap. GitHub Pages redeploys in ~1 minute. CI (`.github/workflows/
+   push-files — it corrupts PNGs; binary assets such as the favicon /
+   touch / manifest icons, badge and OG image go up through the GitHub
+   web UI, Add file → Upload files, keeping the same paths); every push
+   needs Kevin's approval tap. GitHub Pages redeploys in ~1 minute. CI
+   (`.github/workflows/
    test.yml`) re-runs tests on every push/PR.
 7. **Watch**: hourly uptime check (silent while healthy), weekly
    traffic digest, monthly dependency/security review (silent unless

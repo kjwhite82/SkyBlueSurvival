@@ -114,6 +114,64 @@ describe("static HTML, SEO and schema", () => {
   });
 });
 
+describe("favicons, touch icon and manifest", () => {
+  const pngSize = (f) => {
+    const b = readFileSync(join(root, f));
+    expect(b.subarray(1, 4).toString("ascii")).toBe("PNG");
+    return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  };
+  test("square icon files exist at the declared sizes", () => {
+    // The tall 512x656 badge as page icon + no /favicon.ico made Chrome
+    // history/incognito show the generic globe. Icons must be square.
+    expect(pngSize("assets/favicon-16x16.png")).toEqual([16, 16]);
+    expect(pngSize("assets/favicon-32x32.png")).toEqual([32, 32]);
+    expect(pngSize("apple-touch-icon.png")).toEqual([180, 180]);
+    expect(pngSize("assets/icon-192.png")).toEqual([192, 192]);
+    expect(pngSize("assets/icon-512.png")).toEqual([512, 512]);
+    expect(pngSize("assets/icon-maskable-512.png")).toEqual([512, 512]);
+    const ico = readFileSync(join(root, "favicon.ico"));
+    expect(ico.readUInt16LE(0)).toBe(0); // reserved
+    expect(ico.readUInt16LE(2)).toBe(1); // type: icon
+    expect(ico.readUInt16LE(4)).toBe(3); // 16/32/48 entries
+    const svg = read("favicon.svg");
+    expect(svg).toContain("<svg");
+    expect(svg).toContain("data:image/png;base64,");
+  });
+  test("every page declares ico/svg/png/apple/manifest icons", () => {
+    for (const page of ["index.html", "coventry-relegation-odds.html",
+      "will-coventry-stay-up.html", "premier-league-relegation-predictor.html"]) {
+      const html = read(page);
+      expect(html).toContain('href="./favicon.ico"');
+      expect(html).toContain('href="./favicon.svg"');
+      expect(html).toContain('href="./assets/favicon-32x32.png"');
+      expect(html).toContain('href="./assets/favicon-16x16.png"');
+      expect(html).toContain('rel="apple-touch-icon" href="./apple-touch-icon.png"');
+      expect(html).toContain('rel="manifest" href="./site.webmanifest"');
+      // The non-square badge is no longer the declared page icon.
+      expect(html).not.toContain('rel="icon" href="./assets/badge.png"');
+    }
+  });
+  test("manifest parses and its icons exist at the stated sizes", () => {
+    const m = JSON.parse(read("site.webmanifest"));
+    expect(m.name).toContain("Coventry City Survival Tracker");
+    expect(m.theme_color).toBe("#05182b");
+    expect(m.icons.length).toBeGreaterThanOrEqual(3);
+    for (const icon of m.icons) {
+      expect(existsSync(join(root, icon.src))).toBe(true);
+      const [w, h] = pngSize(icon.src);
+      expect(icon.sizes).toBe(`${w}x${h}`);
+    }
+    expect(m.icons.some((i) => i.purpose === "maskable")).toBe(true);
+  });
+  test("staging points at the shared live-root icons", () => {
+    const html = read("staging/index.html");
+    expect(html).toContain('href="../favicon.ico"');
+    expect(html).toContain('href="../apple-touch-icon.png"');
+    expect(html).toContain('href="../site.webmanifest"');
+    expect(html).toContain('href="../assets/favicon-32x32.png"');
+  });
+});
+
 describe("security basics", () => {
   const sources = ["index.html", "src/App.tsx", "src/lib.ts", "src/api.ts",
     "coventry-relegation-odds.html", "will-coventry-stay-up.html", "premier-league-relegation-predictor.html"];

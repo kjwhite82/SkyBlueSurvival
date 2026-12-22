@@ -1635,7 +1635,7 @@ export function App() {
                     <div key={o.team}>
                       <div className="flex items-baseline justify-between gap-2">
                         <span className={`font-[family-name:var(--font-display)] uppercase tracking-tight ${isCov ? "text-lg font-black text-white" : "text-base font-extrabold text-white/90"}`}>
-                          {isCov ? "Us (Coventry City)" : o.team}
+                          {isCov ? "Us" : o.team}
                           {row ? <span className="ml-2 font-normal text-[var(--dim)]">{ordinal(row.pos)} · {row.points} pts</span> : null}
                         </span>
                         <span className="font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" style={{ color: c.text }}>{o.relegationPct.toFixed(1)}%<span className="ml-1 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--dim)]">down</span></span>

@@ -21,7 +21,10 @@ This is a **static site** — no server, no database, no API keys:
 index.html          page shell (GitHub Pages entry point)
 assets/app.js       React bundle (built from src/, minified)
 assets/app.css      Tailwind CSS (compiled from src/theme.css)
-assets/badge.png    original badge artwork
+assets/badge.png    original badge artwork (tall shield, 512x656)
+favicon.ico/.svg    square icons from the badge (scripts/generate-icons.py);
+apple-touch-icon.png  also assets/favicon-*.png, assets/icon-*.png and
+site.webmanifest    the web app manifest pointing at them
 data.json           ALL the numbers: table, Opta, odds, fixtures, news…
 src/                source of truth for the front end
 build.mjs           bun build script

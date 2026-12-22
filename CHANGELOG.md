@@ -5,6 +5,18 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 22 December 2026 — favicons and Rival risk label
+- Proper square icon set generated from the badge
+  (`scripts/generate-icons.py`): `/favicon.ico` (16/32/48),
+  `favicon.svg`, 16/32px PNG favicons, 180px `apple-touch-icon.png`,
+  192/512px manifest icons plus a maskable 512, and
+  `site.webmanifest`. Previously the tall 512x656 badge was the declared
+  page icon and `/favicon.ico` 404'd, so Chrome history/incognito showed
+  the generic globe. All pages and staging declare the new icons; tests
+  assert square sizes, manifest entries and staging paths. Binary icons
+  are uploaded via the GitHub web UI (push-files is text-only).
+- Rival risk now labels Coventry simply "Us" (was "Us (Coventry City)").
+
 ## 22 December 2026 — fixture card readability
 - CI visual fix: orphan-control `text-wrap` moved into `@layer base`
   so it no longer overrides `lg:whitespace-nowrap`; swing line

@@ -85,6 +85,11 @@ const stagingIndex = index
   .replace(/<link rel="canonical" href="[^"]*" \/>/, '<link rel="canonical" href="https://skybluesurvival.co.uk/staging/" />')
   .replace(/<script data-goatcounter=[\s\S]*?<\/script>/, "")
   .replaceAll("./assets/badge.png", "../assets/badge.png")
+  // Icons/manifest live at the live root / assets, shared with staging.
+  .replaceAll('href="./favicon', 'href="../favicon')
+  .replaceAll('href="./apple-touch-icon.png"', 'href="../apple-touch-icon.png"')
+  .replaceAll('href="./site.webmanifest"', 'href="../site.webmanifest"')
+  .replaceAll('href="./assets/favicon-', 'href="../assets/favicon-')
   .replaceAll('href="./coventry-relegation-odds.html"', 'href="../coventry-relegation-odds.html"')
   .replaceAll('href="./will-coventry-stay-up.html"', 'href="../will-coventry-stay-up.html"')
   .replaceAll('href="./premier-league-relegation-predictor.html"', 'href="../premier-league-relegation-predictor.html"');

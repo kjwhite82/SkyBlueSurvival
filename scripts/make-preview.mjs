@@ -48,9 +48,11 @@ html = html
   // Inline stylesheet (drop the external link).
   .replace(/<link rel="stylesheet" href="\.\/assets\/app\.css[^"]*" \/>/,
     () => `<style>${css.replace(/<\/style/gi, "<\\/style")}</style>`)
-  // Favicon: tiny inline SVG (the full badge is already embedded once in
-  // the JS bundle; embedding it again here would bloat the preview).
-  .replace(/<link rel="icon" href="\.\/assets\/badge\.png" type="image\/png" \/>/,
+  // Favicons/manifest: tiny inline SVG (the full badge is already embedded
+  // once in the JS bundle; embedding it again here would bloat the preview,
+  // and a preview has no sibling icon files or manifest to point at).
+  .replace(/<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*\/>\n?/g, "")
+  .replace(/<meta name="apple-mobile-web-app-title"[^>]*\/>/,
     `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%236cb4e4'/%3E%3C/svg%3E" />`)
   // No sibling data.json in a preview: drop the preload, embed instead.
   .replace(/<link rel="preload" href="\.\/data\.json"[^>]*\/>/, "")
