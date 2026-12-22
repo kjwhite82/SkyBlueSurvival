@@ -44,6 +44,73 @@ if (pub) {
   for (const f of [...fixtures, ...(snap.weekend?.fixtures ?? [])])
     if (pubK.has(key(f)) && !f.kickoff) errors.push(`kick-off stripped for ${key(f)} (was ${pubK.get(key(f))})`);
 }
+// Market + form xPts layer (scripts/compute-form-xpts.mjs runs first).
+// Market strength must cover all 20 clubs; estimated values are allowed
+// only when labelled in marketStrengthEstimated. Form is optional: if
+// unavailable, fixtures-only blended must fall back to market and we warn, not block.
+// xPts is the model-facing alias and must equal marketXPts, never the blend.
+// If form claims to be available, every rating/figure must be sane.
+const finite = n => typeof n === "number" && Number.isFinite(n);
+const marketStrength = snap.marketStrength ?? {};
+for (const r of table) {
+  const v = marketStrength[r.team];
+  if (!finite(v) || v < 0.3 || v > 3)
+    errors.push(`marketStrength missing/implausible for ${r.team}: ${v}`);
+}
+const formAvailable = snap.formModel?.available === true;
+if (!formAvailable) {
+  warnings.push("form xPts unavailable; fixtures-only blended xPts falls back to market xPts");
+} else {
+  const ratings = snap.formRatings ?? {};
+  if (Object.keys(ratings).length !== 20)
+    errors.push(`formRatings has ${Object.keys(ratings).length} teams, expected 20`);
+  for (const r of table) {
+    const rating = ratings[r.team];
+    if (!rating || !finite(rating.attack) || rating.attack <= 0.2 || rating.attack > 3
+      || !finite(rating.defenceLeak) || rating.defenceLeak <= 0.2 || rating.defenceLeak > 3)
+      errors.push(`form rating missing/implausible for ${r.team}`);
+  }
+}
+let marketTotal = 0, formTotal = 0, blendedTotal = 0;
+for (const f of fixtures) {
+  const label = `${f.opponent ?? "?"} (${f.venue ?? "?"}) MW${f.matchweek ?? "?"}`;
+  for (const [field, value] of [["marketXPts", f.marketXPts], ["blendedXPts", f.blendedXPts], ["xPts", f.xPts]]) {
+    if (!finite(value) || value < 0 || value > 3)
+      errors.push(`${label} ${field} missing/out of range 0-3: ${value}`);
+  }
+  if (formAvailable && (!finite(f.formXPts) || f.formXPts < 0 || f.formXPts > 3))
+    errors.push(`${label} formXPts missing/out of range 0-3: ${f.formXPts}`);
+  if (!formAvailable && f.formXPts != null && (!finite(f.formXPts) || f.formXPts < 0 || f.formXPts > 3))
+    errors.push(`${label} formXPts out of range 0-3: ${f.formXPts}`);
+  if (finite(f.marketXPts) && finite(f.blendedXPts)) {
+    const expected = formAvailable && finite(f.formXPts)
+      ? 0.5 * f.marketXPts + 0.5 * f.formXPts
+      : f.marketXPts;
+    if (Math.abs(f.blendedXPts - expected) > 0.02)
+      errors.push(`${label} blendedXPts ${f.blendedXPts} != expected ${expected.toFixed(3)}`);
+  }
+  if (finite(f.xPts) && finite(f.marketXPts) && Math.abs(f.xPts - f.marketXPts) > 0.02)
+    errors.push(`${label} xPts ${f.xPts} != marketXPts ${f.marketXPts} (xPts must stay market-based)`);
+  if (!Number.isInteger(f.fdr) || f.fdr < 1 || f.fdr > 5)
+    errors.push(`${label} fdr missing/out of range 1-5: ${f.fdr}`);
+  if (finite(f.marketXPts)) marketTotal += f.marketXPts;
+  if (finite(f.formXPts)) formTotal += f.formXPts;
+  if (finite(f.blendedXPts)) blendedTotal += f.blendedXPts;
+}
+if (fixtures.length) {
+  const avgBlended = blendedTotal / fixtures.length;
+  if (!finite(blendedTotal) || avgBlended < 0.2 || avgBlended > 2.2)
+    errors.push(`blended xPts total implausible: ${blendedTotal.toFixed(2)} over ${fixtures.length} fixtures`);
+  const totals = snap.formModel?.totals;
+  if (totals) {
+    if (finite(totals.marketXPts) && Math.abs(totals.marketXPts - marketTotal) > 0.05)
+      errors.push(`formModel market total ${totals.marketXPts} != fixture sum ${marketTotal.toFixed(2)}`);
+    if (formAvailable && finite(totals.formXPts) && Math.abs(totals.formXPts - formTotal) > 0.05)
+      errors.push(`formModel form total ${totals.formXPts} != fixture sum ${formTotal.toFixed(2)}`);
+    if (finite(totals.blendedXPts) && Math.abs(totals.blendedXPts - blendedTotal) > 0.05)
+      errors.push(`formModel blended total ${totals.blendedXPts} != fixture sum ${blendedTotal.toFixed(2)}`);
+  }
+}
 warnings.forEach(w => console.warn("WARN:", w));
 if (errors.length) { errors.forEach(e => console.error("FAIL:", e)); process.exit(1); }
-console.log(`OK: 20 teams, played ${Math.min(...played)}-${Math.max(...played)}, ${fixtures.length} fixtures, asOf ${snap.asOf}`);
+console.log(`OK: 20 teams, played ${Math.min(...played)}-${Math.max(...played)}, ${fixtures.length} fixtures, market xPts ${marketTotal.toFixed(2)}, form xPts ${formAvailable ? formTotal.toFixed(2) : "n/a"}, blended xPts ${blendedTotal.toFixed(2)}, asOf ${snap.asOf}`);

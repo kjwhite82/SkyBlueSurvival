@@ -10,7 +10,30 @@ export interface TeamRow {
 export interface OptaRow { team: string; predictedPoints: number | null; relegationPct: number; }
 export interface Fixture {
   matchweek: number; date: string; kickoff?: string; opponent: string; venue: "H" | "A";
-  fdr: number; xPts?: number | null; oddsNote?: string;
+  fdr: number;
+  /** Alias of marketXPts; the site model and simulator remain market-based. */
+  xPts?: number | null;
+  /** Odds-implied expected points. */
+  marketXPts?: number | null;
+  /** Form expected points: GF/GA this season, shrunk to average. Not xG. */
+  formXPts?: number | null;
+  /** Fixtures-section comparison only: 50% market + 50% form. */
+  blendedXPts?: number | null;
+  formExpectedGoalsFor?: number | null;
+  formExpectedGoalsAgainst?: number | null;
+  oddsNote?: string;
+}
+export interface FormRating {
+  attack: number; defenceLeak: number;
+  gfPerGameShrunk: number; gaPerGameShrunk: number;
+}
+export interface FormModel {
+  available: boolean; label: string; priorGames: number;
+  leagueAvgGoalsPerTeamGame: number | null;
+  homeMultiplier: number; awayMultiplier: number;
+  marketWeight: number; formWeight: number;
+  totals: { fixtures: number; marketXPts: number; formXPts: number | null; blendedXPts: number };
+  fallback?: string;
 }
 export interface UpdateItem {
   date: string;
@@ -35,7 +58,11 @@ export interface Snapshot {
   tracker: UpdateItem[];
   weekend?: { matchweek: number; fixtures: { home: string; away: string; date: string; kickoff?: string }[] };
   marketStrength?: Record<string, number>;
+  /** Clubs whose marketStrength is a labelled estimate, team -> value. */
+  marketStrengthEstimated?: Record<string, number>;
   marketStrengthAsOf?: string;
+  formRatings?: Record<string, FormRating>;
+  formModel?: FormModel;
   sources: { label: string; url: string }[];
 }
 export interface RefreshStatus {

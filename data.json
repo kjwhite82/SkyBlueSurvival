@@ -70,13 +70,18 @@
     "fixtures": [
       {
         "date": "Sun 27 Dec",
-        "fdr": 4,
+        "fdr": 3,
         "matchweek": 17,
         "oddsNote": "Bookies: us 4.82, Chelsea 1.75",
         "opponent": "Chelsea",
         "venue": "H",
         "xPts": 0.82,
-        "kickoff": "14:00"
+        "kickoff": "14:00",
+        "marketXPts": 0.82,
+        "formXPts": 1.159,
+        "formExpectedGoalsFor": 1.611,
+        "formExpectedGoalsAgainst": 1.997,
+        "blendedXPts": 0.99
       },
       {
         "date": "Wed 30 Dec",
@@ -86,7 +91,12 @@
         "opponent": "Brentford",
         "venue": "H",
         "xPts": 1.06,
-        "kickoff": "19:30"
+        "kickoff": "19:30",
+        "marketXPts": 1.06,
+        "formXPts": 0.871,
+        "formExpectedGoalsFor": 1.132,
+        "formExpectedGoalsAgainst": 1.949,
+        "blendedXPts": 0.965
       },
       {
         "date": "Sat 2 Jan",
@@ -96,7 +106,12 @@
         "opponent": "Liverpool",
         "venue": "A",
         "xPts": 0.48,
-        "kickoff": "15:00"
+        "kickoff": "15:00",
+        "marketXPts": 0.48,
+        "formXPts": 0.569,
+        "formExpectedGoalsFor": 0.825,
+        "formExpectedGoalsAgainst": 2.194,
+        "blendedXPts": 0.524
       },
       {
         "date": "Wed 6 Jan",
@@ -105,7 +120,12 @@
         "opponent": "Ipswich Town",
         "venue": "A",
         "xPts": 1.38,
-        "kickoff": "19:30"
+        "kickoff": "19:30",
+        "marketXPts": 1.38,
+        "formXPts": 1.089,
+        "formExpectedGoalsFor": 1.399,
+        "formExpectedGoalsAgainst": 1.875,
+        "blendedXPts": 1.234
       },
       {
         "date": "Sat 16 Jan",
@@ -114,16 +134,26 @@
         "opponent": "Everton",
         "venue": "H",
         "xPts": 1.35,
-        "kickoff": "12:30"
+        "kickoff": "12:30",
+        "marketXPts": 1.35,
+        "formXPts": 1.342,
+        "formExpectedGoalsFor": 1.371,
+        "formExpectedGoalsAgainst": 1.417,
+        "blendedXPts": 1.346
       },
       {
         "date": "Sun 24 Jan",
-        "fdr": 2,
+        "fdr": 3,
         "matchweek": 22,
         "opponent": "Sunderland",
         "venue": "A",
         "xPts": 1.25,
-        "kickoff": "14:00"
+        "kickoff": "14:00",
+        "marketXPts": 1.25,
+        "formXPts": 1.021,
+        "formExpectedGoalsFor": 1.097,
+        "formExpectedGoalsAgainst": 1.619,
+        "blendedXPts": 1.135
       },
       {
         "date": "Sun 31 Jan",
@@ -132,7 +162,12 @@
         "opponent": "Leeds United",
         "venue": "H",
         "xPts": 1.06,
-        "kickoff": "14:00"
+        "kickoff": "14:00",
+        "marketXPts": 1.06,
+        "formXPts": 0.903,
+        "formExpectedGoalsFor": 0.932,
+        "formExpectedGoalsAgainst": 1.611,
+        "blendedXPts": 0.981
       },
       {
         "date": "Sat 6 Feb",
@@ -141,16 +176,26 @@
         "opponent": "Crystal Palace",
         "venue": "A",
         "xPts": 1.33,
-        "kickoff": "15:00"
+        "kickoff": "15:00",
+        "marketXPts": 1.33,
+        "formXPts": 1.013,
+        "formExpectedGoalsFor": 1.49,
+        "formExpectedGoalsAgainst": 2.13,
+        "blendedXPts": 1.172
       },
       {
         "date": "Wed 10 Feb",
-        "fdr": 4,
+        "fdr": 3,
         "matchweek": 25,
         "opponent": "Liverpool",
         "venue": "H",
         "xPts": 0.83,
-        "kickoff": "20:00"
+        "kickoff": "20:00",
+        "marketXPts": 0.83,
+        "formXPts": 0.994,
+        "formExpectedGoalsFor": 1.092,
+        "formExpectedGoalsAgainst": 1.659,
+        "blendedXPts": 0.912
       },
       {
         "date": "Sat 20 Feb",
@@ -159,7 +204,12 @@
         "opponent": "Brentford",
         "venue": "A",
         "xPts": 0.82,
-        "kickoff": "15:00"
+        "kickoff": "15:00",
+        "marketXPts": 0.82,
+        "formXPts": 0.459,
+        "formExpectedGoalsFor": 0.856,
+        "formExpectedGoalsAgainst": 2.578,
+        "blendedXPts": 0.64
       },
       {
         "date": "Sat 27 Feb",
@@ -168,7 +218,12 @@
         "opponent": "AFC Bournemouth",
         "venue": "H",
         "xPts": 1.19,
-        "kickoff": "15:00"
+        "kickoff": "15:00",
+        "marketXPts": 1.19,
+        "formXPts": 1.193,
+        "formExpectedGoalsFor": 1.331,
+        "formExpectedGoalsAgainst": 1.611,
+        "blendedXPts": 1.191
       },
       {
         "date": "Wed 3 Mar",
@@ -176,7 +231,12 @@
         "matchweek": 28,
         "opponent": "Chelsea",
         "venue": "A",
-        "xPts": 0.8
+        "xPts": 0.8,
+        "marketXPts": 0.8,
+        "formXPts": 0.632,
+        "formExpectedGoalsFor": 1.218,
+        "formExpectedGoalsAgainst": 2.642,
+        "blendedXPts": 0.716
       },
       {
         "date": "Sat 13 Mar",
@@ -184,31 +244,51 @@
         "matchweek": 29,
         "opponent": "Manchester City",
         "venue": "H",
-        "xPts": 0.77
+        "xPts": 0.77,
+        "marketXPts": 0.77,
+        "formXPts": 0.905,
+        "formExpectedGoalsFor": 1.291,
+        "formExpectedGoalsAgainst": 2.094,
+        "blendedXPts": 0.838
       },
       {
         "date": "Sat 20 Mar",
-        "fdr": 4,
+        "fdr": 5,
         "matchweek": 30,
         "opponent": "Brighton",
         "venue": "A",
-        "xPts": 0.58
+        "xPts": 0.58,
+        "marketXPts": 0.58,
+        "formXPts": 0.321,
+        "formExpectedGoalsFor": 0.674,
+        "formExpectedGoalsAgainst": 2.77,
+        "blendedXPts": 0.45
       },
       {
         "date": "Sat 10 Apr",
-        "fdr": 5,
+        "fdr": 4,
         "matchweek": 31,
         "opponent": "Arsenal",
         "venue": "H",
-        "xPts": 0.47
+        "xPts": 0.47,
+        "marketXPts": 0.47,
+        "formXPts": 0.813,
+        "formExpectedGoalsFor": 1.012,
+        "formExpectedGoalsAgainst": 1.901,
+        "blendedXPts": 0.642
       },
       {
         "date": "Sat 17 Apr",
-        "fdr": 3,
+        "fdr": 4,
         "matchweek": 32,
         "opponent": "Hull City",
         "venue": "A",
-        "xPts": 0.89
+        "xPts": 0.89,
+        "marketXPts": 0.89,
+        "formXPts": 0.593,
+        "formExpectedGoalsFor": 0.825,
+        "formExpectedGoalsAgainst": 2.13,
+        "blendedXPts": 0.741
       },
       {
         "date": "Sat 24 Apr",
@@ -216,7 +296,12 @@
         "matchweek": 33,
         "opponent": "Aston Villa",
         "venue": "A",
-        "xPts": 0.83
+        "xPts": 0.83,
+        "marketXPts": 0.83,
+        "formXPts": 0.556,
+        "formExpectedGoalsFor": 1.037,
+        "formExpectedGoalsAgainst": 2.578,
+        "blendedXPts": 0.693
       },
       {
         "date": "Sat 1 May",
@@ -224,7 +309,12 @@
         "matchweek": 34,
         "opponent": "Manchester United",
         "venue": "H",
-        "xPts": 1.56
+        "xPts": 1.56,
+        "marketXPts": 1.56,
+        "formXPts": 1.567,
+        "formExpectedGoalsFor": 1.851,
+        "formExpectedGoalsAgainst": 1.562,
+        "blendedXPts": 1.563
       },
       {
         "date": "Sat 8 May",
@@ -232,7 +322,12 @@
         "matchweek": 35,
         "opponent": "Newcastle United",
         "venue": "A",
-        "xPts": 0.82
+        "xPts": 0.82,
+        "marketXPts": 0.82,
+        "formXPts": 0.612,
+        "formExpectedGoalsFor": 0.976,
+        "formExpectedGoalsAgainst": 2.322,
+        "blendedXPts": 0.716
       },
       {
         "date": "Sat 15 May",
@@ -240,15 +335,25 @@
         "matchweek": 36,
         "opponent": "Tottenham Hotspur",
         "venue": "H",
-        "xPts": 1.24
+        "xPts": 1.24,
+        "marketXPts": 1.24,
+        "formXPts": 1.197,
+        "formExpectedGoalsFor": 1.132,
+        "formExpectedGoalsAgainst": 1.369,
+        "blendedXPts": 1.218
       },
       {
         "date": "Sun 23 May",
-        "fdr": 2,
+        "fdr": 3,
         "matchweek": 37,
         "opponent": "Fulham",
         "venue": "A",
-        "xPts": 1.24
+        "xPts": 1.24,
+        "marketXPts": 1.24,
+        "formXPts": 0.942,
+        "formExpectedGoalsFor": 1.037,
+        "formExpectedGoalsAgainst": 1.683,
+        "blendedXPts": 1.091
       },
       {
         "date": "Sun 30 May",
@@ -256,7 +361,12 @@
         "matchweek": 38,
         "opponent": "Nottingham Forest",
         "venue": "H",
-        "xPts": 1.36
+        "xPts": 1.36,
+        "marketXPts": 1.36,
+        "formXPts": 1.316,
+        "formExpectedGoalsFor": 1.291,
+        "formExpectedGoalsAgainst": 1.369,
+        "blendedXPts": 1.338
       }
     ],
     "marketStrength": {
@@ -278,7 +388,8 @@
       "Newcastle United": 1.52,
       "Nottingham Forest": 1.34,
       "Sunderland": 1.12,
-      "Tottenham Hotspur": 1.48
+      "Tottenham Hotspur": 1.48,
+      "AFC Bournemouth": 1.53
     },
     "marketStrengthAsOf": "21 December 2026",
     "odds": {
@@ -403,43 +514,43 @@
         "url": "https://winbar.ai/post/premier-league-title-race-arsenal-1-4-favourites"
       },
       {
-        "label": "League table \u2014 The Dugout (updated 21 Dec 2026)",
+        "label": "League table — The Dugout (updated 21 Dec 2026)",
         "url": "https://www.thedugout.football/standings/premier-league"
       },
       {
-        "label": "Last-five form \u2014 PLStats (21 Dec 2026)",
+        "label": "Last-five form — PLStats (21 Dec 2026)",
         "url": "https://plstats.uk/table/"
       },
       {
-        "label": "Opta supercomputer \u2014 Sports Illustrated / LiveScore",
+        "label": "Opta supercomputer — Sports Illustrated / LiveScore",
         "url": "https://www.si.com/soccer/supercomputer-predicts-man-utd-final-premier-league-standings-loss-at-arsenal"
       },
       {
-        "label": "Fixtures (FPL API) \u2014 FPL Toolkit",
+        "label": "Fixtures (FPL API) — FPL Toolkit",
         "url": "https://www.fpltoolkit.co.uk/teams/coventry-city/fixtures"
       },
       {
-        "label": "Match odds, Chelsea (H) \u2014 CompareTheOdds, 21 Dec",
+        "label": "Match odds, Chelsea (H) — CompareTheOdds, 21 Dec",
         "url": "https://comparetheodds.com/football/premier-league/coventry-city-v-chelsea-2026-12-27"
       },
       {
-        "label": "Match odds, Brentford (H) \u2014 SoccerStats, 21 Dec",
+        "label": "Match odds, Brentford (H) — SoccerStats, 21 Dec",
         "url": "https://soccerstats.ie/match/coventry-brentford-2026-12-30/"
       },
       {
-        "label": "Match odds, Liverpool (A) \u2014 SportyTrader",
+        "label": "Match odds, Liverpool (A) — SportyTrader",
         "url": "https://www.sportytrader.com/en/odds/liverpool-coventry-city-8558999/"
       },
       {
-        "label": "Title odds (market strength) \u2014 Compare.bet, 21 Dec",
+        "label": "Title odds (market strength) — Compare.bet, 21 Dec",
         "url": "https://www.compare.bet/betting/football/english-premier-league/winner-odds"
       },
       {
-        "label": "Historical survival totals \u2014 Premier League",
+        "label": "Historical survival totals — Premier League",
         "url": "https://www.premierleague.com/news/3932287#!"
       },
       {
-        "label": "Festive fixtures, matchweek 17 \u2014 NBC Sports",
+        "label": "Festive fixtures, matchweek 17 — NBC Sports",
         "url": "https://www.nbcsports.com/soccer/news/premier-league-festive-fixtures-how-to-watch-dates-details-as-holiday-season-arrives"
       }
     ],
@@ -883,7 +994,7 @@
       {
         "category": "Suspension",
         "date": "20 Dec 2026",
-        "detail": "Both miss Fulham's Boxing Day home game against third-placed Brighton. A confirmed absence for a rival \u2014 exactly the kind of small break we need.",
+        "detail": "Both miss Fulham's Boxing Day home game against third-placed Brighton. A confirmed absence for a rival — exactly the kind of small break we need.",
         "headline": "Fulham: Robinson and Charles suspended for Brighton",
         "impact": "helps",
         "sourceLabel": "Last Man Standing HQ",
@@ -901,7 +1012,7 @@
       {
         "category": "Transfer rumour",
         "date": "19 Dec 2026",
-        "detail": "Reported interest only, nothing agreed. Simms has six months left on his deal and has barely played; a sale could free room for a January forward \u2014 or thin our squad. Jack Rudoni interest from Leeds/Fulham is also reported, at low likelihood.",
+        "detail": "Reported interest only, nothing agreed. Simms has six months left on his deal and has barely played; a sale could free room for a January forward — or thin our squad. Jack Rudoni interest from Leeds/Fulham is also reported, at low likelihood.",
         "headline": "Transfer watch: Wolves interested in Ellis Simms (rumour)",
         "impact": "watch",
         "sourceLabel": "Football League World via Yardbarker",
@@ -939,8 +1050,8 @@
       {
         "category": "Weekend result",
         "date": "20 Dec 2026",
-        "detail": "Bottom at Christmas for the first time since 1936. Only four of the previous 34 Premier League clubs in that position stayed up \u2014 history now strongly favours us over United.",
-        "headline": "Arsenal 3\u20132 Man Utd: United bottom at Christmas",
+        "detail": "Bottom at Christmas for the first time since 1936. Only four of the previous 34 Premier League clubs in that position stayed up — history now strongly favours us over United.",
+        "headline": "Arsenal 3–2 Man Utd: United bottom at Christmas",
         "impact": "helps",
         "sourceLabel": "Reuters",
         "sourceUrl": "https://www.reuters.com/sports/soccer/leaders-arsenal-hang-win-over-man-utd-leave-visitors-bottom-2026-12-20/"
@@ -957,8 +1068,8 @@
       {
         "category": "Manager change",
         "date": "20 Dec 2026",
-        "detail": "Ten league games without a win, 19th on 12 points, and no successor named yet. Tagged Watch: a sacking alone tells us nothing until we see who comes in and how they play \u2014 the six-pointer at Portman Road on 6 January is the real test.",
-        "headline": "Ipswich sack Gary O'Neil after 4\u20130 defeat at Brighton",
+        "detail": "Ten league games without a win, 19th on 12 points, and no successor named yet. Tagged Watch: a sacking alone tells us nothing until we see who comes in and how they play — the six-pointer at Portman Road on 6 January is the real test.",
+        "headline": "Ipswich sack Gary O'Neil after 4–0 defeat at Brighton",
         "impact": "watch",
         "sourceLabel": "Reuters",
         "sourceUrl": "https://www.reuters.com/sports/soccer/ipswich-sack-manager-oneil-after-heavy-brighton-defeat-2026-12-20/"
@@ -967,7 +1078,7 @@
         "category": "Weekend result",
         "date": "20 Dec 2026",
         "detail": "Palace let a lead slip for the third time in four games and stay in the bottom three on 12 points. Sunderland's 94th-minute equaliser keeps them 16th, two points behind us.",
-        "headline": "Sunderland 2\u20132 Crystal Palace: Palace blow a 2\u20130 lead",
+        "headline": "Sunderland 2–2 Crystal Palace: Palace blow a 2–0 lead",
         "impact": "helps",
         "sourceLabel": "FOX Sports",
         "sourceUrl": "https://www.foxsports.com.au/en-AU/news/football/man-united-bottom-of-premier-league-as-arsenal-makes-relegation-nightmare-all-too-real/1dif2pm02yxbg1s9i7h8n9q3l1"
@@ -1029,7 +1140,7 @@
       {
         "category": "Transfer rumour",
         "date": "19 Dec 2026",
-        "detail": "Reported interest only, nothing agreed. Simms has six months left on his deal and has barely played; a sale could free room for a January forward \u2014 or thin our squad. Jack Rudoni interest from Leeds/Fulham is also reported, at low likelihood.",
+        "detail": "Reported interest only, nothing agreed. Simms has six months left on his deal and has barely played; a sale could free room for a January forward — or thin our squad. Jack Rudoni interest from Leeds/Fulham is also reported, at low likelihood.",
         "headline": "Transfer watch: Wolves interested in Ellis Simms (rumour)",
         "impact": "watch",
         "sourceLabel": "Football League World via Yardbarker",
@@ -1105,8 +1216,149 @@
       "matchweek": 17
     },
     "heroVerdict": {
-      "lead": "15th, four points clear \u2014 and still nobody believes in us.",
+      "lead": "15th, four points clear — and still nobody believes in us.",
       "rest": "Opta gives us a 60.8% survival chance, yet the bookmakers still make us 10/11 to go down. Beat Chelsea at home on Sunday and let them doubt us again."
+    },
+    "marketStrengthEstimated": {
+      "AFC Bournemouth": 1.53
+    },
+    "formRatings": {
+      "Arsenal": {
+        "attack": 1.1575,
+        "defenceLeak": 0.7454,
+        "gfPerGameShrunk": 1.6385,
+        "gaPerGameShrunk": 1.0552
+      },
+      "Manchester City": {
+        "attack": 1.2752,
+        "defenceLeak": 0.9514,
+        "gfPerGameShrunk": 1.8052,
+        "gaPerGameShrunk": 1.3469
+      },
+      "Brighton": {
+        "attack": 1.2752,
+        "defenceLeak": 0.6571,
+        "gfPerGameShrunk": 1.8052,
+        "gaPerGameShrunk": 0.9302
+      },
+      "Liverpool": {
+        "attack": 1.0103,
+        "defenceLeak": 0.8043,
+        "gfPerGameShrunk": 1.4302,
+        "gaPerGameShrunk": 1.1385
+      },
+      "Leeds United": {
+        "attack": 0.9809,
+        "defenceLeak": 0.6865,
+        "gfPerGameShrunk": 1.3885,
+        "gaPerGameShrunk": 0.9719
+      },
+      "Brentford": {
+        "attack": 1.1869,
+        "defenceLeak": 0.8337,
+        "gfPerGameShrunk": 1.6802,
+        "gaPerGameShrunk": 1.1802
+      },
+      "Aston Villa": {
+        "attack": 1.1869,
+        "defenceLeak": 1.0103,
+        "gfPerGameShrunk": 1.6802,
+        "gaPerGameShrunk": 1.4302
+      },
+      "Newcastle United": {
+        "attack": 1.0692,
+        "defenceLeak": 0.9514,
+        "gfPerGameShrunk": 1.5135,
+        "gaPerGameShrunk": 1.3469
+      },
+      "Hull City": {
+        "attack": 0.9809,
+        "defenceLeak": 0.8043,
+        "gfPerGameShrunk": 1.3885,
+        "gaPerGameShrunk": 1.1385
+      },
+      "Chelsea": {
+        "attack": 1.2163,
+        "defenceLeak": 1.1869,
+        "gfPerGameShrunk": 1.7219,
+        "gaPerGameShrunk": 1.6802
+      },
+      "AFC Bournemouth": {
+        "attack": 0.9809,
+        "defenceLeak": 0.9809,
+        "gfPerGameShrunk": 1.3885,
+        "gaPerGameShrunk": 1.3885
+      },
+      "Tottenham Hotspur": {
+        "attack": 0.8337,
+        "defenceLeak": 0.8337,
+        "gfPerGameShrunk": 1.1802,
+        "gaPerGameShrunk": 1.1802
+      },
+      "Nottingham Forest": {
+        "attack": 0.8337,
+        "defenceLeak": 0.9514,
+        "gfPerGameShrunk": 1.1802,
+        "gaPerGameShrunk": 1.3469
+      },
+      "Everton": {
+        "attack": 0.8631,
+        "defenceLeak": 1.0103,
+        "gfPerGameShrunk": 1.2219,
+        "gaPerGameShrunk": 1.4302
+      },
+      "Coventry City": {
+        "attack": 0.8337,
+        "defenceLeak": 1.3341,
+        "gfPerGameShrunk": 1.1802,
+        "gaPerGameShrunk": 1.8885
+      },
+      "Sunderland": {
+        "attack": 0.7454,
+        "defenceLeak": 1.0692,
+        "gfPerGameShrunk": 1.0552,
+        "gaPerGameShrunk": 1.5135
+      },
+      "Fulham": {
+        "attack": 0.7748,
+        "defenceLeak": 1.0103,
+        "gfPerGameShrunk": 1.0969,
+        "gaPerGameShrunk": 1.4302
+      },
+      "Crystal Palace": {
+        "attack": 0.9809,
+        "defenceLeak": 1.4518,
+        "gfPerGameShrunk": 1.3885,
+        "gaPerGameShrunk": 2.0552
+      },
+      "Ipswich Town": {
+        "attack": 0.8631,
+        "defenceLeak": 1.3635,
+        "gfPerGameShrunk": 1.2219,
+        "gaPerGameShrunk": 1.9302
+      },
+      "Manchester United": {
+        "attack": 0.9514,
+        "defenceLeak": 1.3635,
+        "gfPerGameShrunk": 1.3469,
+        "gaPerGameShrunk": 1.9302
+      }
+    },
+    "formModel": {
+      "available": true,
+      "label": "Form xPts — goals scored/conceded this season, shrunk toward the league average. Not xG.",
+      "priorGames": 8,
+      "leagueAvgGoalsPerTeamGame": 1.4156,
+      "homeMultiplier": 1.15,
+      "awayMultiplier": 0.8696,
+      "marketWeight": 0.5,
+      "formWeight": 0.5,
+      "totals": {
+        "fixtures": 22,
+        "marketXPts": 22.13,
+        "formXPts": 20.07,
+        "blendedXPts": 21.1
+      }
     }
   },
   "status": {

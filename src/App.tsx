@@ -35,6 +35,22 @@ function scrapTeams(snap: Snapshot): string[] {
 function isSixPointer(snap: Snapshot, opponent: string): boolean {
   return opponent !== "Coventry City" && scrapTeams(snap).includes(opponent);
 }
+/**
+ * Blended expected points (50% market + 50% form) are a fixtures-section
+ * comparison/difficulty display only. They must not feed the headline
+ * site model, simulator, pace or projections.
+ */
+function blendedXPts(f: Fixture): number {
+  if (f.blendedXPts != null) return f.blendedXPts;
+  return f.formXPts != null ? (marketXPts(f) + f.formXPts) / 2 : marketXPts(f);
+}
+/** Market expected points: the model-facing figure (xPts aliases this). */
+function marketXPts(f: Fixture): number {
+  return f.marketXPts ?? f.xPts ?? 0;
+}
+function formXPts(f: Fixture): number | null {
+  return f.formXPts ?? null;
+}
 
 const MONTHS: Record<string, number> = {
   jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3,
@@ -214,8 +230,9 @@ interface SimResult {
 /**
  * Joint Monte Carlo. The nine clubs in the scrap play each other (our real
  * fixtures as scheduled, every other pair once), so points are conserved
- * in those games. Coventry's other fixtures use odds-implied expected
- * points (xPts); rivals' other games use an expected points-per-game that
+ * in those games. Coventry's fixtures use odds-implied market xPts
+ * (form/blend are fixtures-section display only); rivals' other games use
+ * an expected points-per-game that
  * blends current pace (regressed to the league mean) with Opta's predicted
  * final total where available. Deterministic seed: same inputs, same answer.
  */
@@ -250,8 +267,9 @@ function simulate(
     return 0;
   };
   const fdrAdj = (fdr: number) => (fdr <= 1 ? 0.36 : fdr === 2 ? 0.18 : fdr === 3 ? 0 : fdr === 4 ? -0.2 : -0.4);
-  // Expected points per fixture come from bookmakers' odds where priced,
-  // else market-implied opponent strength (server-rated xPts).
+  // Expected points per fixture are market xPts only: bookmakers' odds
+  // where priced, else market-implied opponent strength. Form/blend are
+  // shown in the fixtures section and deliberately excluded here.
 
   const slots = cityDeducted ? 2 : 3;
   let survived = 0;
@@ -316,7 +334,7 @@ function simulate(
         add("Coventry City", fixed === "W" ? 3 : fixed === "D" ? 1 : 0);
         add(f.opponent, fixed === "W" ? 0 : fixed === "D" ? 1 : 3);
       } else {
-        const ppg = Math.min(2.3, Math.max(0.2, f.xPts ?? 1));
+        const ppg = Math.min(2.3, Math.max(0.2, marketXPts(f) || 1));
         const ourPts = outcomePoints(ppg, 0.16);
         add("Coventry City", ourPts);
         add(f.opponent, ourPts === 3 ? 0 : ourPts === 1 ? 1 : 3);
@@ -343,7 +361,7 @@ function simulate(
         const base = expectedPpg(cov);
         const ppg = Math.min(
           2.3,
-          Math.max(0.2, f.xPts ?? base + fdrAdj(f.fdr) + (f.venue === "H" ? 0.07 : -0.07)),
+          Math.max(0.2, (f.marketXPts ?? f.xPts) ?? base + fdrAdj(f.fdr) + (f.venue === "H" ? 0.07 : -0.07)),
         );
         add("Coventry City", outcomePoints(ppg, 0.16));
       }
@@ -1839,16 +1857,18 @@ export function App() {
                   }
                   const c = survivalColour(ours ? 72 : root === "Root for a draw" ? 55 : 82);
                   return (
-                    <li key={`${f.home}-${f.away}`} className={`flex flex-col items-start gap-2 rounded-xl border px-3.5 py-2.5 ${ours ? "border-[var(--sky)]/70 bg-[rgba(108,180,228,0.16)] shadow-[0_0_18px_rgba(108,180,228,0.25)]" : "border-white/12 bg-white/[0.04]"}`}>
-                      <span className="min-w-0">
-                        <span className="font-[family-name:var(--font-display)] text-[17px] font-black uppercase tracking-tight text-white sm:text-base">
-                          {f.home} v {f.away}
+                    <li key={`${f.home}-${f.away}`} className={`flex min-h-[5.25rem] flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border px-3.5 py-2.5 ${ours ? "border-[var(--sky)]/70 bg-[rgba(108,180,228,0.16)] shadow-[0_0_18px_rgba(108,180,228,0.25)]" : "border-white/12 bg-white/[0.04]"}`}>
+                      <span className="min-w-[min(100%,15rem)] flex-1">
+                        <span className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="font-[family-name:var(--font-display)] text-[17px] font-black uppercase leading-tight tracking-tight text-white sm:text-base">
+                            {f.home} v {f.away}
+                          </span>
+                          <span className="whitespace-nowrap text-sm font-medium text-[var(--dim)]">{f.date}{f.kickoff ? ` · ${f.kickoff}` : ""}</span>
                         </span>
-                        <span className="ml-2 text-sm font-medium text-[var(--dim)]">{f.date}{f.kickoff ? ` · ${f.kickoff}` : ""}</span>
-                        <span className={`mt-0.5 block text-base leading-relaxed sm:text-sm ${ours ? "font-black text-white" : "font-medium text-[var(--dim)]"}`}>{why}</span>
+                        <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-black text-white" : "font-medium text-[var(--dim)]"}`}>{why}</span>
                       </span>
                       <span
-                        className="shrink-0 rounded-full px-3 py-1.5 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.08em]"
+                        className="inline-flex min-h-11 w-[14rem] max-w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3 py-1.5 text-center font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.08em]"
                         style={ours ? { background: "var(--sky)", color: "#05182b", boxShadow: "0 0 14px rgba(108,180,228,0.55)" } : { background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
                       >
                         {root}
@@ -1897,7 +1917,7 @@ export function App() {
                 const seasonMonth = m >= 7 ? m - 12 : m; // Dec = -1, Jan = 0 ... Mar = 2
                 return seasonMonth < 2 || (seasonMonth === 2 && dayNum(f.date) <= 28);
               });
-              const easterXPts = beforeEaster.reduce((sum, f) => sum + (f.xPts ?? 0), 0);
+              const easterXPts = beforeEaster.reduce((sum, f) => sum + marketXPts(f), 0);
               const easterProjected = cov.points + easterXPts;
               const to36ByEaster = Math.max(0, 36 - cov.points);
               const easterPpg = beforeEaster.length > 0 ? to36ByEaster / beforeEaster.length : 0;
@@ -1911,7 +1931,7 @@ export function App() {
                 {
                   label: "Safe by Easter?",
                   value: `${beforeEaster.length} games`,
-                  note: `to Easter Sunday (28 Mar): ${to36ByEaster} pts for 36 by then is ${easterPpg.toFixed(2)}/game; the market expects ≈${easterXPts.toFixed(1)}, landing us on ≈${easterProjected.toFixed(0)}`,
+                  note: `to Easter Sunday (28 Mar): ${to36ByEaster} pts for 36 by then is ${easterPpg.toFixed(2)}/game; the market view expects ≈${easterXPts.toFixed(1)}, landing us on ≈${easterProjected.toFixed(0)}`,
                   colour: survivalColour(50 + (easterProjected - 34) * 7),
                 },
               ];
@@ -2027,7 +2047,7 @@ export function App() {
               <div className="grid grid-cols-3 gap-2.5">
                 {(() => {
                   const atCurrentRate = cov.points + (cov.points / cov.played) * gamesLeft;
-                  const marketTotal = cov.points + snap.fixtures.reduce((sum, f) => sum + (f.xPts ?? 0), 0);
+                  const marketTotal = cov.points + snap.fixtures.reduce((sum, f) => sum + marketXPts(f), 0);
                   const tiles = [
                     { label: "At our current rate", value: atCurrentRate, note: `${(cov.points / cov.played).toFixed(2)}/game held` },
                     ...(optaCov?.predictedPoints != null
@@ -2259,18 +2279,18 @@ export function App() {
               {nextFive.map((f) => (
                 <div
                   key={f.matchweek}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-3"
+                  className="grid min-h-[8.25rem] grid-cols-1 items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-3 sm:min-h-[5rem] sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-3"
                 >
-                  <div className="min-w-[180px]">
-                    <span className="font-[family-name:var(--font-display)] text-base font-black uppercase tracking-tight text-white">
-                      {f.opponent} <span className="text-[var(--sky)]">({f.venue === "H" ? "home" : "away"})</span>
+                  <div className="min-h-[3.5rem] min-w-0 sm:min-h-0">
+                    <span className="block text-pretty font-[family-name:var(--font-display)] text-[15px] font-black uppercase leading-tight tracking-tight text-white sm:text-base">
+                      {f.opponent} <span className="whitespace-nowrap text-[var(--sky)]">({f.venue === "H" ? "home" : "away"})</span>
                     </span>
-                    <span className="ml-2 text-sm font-medium text-[var(--dim)]">
+                    <span className="mt-1 block text-pretty text-[13px] font-medium leading-snug text-[var(--dim)] sm:text-sm">
                       {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}
                       {isSixPointer(snap, f.opponent) ? " · six-pointer" : ""}
                     </span>
                   </div>
-                  <div className="flex gap-1" role="group" aria-label={`Result against ${f.opponent}`}>
+                  <div className="flex shrink-0 gap-1 justify-self-end sm:justify-self-auto" role="group" aria-label={`Result against ${f.opponent}`}>
                     {(["W", "D", "L"] as Result[]).map((r) => (
                       <button
                         key={r}
@@ -2286,7 +2306,7 @@ export function App() {
                             return next;
                           });
                         }}
-                        className={`h-11 w-12 rounded-lg font-[family-name:var(--font-display)] text-lg font-black transition ${
+                        className={`h-11 w-11 shrink-0 rounded-lg font-[family-name:var(--font-display)] text-lg font-black transition sm:w-12 ${
                           scenario[f.matchweek] === r
                             ? r === "W"
                               ? "bg-[var(--safe)] text-[#07182c] shadow-[0_0_14px_rgba(111,211,163,0.5)]"
@@ -2333,33 +2353,33 @@ export function App() {
                 </button>
               </div>
             </div>
-            <div className={`${INNER} p-5 text-center`} style={{ borderColor: survivalColour(scenarioSim.survivalPct).borderStrong, background: survivalColour(scenarioSim.survivalPct).bg, boxShadow: `0 0 22px ${survivalColour(scenarioSim.survivalPct).glow}` }}>
-              <p className={MICRO}>
+            <div className={`${INNER} p-5 text-center [&_p]:text-pretty`} style={{ borderColor: survivalColour(scenarioSim.survivalPct).borderStrong, background: survivalColour(scenarioSim.survivalPct).bg, boxShadow: `0 0 22px ${survivalColour(scenarioSim.survivalPct).glow}` }}>
+              <p className={`${MICRO} mx-auto max-w-[34ch] text-balance`}>
                 {scenarioSet === 0 ? "Our survival chance, site model (no results fixed)" : `Our survival chance with ${scenarioPoints} pts from the next five`}
               </p>
               <p className="mt-2 font-[family-name:var(--font-display)] text-7xl font-black tracking-tighter" style={{ color: survivalColour(scenarioSim.survivalPct).text, textShadow: `0 0 34px ${survivalColour(scenarioSim.survivalPct).glow}` }}>
                 {scenarioSim.survivalPct.toFixed(1)}%
               </p>
               {scenarioSet > 0 ? (
-                <p className="mt-1.5 text-base font-bold" style={{ color: scenarioDelta >= 0 ? "var(--safe)" : "var(--danger)" }}>
+                <p className="mx-auto mt-1.5 max-w-[36ch] text-balance text-base font-bold" style={{ color: scenarioDelta >= 0 ? "var(--safe)" : "var(--danger)" }}>
                   {scenarioDelta >= 0 ? "+" : ""}
                   {scenarioDelta.toFixed(1)} percentage points vs the {baseSim.survivalPct.toFixed(1)}% baseline
                 </p>
               ) : (
-                <p className="mt-1.5 text-base font-bold text-[var(--dim)]">
+                <p className="mx-auto mt-1.5 max-w-[36ch] text-balance text-base font-bold text-[var(--dim)]">
                   Baseline — pick results to move it
                 </p>
               )}
-              <p className="mt-1 text-sm font-semibold text-[var(--dim)]">
+              <p className="mx-auto mt-1 max-w-[38ch] text-balance text-sm font-semibold leading-relaxed text-[var(--dim)]">
                 {scenarioSet === 0
-                  ? `The market expects ≈${nextFive.reduce((sum, f) => sum + (f.xPts ?? 0), 0).toFixed(1)} points from these five.`
-                  : `${scenarioPoints} points taken from the ${scenarioSet} picked game${scenarioSet === 1 ? "" : "s"} (market expected ≈${nextFive.filter((f) => scenario[f.matchweek]).reduce((sum, f) => sum + (f.xPts ?? 0), 0).toFixed(1)} from them).`}
+                  ? `The market view expects ≈${nextFive.reduce((sum, f) => sum + marketXPts(f), 0).toFixed(1)} points from these five.`
+                  : `${scenarioPoints} points taken from the ${scenarioSet} picked game${scenarioSet === 1 ? "" : "s"} (market view expected ≈${nextFive.filter((f) => scenario[f.matchweek]).reduce((sum, f) => sum + marketXPts(f), 0).toFixed(1)} from them).`}
               </p>
-              <p className={`mt-3 ${BODY}`}>
-                Our median final total <strong className="text-[var(--text)]">{scenarioSim.medianPoints} points</strong>;
+              <p className={`mx-auto mt-3 max-w-[38ch] text-balance ${BODY}`}>
+                <strong className="text-[var(--text)]">Median final total: {scenarioSim.medianPoints} points.</strong>{" "}
                 80% of simulations land between {scenarioSim.p10Points} and {scenarioSim.p90Points}.
               </p>
-              <p className="mt-2 text-sm font-medium leading-relaxed text-[var(--dim)]">
+              <p className="mx-auto mt-2 max-w-[42ch] text-sm font-medium leading-relaxed text-[var(--dim)]">
                 Unpicked games are still simulated.
                 {(() => {
                   const six = nextFive.filter((f) => isSixPointer(snap, f.opponent));
@@ -2471,21 +2491,24 @@ export function App() {
         {/* Fixtures: run-in summary first, filters, grouped by month.
             Bookmaker prices stay listed wherever we have them. */}
         <section id="fixtures" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle sub={`Rated 1–5 from the bookmakers, not spread to fill the scale. Where a game is priced, the rating comes straight from the match odds — and the price stays listed; the rest use market-implied team strength (title and relegation odds${snap.marketStrengthAsOf ? `, as of ${snap.marketStrengthAsOf}` : ""}) plus home or away. The small number is our expected points in that game.`}>
+          <SectionTitle sub={`Difficulty 1–5 comes from blended expected points: half market, half form. Market xPts are odds-implied (match odds where priced${snap.marketStrengthAsOf ? `, otherwise market-implied strength as of ${snap.marketStrengthAsOf}` : ""}); form xPts use goals scored and conceded this season, shrunk toward the league average — not xG. Each card shows market, form and their blend; the blend is used for difficulty in this fixtures section only — the site model and simulator stay market-based.`}>
             Remaining fixtures ({snap.fixtures.length})
           </SectionTitle>
           {(() => {
             const fixtures = snap.fixtures;
-            const totalXPts = fixtures.reduce((sum, f) => sum + (f.xPts ?? 0), 0);
+            const totalXPts = fixtures.reduce((sum, f) => sum + blendedXPts(f), 0);
+            const marketTotalXPts = fixtures.reduce((sum, f) => sum + marketXPts(f), 0);
+            const formValues = fixtures.map(formXPts).filter((v): v is number => v != null);
+            const formTotalXPts = formValues.length ? formValues.reduce((sum, v) => sum + v, 0) : null;
             const sixPointers = fixtures.filter((f) => isSixPointer(snap, f.opponent));
-            const homeXPts = fixtures.filter((f) => f.venue === "H").reduce((sum, f) => sum + (f.xPts ?? 0), 0);
+            const homeXPts = fixtures.filter((f) => f.venue === "H").reduce((sum, f) => sum + blendedXPts(f), 0);
             const awayXPts = totalXPts - homeXPts;
             const windowSize = Math.min(5, fixtures.length);
             let hardest: { from: Fixture; to: Fixture; avg: number } | null = null;
             let easiest: { from: Fixture; to: Fixture; avg: number } | null = null;
             for (let i = 0; i + windowSize <= fixtures.length; i++) {
               const slice = fixtures.slice(i, i + windowSize);
-              const avg = slice.reduce((sum, f) => sum + (f.xPts ?? 0), 0) / windowSize;
+              const avg = slice.reduce((sum, f) => sum + blendedXPts(f), 0) / windowSize;
               const first = slice[0];
               const last = slice[slice.length - 1];
               if (!first || !last) continue;
@@ -2494,7 +2517,7 @@ export function App() {
             }
             const stats = [
               {
-                label: "Expected points",
+                label: "Blended expected points",
                 value: `≈${totalXPts.toFixed(1)}`,
                 note: `finish ≈${Math.round(cov.points + totalXPts)} pts`,
                 colour: survivalColour(50 + (cov.points + totalXPts - 38) * 9),
@@ -2536,9 +2559,10 @@ export function App() {
                     </div>
                   ))}
                 </div>
-                <p className="mt-2.5 text-[13px] font-medium text-[var(--dim)]">
-                  The market expects ≈{homeXPts.toFixed(1)} of those points at home and ≈{awayXPts.toFixed(1)} away —
-                  our home form has to carry us.
+                <p className="mt-2.5 text-[13px] font-medium leading-relaxed text-[var(--dim)]">
+                  Market ≈{marketTotalXPts.toFixed(1)} · Form {formTotalXPts != null ? `≈${formTotalXPts.toFixed(1)}` : "unavailable"} ·
+                  Blend ≈{totalXPts.toFixed(1)}. The blended view expects ≈{homeXPts.toFixed(1)} of those points
+                  at home and ≈{awayXPts.toFixed(1)} away — our home form has to carry us.
                 </p>
               </div>
             );
@@ -2650,9 +2674,11 @@ export function App() {
                           <span className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-[var(--dim)]">
                             {["", "Clear favourites", "Winnable", "Tough", "Big underdogs", "Elite opponent"][f.fdr] ?? ""}
                           </span>
-                          {f.xPts != null ? (
-                            <span className="text-xs font-bold text-[var(--dim)]">≈{f.xPts.toFixed(1)} expected pts</span>
-                          ) : null}
+                          <span className="mt-1 grid min-w-[7.5rem] gap-0.5 text-[12px] font-semibold leading-tight text-[var(--dim)]">
+                            <span className="flex justify-between gap-2"><span>Market</span><span>≈{marketXPts(f).toFixed(2)}</span></span>
+                            <span className="flex justify-between gap-2"><span>Form</span><span>{formXPts(f) != null ? `≈${formXPts(f)!.toFixed(2)}` : "—"}</span></span>
+                            <span className="flex justify-between gap-2 font-black text-white"><span>Blend</span><span>≈{blendedXPts(f).toFixed(2)}</span></span>
+                          </span>
                         </span>
                       </div>
                     );
@@ -2665,7 +2691,10 @@ export function App() {
             {(() => {
               const ones = snap.fixtures.filter((f) => f.fdr === 1).length;
               const fives = snap.fixtures.filter((f) => f.fdr === 5);
-              const totalXPts = snap.fixtures.reduce((sum, f) => sum + (f.xPts ?? 0), 0);
+              const totalXPts = snap.fixtures.reduce((sum, f) => sum + blendedXPts(f), 0);
+              const marketTotalXPts = snap.fixtures.reduce((sum, f) => sum + marketXPts(f), 0);
+              const formVals = snap.fixtures.map(formXPts).filter((v): v is number => v != null);
+              const formTotalXPts = formVals.length ? formVals.reduce((sum, v) => sum + v, 0) : null;
               return (
                 <>
                   {ones === 0 ? (
@@ -2680,10 +2709,12 @@ export function App() {
                       The only 5s are {fives.map((f) => `${f.opponent} (${f.venue})`).join(", ")}.{" "}
                     </>
                   ) : null}
-                  Add the expected points up and the market has us taking about{" "}
-                  <strong className="text-[var(--text)]">{totalXPts.toFixed(0)} more points</strong> — a finish
-                  around <strong className="text-[var(--text)]">{Math.round(cov.points + totalXPts)} points</strong>,
-                  which is exactly the survival scrap the odds describe.
+                  Add them up and the market alone has us taking about {marketTotalXPts.toFixed(1)} more points
+                  {formTotalXPts != null ? <>, form alone about {formTotalXPts.toFixed(1)}</> : null}; the blend shown
+                  in this fixtures section is about <strong className="text-[var(--text)]">{totalXPts.toFixed(1)} more points</strong> — a
+                  finish around <strong className="text-[var(--text)]">{Math.round(cov.points + totalXPts)} points</strong>.
+                  That comparison lets our goals for and against have a say here, while the headline model stays
+                  market-based for now.
                 </>
               );
             })()}
@@ -2782,12 +2813,23 @@ export function App() {
             <ul className={`mt-3 list-disc space-y-2.5 pl-5 marker:text-[var(--sky)] ${BODY}`}>
               <li>
                 <strong className="text-[var(--text)]">6,000 simulated seasons.</strong> Our remaining fixtures are simulated
-                fixture by fixture from odds-implied expected points: bookmakers&apos; match odds where a game is
-                priced (the price is listed on the fixture), otherwise market-implied opponent
-                strength from the title and relegation odds, blended with current form and home advantage.
+                fixture by fixture from market expected points. Market xPts are
+                odds-implied — bookmakers&apos; match odds where a game is priced (the price stays listed),
+                otherwise market-implied opponent strength from the title and relegation odds.
               </li>
               <li>
-                <strong className="text-[var(--text)]">Difficulty 1–5</strong> is that expected-points figure banded:
+                <strong className="text-[var(--text)]">Form xPts</strong> are our own Poisson estimate from goals
+                scored and conceded this season. Each club gets an attack rating and a defence-leak rating,
+                shrunk toward the league average with an eight-game prior, plus home advantage. Form xPts are
+                goals scored/conceded this season, shrunk toward the average — <strong className="text-[var(--text)]">not xG</strong>.
+                They answer the fair criticism that odds partly price reputation and punter sentiment, but they
+                have their own limits: a small sample, no proper schedule-strength adjustment, and goals can be
+                lucky or unlucky. For now, form and the 50/50 market/form blend are shown only as a comparison
+                in the fixtures section; they do not feed the headline survival estimates, simulator, pace or
+                projections, which remain market-based.
+              </li>
+              <li>
+                <strong className="text-[var(--text)]">Difficulty 1–5</strong> in the fixtures section is the blended expected-points figure banded:
                 1 clear favourites (1.7+ expected points), 2 winnable (1.15+), 3 tough (0.85+), 4 big underdogs
                 (0.55+), 5 elite opponent (under 0.55). It is not spread to fill the scale — if no game left makes us
                 clear favourites, there are no 1s, and that is the honest picture.

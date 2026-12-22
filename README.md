@@ -3,7 +3,7 @@
 An **unofficial fan site** tracking Coventry City's chances of staying in the
 Premier League in 2026/27: Opta's supercomputer, the bookmakers, and our own
 Monte Carlo model, side by side — plus what we need, rival risk, a scenario
-simulator, the Man City wildcard, remaining fixtures rated from the odds, and
+simulator, the Man City wildcard, remaining fixtures with a market/form comparison, and
 a rooting guide for the next matchweek.
 
 Not affiliated with or endorsed by Coventry City Football Club, the Premier
@@ -32,9 +32,11 @@ build.mjs           bun build script
   simulator, filters, charts and the rooting guide are all client-side.
 - **`data.json` is refreshed every 6 hours by Muse** (Kevin's AI assistant),
   which re-reads the live sources — league table, Opta probabilities,
-  bookmaker prices, fixtures, results and transfer/injury news — validates
-  the new snapshot (complete 20-team table, full fixture list, dated and
-  sourced news items) and pushes an updated `data.json` to this repo.
+  bookmaker prices, fixtures, results and transfer/injury news — runs
+  `scripts/compute-form-xpts.mjs`, then validates the new snapshot
+  (complete 20-team table, full fixture list, dated and sourced news
+  items, sane market/form/blended xPts) and pushes an updated
+  `data.json` to this repo.
   GitHub Pages then serves the new numbers. If a refresh fails validation,
   the last good `data.json` stays live and the page shows a stale-data note.
 - Because the page is static, it works from any subpath (relative URLs
@@ -66,7 +68,8 @@ build.mjs           bun build script
     },
     "fixtures": [                         // our remaining league fixtures
       { "matchweek": 17, "date": "Sun 27 Dec", "opponent": "Chelsea",
-        "venue": "H", "fdr": 3, "xPts": 0.88,
+        "venue": "H", "fdr": 3, "marketXPts": 0.82, "formXPts": 1.16,
+        "blendedXPts": 0.99, "xPts": 0.82,  // xPts aliases marketXPts
         "oddsNote": "Bookies: us 17/5, Chelsea 8/11" }  // oddsNote when priced
     ],
     "cumulativePoints": [{ "matchweek": 16, "points": 16 }],
@@ -80,7 +83,11 @@ build.mjs           bun build script
       "matchweek": 17,
       "fixtures": [{ "home": "Everton", "away": "Sunderland", "date": "Sat 26 Dec" }]
     },
+    "marketStrength": { "Arsenal": 2.28 /* …all 20 clubs… */ },
+    "marketStrengthEstimated": { "AFC Bournemouth": 1.53 }, // labelled estimates only
     "marketStrengthAsOf": "21 Dec 2026",  // when fixture ratings were priced
+    "formRatings": { "Coventry City": { "attack": 0.83, "defenceLeak": 1.33 } },
+    "formModel": { "available": true, "priorGames": 8 }, // GF/GA Poisson, not xG
     "sources": [{ "label": "…", "url": "https://…" }]
   },
   "status": {                             // refresh bookkeeping for the footer
@@ -113,3 +120,24 @@ commit just `data.json`.
 
 GitHub Pages, served from the root of the `main` branch of the public repo.
 Every push to `main` (code or `data.json`) redeploys automatically.
+
+## Form xPts pipeline
+
+Before validation/publishing, run in this order:
+
+```bash
+node scripts/compute-form-xpts.mjs data.json
+node scripts/validate-data.mjs data.json published.json
+node scripts/update-seo-pages.mjs data.json .
+```
+
+`compute-form-xpts.mjs` preserves odds-implied `marketXPts`, derives
+`formXPts` from goals scored/conceded this season (attack/defence-leak
+ratings shrunk toward the league average with an eight-game prior,
+home advantage, Poisson scoreline grid), and sets
+`blendedXPts = 50% market + 50% form`. Form/blend are shown only in the
+fixtures section, where the blend also sets difficulty; `xPts` aliases
+`marketXPts`, so the headline survival estimates, simulator, pace,
+projections and SEO totals remain market-based. Form xPts are not xG.
+If form data is missing/invalid, the fixtures-only blend falls back to market
+and the validator warns instead of blocking publication.

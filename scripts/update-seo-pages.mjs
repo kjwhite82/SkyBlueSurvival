@@ -31,26 +31,34 @@ const valid = cov && Number.isFinite(cov.pos) && Number.isFinite(cov.points)
 if (!valid) { console.error("FAIL: data incomplete/invalid, pages unchanged"); process.exit(1); }
 
 const survival = (100 - opta.relegationPct).toFixed(1);
+// Market run-in total only. Form/blend are fixtures-section display on
+// the tracker and must not leak into SEO totals or headline modelling.
+const fixtureXPts = (s.fixtures ?? []).map(f => f.marketXPts ?? f.xPts);
+const marketTotal = fixtureXPts.length && fixtureXPts.every(n => Number.isFinite(n) && n >= 0 && n <= 3)
+  ? fixtureXPts.reduce((sum, n) => sum + n, 0)
+  : null;
+const marketLine = marketTotal == null ? "" : ` · market run-in ≈${marketTotal.toFixed(1)} pts (≈${Math.round(cov.points + marketTotal)} finish)`;
+const marketDesc = marketTotal == null ? "" : ` Market run-in ≈${marketTotal.toFixed(1)} points.`;
 const ordinal = n => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
 const pos = ordinal(cov.pos), pts = cov.points;
-const line = `Opta survival chance · ${pos} · ${pts} points · bookmakers ${odds} to go down · as of ${asOf}`;
+const line = `Opta survival chance · ${pos} · ${pts} points · bookmakers ${odds} to go down${marketLine} · as of ${asOf}`;
 const esc = t => t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 const pages = [
   {
     file: "coventry-relegation-odds.html",
     title: `Coventry City Relegation Odds — ${survival}% Survival Chance`,
-    desc: `Coventry City relegation odds as of ${asOf}: Opta gives a ${survival}% survival chance, bookmakers ${odds} to go down. ${pos} on ${pts} points, updated every 6 hours.`,
+    desc: `Coventry City relegation odds as of ${asOf}: Opta gives a ${survival}% survival chance, bookmakers ${odds} to go down. ${pos} on ${pts} points.${marketDesc} Updated every 6 hours.`,
   },
   {
     file: "will-coventry-stay-up.html",
     title: `Will Coventry City Stay Up? ${survival}% Survival Chance`,
-    desc: `Will Coventry City stay up? As of ${asOf} Opta says ${survival}% likely, bookmakers ${odds} to go down. ${pos} on ${pts} points — rival risk and fixtures inside.`,
+    desc: `Will Coventry City stay up? As of ${asOf} Opta says ${survival}% likely, bookmakers ${odds} to go down. ${pos} on ${pts} points.${marketDesc} Rival risk and fixtures inside.`,
   },
   {
     file: "premier-league-relegation-predictor.html",
     title: `Premier League Relegation Predictor — Coventry ${survival}% Safe`,
-    desc: `Premier League relegation predictor for Coventry City: ${survival}% Opta survival chance as of ${asOf}, ${pos} on ${pts} points, bookmakers ${odds} to go down.`,
+    desc: `Premier League relegation predictor for Coventry City: ${survival}% Opta survival chance as of ${asOf}, ${pos} on ${pts} points, bookmakers ${odds} to go down.${marketDesc}`,
   },
 ];
 
@@ -82,4 +90,4 @@ if (existsSync(smPath)) {
   const next = sm.replace(/<lastmod>[^<]*<\/lastmod>/g, `<lastmod>${iso}</lastmod>`);
   if (next !== sm) { writeFileSync(smPath, next); console.log("updated sitemap.xml lastmod " + iso); }
 }
-console.log(`OK: survival ${survival}%, ${pos}, ${pts} pts, odds ${odds}, as of ${asOf}; ${changed} page(s) changed`);
+console.log(`OK: survival ${survival}%, ${pos}, ${pts} pts, odds ${odds}, market run-in ${marketTotal == null ? "n/a" : marketTotal.toFixed(1)}, as of ${asOf}; ${changed} page(s) changed`);
