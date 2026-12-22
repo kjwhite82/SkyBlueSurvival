@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+// Gated publish: the ONLY sanctioned way to push to main from here.
+//
+//   node scripts/publish.mjs --message "Refresh tracker data" \
+//     --paths data.json index.html assets/app.js ...
+//   node scripts/publish.mjs --message "..." --paths-file paths.txt
+//   node scripts/publish.mjs --message "..." --paths ... --dry-run
+//
+// Runs the full publish gate (bun run test:all) FIRST. If any step
+// fails, exits 1 and pushes nothing — there is no --force flag, by
+// design (Kevin, 22 Dec 2026: "shouldn't replace live unless tests
+// pass"). On green it pushes exactly the listed text files via
+// push-files (Kevin's approval tap still applies). Binary files are
+// refused: push-files corrupts them; upload via GitHub web UI.
+// Workflow files are refused: the integration has no workflow scope;
+// Kevin pastes those via the UI (see HARDENING.md).
+// Even after a push, the Actions deploy gate re-runs tests in GitHub
+// and only deploys to Pages on green, so a failure that only shows
+// in CI still never replaces the live site.
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
+const message = opt("--message");
+const dryRun = args.includes("--dry-run");
+let paths = [];
+const pi = args.indexOf("--paths");
+if (pi >= 0) for (let i = pi + 1; i < args.length && !args[i].startsWith("--"); i++) paths.push(args[i]);
+const pathsFile = opt("--paths-file");
+if (pathsFile) paths.push(...readFileSync(pathsFile, "utf8").split(/\r?\n/).map(s => s.trim()).filter(Boolean));
+paths = [...new Set(paths)];
+
+function refuse(msg) { console.error(`REFUSED: ${msg}`); process.exit(2); }
+if (!message) refuse("--message is required");
+if (!paths.length) refuse("no --paths given; refusing to guess what to publish");
+const BINARY = /\.(png|jpe?g|gif|ico|webp|woff2?|zip|gz|pdf)$/i;
+for (const p of paths) {
+  if (p.startsWith("/") || p.includes("..")) refuse(`path escapes repo: ${p}`);
+  if (BINARY.test(p)) refuse(`binary file ${p}: upload via GitHub web UI, push-files corrupts binaries`);
+  if (p.startsWith(".github/workflows/")) refuse(`workflow file ${p}: Kevin pastes via GitHub web UI (no workflow scope here)`);
+  if (!existsSync(join(root, p))) refuse(`file does not exist: ${p}`);
+}
+
+console.log(`Publish gate: bun run test:all (${paths.length} files queued, message: ${message})`);
+const gate = spawnSync("bun", ["run", "test:all"], { cwd: root, stdio: "inherit", env: process.env });
+if (gate.status !== 0) {
+  console.error(`\nGATE FAILED (exit ${gate.status}) — nothing pushed, live site untouched.`);
+  process.exit(1);
+}
+if (dryRun) { console.log(`\nGate passed. Dry run: would push ${paths.length} files.`); process.exit(0); }
+
+const cache = join(root, "..", ".cache");
+mkdirSync(cache, { recursive: true });
+const bin = join(cache, "skyblue-publish-paths.bin");
+writeFileSync(bin, paths.join("\0") + "\0");
+const push = spawnSync("/opt/hatch/bin/github",
+  ["push-files", "--owner", "kjwhite82", "--repo", "SkyBlueSurvival",
+   "--branch", "main", "--message", message,
+   "--source-dir", root, "--paths-file", bin],
+  { stdio: "inherit", env: process.env });
+if (push.status !== 0) { console.error(`Push failed (exit ${push.status}).`); process.exit(push.status ?? 1); }
+console.log("Pushed. Actions deploy gate re-tests in GitHub; Pages updates only on green.");

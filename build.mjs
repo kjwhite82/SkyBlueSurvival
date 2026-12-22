@@ -1,6 +1,7 @@
 // Build the static site into the repo root layout GitHub Pages serves:
 //   index.html          (asset refs cache-busted + hero prerendered here)
 //   assets/app.js|css   (React bundle + Tailwind, minified)
+//   assets/sim-worker.js (Monte Carlo Web Worker, minified)
 //   assets/badge.png    (copied from src/assets)
 //   data.json           (refreshed separately, every 6 hours)
 //   staging/            (noindex mirror for real-device checks, £0)
@@ -11,13 +12,38 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 mkdirSync("./assets", { recursive: true });
 
+const hash = (file) =>
+  createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 10);
+
+// Worker first: its content hash is baked into the app bundle so the
+// page can never run a stale cached worker against fresh sim logic.
+// The page falls back to chunked main-thread sims if the worker file
+// is missing, so publishing without it degrades, never breaks.
+const workerResult = await Bun.build({
+  entrypoints: ["./src/sim-worker.ts"],
+  outdir: "./assets",
+  naming: { entry: "sim-worker.[ext]" },
+  minify: true,
+  target: "browser",
+  define: { "process.env.NODE_ENV": '"production"' },
+});
+
+if (!workerResult.success) {
+  for (const log of workerResult.logs) console.error(log);
+  process.exit(1);
+}
+const workerHash = hash("./assets/sim-worker.js");
+
 const result = await Bun.build({
   entrypoints: ["./src/main.tsx"],
   outdir: "./assets",
   naming: { entry: "app.[ext]", asset: "[name].[ext]" },
   minify: true,
   target: "browser",
-  define: { "process.env.NODE_ENV": '"production"' },
+  define: {
+    "process.env.NODE_ENV": '"production"',
+    __SIM_WORKER_PATH__: JSON.stringify(`./assets/sim-worker.js?v=${workerHash}`),
+  },
   plugins: [tailwind],
 });
 
@@ -30,8 +56,6 @@ copyFileSync("./src/assets/badge.png", "./assets/badge.png");
 
 // --- Cache-busting: content hash in asset URLs so a publish can never
 // serve a stale bundle against fresh data (GitHub Pages caching). ---
-const hash = (file) =>
-  createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 10);
 const jsHash = hash("./assets/app.js");
 const cssHash = hash("./assets/app.css");
 
@@ -96,7 +120,8 @@ const stagingIndex = index
 writeFileSync("./staging/index.html", stagingIndex);
 copyFileSync("./assets/app.js", "./staging/assets/app.js");
 copyFileSync("./assets/app.css", "./staging/assets/app.css");
+copyFileSync("./assets/sim-worker.js", "./staging/assets/sim-worker.js");
 copyFileSync("./data.json", "./staging/data.json");
 
-console.log("Built:", result.outputs.map((o) => o.path).join(", "),
-  `+ badge, cache-bust js=${jsHash} css=${cssHash}, prerendered hero, staging/`);
+console.log("Built:", [...workerResult.outputs, ...result.outputs].map((o) => o.path).join(", "),
+  `+ badge, cache-bust js=${jsHash} css=${cssHash} worker=${workerHash}, prerendered hero, staging/`);

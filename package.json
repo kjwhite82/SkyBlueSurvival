@@ -20,6 +20,8 @@
     "test": "bun test tests/",
     "test:all": "node scripts/test-all.mjs",
     "visual": "node scripts/visual-check.mjs",
+    "e2e": "node scripts/e2e-check.mjs",
+    "e2e:quick": "node scripts/e2e-check.mjs --quick",
     "typecheck": "./node_modules/.bin/tsc --noEmit --jsx react-jsx --module esnext --moduleResolution bundler --target es2022 --skipLibCheck src/main.tsx",
     "a11y-perf": "node scripts/a11y-perf-check.mjs",
     "a11y-perf:quick": "node scripts/a11y-perf-check.mjs --quick",

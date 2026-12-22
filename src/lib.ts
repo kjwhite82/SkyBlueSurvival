@@ -322,6 +322,30 @@ export interface SimResult {
 }
 
 /**
+ * Worker protocol for running the Monte Carlo off the main thread
+ * (src/sim-worker.ts). Jobs in one request run in order and each result
+ * is posted back as soon as it is ready, so the hero's site-model
+ * figure lands before the below-fold ones. The snapshot is sent only
+ * when it changes; the worker keeps the last one it was given.
+ */
+export type SimKey = "noCity" | "city" | "win" | "scenario";
+export interface SimJob {
+  key: SimKey;
+  scenario: Record<number, Result>;
+  cityDeducted: boolean;
+}
+export interface SimRequest {
+  id: number;
+  snap?: Snapshot;
+  jobs: SimJob[];
+}
+export interface SimResponse {
+  id: number;
+  key: SimKey;
+  result: SimResult;
+}
+
+/**
  * Joint Monte Carlo. The nine clubs in the scrap play each other (our real
  * fixtures as scheduled, every other pair once), so points are conserved
  * in those games. Coventry's fixtures use odds-implied market xPts
@@ -336,6 +360,26 @@ export function simulate(
   cityDeducted: boolean,
   runs = 6000,
 ): SimResult {
+  const steps = simulateSteps(snap, scenario, cityDeducted, runs, runs);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+/**
+ * The same simulation as a generator, yielding the number of completed
+ * seasons every `chunkRuns` so a caller on the main thread can spread
+ * the work across frames (the worker path just drains it). Yielding
+ * consumes no randomness, so chunked and one-shot runs return identical
+ * fixed-seed results.
+ */
+export function* simulateSteps(
+  snap: Snapshot,
+  scenario: Record<number, Result>,
+  cityDeducted: boolean,
+  runs = 6000,
+  chunkRuns = 250,
+): Generator<number, SimResult> {
   const rand = mulberry32(20261221);
   const byTeam = new Map(snap.table.map((t) => [t.team, t]));
   const optaByTeam = new Map(snap.opta.map((o) => [o.team, o]));
@@ -394,6 +438,16 @@ export function simulate(
   };
   const scrap = scrapTeams(snap);
   const ourJointFixtures = snap.fixtures.filter((f) => scrap.includes(f.opponent));
+  // Hoisted out of the run loop: all pure functions of the snapshot and
+  // scenario, so precomputing them changes no result (and no RNG draw),
+  // it just stops 6,000 seasons re-deriving the same fixture lists.
+  const ourOtherFixtures = snap.fixtures.filter((f) => !scrap.includes(f.opponent));
+  const scenarioCutoff = snap.fixtures[4]?.matchweek ?? 0;
+  const covPpg = expectedPpg(cov);
+  const jointPpg = ourJointFixtures.map((f) => Math.min(2.3, Math.max(0.2, marketXPts(f) || 1)));
+  const otherPpg = ourOtherFixtures.map((f) =>
+    Math.min(2.3, Math.max(0.2, (f.marketXPts ?? f.xPts) ?? covPpg + fdrAdj(f.fdr) + (f.venue === "H" ? 0.07 : -0.07))),
+  );
   const otherPairs: [string, string][] = [];
   const others = scrap.filter((n) => n !== "Coventry City");
   for (let i = 0; i < others.length; i++) {
@@ -408,7 +462,7 @@ export function simulate(
   for (let run = 0; run < runs; run++) {
     const totals = new Map<string, number>();
     const gamesPlayed = new Map<string, number>();
-    for (const name of scrapTeams(snap)) {
+    for (const name of scrap) {
       const t = byTeam.get(name);
       if (!t) continue;
       totals.set(name, t.points);
@@ -419,17 +473,17 @@ export function simulate(
       gamesPlayed.set(team, (gamesPlayed.get(team) ?? 0) + 1);
     };
     // Our games against the scrap, as scheduled.
-    for (const f of ourJointFixtures) {
+    for (let i = 0; i < ourJointFixtures.length; i++) {
+      const f = ourJointFixtures[i]!;
       const fixed =
-        scenario[f.matchweek] && f.matchweek <= (snap.fixtures[4]?.matchweek ?? 0)
+        scenario[f.matchweek] && f.matchweek <= scenarioCutoff
           ? scenario[f.matchweek]
           : undefined;
       if (fixed) {
         add("Coventry City", fixed === "W" ? 3 : fixed === "D" ? 1 : 0);
         add(f.opponent, fixed === "W" ? 0 : fixed === "D" ? 1 : 3);
       } else {
-        const ppg = Math.min(2.3, Math.max(0.2, marketXPts(f) || 1));
-        const ourPts = outcomePoints(ppg, 0.16);
+        const ourPts = outcomePoints(jointPpg[i]!, 0.16);
         add("Coventry City", ourPts);
         add(f.opponent, ourPts === 3 ? 0 : ourPts === 1 ? 1 : 3);
       }
@@ -443,28 +497,23 @@ export function simulate(
     }
     // Everything else: our remaining fixtures fixture-by-fixture, rivals
     // game by game from expected PPG.
-    const ourOtherFixtures = snap.fixtures.filter((f) => !scrap.includes(f.opponent));
-    for (const f of ourOtherFixtures) {
+    for (let i = 0; i < ourOtherFixtures.length; i++) {
+      const f = ourOtherFixtures[i]!;
       const fixed =
-        scenario[f.matchweek] && f.matchweek <= (snap.fixtures[4]?.matchweek ?? 0)
+        scenario[f.matchweek] && f.matchweek <= scenarioCutoff
           ? scenario[f.matchweek]
           : undefined;
       if (fixed) {
         add("Coventry City", fixed === "W" ? 3 : fixed === "D" ? 1 : 0);
       } else {
-        const base = expectedPpg(cov);
-        const ppg = Math.min(
-          2.3,
-          Math.max(0.2, (f.marketXPts ?? f.xPts) ?? base + fdrAdj(f.fdr) + (f.venue === "H" ? 0.07 : -0.07)),
-        );
-        add("Coventry City", outcomePoints(ppg, 0.16));
+        add("Coventry City", outcomePoints(otherPpg[i]!, 0.16));
       }
     }
     for (const name of others) {
       const t = byTeam.get(name);
       if (!t || !totals.has(name)) continue;
       const remaining = Math.max(0, 38 - t.played - (gamesPlayed.get(name) ?? 0));
-      const ppg = expectedPpg(t);
+      const ppg = strength.get(name) ?? expectedPpg(t);
       for (let g = 0; g < remaining; g++) {
         totals.set(name, (totals.get(name) ?? 0) + outcomePoints(ppg, 0.24));
       }
@@ -478,6 +527,7 @@ export function simulate(
     const down = finals.slice(0, slots).map((f) => f.team);
     if (!down.includes("Coventry City")) survived++;
     for (const team of down) relegatedCount[team] = (relegatedCount[team] ?? 0) + 1;
+    if (chunkRuns > 0 && run + 1 < runs && (run + 1) % chunkRuns === 0) yield run + 1;
   }
 
   covTotals.sort((a, b) => a - b);

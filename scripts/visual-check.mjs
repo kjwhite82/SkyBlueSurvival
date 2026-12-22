@@ -8,9 +8,10 @@
 // contact-sheet report.html and report.json.
 //
 // Usage:
-//   node scripts/visual-check.mjs [--quick] [--out <dir>]
+//   node scripts/visual-check.mjs [--quick] [--strict] [--out <dir>]
 //                                 [--url <url>] [--update-baseline]
 //   CHROME_PATH=/path/to/chrome node scripts/visual-check.mjs
+//   STRICT_VISUAL=1 node scripts/visual-check.mjs --quick
 //
 // Browser discovery: $CHROME_PATH, ~/.cache/puppeteer,
 // ~/workspace/.cache/browsers, /tmp/browsers, then system chromium /
@@ -21,14 +22,30 @@
 //
 // Exit codes: 0 = no serious issues, 1 = serious issue found
 // (horizontal overflow, console error, broken interaction, clipped
-// non-truncating text, raw JS leak), 2 = could not run (no browser).
-// Warnings (small inline tap targets, contrast samples, baseline
-// screenshot drift) never fail the run on their own.
+// non-truncating text, raw JS leak, material baseline drift in
+// strict mode), 2 = could not run (no browser). Warnings (small
+// inline tap targets, contrast samples, minor/local baseline drift)
+// never fail the run on their own.
 //
-// Baseline: scripts/visual-baseline.json holds screenshot hashes from
-// the last accepted look. Data changes legitimately change pixels, so
-// drift is a warning to eyeball the contact sheet, not a failure.
-// After an intentional design change: --update-baseline.
+// Baseline drift process: scripts/visual-baseline.json holds
+// screenshot hashes + byte sizes from the last accepted look.
+//   Local (default): drift only warns — eyeball the contact sheet
+//     (visual-check-output/report.html); data.json refreshes change
+//     percentages/dates and legitimately move pixels.
+//   Strict (--strict, STRICT_VISUAL=1, or CI / GitHub Actions):
+//     material drift FAILS the run. Material = hash changed AND
+//     PNG byte size moved >1%. The 1% floor absorbs cross-machine
+//     noise (Chrome version, font anti-aliasing, a data-only number
+//     change) that flips the hash without changing the look; a real
+//     layout/design regression moves far more than that. Minor
+//     drift (hash only, <=1%) still just warns, even in strict mode.
+//   Screenshots with no baseline entry (e.g. full-mode extras beyond
+//   the quick set the baseline was captured with) warn, never fail.
+//   A missing baseline file fails strict mode (drift check absent).
+// After an intentional design change: eyeball the contact sheet,
+// then --update-baseline and commit the new visual-baseline.json
+// with the change. Never update the baseline to silence a drift
+// warning you have not looked at.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -48,6 +65,14 @@ const argVal = (name, fallback) => {
 };
 const QUICK = args.includes("--quick");
 const UPDATE_BASELINE = args.includes("--update-baseline");
+// Strict drift: explicit flag/env, or any CI run (GitHub Actions sets
+// both CI=true and GITHUB_ACTIONS=true). Local runs warn only, so the
+// publish gate stays usable while iterating on design/data.
+const STRICT_VISUAL = args.includes("--strict")
+  || /^(1|true|yes)$/i.test(process.env.STRICT_VISUAL ?? "")
+  || /^(1|true)$/i.test(process.env.CI ?? "")
+  || Boolean(process.env.GITHUB_ACTIONS);
+const MATERIAL_DRIFT = 0.01; // >1% PNG byte-size change = material
 const OUT = argVal("--out", join(siteDir, "visual-check-output"));
 const EXTERNAL_URL = argVal("--url", null);
 mkdirSync(OUT, { recursive: true });
@@ -304,9 +329,14 @@ const INTERACTIONS_JS = `(async () => {
   [...document.querySelectorAll('#chance button')].find(b => /bookmakers/i.test(b.innerText))?.click();
   await sleep(150);
   res.estimateChanged = document.querySelector('#chance')?.innerText.match(/\\d+\\.\\d+%/)?.[0] !== before;
-  const simBefore = document.querySelector('#simulator')?.innerText.match(/\\d+\\.\\d+%/)?.[0];
-  document.querySelector('#simulator [aria-label*="Win against"]')?.click(); await sleep(250);
-  res.simulatorChanged = document.querySelector('#simulator')?.innerText.match(/\\d+\\.\\d+%/)?.[0] !== simBefore;
+  // Simulations run in a Web Worker: wait for the baseline figure to
+  // land (placeholder is ––.–%), pick, then poll for the new figure.
+  const simPct = () => document.querySelector('#simulator')?.innerText.match(/\\d+\\.\\d+%/)?.[0];
+  for (let i = 0; i < 80 && !simPct(); i++) await sleep(100);
+  const simBefore = simPct();
+  document.querySelector('#simulator [aria-label*="Win against"]')?.click();
+  res.simulatorChanged = false;
+  for (let i = 0; i < 80; i++) { await sleep(100); if (simPct() && simPct() !== simBefore) { res.simulatorChanged = true; break; } }
   const sw = document.querySelector('#wildcard [role=switch]');
   const swBefore = sw?.getAttribute('aria-checked');
   sw?.click(); await sleep(150);
@@ -316,9 +346,12 @@ const INTERACTIONS_JS = `(async () => {
   res.moodButtons = moodBtns.length;
   const moodSummaryEl = [...document.querySelectorAll('#chance [aria-live]')].find(e => /safe/i.test(e.innerText));
   const moodSummaryBefore = moodSummaryEl?.innerText;
-  moodBtns[moodBtns.length - 1]?.click(); await sleep(200);
-  res.moodSelectedPressed = moodBtns[moodBtns.length - 1]?.getAttribute('aria-pressed') === 'true';
-  res.moodSummaryChanged = !!moodSummaryBefore && moodSummaryEl.innerText !== moodSummaryBefore;
+  moodBtns[moodBtns.length - 1]?.click();
+  res.moodSelectedPressed = false; res.moodSummaryChanged = false;
+  for (let i = 0; i < 30; i++) { await sleep(100);
+    res.moodSelectedPressed = moodBtns[moodBtns.length - 1]?.getAttribute('aria-pressed') === 'true';
+    res.moodSummaryChanged = !!moodSummaryBefore && moodSummaryEl.innerText !== moodSummaryBefore;
+    if (res.moodSelectedPressed && res.moodSummaryChanged) break; }
   moodBtns[0]?.click(); await sleep(150);
   res.analyticsEvents = window.__gcEvents ?? [];
   return res;
@@ -536,21 +569,40 @@ async function main() {
     }
   }
 
-  // Baseline drift (warning only — data changes pixels legitimately)
+  // Baseline drift: warn locally, fail on material drift in strict
+  // mode (CI / STRICT_VISUAL=1 / --strict). See header for process.
   const baselinePath = join(here, "visual-baseline.json");
   const current = Object.fromEntries(shots.map((s) => [s.file, { sha256: s.sha256, bytes: s.bytes }]));
+  report.strictVisual = STRICT_VISUAL;
+  report.baselineDrift = [];
   if (UPDATE_BASELINE) {
     writeFileSync(baselinePath, JSON.stringify(current, null, 1) + "\n");
     console.log("baseline updated:", Object.keys(current).length, "screenshots");
-  } else if (existsSync(baselinePath)) {
+  } else if (!existsSync(baselinePath)) {
+    const msg = "visual baseline missing (scripts/visual-baseline.json) — drift check cannot run; capture one with --update-baseline after eyeballing the contact sheet";
+    if (STRICT_VISUAL) report.serious.push(msg); else report.warnings.push(msg);
+  } else {
     const baseline = JSON.parse(readFileSync(baselinePath, "utf8"));
     for (const [file, cur] of Object.entries(current)) {
       const base = baseline[file];
-      if (base && base.sha256 !== cur.sha256) {
-        const drift = Math.abs(cur.bytes - base.bytes) / Math.max(1, base.bytes);
-        report.warnings.push(`baseline drift ${file}: ${(drift * 100).toFixed(1)}% size change — eyeball contact sheet, --update-baseline if intentional`);
+      if (!base) {
+        report.warnings.push(`no baseline entry for ${file} — not drift-checked (full-mode extras warn only; --update-baseline in the same mode to capture)`);
+        continue;
       }
+      if (base.sha256 === cur.sha256) continue;
+      const drift = Math.abs(cur.bytes - base.bytes) / Math.max(1, base.bytes);
+      const material = drift > MATERIAL_DRIFT;
+      report.baselineDrift.push({ file, sizeChangePct: +(drift * 100).toFixed(2), material });
+      const pct = `${(drift * 100).toFixed(1)}% size change`;
+      if (material && STRICT_VISUAL)
+        report.serious.push(`baseline drift ${file}: ${pct} (strict visual: material drift >1% fails) — eyeball contact sheet; if intentional, --update-baseline and commit visual-baseline.json with the change`);
+      else if (material)
+        report.warnings.push(`baseline drift ${file}: ${pct} (material; would FAIL in CI/strict) — eyeball contact sheet, --update-baseline if intentional`);
+      else
+        report.warnings.push(`baseline drift ${file}: ${pct} (minor, within 1% — font/AA/data noise) — eyeball contact sheet, --update-baseline if intentional`);
     }
+    console.log(`baseline drift: ${report.baselineDrift.length} screenshot(s) changed, ` +
+      `${report.baselineDrift.filter((d) => d.material).length} material, strict=${STRICT_VISUAL}`);
   }
   report.screenshots = shots;
   writeFileSync(join(OUT, "report.json"), JSON.stringify(report, null, 1));

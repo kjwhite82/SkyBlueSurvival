@@ -1,0 +1,74 @@
+# Dependabot version updates for the Coventry City Survival Tracker.
+# See HARDENING.md for the one-time GitHub UI switches (Dependabot alerts,
+# security updates, private vulnerability reporting) that sit alongside
+# this file. This file alone only opens version-update PRs; it does not
+# turn alerts on.
+#
+# Deliberately low-noise: weekly, grouped minor/patch, majors one-by-one
+# so a breaking React/Tailwind bump is never buried in a bundle. Nothing
+# auto-merges — every PR still needs Kevin's review and a green test run
+# (bun run test:all locally; the `tests` workflow in CI).
+version: 2
+updates:
+  # JavaScript/TypeScript dependencies. The repo uses Bun with the
+  # text-based bun.lock (Dependabot's `bun` ecosystem supports bun.lock;
+  # the legacy binary bun.lockb is not supported).
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "Europe/London"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "deps"
+    groups:
+      # React must move as a set (react + react-dom + types/query peers).
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@tanstack/react-query"
+      # Routine minor/patch bumps arrive as one reviewable PR.
+      minor-and-patch:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "react"
+          - "react-dom"
+          - "@tanstack/react-query"
+        update-types:
+          - "minor"
+          - "patch"
+    # Major bumps are NOT grouped or ignored: they arrive individually
+    # (outside the groups above) and get a proper look before merging.
+
+  # GitHub Actions used by the workflows in .github/workflows/
+  # (test.yml today, codeql.yml once Kevin adds it via the UI).
+  # NOTE: test.yml currently pins actions/checkout@v4, which runs on the
+  # deprecated Node 20 action runtime. Dependabot should propose the
+  # checkout v5+ (Node 24) bump from this block — merge that one promptly
+  # rather than hand-editing test.yml in the same change as anything else.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "Europe/London"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github-actions"
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"

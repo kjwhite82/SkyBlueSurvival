@@ -5,9 +5,22 @@ import {
   MONTHS, PUNDIT_SENTIMENTS, applyImpactRules, blendedXPts, bookiesFair,
   cleanSourceLabel, computedVerdict, dedupeUpdates, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
-  parseDateLabel, punditTime, recentUpdates, scrapTeams, simulate,
-  survivalColour, swingSignificance, type Fixture, type Pundit, type Result, type Snapshot,
+  parseDateLabel, punditTime, recentUpdates, scrapTeams, simulateSteps,
+  survivalColour, swingSignificance, type Fixture, type Pundit, type Result,
+  type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot,
 } from "./lib";
+
+// Baked in by build.mjs (content-hashed worker URL); absent in tests/dev.
+declare const __SIM_WORKER_PATH__: string | undefined;
+const SIM_WORKER_PATH =
+  typeof __SIM_WORKER_PATH__ !== "undefined" ? __SIM_WORKER_PATH__ : "./assets/sim-worker.js";
+
+/** Pending site-model figure: same glyph count as "55.4%", so panels
+ * keep their exact height while the simulation runs — no layout shift,
+ * and no borrowed Opta number dressed up as the model's. */
+const PENDING_PCT = "––.–%";
+const pct1 = (value: number | null | undefined) =>
+  value == null ? PENDING_PCT : `${value.toFixed(1)}%`;
 const badgeUrl = typeof window !== "undefined" && window.location.pathname.includes("/staging/")
   ? "../assets/badge.png" // staging mirror shares the live badge; see build.mjs
   : "./assets/badge.png";
@@ -63,8 +76,9 @@ function HighlightedVerdict({ text }: { text: string }) {
   );
 }
 
-function Gauge({ survivalPct, label }: { survivalPct: number; label: string }) {
-  const clamped = Math.min(100, Math.max(0, survivalPct));
+function Gauge({ survivalPct, label }: { survivalPct: number | null; label: string }) {
+  const pending = survivalPct == null;
+  const clamped = Math.min(100, Math.max(0, survivalPct ?? 0));
   const angle = Math.PI * (1 - clamped / 100);
   const cx = 160;
   const cy = 150;
@@ -79,22 +93,26 @@ function Gauge({ survivalPct, label }: { survivalPct: number; label: string }) {
   const colour = survivalColour(clamped);
   return (
     <div className="flex flex-col items-center">
-      <svg viewBox="0 0 320 185" className="w-full max-w-[360px]" role="img" aria-label={`${label}: ${clamped.toFixed(1)}% chance of survival`}>
+      <svg viewBox="0 0 320 185" className="w-full max-w-[360px]" role="img" aria-label={pending ? `${label}: calculating` : `${label}: ${clamped.toFixed(1)}% chance of survival`}>
         <path d={arc(0, 100)} fill="none" stroke="rgba(255,255,255,0.13)" strokeWidth="26" strokeLinecap="round" />
-        <path d={arc(0, clamped)} fill="none" stroke={colour.text} strokeWidth="26" strokeLinecap="round" style={{ filter: `drop-shadow(0 0 10px ${colour.glow})` }} />
-        <line x1={cx} y1={cy} x2={needleX} y2={needleY} stroke="#ffffff" strokeWidth="4" strokeLinecap="round" />
-        <circle cx={cx} cy={cy} r="9" fill={colour.text} />
+        {!pending && (
+          <>
+            <path d={arc(0, clamped)} fill="none" stroke={colour.text} strokeWidth="26" strokeLinecap="round" style={{ filter: `drop-shadow(0 0 10px ${colour.glow})` }} />
+            <line x1={cx} y1={cy} x2={needleX} y2={needleY} stroke="#ffffff" strokeWidth="4" strokeLinecap="round" />
+          </>
+        )}
+        <circle cx={cx} cy={cy} r="9" fill={pending ? "var(--dim)" : colour.text} />
         <text x="34" y="178" fontSize="13" fill="var(--dim)">0%</text>
         <text x="262" y="178" fontSize="13" fill="var(--dim)">100%</text>
       </svg>
       <div className="-mt-10 text-center">
         <div
           className="font-[family-name:var(--font-display)] text-6xl font-black tracking-tighter"
-          style={{ color: colour.text, textShadow: `0 0 30px ${colour.glow}` }}
+          style={pending ? { color: "var(--dim)" } : { color: colour.text, textShadow: `0 0 30px ${colour.glow}` }}
         >
-          {clamped.toFixed(1)}%
+          {pending ? PENDING_PCT : `${clamped.toFixed(1)}%`}
         </div>
-        <div className="mt-1.5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">{label}</div>
+        <div className="mt-1.5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">{pending ? `${label} — calculating` : label}</div>
       </div>
     </div>
   );
@@ -112,7 +130,7 @@ function HeroMetrics({
   variant,
 }: {
   opta: number;
-  model: number;
+  model: number | null;
   bookies: number;
   variant: "desktop" | "mobile";
 }) {
@@ -128,7 +146,8 @@ function HeroMetrics({
       </p>
       <div className={variant === "desktop" ? "mt-2 space-y-3.5" : "mt-1.5 space-y-2"}>
         {rows.map((row) => {
-          const colour = survivalColour(row.value);
+          const pending = row.value == null;
+          const colour = survivalColour(row.value ?? 50);
           return (
             <div key={row.name}>
               <div className="flex items-baseline justify-between gap-3">
@@ -151,24 +170,26 @@ function HeroMetrics({
                         ? "text-3xl"
                         : "text-2xl"
                   }`}
-                  style={{
-                    color: colour.text,
-                    textShadow: row.headline ? `0 0 40px ${colour.glow}` : `0 0 18px ${colour.glow}`,
-                  }}
+                  style={pending
+                    ? { color: "var(--dim)" }
+                    : {
+                        color: colour.text,
+                        textShadow: row.headline ? `0 0 40px ${colour.glow}` : `0 0 18px ${colour.glow}`,
+                      }}
                 >
-                  {row.value.toFixed(1)}
+                  {pending ? "––.–" : row.value!.toFixed(1)}
                   <span className={row.headline ? "text-[0.55em]" : "text-[0.65em]"}>%</span>
                 </span>
               </div>
               <div
                 className={`mt-1.5 overflow-hidden rounded-full bg-white/15 ${row.headline ? "h-2" : "h-1.5"}`}
                 role="img"
-                aria-label={`${row.name} survival chance: ${row.value.toFixed(1)} percent`}
+                aria-label={pending ? `${row.name} survival chance: calculating` : `${row.name} survival chance: ${row.value!.toFixed(1)} percent`}
               >
                 <div
                   className="h-full rounded-full"
                   style={{
-                    width: `${Math.min(100, Math.max(0, row.value))}%`,
+                    width: `${Math.min(100, Math.max(0, row.value ?? 0))}%`,
                     background: colour.text,
                     boxShadow: `0 0 12px ${colour.glow}`,
                   }}
@@ -683,6 +704,232 @@ function PaceChart({ cumulative, played, points, predicted, optaSurvival }: Pace
   );
 }
 
+interface SimState {
+  noCity: SimResult | null;
+  city: SimResult | null;
+  win: SimResult | null;
+  scenario: SimResult | null;
+  /** Identity (snapshot fingerprint + picks + wildcard) the scenario
+   * result belongs to, so a stale result is never shown as current. */
+  scenarioFor: string | null;
+}
+const EMPTY_SIMS: SimState = { noCity: null, city: null, win: null, scenario: null, scenarioFor: null };
+
+/** Everything simulate() reads; a refetch with identical inputs must
+ * not reset the figures to placeholders and re-run 18,000 seasons. */
+function simFingerprint(snap: Snapshot): string {
+  return JSON.stringify([snap.asOf, snap.table, snap.opta, snap.fixtures]);
+}
+function scenarioIdentity(fingerprint: string, scenario: Record<number, Result>, cityDeducted: boolean): string {
+  const picks = Object.entries(scenario).sort(([a], [b]) => Number(a) - Number(b));
+  return JSON.stringify([fingerprint, picks, cityDeducted]);
+}
+
+const yieldToMain = (): Promise<void> => {
+  const scheduler = (window as unknown as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  return scheduler?.yield ? scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0));
+};
+
+/**
+ * Fixed-seed Monte Carlo (6,000 seasons per figure, see lib.ts) run
+ * off the critical path: in a Web Worker when it loads, otherwise in
+ * small main-thread chunks between frames. Either way the results are
+ * the identical fixed-seed numbers the old synchronous runs produced;
+ * until each lands its panel shows a same-width placeholder. Only the
+ * figures the page actually displays are run — base, win-next-game
+ * swing and the Man City wildcard on load, scenario on demand.
+ */
+function useSimulations(
+  snap: Snapshot | undefined,
+  scenario: Record<number, Result>,
+  cityDeducted: boolean,
+): SimState {
+  const [sims, setSims] = useState<SimState>(EMPTY_SIMS);
+  const workerRef = useRef<Worker | null>(null);
+  const workerBrokenRef = useRef(false);
+  const nextIdRef = useRef(0);
+  const latestIdRef = useRef<Partial<Record<SimKey, number>>>({});
+  const pendingRef = useRef(new Map<number, {
+    snap: Snapshot;
+    remaining: SimJob[];
+    scenarioFor: string | null;
+    responded: boolean;
+  }>());
+  const snapSentRef = useRef<Snapshot | null>(null);
+  const fingerprintRef = useRef<string | null>(null);
+  const requestedScenarioRef = useRef<string | null>(null);
+  // Latest picks for the snapshot effect, which must not re-run (and
+  // re-simulate everything) just because a result was picked.
+  const picksRef = useRef({ scenario, cityDeducted });
+  picksRef.current = { scenario, cityDeducted };
+
+  // Below-fold results from the same request are coalesced into one
+  // state update: every delivery re-renders this long page, so three
+  // arrivals must not mean three full-page renders. The hero figure
+  // (noCity) and scenario picks always land immediately.
+  const bufferedRef = useRef<{ key: SimKey; result: SimResult; scenarioFor: string | null }[]>([]);
+  const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const applyResults = (items: { key: SimKey; result: SimResult; scenarioFor: string | null }[]) => {
+    if (items.length === 0) return;
+    setSims((prev) => {
+      let next = prev;
+      for (const item of items) {
+        next = item.key === "scenario"
+          ? { ...next, scenario: item.result, scenarioFor: item.scenarioFor ?? next.scenarioFor }
+          : { ...next, [item.key]: item.result };
+      }
+      return next;
+    });
+  };
+  const flushBuffered = () => {
+    if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
+    flushTimerRef.current = null;
+    const items = bufferedRef.current;
+    bufferedRef.current = [];
+    applyResults(items);
+  };
+
+  const deliver = (id: number, key: SimKey, result: SimResult, scenarioFor: string | null) => {
+    const entry = pendingRef.current.get(id);
+    if (entry) {
+      entry.responded = true;
+      entry.remaining = entry.remaining.filter((job) => job.key !== key);
+      if (entry.remaining.length === 0) pendingRef.current.delete(id);
+    }
+    if (latestIdRef.current[key] !== id) return; // superseded request
+    const item = { key, result, scenarioFor: scenarioFor ?? entry?.scenarioFor ?? null };
+    const moreComing = entry !== undefined && entry.remaining.length > 0;
+    if (key !== "noCity" && key !== "scenario" && moreComing) {
+      bufferedRef.current.push(item);
+      if (!flushTimerRef.current) flushTimerRef.current = setTimeout(flushBuffered, 600);
+      return;
+    }
+    const items = [...bufferedRef.current, item];
+    bufferedRef.current = [];
+    if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
+    flushTimerRef.current = null;
+    applyResults(items);
+  };
+
+  const runOnMainThread = async (
+    id: number,
+    jobSnap: Snapshot,
+    jobs: SimJob[],
+    scenarioFor: string | null,
+  ) => {
+    for (const job of jobs) {
+      if (latestIdRef.current[job.key] !== id) continue;
+      // ~200 seasons a slice keeps each task well under a frame even
+      // on a slow phone; the previous figure stays up meanwhile.
+      const steps = simulateSteps(jobSnap, job.scenario, job.cityDeducted, 6000, 200);
+      let step = steps.next();
+      while (!step.done) {
+        await yieldToMain();
+        if (latestIdRef.current[job.key] !== id) break;
+        step = steps.next();
+      }
+      if (step.done) deliver(id, job.key, step.value, scenarioFor);
+    }
+  };
+
+  const postJobs = (jobSnap: Snapshot, jobs: SimJob[], scenarioFor: string | null = null) => {
+    const id = ++nextIdRef.current;
+    for (const job of jobs) latestIdRef.current[job.key] = id;
+    if (workerBrokenRef.current || typeof Worker === "undefined") {
+      void runOnMainThread(id, jobSnap, jobs, scenarioFor);
+      return;
+    }
+    try {
+      if (!workerRef.current) {
+        const worker = new Worker(SIM_WORKER_PATH, { type: "module" });
+        worker.onmessage = (event: MessageEvent<SimResponse>) => {
+          const { id: responseId, key, result } = event.data;
+          deliver(responseId, key, result, pendingRef.current.get(responseId)?.scenarioFor ?? null);
+        };
+        worker.onerror = () => {
+          // Worker file missing/blocked (single-file preview, partial
+          // publish): finish everything outstanding on the main thread
+          // in chunks rather than leaving placeholders up forever.
+          workerBrokenRef.current = true;
+          workerRef.current?.terminate();
+          workerRef.current = null;
+          snapSentRef.current = null;
+          const outstanding = [...pendingRef.current.entries()];
+          pendingRef.current.clear();
+          for (const [pendingId, entry] of outstanding) {
+            void runOnMainThread(pendingId, entry.snap, entry.remaining, entry.scenarioFor);
+          }
+        };
+        workerRef.current = worker;
+      }
+      pendingRef.current.set(id, { snap: jobSnap, remaining: [...jobs], scenarioFor, responded: false });
+      const request: SimRequest = {
+        id,
+        snap: snapSentRef.current === jobSnap ? undefined : jobSnap,
+        jobs,
+      };
+      snapSentRef.current = jobSnap;
+      workerRef.current.postMessage(request);
+      // Watchdog: a worker that neither replies nor errors (hung load)
+      // gets one chance, then the main thread takes over.
+      setTimeout(() => {
+        const entry = pendingRef.current.get(id);
+        if (!entry || entry.responded) return;
+        pendingRef.current.delete(id);
+        workerBrokenRef.current = true;
+        workerRef.current?.terminate();
+        workerRef.current = null;
+        snapSentRef.current = null;
+        void runOnMainThread(id, entry.snap, entry.remaining, entry.scenarioFor);
+      }, 12_000);
+    } catch {
+      workerBrokenRef.current = true;
+      pendingRef.current.delete(id);
+      void runOnMainThread(id, jobSnap, jobs, scenarioFor);
+    }
+  };
+
+  // Base figures when the snapshot's sim inputs change. Order is
+  // display priority: hero site-model first, then the simulator (if
+  // picks are already made), the weekend swing, the wildcard last.
+  useEffect(() => {
+    if (!snap) return;
+    const fingerprint = simFingerprint(snap);
+    if (fingerprintRef.current === fingerprint) return;
+    fingerprintRef.current = fingerprint;
+    setSims(EMPTY_SIMS);
+    const { scenario: picks, cityDeducted: wildcard } = picksRef.current;
+    const jobs: SimJob[] = [{ key: "noCity", scenario: {}, cityDeducted: false }];
+    let scenarioFor: string | null = null;
+    if (Object.keys(picks).length > 0) {
+      scenarioFor = scenarioIdentity(fingerprint, picks, wildcard);
+      requestedScenarioRef.current = scenarioFor;
+      jobs.push({ key: "scenario", scenario: picks, cityDeducted: wildcard });
+    }
+    const nextMw = snap.fixtures[0]?.matchweek;
+    if (nextMw) jobs.push({ key: "win", scenario: { [nextMw]: "W" }, cityDeducted: false });
+    jobs.push({ key: "city", scenario: {}, cityDeducted: true });
+    postJobs(snap, jobs, scenarioFor);
+    // postJobs is stable enough for this: it only touches refs/setState.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [snap]);
+
+  // Scenario picks: one job per distinct set of picks; the previous
+  // result stays displayed until the new one lands.
+  useEffect(() => {
+    if (!snap || Object.keys(scenario).length === 0) return;
+    const identity = scenarioIdentity(simFingerprint(snap), scenario, cityDeducted);
+    if (requestedScenarioRef.current === identity) return;
+    requestedScenarioRef.current = identity;
+    postJobs(snap, [{ key: "scenario", scenario, cityDeducted }], identity);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [snap, scenario, cityDeducted]);
+
+  useEffect(() => () => workerRef.current?.terminate(), []);
+
+  return sims;
+}
+
 export function App() {
   const query = useQuery({ queryKey: ["snapshot"], queryFn: () => api.getSnapshot({}) });
   const [estimate, setEstimate] = useState<"opta" | "model" | "bookies">("opta");
@@ -747,21 +994,19 @@ export function App() {
   const visibleTracker = trackerExpanded ? filteredTracker : filteredTracker.slice(0, tilePage);
   const visibleUpdates = updatesExpanded ? filteredUpdates : filteredUpdates.slice(0, tilePage);
 
-  // Fixed-seed Monte Carlo, 6,000 seasons (see lib.ts). Identical inputs
-  // reuse one run: base is whichever of city/no-city is toggled, and an
-  // empty scenario is the base — saves ~2 runs (~0.5s) on first paint.
-  const noCitySim = useMemo(() => (snap ? simulate(snap, {}, false) : null), [snap]);
-  const citySim = useMemo(() => (snap ? simulate(snap, {}, true) : null), [snap]);
+  // Fixed-seed Monte Carlo, 6,000 seasons (see lib.ts), run in a Web
+  // Worker (chunked main-thread fallback) so first paint never waits
+  // on it. Figures are null until they land; panels show same-width
+  // placeholders meanwhile. Base is whichever of city/no-city is
+  // toggled, and an empty scenario is the base. (The draw/lose-next-
+  // game runs the old code computed were never displayed — dropped.)
+  const sims = useSimulations(snap, scenario, cityDeducted);
+  const noCitySim = sims.noCity;
+  const citySim = sims.city;
   const baseSim = cityDeducted ? citySim : noCitySim;
   const scenarioEmpty = Object.keys(scenario).length === 0;
-  const scenarioSim = useMemo(
-    () => (snap ? (scenarioEmpty ? baseSim : simulate(snap, scenario, cityDeducted)) : null),
-    [snap, scenario, scenarioEmpty, cityDeducted, baseSim],
-  );
-  const nextMw = snap?.fixtures[0]?.matchweek;
-  const winSim = useMemo(() => (snap && nextMw ? simulate(snap, { [nextMw]: "W" }, false) : null), [snap, nextMw]);
-  const drawSim = useMemo(() => (snap && nextMw ? simulate(snap, { [nextMw]: "D" }, false) : null), [snap, nextMw]);
-  const loseSim = useMemo(() => (snap && nextMw ? simulate(snap, { [nextMw]: "L" }, false) : null), [snap, nextMw]);
+  const scenarioSim = scenarioEmpty ? baseSim : sims.scenario;
+  const winSim = sims.win;
 
   if (query.isPending) {
     return (
@@ -771,7 +1016,7 @@ export function App() {
       </div>
     );
   }
-  if (query.error || !snap || !baseSim || !scenarioSim || !citySim || !noCitySim) {
+  if (query.error || !snap) {
     return (
       <div className="min-h-screen bg-[var(--bg)] px-4 py-16 text-center">
         <SafeAreaTopScrim backgroundColor="var(--bg)" />
@@ -803,7 +1048,7 @@ export function App() {
 
   const estimates = {
     opta: { survival: optaSurvival, label: "Opta: our survival chance" },
-    model: { survival: baseSim.survivalPct, label: "Site model: our survival chance" },
+    model: { survival: baseSim?.survivalPct ?? null, label: "Site model: our survival chance" },
     bookies: { survival: bookiesSurvival, label: "Bookmakers: our survival chance" },
   } as const;
 
@@ -861,7 +1106,11 @@ export function App() {
     return sum + (r === "W" ? 3 : r === "D" ? 1 : 0);
   }, 0);
   const scenarioSet = Object.keys(scenario).length;
-  const scenarioDelta = scenarioSim.survivalPct - baseSim.survivalPct;
+  const scenarioDelta =
+    scenarioSim && baseSim ? scenarioSim.survivalPct - baseSim.survivalPct : null;
+  const scenarioUpdating =
+    !scenarioEmpty &&
+    sims.scenarioFor !== scenarioIdentity(simFingerprint(snap), scenario, cityDeducted);
 
   // Hero footer on one line: as-of, matchweek, updated time, refresh cadence.
   // The status line only takes over inline while refreshing or after a failure.
@@ -958,7 +1207,7 @@ export function App() {
                 <div className="mt-3 rounded-xl border border-white/10 bg-[var(--hero-chip)] px-3.5 py-2.5 lg:hidden">
                   <HeroMetrics
                     opta={optaSurvival}
-                    model={baseSim.survivalPct}
+                    model={baseSim?.survivalPct ?? null}
                     bookies={bookiesSurvival}
                     variant="mobile"
                   />
@@ -967,7 +1216,7 @@ export function App() {
               <div className="hidden w-[285px] shrink-0 border-l border-white/15 pl-6 lg:block xl:w-[315px]">
                 <HeroMetrics
                   opta={optaSurvival}
-                  model={baseSim.survivalPct}
+                  model={baseSim?.survivalPct ?? null}
                   bookies={bookiesSurvival}
                   variant="desktop"
                 />
@@ -1092,11 +1341,11 @@ export function App() {
               {(
                 [
                   ["opta", "Opta", optaSurvival],
-                  ["model", "Site model", baseSim.survivalPct],
+                  ["model", "Site model", baseSim?.survivalPct ?? null],
                   ["bookies", "Bookmakers", bookiesSurvival],
                 ] as const
               ).map(([key, name, value]) => {
-                const c = survivalColour(value);
+                const c = survivalColour(value ?? 50);
                 const selected = estimate === key;
                 return (
                 <button
@@ -1117,9 +1366,11 @@ export function App() {
                   <span className="block whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[-0.06em] text-[var(--dim)] sm:tracking-[0.14em]">{name}</span>
                   <span
                     className="block whitespace-nowrap font-[family-name:var(--font-display)] text-2xl font-black tracking-tight sm:text-3xl"
-                    style={{ color: c.text, textShadow: selected ? `0 0 18px ${c.glow}` : undefined }}
+                    style={value == null
+                      ? { color: "var(--dim)" }
+                      : { color: c.text, textShadow: selected ? `0 0 18px ${c.glow}` : undefined }}
                   >
-                    {value.toFixed(1)}%
+                    {pct1(value)}
                   </span>
                   <span
                     className="mt-1 block whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[-0.03em] sm:tracking-[0.12em]"
@@ -1160,21 +1411,25 @@ export function App() {
                         : "we need a turnaround, fast."}
                   </>
                 ) : key === "model" ? (
-                  <>
-                    {baseSim.survivalPct >= optaSurvival && baseSim.survivalPct >= bookiesSurvival
-                      ? "The rosiest of the three. "
-                      : baseSim.survivalPct <= optaSurvival && baseSim.survivalPct <= bookiesSurvival
-                        ? "The gloomiest of the three. "
-                        : "Between Opta and the bookies. "}
-                    It trusts our current form most, with a median finish of{" "}
-                    <strong
-                      className="whitespace-nowrap font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl"
-                      style={{ color: survivalColour(baseSim.survivalPct).text }}
-                    >
-                      {baseSim.medianPoints} points
-                    </strong>{" "}
-                    across 6,000 simulated seasons.
-                  </>
+                  baseSim ? (
+                    <>
+                      {baseSim.survivalPct >= optaSurvival && baseSim.survivalPct >= bookiesSurvival
+                        ? "The rosiest of the three. "
+                        : baseSim.survivalPct <= optaSurvival && baseSim.survivalPct <= bookiesSurvival
+                          ? "The gloomiest of the three. "
+                          : "Between Opta and the bookies. "}
+                      It trusts our current form most, with a median finish of{" "}
+                      <strong
+                        className="whitespace-nowrap font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl"
+                        style={{ color: survivalColour(baseSim.survivalPct).text }}
+                      >
+                        {baseSim.medianPoints} points
+                      </strong>{" "}
+                      across 6,000 simulated seasons.
+                    </>
+                  ) : (
+                    <>Crunching 6,000 simulated seasons — the site model lands in a moment.</>
+                  )
                 ) : (
                   <>
                     The bookies price us at{" "}
@@ -1450,8 +1705,8 @@ export function App() {
                   if (ours) {
                     root = "PUSB!!!";
                     const posWith = (pts: number) => 1 + snap.table.filter((t) => t.team !== "Coventry City" && (t.points > pts || (t.points === pts && t.gd > cov.gd))).length;
-                    const swing = (sim: typeof winSim) => (sim && noCitySim ? sim.survivalPct - noCitySim.survivalPct : 0);
-                    const fmt = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(1)}%`;
+                    const swing = (sim: typeof winSim) => (sim && noCitySim ? sim.survivalPct - noCitySim.survivalPct : null);
+                    const fmt = (n: number | null) => (n == null ? "+––.–%" : `${n >= 0 ? "+" : ""}${n.toFixed(1)}%`);
                     why = `Win and we could be ${ordinal(posWith(cov.points + 3))} · Survival up ~${fmt(swing(winSim))} — get behind the lads, PUSB!`;
                   } else if (homeScrap && awayScrap && homeRow && awayRow) {
                     const homeBelow = homeRow.pos > cov.pos;
@@ -1629,12 +1884,16 @@ export function App() {
             </SectionTitle>
             <div className="flex flex-1 flex-col justify-between gap-3">
               {scrapTeams(snap)
-                .map((team) => snap.opta.find((o) => o.team === team) ?? { team, predictedPoints: null, relegationPct: baseSim.relegatedPctByTeam[team] ?? 0, siteModelOnly: true })
-                .sort((a, b) => b.relegationPct - a.relegationPct)
+                .map((team) => snap.opta.find((o) => o.team === team) ?? { team, predictedPoints: null, relegationPct: baseSim?.relegatedPctByTeam[team] ?? null, siteModelOnly: true })
+                // Pending site-model rows sort by their bookmakers' price
+                // meanwhile, so the list barely moves when figures land.
+                .sort((a, b) =>
+                  (b.relegationPct ?? (snap.odds.rivals?.[b.team] ? impliedPct(snap.odds.rivals[b.team]!) : 0)) -
+                  (a.relegationPct ?? (snap.odds.rivals?.[a.team] ? impliedPct(snap.odds.rivals[a.team]!) : 0)))
                 .map((o) => {
                   const row = snap.table.find((t) => t.team === o.team);
                   const isCov = o.team === "Coventry City";
-                  const c = survivalColour(100 - o.relegationPct);
+                  const c = survivalColour(100 - (o.relegationPct ?? 50));
                   return (
                     <div key={o.team}>
                       <div className="flex items-baseline justify-between gap-2">
@@ -1642,13 +1901,13 @@ export function App() {
                           {isCov ? "Us" : o.team}
                           {row ? <span className="ml-2 font-normal text-[var(--dim)]">{ordinal(row.pos)} · {row.points} pts</span> : null}
                         </span>
-                        <span className="font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" style={{ color: c.text }}>{o.relegationPct.toFixed(1)}%<span className="ml-1 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--dim)]">down</span></span>
+                        <span className="font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" style={{ color: o.relegationPct == null ? "var(--dim)" : c.text }}>{pct1(o.relegationPct)}<span className="ml-1 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--dim)]">down</span></span>
                       </div>
-                      <div className="mt-1.5 h-4 overflow-hidden rounded-full bg-white/10" role="img" aria-label={`${o.team} relegation probability ${o.relegationPct.toFixed(1)} percent`}>
+                      <div className="mt-1.5 h-4 overflow-hidden rounded-full bg-white/10" role="img" aria-label={o.relegationPct == null ? `${o.team} relegation probability calculating` : `${o.team} relegation probability ${o.relegationPct.toFixed(1)} percent`}>
                         <div
                           className="h-full rounded-full"
                           style={{
-                            width: `${o.relegationPct}%`,
+                            width: `${o.relegationPct ?? 0}%`,
                             background: c.text,
                             boxShadow: isCov ? `0 0 0 1.5px #ffffff, 0 0 14px ${c.glow}` : `0 0 10px ${c.glow}`,
                           }}
@@ -2156,17 +2415,19 @@ export function App() {
                 </button>
               </div>
             </div>
-            <div className={`${INNER} p-5 text-center [&_p]:text-pretty`} style={{ borderColor: survivalColour(scenarioSim.survivalPct).borderStrong, background: survivalColour(scenarioSim.survivalPct).bg, boxShadow: `0 0 22px ${survivalColour(scenarioSim.survivalPct).glow}` }}>
+            <div className={`${INNER} p-5 text-center [&_p]:text-pretty`} aria-busy={scenarioSim == null || scenarioUpdating} style={(() => { const c = survivalColour(scenarioSim?.survivalPct ?? 50); return { borderColor: c.borderStrong, background: c.bg, boxShadow: `0 0 22px ${c.glow}` }; })()}>
               <p className={`${MICRO} mx-auto max-w-[34ch] text-balance`}>
                 {scenarioSet === 0 ? "Our survival chance, site model (no results fixed)" : `Our survival chance with ${scenarioPoints} pts from the next five`}
               </p>
-              <p className="mt-2 font-[family-name:var(--font-display)] text-7xl font-black tracking-tighter" style={{ color: survivalColour(scenarioSim.survivalPct).text, textShadow: `0 0 34px ${survivalColour(scenarioSim.survivalPct).glow}` }}>
-                {scenarioSim.survivalPct.toFixed(1)}%
+              <p className="mt-2 font-[family-name:var(--font-display)] text-7xl font-black tracking-tighter" style={scenarioSim ? { color: survivalColour(scenarioSim.survivalPct).text, textShadow: `0 0 34px ${survivalColour(scenarioSim.survivalPct).glow}` } : { color: "var(--dim)" }}>
+                {pct1(scenarioSim?.survivalPct)}
               </p>
               {scenarioSet > 0 ? (
-                <p className="mx-auto mt-1.5 max-w-[36ch] text-balance text-base font-bold" style={{ color: scenarioDelta >= 0 ? "var(--safe)" : "var(--danger)" }}>
-                  {scenarioDelta >= 0 ? "+" : ""}
-                  {scenarioDelta.toFixed(1)} percentage points vs the {baseSim.survivalPct.toFixed(1)}% baseline
+                <p className="mx-auto mt-1.5 max-w-[36ch] text-balance text-base font-bold" style={{ color: scenarioDelta == null ? "var(--dim)" : scenarioDelta >= 0 ? "var(--safe)" : "var(--danger)" }}>
+                  {scenarioDelta == null
+                    ? `––.– percentage points vs the ${pct1(baseSim?.survivalPct)} baseline`
+                    : `${scenarioDelta >= 0 ? "+" : ""}${scenarioDelta.toFixed(1)} percentage points vs the ${pct1(baseSim?.survivalPct)} baseline`}
+                  {scenarioUpdating && scenarioSim ? " · updating…" : ""}
                 </p>
               ) : (
                 <p className="mx-auto mt-1.5 max-w-[36ch] text-balance text-base font-bold text-[var(--dim)]">
@@ -2179,8 +2440,8 @@ export function App() {
                   : `${scenarioPoints} points taken from the ${scenarioSet} picked game${scenarioSet === 1 ? "" : "s"} (market view expected ≈${nextFive.filter((f) => scenario[f.matchweek]).reduce((sum, f) => sum + marketXPts(f), 0).toFixed(1)} from them).`}
               </p>
               <p className={`mx-auto mt-3 max-w-[38ch] text-balance ${BODY}`}>
-                <strong className="text-[var(--text)]">Median final total: {scenarioSim.medianPoints} points.</strong>{" "}
-                80% of simulations land between {scenarioSim.p10Points} and {scenarioSim.p90Points}.
+                <strong className="text-[var(--text)]">Median final total: {scenarioSim?.medianPoints ?? "––"} points.</strong>{" "}
+                80% of simulations land between {scenarioSim?.p10Points ?? "––"} and {scenarioSim?.p90Points ?? "––"}.
               </p>
               <p className="mx-auto mt-2 max-w-[42ch] text-sm font-medium leading-relaxed text-[var(--dim)]">
                 Unpicked games are still simulated.
@@ -2693,30 +2954,30 @@ export function App() {
           <div
             aria-live="polite"
             className="mb-4 rounded-xl border px-4 py-3.5 text-center"
-            style={(() => { const c = survivalColour(cityDeducted ? citySim.survivalPct : noCitySim.survivalPct); return { borderColor: c.borderStrong, background: c.bg, boxShadow: `0 0 18px ${c.glow}` }; })()}
+            style={(() => { const c = survivalColour((cityDeducted ? citySim : noCitySim)?.survivalPct ?? 50); return { borderColor: c.borderStrong, background: c.bg, boxShadow: `0 0 18px ${c.glow}` }; })()}
           >
             {cityDeducted ? (
               <p className={PUNCHY}>
                 Wildcard <strong className="font-black uppercase tracking-wide text-[var(--sky)]">on</strong>: City take one relegation place, so only{" "}
                 <strong className="font-black">two</strong> other clubs go down. Our site-model survival chance jumps{" "}
-                <span className="whitespace-nowrap font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl" style={{ color: survivalColour(noCitySim.survivalPct).text }}>
-                  {noCitySim.survivalPct.toFixed(1)}%
+                <span className="whitespace-nowrap font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl" style={{ color: noCitySim ? survivalColour(noCitySim.survivalPct).text : "var(--dim)" }}>
+                  {pct1(noCitySim?.survivalPct)}
                 </span>{" "}
                 →{" "}
-                <span className="whitespace-nowrap font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl" style={{ color: survivalColour(citySim.survivalPct).text }}>
-                  {citySim.survivalPct.toFixed(1)}%
+                <span className="whitespace-nowrap font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl" style={{ color: citySim ? survivalColour(citySim.survivalPct).text : "var(--dim)" }}>
+                  {pct1(citySim?.survivalPct)}
                 </span>{" "}
-                (+{(citySim.survivalPct - noCitySim.survivalPct).toFixed(1)} percentage points). The gauge&apos;s “Site model” figure and the scenario simulator above now use the higher number; Opta and the bookmakers are unchanged.
+                (+{citySim && noCitySim ? (citySim.survivalPct - noCitySim.survivalPct).toFixed(1) : "––.–"} percentage points). The gauge&apos;s “Site model” figure and the scenario simulator above now use the higher number; Opta and the bookmakers are unchanged.
               </p>
             ) : (
               <p className={PUNCHY}>
                 Wildcard <strong className="font-black uppercase tracking-wide text-[var(--dim)]">off</strong>: three clubs go down on merit and our site-model survival chance is{" "}
-                <span className="whitespace-nowrap font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl" style={{ color: survivalColour(noCitySim.survivalPct).text }}>
-                  {noCitySim.survivalPct.toFixed(1)}%
+                <span className="whitespace-nowrap font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl" style={{ color: noCitySim ? survivalColour(noCitySim.survivalPct).text : "var(--dim)" }}>
+                  {pct1(noCitySim?.survivalPct)}
                 </span>
                 . Flip the switch to see it rise to{" "}
-                <span className="whitespace-nowrap font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl" style={{ color: survivalColour(citySim.survivalPct).text }}>
-                  {citySim.survivalPct.toFixed(1)}%
+                <span className="whitespace-nowrap font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl" style={{ color: citySim ? survivalColour(citySim.survivalPct).text : "var(--dim)" }}>
+                  {pct1(citySim?.survivalPct)}
                 </span>{" "}
                 if City&apos;s deduction lands this season — a what-if, not a prediction.
               </p>
@@ -2725,10 +2986,10 @@ export function App() {
 
           <div className="grid gap-3 sm:grid-cols-3">
             {([
-              { title: "No deduction (site model)", pct: noCitySim.survivalPct, note: "We stay up, three go down", active: !cityDeducted },
-              { title: "City deducted into bottom three", pct: citySim.survivalPct, note: "Only two other clubs go down", active: cityDeducted },
+              { title: "No deduction (site model)", pct: noCitySim?.survivalPct ?? null, note: "We stay up, three go down", active: !cityDeducted },
+              { title: "City deducted into bottom three", pct: citySim?.survivalPct ?? null, note: "Only two other clubs go down", active: cityDeducted },
             ] as const).map((card) => {
-              const c = survivalColour(card.pct);
+              const c = survivalColour(card.pct ?? 50);
               return (
                 <div
                   key={card.title}
@@ -2739,8 +3000,8 @@ export function App() {
                     {card.title}
                     {card.active ? <span className="ml-2 font-black text-[var(--sky)]">· in use</span> : null}
                   </p>
-                  <p className="mt-1.5 font-[family-name:var(--font-display)] text-5xl font-black tracking-tighter" style={{ color: c.text, textShadow: card.active ? `0 0 26px ${c.glow}` : undefined }}>
-                    {card.pct.toFixed(1)}%
+                  <p className="mt-1.5 font-[family-name:var(--font-display)] text-5xl font-black tracking-tighter" style={{ color: card.pct == null ? "var(--dim)" : c.text, textShadow: card.active && card.pct != null ? `0 0 26px ${c.glow}` : undefined }}>
+                    {pct1(card.pct)}
                   </p>
                   <p className="mt-1 text-sm font-medium text-[var(--dim)]">{card.note}</p>
                 </div>

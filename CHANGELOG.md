@@ -5,6 +5,27 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 22 December 2026 — hardening batch
+- Kick-off guard: merge preserves published verified kick-off date+time
+  against silent changes and strips new March 2027 onwards kick-offs
+  (date-only until TV picks); validator fails closed on both.
+  Provenance/stale checks for snapshot, Opta, odds, editorial and
+  sources. Seeded fuzz/property tests for merge/validator invariants.
+- Real-Chromium E2E suite (tabs, filters, simulator, fixtures,
+  wildcard, mood, keyboard) in the publish gate; visual baseline
+  drift fails in CI/strict mode, warns locally.
+- Monte Carlo moved to a Web Worker (chunked main-thread fallback):
+  Lighthouse mobile performance 51 → 59–65, TBT ~4.1s → 0.6–0.9s,
+  identical fixed-seed figures.
+- Deploy gate: `scripts/publish.mjs` refuses to push on a red gate
+  (no `--force`); `.github/workflows/deploy.yml` (local, Kevin pastes
+  via UI, then Pages source → GitHub Actions) re-tests in GitHub and
+  only deploys on green, so a failing commit never replaces live.
+- Dependabot config, CodeQL workflow (local, Kevin pastes via UI),
+  HARDENING.md (branch protection, security settings, error-alert
+  loop), ROLLBACK.md with a timed drill, and
+  `scripts/error-alert-check.mjs` for GoatCounter js-error alerting.
+
 ## 22 December 2026 — dynamic weekend/midweek title
 - "What matters this weekend" now follows the round's fixture dates:
   Sat/Sun rounds (Fri/Mon shoulders included) stay "this weekend",

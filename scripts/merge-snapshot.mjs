@@ -5,8 +5,26 @@
 // can publish even when core is rejected. This is the reliability fix for
 // 22 Dec 2026: an LLM-reconstructed stale table (Chelsea/Villa 15 played)
 // blocked fresh editorial for hours because publish was all-or-nothing.
+//
+// Kick-off guard (Kevin's rule, 22 Dec 2026): kick-offs verified through
+// February 2027 are published; March 2027 onwards stays date-only until
+// TV picks are confirmed. So merge never silently accepts (a) a changed
+// time/date for a fixture whose kick-off is already published, or (b) a
+// brand-new kick-off dated March 2027 onwards (or with an unparseable
+// date, where Dec-Feb cannot be proved). Published verified times are
+// preserved, new March+ times are stripped, and every such decision is
+// surfaced in report.warnings / report.kickoffGuard for manual review.
+// A March+ kick-off already in the published file (i.e. manually
+// verified and put there deliberately) is preserved as verified.
+// Legitimate new Dec-Feb kick-offs are accepted and reported.
+// When TV picks land, update MARCH_ONWARDS_CUTOFF deliberately (and the
+// matching constant in validate-data.mjs) rather than letting a refresh
+// smuggle the times in.
+//
 // Usage: node scripts/merge-snapshot.mjs <new.json> <published.json> <out.json>
-// Prints a JSON report; exit 0 always unless inputs unparseable.
+// Prints a JSON report; exit 0 unless inputs are unparseable or the
+// published file is not a usable snapshot (garbage incoming data is
+// rejected field-by-field, never an unhandled crash).
 import { readFileSync, writeFileSync } from "node:fs";
 
 const [newPath, pubPath, outPath] = process.argv.slice(2);
@@ -14,21 +32,152 @@ if (!newPath || !pubPath || !outPath) {
   console.error("usage: merge-snapshot.mjs <new.json> <published.json> <out.json>");
   process.exit(2);
 }
-const load = p => JSON.parse(readFileSync(p, "utf8"));
-const incoming = load(newPath), published = load(pubPath);
-const inc = incoming.snapshot ?? incoming;
-const pub = published.snapshot ?? published;
-const report = { coreAccepted: false, coreRejectedReason: null, editorialMerged: 0, fieldsAccepted: [], fieldsKept: [] };
-const out = structuredClone(pub);
+const plain = v => v !== null && typeof v === "object" && !Array.isArray(v);
+const arr = v => (Array.isArray(v) ? v : []);
+const str = v => (typeof v === "string" && v.trim() ? v.trim() : null);
 const finite = n => typeof n === "number" && Number.isFinite(n);
-const parseDate = s => { const t = Date.parse(s ?? ""); return Number.isNaN(t) ? null : t; };
+const parseDate = s => { const t = Date.parse(typeof s === "string" ? s : ""); return Number.isNaN(t) ? null : t; };
+
+function load(p, label) {
+  try { return JSON.parse(readFileSync(p, "utf8")); }
+  catch (e) { console.error(`FAIL: ${label} JSON does not parse: ${e.message}`); process.exit(1); }
+}
+const incomingRaw = load(newPath, "incoming");
+const publishedRaw = load(pubPath, "published");
+const snapshotOf = v => (plain(v) && plain(v.snapshot) ? v.snapshot : plain(v) ? v : null);
+const inc = snapshotOf(incomingRaw) ?? {};
+const pub = snapshotOf(publishedRaw);
+// Published is the last-good anchor for every monotonicity invariant; if
+// it is not a real snapshot there is nothing safe to merge into, so fail
+// cleanly (no output written) instead of guessing.
+if (!pub || !Array.isArray(pub.table) || pub.table.length !== 20 ||
+    pub.table.some(r => !plain(r) || !str(r.team) || !finite(r.played) || !finite(r.points))) {
+  console.error("FAIL: published file is not a usable snapshot (expected a 20-team table)");
+  process.exit(1);
+}
+const report = {
+  coreAccepted: false, coreRejectedReason: null, editorialMerged: 0,
+  fieldsAccepted: [], fieldsKept: [],
+  // warnings/kickoffWarnings: kick-off guard decisions needing review.
+  // provenanceWarnings: dating/freshness gaps (non-blocking here; the
+  // validator decides what blocks publication).
+  warnings: [], kickoffWarnings: [], provenanceWarnings: [],
+  kickoffGuard: { preserved: [], rejected: [], acceptedNew: [] },
+};
+const out = structuredClone(pub);
+
+// ---- fixture-date parsing (dates are display strings, often yearless) ----
+const MARCH_ONWARDS_CUTOFF = Date.UTC(2027, 2, 1); // 1 Mar 2027
+const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+const seasonStartYear = (() => {
+  const m = /(\d{4})\s*\//.exec(typeof pub.season === "string" ? pub.season : "");
+  if (m) return Math.max(2026, Number(m[1])); // clamp: relabelling cannot move March 2027 into the past
+  const t = parseDate(pub.asOf);
+  if (t !== null) { const d = new Date(t); return Math.max(2026, d.getUTCMonth() >= 6 ? d.getUTCFullYear() : d.getUTCFullYear() - 1); }
+  return 2026;
+})();
+function fixtureDateMs(value) {
+  if (typeof value !== "string") return null;
+  const s = value.trim();
+  let y, mo, d;
+  let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  if (m) { y = +m[1]; mo = +m[2] - 1; d = +m[3]; }
+  else if ((m = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(s))) { d = +m[1]; mo = +m[2] - 1; y = +m[3]; }
+  else if ((m = /\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:\s+(\d{4}))?\b/i.exec(s))) {
+    d = +m[1]; mo = MONTHS[m[2].slice(0, 3).toLowerCase()]; y = m[3] ? +m[3] : null;
+  } else if ((m = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?\b/i.exec(s))) {
+    mo = MONTHS[m[1].slice(0, 3).toLowerCase()]; d = +m[2]; y = m[3] ? +m[3] : null;
+  } else return null;
+  // Yearless season dates: Aug-Dec belong to the season's first year,
+  // Jan-Jul to its second (e.g. "Wed 3 Mar" in 2026/27 is Mar 2027).
+  if (y === null) y = mo >= 7 ? seasonStartYear : seasonStartYear + 1;
+  const t = Date.UTC(y, mo, d);
+  const check = new Date(t);
+  return check.getUTCFullYear() === y && check.getUTCMonth() === mo && check.getUTCDate() === d ? t : null;
+}
+const validKickoff = v => (typeof v === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v.trim()) ? v.trim() : null);
+
+// Evaluate one incoming fixture against its published counterpart.
+// Returns the kick-off/date that may publish plus any guard decision.
+function evaluateKickoff(scope, f, old) {
+  const identity = scope === "fixtures"
+    ? { matchweek: f.matchweek ?? null, opponent: f.opponent ?? null }
+    : { home: f.home ?? null, away: f.away ?? null };
+  const label = scope === "fixtures"
+    ? `MW${f.matchweek ?? "?"} ${f.opponent ?? "?"}`
+    : `${f.home ?? "?"} v ${f.away ?? "?"}`;
+  const pubK = old ? validKickoff(old.kickoff) : null;
+  const incRaw = f.kickoff ?? null;
+  const incK = validKickoff(f.kickoff);
+  const entry = (reason, message) => ({
+    scope, ...identity, date: f.date ?? null, publishedDate: old?.date ?? null,
+    publishedKickoff: pubK, incomingKickoff: incRaw, reason, message,
+  });
+  if (pubK) {
+    // Already verified: a different (or malformed) incoming time, or a
+    // moved date, is a rescheduling claim — preserve the published
+    // date+time pair intact (never a hybrid) and flag for review.
+    if (incRaw !== null && incRaw !== "" && incK !== pubK)
+      return { kickoff: pubK, date: old.date ?? f.date, bucket: "preserved",
+        warning: entry("changed-verified-kickoff",
+          `${label}: incoming kick-off ${JSON.stringify(incRaw)} differs from published verified ${pubK} (${old.date ?? "?"}); published time preserved`) };
+    if (str(f.date) && str(old.date) && f.date.trim() !== old.date.trim())
+      return { kickoff: pubK, date: old.date, bucket: "preserved",
+        warning: entry("changed-verified-fixture-date",
+          `${label}: incoming date ${JSON.stringify(f.date)} differs from published verified ${JSON.stringify(old.date)} ${pubK}; published date and time preserved`) };
+    return { kickoff: pubK, date: f.date ?? old.date };
+  }
+  if (incRaw === null || incRaw === "") return { kickoff: undefined, date: f.date };
+  if (!incK)
+    return { kickoff: undefined, date: f.date, bucket: "rejected",
+      warning: entry("invalid-kickoff",
+        `${label}: incoming kick-off ${JSON.stringify(incRaw)} is not a valid HH:MM time; stripped`) };
+  // A new kick-off arriving together with a changed fixture date is
+  // exactly how a March time could be smuggled in relabelled as Feb;
+  // date-only corrections still merge, the time needs manual review.
+  if (old && str(f.date) && str(old.date) && f.date.trim() !== old.date.trim())
+    return { kickoff: undefined, date: f.date, bucket: "rejected",
+      warning: entry("changed-fixture-date-with-new-kickoff",
+        `${label}: new kick-off ${incK} arrived with changed date ${JSON.stringify(f.date)} (published ${JSON.stringify(old.date)}); stripped pending manual review`) };
+  const when = fixtureDateMs(f.date);
+  if (when === null)
+    return { kickoff: undefined, date: f.date, bucket: "rejected",
+      warning: entry("unparseable-fixture-date",
+        `${label}: kick-off ${incK} has unparseable fixture date ${JSON.stringify(f.date ?? null)}; cannot prove it is Dec-Feb, stripped`) };
+  if (when >= MARCH_ONWARDS_CUTOFF)
+    return { kickoff: undefined, date: f.date, bucket: "rejected",
+      warning: entry("march-onwards-kickoff",
+        `${label}: new kick-off ${incK} on ${f.date} is March 2027 onwards (date-only until TV picks); stripped`) };
+  return { kickoff: incK, date: f.date,
+    accepted: { scope, ...identity, date: f.date ?? null, kickoff: incK } };
+}
+const recordedGuard = new Set();
+function recordKickoff(decision, applied) {
+  if (decision.warning) {
+    const w = { ...decision.warning, applied };
+    const key = JSON.stringify([w.scope, w.matchweek, w.opponent, w.home, w.away, w.reason, w.incomingKickoff, w.publishedKickoff, w.date]);
+    if (recordedGuard.has(key)) return;
+    recordedGuard.add(key);
+    report.kickoffGuard[decision.bucket].push(w);
+    report.warnings.push(w.message);
+    report.kickoffWarnings.push(w.message);
+  } else if (decision.accepted && applied) {
+    report.kickoffGuard.acceptedNew.push(decision.accepted);
+  }
+}
+// When fixtures/weekend are not merged at all, still surface attempted
+// kick-off changes in the report rather than dropping them silently.
+function scanKickoffs(scope, rows, publishedByKey, keyOf) {
+  for (const f of arr(rows)) if (plain(f)) recordKickoff(evaluateKickoff(scope, f, publishedByKey.get(keyOf(f))), false);
+}
 
 // ---- table: monotonic acceptance ----
 function tableProblem(table) {
-  if (!Array.isArray(table) || table.length !== 20) return `table has ${table?.length ?? 0} teams`;
+  if (!Array.isArray(table) || table.length !== 20) return `table has ${Array.isArray(table) ? table.length : 0} teams`;
   const teams = new Set(), positions = new Set();
+  const pubByTeam = new Map(pub.table.map(r => [r.team, r]));
   for (const r of table) {
-    if (!r.team || teams.has(r.team)) return `duplicate/missing team ${r.team}`;
+    if (!plain(r) || !str(r.team) || teams.has(r.team)) return `duplicate/missing team ${plain(r) ? r.team : typeof r}`;
     teams.add(r.team);
     if (!Number.isInteger(r.pos) || r.pos < 1 || r.pos > 20 || positions.has(r.pos)) return `bad position ${r.pos}`;
     positions.add(r.pos);
@@ -42,10 +191,10 @@ function tableProblem(table) {
   if (Math.max(...played) - Math.min(...played) > 1) return "played spread > 1";
   // Monotonicity vs published: the guard whose absence caused 22 Dec.
   for (const r of table) {
-    const old = (pub.table ?? []).find(x => x.team === r.team);
+    const old = pubByTeam.get(r.team);
     if (!old) return `${r.team} not in published table`;
     for (const f of ["played","won","drawn","lost","gf","ga","points"])
-      if (r[f] < old[f]) return `${r.team} ${f} regressed ${old[f]} -> ${r[f]}`;
+      if (finite(old[f]) && r[f] < old[f]) return `${r.team} ${f} regressed ${old[f]} -> ${r[f]}`;
   }
   return null;
 }
@@ -58,83 +207,112 @@ if (!problem) {
   report.coreRejectedReason = problem;
   report.fieldsKept.push("table");
 }
-const cov = (out.table ?? []).find(r => r.team === "Coventry City");
+const cov = out.table.find(r => r.team === "Coventry City");
 
 // ---- cumulative points: extend only ----
-if (Array.isArray(inc.cumulativePoints) && inc.cumulativePoints.length >= (pub.cumulativePoints?.length ?? 0)) {
-  const regresses = (pub.cumulativePoints ?? []).some((p, i) =>
-    inc.cumulativePoints[i]?.matchweek !== p.matchweek || inc.cumulativePoints[i]?.points < p.points);
-  if (!regresses) { out.cumulativePoints = structuredClone(inc.cumulativePoints); report.fieldsAccepted.push("cumulativePoints"); }
-  else report.fieldsKept.push("cumulativePoints");
+{
+  const rows = arr(inc.cumulativePoints), pubRows = arr(pub.cumulativePoints);
+  const sane = rows.every(p => plain(p) && Number.isInteger(p.matchweek) && finite(p.points)) &&
+    rows.every((p, i) => i === 0 || p.points >= rows[i - 1].points);
+  const regresses = pubRows.some((p, i) =>
+    !plain(p) || rows[i]?.matchweek !== p.matchweek || (finite(p.points) && rows[i]?.points < p.points));
+  if (sane && rows.length >= pubRows.length && rows.length > 0 && !regresses) {
+    out.cumulativePoints = structuredClone(rows); report.fieldsAccepted.push("cumulativePoints");
+  } else report.fieldsKept.push("cumulativePoints");
 }
 
-// ---- fixtures: shape-checked, priced/kickoff fields preserved per matchweek ----
+// ---- fixtures: shape-checked, kick-offs guarded per matchweek ----
+const pubFixturesByMw = new Map(arr(pub.fixtures).filter(plain).map(f => [f.matchweek, f]));
 if (report.coreAccepted && Array.isArray(inc.fixtures) && cov && inc.fixtures.length === 38 - cov.played) {
-  const pubByMw = new Map((pub.fixtures ?? []).map(f => [f.matchweek, f]));
   const mws = new Set(); let ok = true;
   for (const f of inc.fixtures) {
-    if (!Number.isInteger(f.matchweek) || f.matchweek <= cov.played || mws.has(f.matchweek) || !f.opponent) ok = false;
-    mws.add(f.matchweek);
+    if (!plain(f) || !Number.isInteger(f.matchweek) || f.matchweek <= cov.played || mws.has(f.matchweek) || !str(f.opponent) || !str(f.date)) ok = false;
+    if (plain(f)) mws.add(f.matchweek);
   }
   if (ok) {
     out.fixtures = inc.fixtures.map(f => {
-      const old = pubByMw.get(f.matchweek) ?? {};
+      const old = pubFixturesByMw.get(f.matchweek) ?? {};
+      const decision = evaluateKickoff("fixtures", f, pubFixturesByMw.get(f.matchweek));
+      recordKickoff(decision, true);
       const marketXPts = finite(f.marketXPts) ? f.marketXPts : finite(f.xPts) ? f.xPts : old.marketXPts;
-      return { ...old, ...f, marketXPts, xPts: marketXPts,
-        kickoff: f.kickoff ?? old.kickoff, oddsNote: f.oddsNote ?? old.oddsNote,
+      return { ...old, ...f, date: decision.date, marketXPts, xPts: marketXPts,
+        kickoff: decision.kickoff, oddsNote: f.oddsNote ?? old.oddsNote,
         drawOdds: f.drawOdds ?? (f.oddsNote && f.oddsNote !== old.oddsNote ? undefined : old.drawOdds) };
     });
     report.fieldsAccepted.push("fixtures");
-  } else report.fieldsKept.push("fixtures");
-} else report.fieldsKept.push("fixtures");
+  } else {
+    scanKickoffs("fixtures", inc.fixtures, pubFixturesByMw, f => f.matchweek);
+    report.fieldsKept.push("fixtures");
+  }
+} else {
+  scanKickoffs("fixtures", inc.fixtures, pubFixturesByMw, f => f.matchweek);
+  report.fieldsKept.push("fixtures");
+}
 
 // ---- weekend rooting fixtures ----
-if (report.coreAccepted && inc.weekend?.fixtures?.length && cov && inc.weekend.matchweek > cov.played) {
-  const pubW = new Map((pub.weekend?.fixtures ?? []).map(f => [`${f.home}|${f.away}|${f.date}`, f]));
-  out.weekend = { ...inc.weekend, fixtures: inc.weekend.fixtures.map(f => ({
-    ...f, kickoff: f.kickoff ?? pubW.get(`${f.home}|${f.away}|${f.date}`)?.kickoff })) };
+const pubWeekendByPair = new Map(arr(pub.weekend?.fixtures).filter(plain).map(f => [`${f.home}|${f.away}`, f]));
+if (report.coreAccepted && plain(inc.weekend) && Array.isArray(inc.weekend.fixtures) &&
+    inc.weekend.fixtures.length && cov && Number.isInteger(inc.weekend.matchweek) &&
+    inc.weekend.matchweek > cov.played &&
+    inc.weekend.fixtures.every(f => plain(f) && str(f.home) && str(f.away) && str(f.date))) {
+  out.weekend = { ...inc.weekend, fixtures: inc.weekend.fixtures.map(f => {
+    const decision = evaluateKickoff("weekend", f, pubWeekendByPair.get(`${f.home}|${f.away}`));
+    recordKickoff(decision, true);
+    return { ...f, date: decision.date, kickoff: decision.kickoff };
+  }) };
   report.fieldsAccepted.push("weekend");
-} else report.fieldsKept.push("weekend");
+} else {
+  scanKickoffs("weekend", plain(inc.weekend) ? inc.weekend.fixtures : null, pubWeekendByPair, f => `${f.home}|${f.away}`);
+  report.fieldsKept.push("weekend");
+}
 
 // ---- Opta: sane + trend union (history never shrinks) ----
+const incOptaAsOf = inc.optaAsOf ?? (plain(inc.provenance) ? inc.provenance.optaAsOf : null) ?? null;
 if (report.coreAccepted && Array.isArray(inc.opta) && inc.opta.length >= 4 &&
-    inc.opta.some(o => o.team === "Coventry City" && finite(o.relegationPct))) {
+    inc.opta.every(o => plain(o) && str(o.team) && finite(o.relegationPct) && o.relegationPct >= 0 && o.relegationPct <= 100) &&
+    inc.opta.some(o => o.team === "Coventry City")) {
   out.opta = structuredClone(inc.opta); report.fieldsAccepted.push("opta");
+  // Provenance must describe the Opta figures actually published: a
+  // refresh with no optaAsOf must not inherit the old date and look fresh.
+  if (parseDate(incOptaAsOf) !== null) out.optaAsOf = incOptaAsOf;
+  else delete out.optaAsOf;
 } else report.fieldsKept.push("opta");
 {
-  const byLabel = new Map((pub.optaTrend ?? []).map(t => [t.label, t]));
-  for (const t of inc.optaTrend ?? []) if (t.label) byLabel.set(t.label, t);
+  const byLabel = new Map(arr(pub.optaTrend).filter(t => plain(t) && str(t.label)).map(t => [t.label, t]));
+  for (const t of arr(inc.optaTrend)) if (plain(t) && str(t.label)) byLabel.set(t.label, t);
   out.optaTrend = [...byLabel.values()].slice(-80);
 }
 
 // ---- odds: only if not older than published ----
-if (inc.odds?.coventry && /^\d+\/\d+$/.test(inc.odds.coventry) &&
+if (plain(inc.odds) && typeof inc.odds.coventry === "string" && /^\d+\/\d+$/.test(inc.odds.coventry) &&
     (parseDate(inc.odds.asOf) ?? 0) >= (parseDate(pub.odds?.asOf) ?? 0)) {
   out.odds = structuredClone(inc.odds); report.fieldsAccepted.push("odds");
 } else report.fieldsKept.push("odds");
 // Surface stale odds in the report so the publish run can alert/recheck
 // instead of silently carrying yesterday's date (22 Dec 2026).
-report.oddsAsOf = out.odds?.asOf ?? null;
+report.oddsAsOf = plain(out.odds) ? out.odds.asOf ?? null : null;
 const oddsAgeMs = (parseDate(inc.asOf) ?? parseDate(pub.asOf) ?? 0) - (parseDate(out.odds?.asOf) ?? 0);
 report.oddsStale = !(oddsAgeMs >= 0 && oddsAgeMs <= 48 * 3600e3);
 
 // ---- market strength: per-team merge, published fills gaps ----
-if (inc.marketStrength && Object.keys(inc.marketStrength).length >= 6) {
-  out.marketStrength = { ...(pub.marketStrength ?? {}) };
+if (plain(inc.marketStrength) && Object.keys(inc.marketStrength).length >= 6) {
+  out.marketStrength = { ...(plain(pub.marketStrength) ? pub.marketStrength : {}) };
   for (const [team, v] of Object.entries(inc.marketStrength))
     if (finite(v) && v >= 0.3 && v <= 3) out.marketStrength[team] = v;
-  if ((parseDate(inc.marketStrengthAsOf) ?? 0) >= (parseDate(pub.marketStrengthAsOf) ?? 0))
+  if (parseDate(inc.marketStrengthAsOf) !== null &&
+      (parseDate(inc.marketStrengthAsOf) ?? 0) >= (parseDate(pub.marketStrengthAsOf) ?? 0))
     out.marketStrengthAsOf = inc.marketStrengthAsOf;
   report.fieldsAccepted.push("marketStrength");
 } else report.fieldsKept.push("marketStrength");
 
 // ---- editorial: union merge, newest first, never blocked by core ----
 function mergeItems(pubItems, incItems, cap) {
-  const key = i => `${(i.headline ?? "").toLowerCase().trim()}|${i.date ?? ""}`;
-  const byKey = new Map((pubItems ?? []).map(i => [key(i), i]));
+  const usable = i => plain(i) && str(i.headline) && str(i.sourceUrl);
+  const key = i => `${i.headline.toLowerCase().trim()}|${i.date ?? ""}`;
+  const byKey = new Map(arr(pubItems).filter(usable).map(i => [key(i), i]));
   let added = 0;
-  for (const i of incItems ?? []) {
-    if (!i.headline || !i.sourceUrl) continue;
+  for (const i of arr(incItems)) {
+    if (!usable(i)) continue;
     if (!byKey.has(key(i))) added++;
     byKey.set(key(i), i);
   }
@@ -145,9 +323,9 @@ function mergeItems(pubItems, incItems, cap) {
 {
   // Rumour labelled once: "Transfer rumour" category is the label, so
   // strip a duplicate trailing "(rumour)" from headlines on the way in.
-  const stripRumourSuffix = items => (items ?? []).map(u =>
-    /rumour|rumor/i.test(u.category ?? "")
-      ? { ...u, headline: String(u.headline ?? "").replace(/\s*\(rumours?\)\s*$/i, "").replace(/\s*\(rumors?\)\s*$/i, "") }
+  const stripRumourSuffix = items => arr(items).filter(plain).map(u =>
+    typeof u.category === "string" && /rumour|rumor/i.test(u.category) && typeof u.headline === "string"
+      ? { ...u, headline: u.headline.replace(/\s*\(rumours?\)\s*$/i, "").replace(/\s*\(rumors?\)\s*$/i, "") }
       : u);
   const u = mergeItems(stripRumourSuffix(pub.updates), stripRumourSuffix(inc.updates), 25);
   const t = mergeItems(stripRumourSuffix(pub.tracker), stripRumourSuffix(inc.tracker), 30);
@@ -161,13 +339,13 @@ function mergeItems(pubItems, incItems, cap) {
 // paraphrase replaces the old one); a refresh that omits pundits keeps
 // the published set, so the section can never be silently stripped.
 {
-  const valid = p => p && p.pundit && p.outlet && p.date && p.paraphrase &&
+  const valid = p => plain(p) && str(p.pundit) && str(p.outlet) && str(p.date) && str(p.paraphrase) &&
     ["backing", "worried", "writing-off"].includes(p.sentiment) &&
     typeof p.sourceUrl === "string" && p.sourceUrl.startsWith("https://");
   const key = p => `${p.pundit.toLowerCase().trim()}|${p.date}|${p.sourceUrl}`;
-  const byKey = new Map((pub.pundits ?? []).filter(valid).map(p => [key(p), p]));
+  const byKey = new Map(arr(pub.pundits).filter(valid).map(p => [key(p), p]));
   let added = 0;
-  for (const p of inc.pundits ?? []) {
+  for (const p of arr(inc.pundits)) {
     if (!valid(p)) continue;
     if (!byKey.has(key(p))) added++;
     // A refresh that re-sends a take without its kicker/note/background
@@ -178,35 +356,75 @@ function mergeItems(pubItems, incItems, cap) {
   const when = p => parseDate(p.sortDate) ?? parseDate(p.date) ?? 0;
   out.pundits = [...byKey.values()].sort((a, b) => when(b) - when(a)).slice(0, 30);
   report.editorialMerged += added;
-  if ((inc.pundits ?? []).some(valid)) report.fieldsAccepted.push("pundits");
+  if (arr(inc.pundits).some(valid)) report.fieldsAccepted.push("pundits");
   else report.fieldsKept.push("pundits");
 }
 
 // ---- verdict only with accepted core (its numbers describe the table) ----
-if (report.coreAccepted && inc.heroVerdict?.lead) {
+if (report.coreAccepted && plain(inc.heroVerdict) && str(inc.heroVerdict.lead)) {
   out.heroVerdict = structuredClone(inc.heroVerdict); report.fieldsAccepted.push("heroVerdict");
 } else report.fieldsKept.push("heroVerdict");
 
 // ---- sources union ----
 {
-  const byUrl = new Map((pub.sources ?? []).map(s => [s.url, s]));
-  for (const s of inc.sources ?? []) if (s.url) byUrl.set(s.url, s);
+  const usable = s => plain(s) && str(s.url);
+  const byUrl = new Map(arr(pub.sources).filter(usable).map(s => [s.url, s]));
+  for (const s of arr(inc.sources)) if (usable(s)) byUrl.set(s.url, s);
   out.sources = [...byUrl.values()].slice(-30);
 }
 
 // ---- dating/provenance: per-field, no mixed-vintage single date ----
 const incDate = parseDate(inc.asOf), pubDate = parseDate(pub.asOf);
 out.asOf = incDate && (!pubDate || incDate >= pubDate) ? inc.asOf : pub.asOf;
+const outAsOfMs = parseDate(out.asOf);
+report.optaAsOf = out.optaAsOf ?? null;
+{
+  const optaMs = parseDate(out.optaAsOf);
+  if (optaMs === null)
+    report.provenanceWarnings.push("optaAsOf missing/unparseable; Opta freshness cannot be verified");
+  else if (outAsOfMs !== null && outAsOfMs - optaMs > 7 * 24 * 3600e3)
+    report.provenanceWarnings.push(`Opta as of ${out.optaAsOf} lags snapshot ${out.asOf} by over 7 days`);
+  if (report.oddsStale)
+    report.provenanceWarnings.push(`odds as of ${report.oddsAsOf ?? "unknown"} are stale vs snapshot ${out.asOf ?? "unknown"} (48h limit)`);
+  const editorialDates = [...arr(out.updates), ...arr(out.tracker)]
+    .map(i => parseDate(i?.date)).filter(t => t !== null);
+  const newest = editorialDates.length ? Math.max(...editorialDates) : null;
+  report.editorialNewestDate = newest === null ? null : new Date(newest).toISOString().slice(0, 10);
+  if (newest === null)
+    report.provenanceWarnings.push("no dated editorial items (updates/tracker)");
+  else if (outAsOfMs !== null && outAsOfMs - newest > 7 * 24 * 3600e3)
+    report.provenanceWarnings.push(`newest editorial item ${report.editorialNewestDate} lags snapshot ${out.asOf} by over 7 days`);
+  const sourceDated = s => {
+    if (parseDate(s.date) !== null || parseDate(s.asOf) !== null || parseDate(s.checkedAt) !== null) return true;
+    return typeof s.label === "string" &&
+      (/\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i.test(s.label) ||
+       /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b/i.test(s.label) ||
+       /\b\d{4}-\d{2}-\d{2}\b/.test(s.label));
+  };
+  report.sourcesDated = arr(out.sources).filter(sourceDated).length;
+  report.sourcesUndated = arr(out.sources).length - report.sourcesDated;
+  if (report.sourcesUndated > 0)
+    report.provenanceWarnings.push(`${report.sourcesUndated} of ${arr(out.sources).length} sources have no date in their label/fields`);
+}
 out.provenance = {
   mergedAt: new Date().toISOString(),
   coreAccepted: report.coreAccepted,
   coreRejectedReason: report.coreRejectedReason,
-  tablePlayed: cov ? `${Math.min(...out.table.map(r => r.played))}-${Math.max(...out.table.map(r => r.played))}` : null,
+  tablePlayed: `${Math.min(...out.table.map(r => r.played))}-${Math.max(...out.table.map(r => r.played))}`,
   editorialItemsAdded: report.editorialMerged,
+  kickoffWarnings: report.kickoffWarnings,
+  optaAsOf: report.optaAsOf,
+  oddsAsOf: report.oddsAsOf,
+  editorialNewestDate: report.editorialNewestDate,
+  sourcesDated: report.sourcesDated,
+  sourcesUndated: report.sourcesUndated,
 };
-const status = { ...(incoming.status ?? {}),
+const incStatus = plain(incomingRaw) && plain(incomingRaw.status) ? incomingRaw.status : {};
+const pubStatus = plain(publishedRaw) && plain(publishedRaw.status) ? publishedRaw.status : {};
+const status = { ...incStatus,
   // Keep published status time if incoming is older; never fake freshness.
-  asOf: (parseDate(incoming.status?.asOf) ?? 0) >= (parseDate(published.status?.asOf) ?? 0)
-    ? incoming.status?.asOf : published.status?.asOf };
-writeFileSync(outPath, JSON.stringify({ snapshot: out, status }, null, 2) + "\n");
+  asOf: (parseDate(incStatus.asOf) ?? 0) >= (parseDate(pubStatus.asOf) ?? 0)
+    ? incStatus.asOf : pubStatus.asOf };
+try { writeFileSync(outPath, JSON.stringify({ snapshot: out, status }, null, 2) + "\n"); }
+catch (e) { console.error(`FAIL: cannot write output: ${e.message}`); process.exit(1); }
 console.log(JSON.stringify(report));

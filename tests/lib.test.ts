@@ -6,7 +6,7 @@ import {
   computedVerdict, decimalToFractional, dedupeUpdates, fanVoice,
   formatFixtureOdds, formatOddsNote, impliedPct, isSixPointer, marketXPts, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, punditTime, recentUpdates, scrapTeams,
-  simulate, survivalColour, swingSignificance, type Snapshot,
+  simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
 
 const snap = (JSON.parse(readFileSync(new URL("../data.json", import.meta.url), "utf8")) as { snapshot: Snapshot }).snapshot;
@@ -179,6 +179,32 @@ describe("model sanity", () => {
     const loseAll = simulate(snap, Object.fromEntries(nextFive.map((f) => [f.matchweek, "L"])), false, 2000);
     expect(winAll.survivalPct).toBeGreaterThan(base.survivalPct);
     expect(loseAll.survivalPct).toBeLessThan(base.survivalPct);
+  });
+  test("chunked simulateSteps returns identical fixed-seed results", () => {
+    // The worker/chunked-fallback path must never change a published
+    // figure: same seed, same RNG order, byte-identical result.
+    const nextMw = snap.fixtures[0]!.matchweek;
+    for (const [scenario, city] of [
+      [{}, false],
+      [{}, true],
+      [{ [nextMw]: "W" as const }, false],
+    ] as const) {
+      const expected = simulate(snap, scenario, city, 1500);
+      const steps = simulateSteps(snap, scenario, city, 1500, 200);
+      const progress: number[] = [];
+      let step = steps.next();
+      while (!step.done) {
+        progress.push(step.value);
+        step = steps.next();
+      }
+      expect(step.value).toEqual(expected);
+      expect(progress).toEqual([200, 400, 600, 800, 1000, 1200, 1400]);
+    }
+    // Chunk larger than the run: no yields, same answer.
+    const steps = simulateSteps(snap, {}, false, 300, 6000);
+    const first = steps.next();
+    expect(first.done).toBe(true);
+    expect(first.value).toEqual(simulate(snap, {}, false, 300));
   });
   test("city deduction never hurts us", () => {
     const off = simulate(snap, {}, false, 2000);

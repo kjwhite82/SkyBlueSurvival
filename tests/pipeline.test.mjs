@@ -117,6 +117,195 @@ describe("merge-snapshot monotonicity", () => {
   });
 });
 
+describe("kick-off guard (verified Dec-Feb, March 2027 onwards date-only)", () => {
+  const marchFixture = (d) => d.snapshot.fixtures.find((f) => / Mar$/.test(f.date));
+  const febFixture = (d) => d.snapshot.fixtures.find((f) => / Feb$/.test(f.date) && f.kickoff);
+
+  test("validator fails a changed verified kick-off, even with --allow-stale", () => {
+    const { path } = tmpData((d) => { d.snapshot.fixtures[0].kickoff = "17:30"; });
+    const r = run("validate-data.mjs", [path, join(root, "data.json"), "--allow-stale"]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("verified kick-off changed");
+  });
+  test("validator fails a new March onwards kick-off, with or without published", () => {
+    const { path } = tmpData((d) => { marchFixture(d).kickoff = "15:00"; });
+    for (const args of [[path, join(root, "data.json")], [path]]) {
+      const r = run("validate-data.mjs", [...args, "--allow-stale"]);
+      expect(r.status).toBe(1);
+      expect(r.stderr).toContain("March 2027 onwards");
+    }
+    // Relabelling the season/date cannot smuggle it past the cutoff.
+    const relabelled = tmpData((d) => {
+      d.snapshot.season = "2020/21 Premier League";
+      marchFixture(d).date = "Wed 3 Mar";
+      marchFixture(d).kickoff = "15:00";
+    });
+    expect(run("validate-data.mjs", [relabelled.path, "--allow-stale"]).status).toBe(1);
+    // Nor can moving a March fixture's date into February.
+    const moved = tmpData((d) => {
+      const f = marchFixture(d);
+      f.date = "Wed 24 Feb";
+      f.kickoff = "19:45";
+    });
+    const r = run("validate-data.mjs", [moved.path, join(root, "data.json"), "--allow-stale"]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("changed fixture date");
+  });
+  test("validator accepts a legitimate new Feb kick-off", () => {
+    const published = tmpData((d) => { delete febFixture(d).kickoff; });
+    const candidate = tmpData();
+    const r = run("validate-data.mjs", [candidate.path, published.path, "--allow-stale"]);
+    expect(r.status).toBe(0);
+  });
+  test("merge preserves a changed verified kick-off and reports it", () => {
+    const incoming = tmpData((d) => { d.snapshot.fixtures[0].kickoff = "17:30"; });
+    const out = join(scratch, `merged-${seq++}.json`);
+    const r = run("merge-snapshot.mjs", [incoming.path, join(root, "data.json"), out]);
+    expect(r.status).toBe(0);
+    const report = JSON.parse(r.stdout);
+    expect(report.kickoffWarnings.join(" ")).toContain("published time preserved");
+    expect(report.kickoffGuard.preserved).toHaveLength(1);
+    expect(report.kickoffGuard.preserved[0].reason).toBe("changed-verified-kickoff");
+    const published = readJson(join(root, "data.json"));
+    expect(readJson(out).snapshot.fixtures[0].kickoff)
+      .toBe(published.snapshot.fixtures[0].kickoff);
+  });
+  test("merge strips a new March onwards kick-off and reports it", () => {
+    const incoming = tmpData((d) => { marchFixture(d).kickoff = "15:00"; });
+    const out = join(scratch, `merged-${seq++}.json`);
+    const r = run("merge-snapshot.mjs", [incoming.path, join(root, "data.json"), out]);
+    expect(r.status).toBe(0);
+    const report = JSON.parse(r.stdout);
+    expect(report.kickoffGuard.rejected).toHaveLength(1);
+    expect(report.kickoffGuard.rejected[0].reason).toBe("march-onwards-kickoff");
+    expect(report.warnings.join(" ")).toContain("date-only until TV picks");
+    const mergedMarch = readJson(out).snapshot.fixtures.find((f) => / Mar$/.test(f.date));
+    expect(mergedMarch.kickoff).toBeUndefined();
+  });
+  test("merge accepts a legitimate new Feb kick-off", () => {
+    const published = tmpData((d) => { delete febFixture(d).kickoff; });
+    const incoming = tmpData();
+    const out = join(scratch, `merged-${seq++}.json`);
+    const r = run("merge-snapshot.mjs", [incoming.path, published.path, out]);
+    expect(r.status).toBe(0);
+    const report = JSON.parse(r.stdout);
+    expect(report.kickoffWarnings).toEqual([]);
+    expect(report.kickoffGuard.acceptedNew).toHaveLength(1);
+    expect(report.kickoffGuard.acceptedNew[0].kickoff).toBe(febFixture(incoming.data).kickoff);
+    expect(readJson(out).snapshot.fixtures.find((f) => / Feb$/.test(f.date) && f.kickoff)).toBeTruthy();
+  });
+  test("merge strips a March weekend kick-off with no published counterpart", () => {
+    const published = tmpData((d) => { delete d.snapshot.weekend; });
+    const incoming = tmpData((d) => {
+      d.snapshot.weekend.fixtures[0].date = "Sat 6 Mar 2027";
+      d.snapshot.weekend.fixtures[0].kickoff = "15:00";
+    });
+    const out = join(scratch, `merged-${seq++}.json`);
+    const r = run("merge-snapshot.mjs", [incoming.path, published.path, out]);
+    expect(r.status).toBe(0);
+    const report = JSON.parse(r.stdout);
+    expect(report.kickoffGuard.rejected.some((x) => x.scope === "weekend")).toBe(true);
+    expect(readJson(out).snapshot.weekend.fixtures[0].kickoff).toBeUndefined();
+  });
+});
+
+describe("provenance / stale checks", () => {
+  // Re-date a candidate to today so strict-mode staleness assertions do
+  // not depend on how old the committed data.json has become.
+  const fmt = (t) => new Date(t).toLocaleDateString("en-GB",
+    { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const freshen = (d, optaAgeDays = 0, editorialAgeDays = 0) => {
+    const now = Date.now();
+    d.snapshot.asOf = fmt(now);
+    d.status.asOf = new Date(now).toISOString();
+    d.snapshot.odds.asOf = fmt(now);
+    d.snapshot.marketStrengthAsOf = fmt(now);
+    d.snapshot.optaAsOf = fmt(now - optaAgeDays * 86400e3);
+    for (const i of [...d.snapshot.updates, ...d.snapshot.tracker])
+      i.date = fmt(now - editorialAgeDays * 86400e3);
+  };
+  test("stale Opta asOf fails, --allow-stale downgrades to a warning", () => {
+    const { path } = tmpData((d) => freshen(d, 30));
+    const strict = run("validate-data.mjs", [path, join(root, "data.json")]);
+    expect(strict.status).toBe(1);
+    expect(strict.stderr).toContain("Opta as of");
+    expect(strict.stderr).toContain("over 14 days");
+    const relaxed = run("validate-data.mjs", [path, join(root, "data.json"), "--allow-stale"]);
+    expect(relaxed.status).toBe(0);
+    expect(relaxed.stderr).toContain("--allow-stale: warning only");
+    const fresh = tmpData((d) => freshen(d));
+    const r = run("validate-data.mjs", [fresh.path, join(root, "data.json")]);
+    expect(r.status).toBe(0);
+    expect(r.stderr).not.toContain("optaAsOf missing");
+    expect(r.stdout).toContain("optaAsOf");
+  });
+  test("editorial newest date lagging the snapshot fails closed", () => {
+    const { path } = tmpData((d) => freshen(d, 0, 30));
+    const strict = run("validate-data.mjs", [path, join(root, "data.json")]);
+    expect(strict.status).toBe(1);
+    expect(strict.stderr).toContain("newest editorial item");
+    const relaxed = run("validate-data.mjs", [path, join(root, "data.json"), "--allow-stale"]);
+    expect(relaxed.status).toBe(0); // downgraded, but visible
+    expect(relaxed.stderr).toContain("--allow-stale: warning only");
+  });
+  test("sources: undated warn, none dated fails, garbage explicit date fails", () => {
+    const current = run("validate-data.mjs",
+      [join(root, "data.json"), join(root, "data.json"), "--allow-stale"]);
+    expect(current.status).toBe(0);
+    expect(current.stderr).toContain("sources have no date");
+    expect(current.stdout).toContain("dated");
+    const undated = tmpData((d) => {
+      d.snapshot.sources = d.snapshot.sources.map((s) => ({ label: "A source", url: s.url }));
+    });
+    const r = run("validate-data.mjs", [undated.path, join(root, "data.json"), "--allow-stale"]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("none of the");
+    const garbage = tmpData((d) => { d.snapshot.sources[0].date = "not a date"; });
+    expect(run("validate-data.mjs", [garbage.path, "--allow-stale"]).status).toBe(1);
+  });
+  test("snapshot/status staleness: error strict, warning with --allow-stale", () => {
+    const { path } = tmpData((d) => {
+      d.snapshot.asOf = "1 December 2026";
+      d.status.asOf = "2026-12-01T00:00:00.000Z";
+    });
+    expect(run("validate-data.mjs", [path, join(root, "data.json")]).status).toBe(1);
+    const r = run("validate-data.mjs", [path, join(root, "data.json"), "--allow-stale"]);
+    expect(r.status).toBe(0);
+    expect(r.stderr).toContain("over 36h old (--allow-stale: warning only)");
+    expect(r.stderr).toContain("over 12h old");
+  });
+  test("merge stamps Opta provenance truthfully (no inherited freshness)", () => {
+    const published = tmpData((d) => { d.snapshot.optaAsOf = "20 December 2026"; });
+    const incoming = tmpData(); // no optaAsOf of its own
+    const out = join(scratch, `merged-${seq++}.json`);
+    const r = run("merge-snapshot.mjs", [incoming.path, published.path, out]);
+    expect(r.status).toBe(0);
+    const report = JSON.parse(r.stdout);
+    expect(report.optaAsOf).toBeNull();
+    expect(report.provenanceWarnings.join(" ")).toContain("optaAsOf");
+    expect(readJson(out).snapshot.optaAsOf).toBeUndefined();
+    const dated = tmpData((d) => { d.snapshot.optaAsOf = d.snapshot.asOf; });
+    const out2 = join(scratch, `merged-${seq++}.json`);
+    const r2 = run("merge-snapshot.mjs", [dated.path, join(root, "data.json"), out2]);
+    expect(JSON.parse(r2.stdout).optaAsOf).toBe(dated.data.snapshot.asOf);
+    expect(readJson(out2).snapshot.optaAsOf).toBe(dated.data.snapshot.asOf);
+  });
+  test("garbage incoming merges safely; garbage published fails cleanly", () => {
+    const garbage = join(scratch, `garbage-${seq++}.json`);
+    writeFileSync(garbage, "null");
+    const out = join(scratch, `merged-${seq++}.json`);
+    const r = run("merge-snapshot.mjs", [garbage, join(root, "data.json"), out]);
+    expect(r.status).toBe(0);
+    expect(JSON.parse(r.stdout).coreAccepted).toBe(false);
+    expect(readJson(out).snapshot.table)
+      .toEqual(readJson(join(root, "data.json")).snapshot.table);
+    const bad = run("merge-snapshot.mjs", [join(root, "data.json"), garbage, out]);
+    expect(bad.status).toBe(1);
+    expect(bad.stderr).not.toContain("TypeError");
+    expect(run("validate-data.mjs", [garbage]).status).toBe(1);
+  });
+});
+
 describe("compute-form-xpts", () => {
   test("idempotent on current data; xPts stays market alias", () => {
     const { path, data: input } = tmpData();

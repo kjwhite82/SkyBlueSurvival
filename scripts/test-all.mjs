@@ -2,14 +2,21 @@
 // One-command publish gate for the Coventry City Survival Tracker.
 //
 //   bun run test:all            (or: node scripts/test-all.mjs)
-//   node scripts/test-all.mjs --quick        visual at 3 widths only
+//   node scripts/test-all.mjs --quick        visual 3 widths, e2e PC only
+//   node scripts/test-all.mjs --strict-visual
+//        material screenshot-baseline drift fails (as in CI); without
+//        it, local drift only warns so design/data iteration stays usable
 //   node scripts/test-all.mjs --skip-visual  unit/pipeline/static only
+//   node scripts/test-all.mjs --skip-e2e     skip the Chromium e2e flows
 //   node scripts/test-all.mjs --data merged.json
 //        validate a candidate data file instead of the published one
 //
 // Steps, fail-closed: build -> typecheck -> bun test (unit, pipeline,
 // data, SEO, security, perf budgets) -> data validator -> visual check
-// (headless Chromium PC/tablet/mobile, interactions, states).
+// (headless Chromium PC/tablet/mobile, interactions, states) -> e2e
+// check (real Chromium clicks/keyboard: estimate tabs, tile filters +
+// Show more, simulator, fixtures, Man City toggle, mood, nav focus,
+// no console errors) -> axe/Lighthouse.
 // Dependency audit is attempted but only warns: the registry endpoint
 // is not always reachable from the agent sandbox (403 seen 22 Dec 2026).
 // Exit 0 = safe to publish (still needs Kevin's approval tap for the
@@ -54,7 +61,16 @@ step("Data validator (fail-closed)", "node",
 if (!args.includes("--skip-visual")) {
   const visualArgs = [join(root, "scripts", "visual-check.mjs")];
   if (args.includes("--quick")) visualArgs.push("--quick");
+  // Local gate warns on baseline drift by default; --strict-visual
+  // opts into the CI behaviour (material drift fails). CI itself is
+  // strict without the flag (visual-check reads CI/STRICT_VISUAL).
+  if (args.includes("--strict-visual")) visualArgs.push("--strict");
   step("Visual check PC/tablet/mobile", "node", visualArgs);
+}
+if (!args.includes("--skip-e2e")) {
+  const e2eArgs = [join(root, "scripts", "e2e-check.mjs")];
+  if (args.includes("--quick")) e2eArgs.push("--quick");
+  step("E2E flows (Chromium clicks/keyboard)", "node", e2eArgs);
 }
 if (!args.includes("--skip-a11y-perf"))
   step("axe-core + Lighthouse (mobile)", "node",
