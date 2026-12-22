@@ -1267,7 +1267,7 @@ export function App() {
   const updatedLabel =
     updatedDate && !Number.isNaN(updatedDate.getTime())
       ? updatedDate.toDateString() === new Date().toDateString()
-        ? updatedDate.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+        ? `today ${updatedDate.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`
         : `${updatedDate.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}, ${updatedDate.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`
       : null;
   const showRefreshLine = Boolean(refreshStatus?.running || refreshStatus?.error || refreshStatus?.late);
@@ -1392,7 +1392,7 @@ export function App() {
             <div className="mt-5 border-t border-white/10 pt-4 text-center text-[12px] font-medium leading-relaxed text-[var(--hero-dim)] sm:text-left sm:text-xs">
               <p className="inline">
                 As of {snap.asOf} · after matchweek {cov.played}
-                {updatedLabel && !showRefreshLine ? ` · updated ${updatedLabel}` : ""}
+                {updatedLabel && !showRefreshLine ? <> · <span className="font-bold text-white">updated {updatedLabel}</span></> : ""}
               </p>
               {showRefreshLine && (
                 <>
