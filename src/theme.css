@@ -204,8 +204,14 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Orphan control: no single word stranded on last line */
-p, li { text-wrap: pretty; }
-h1, h2, h3 { text-wrap: balance; }
+/* Orphan control: no single word stranded on last line.
+   In @layer base so Tailwind utilities (e.g. lg:whitespace-nowrap
+   on fixture odds/swing lines) can override it — unlayered, this
+   beat the layered utility and the swing line wrapped on PC under
+   wide fallback fonts (CI failure, 22 Dec 2026). */
+@layer base {
+  p, li { text-wrap: pretty; }
+  h1, h2, h3 { text-wrap: balance; }
+}
 
 section[id] { scroll-margin-top: 84px; }

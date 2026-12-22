@@ -2583,11 +2583,11 @@ export function App() {
                           </span>
                         </div>
                         <div className="mt-2.5 space-y-1.5 text-[15px] font-medium leading-snug text-white/95 sm:text-base lg:text-sm lg:font-semibold lg:tracking-[-0.015em] xl:text-[15px]">
-                          {formatFixtureOdds(f) ? <p data-fixture-odds className="lg:whitespace-nowrap">{formatFixtureOdds(f)}</p> : null}
+                          {formatFixtureOdds(f) ? <p data-fixture-odds>{formatFixtureOdds(f)}</p> : null}
                           {f.leverage ? (
                             <p
                               data-fixture-swing
-                              className="lg:whitespace-nowrap"
+                              className="lg:whitespace-nowrap lg:tracking-[-0.065em]"
                               aria-label={`Swing approximately ${f.leverage.swingPp.toFixed(1)} percentage points, ${ordinal(f.leverage.rank)} biggest of ${snap.fixtures.length}, ${f.leverage.label.replace(/ swing$/, "")}`}
                               title={`${f.leverage.label}: model survival ${f.leverage.winSurvivalPct.toFixed(1)}% if we win, ${f.leverage.drawSurvivalPct.toFixed(1)}% if we draw, ${f.leverage.lossSurvivalPct.toFixed(1)}% if we lose`}
                             >

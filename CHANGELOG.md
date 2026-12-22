@@ -6,6 +6,11 @@ Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
 ## 22 December 2026 — fixture card readability
+- CI visual fix: orphan-control `text-wrap` moved into `@layer base`
+  so it no longer overrides `lg:whitespace-nowrap`; swing line
+  tracking tightened so "Season-defining" fits one line even under
+  wide DejaVu fallback fonts; odds line may wrap under fallback.
+  Visual-check serious failures now emit GitHub Actions annotations.
 - League-table scroll region is keyboard-focusable (axe
   scrollable-region-focusable fix found by the full publish gate).
 - Six-pointer tag is now "★ Six-pointer ★" as one nowrap unit, so

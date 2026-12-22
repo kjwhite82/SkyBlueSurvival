@@ -566,7 +566,13 @@ ${shots.map((s) => `<figure><figcaption>${esc(s.file)}</figcaption><img src="dat
 </body>`);
   ws.close(); browserWs.close(); chrome.kill(); mainServer?.server.close();
   console.log(`\nSerious: ${report.serious.length}, warnings: ${report.warnings.length}`);
-  report.serious.forEach((s) => console.log("SERIOUS:", s));
+  report.serious.forEach((s) => {
+    console.log("SERIOUS:", s);
+    // Surface the exact failure as a GitHub Actions annotation so a
+    // red CI run is diagnosable without opening the full log.
+    if (process.env.GITHUB_ACTIONS)
+      console.log(`::error title=Visual check::${s.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A")}`);
+  });
   report.warnings.forEach((s) => console.log("WARN:", s));
   console.log("Report:", join(OUT, "report.html"));
   process.exit(report.serious.length ? 1 : 0);
