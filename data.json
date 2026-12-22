@@ -114,7 +114,7 @@
         "opponent": "Everton",
         "venue": "H",
         "xPts": 1.35,
-        "kickoff": "15:00"
+        "kickoff": "12:30"
       },
       {
         "date": "Sun 24 Jan",
@@ -122,7 +122,8 @@
         "matchweek": 22,
         "opponent": "Sunderland",
         "venue": "A",
-        "xPts": 1.25
+        "xPts": 1.25,
+        "kickoff": "14:00"
       },
       {
         "date": "Sun 31 Jan",
@@ -130,7 +131,8 @@
         "matchweek": 23,
         "opponent": "Leeds United",
         "venue": "H",
-        "xPts": 1.06
+        "xPts": 1.06,
+        "kickoff": "14:00"
       },
       {
         "date": "Sat 6 Feb",
@@ -138,7 +140,8 @@
         "matchweek": 24,
         "opponent": "Crystal Palace",
         "venue": "A",
-        "xPts": 1.33
+        "xPts": 1.33,
+        "kickoff": "15:00"
       },
       {
         "date": "Wed 10 Feb",
@@ -146,7 +149,8 @@
         "matchweek": 25,
         "opponent": "Liverpool",
         "venue": "H",
-        "xPts": 0.83
+        "xPts": 0.83,
+        "kickoff": "20:00"
       },
       {
         "date": "Sat 20 Feb",
@@ -154,7 +158,8 @@
         "matchweek": 26,
         "opponent": "Brentford",
         "venue": "A",
-        "xPts": 0.82
+        "xPts": 0.82,
+        "kickoff": "15:00"
       },
       {
         "date": "Sat 27 Feb",
@@ -162,7 +167,8 @@
         "matchweek": 27,
         "opponent": "AFC Bournemouth",
         "venue": "H",
-        "xPts": 1.19
+        "xPts": 1.19,
+        "kickoff": "15:00"
       },
       {
         "date": "Wed 3 Mar",
