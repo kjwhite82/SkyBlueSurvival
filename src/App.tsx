@@ -485,7 +485,7 @@ function Gauge({ survivalPct, label }: { survivalPct: number; label: string }) {
         >
           {clamped.toFixed(1)}%
         </div>
-        <div className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--dim)]">{label}</div>
+        <div className="mt-1.5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">{label}</div>
       </div>
     </div>
   );
@@ -514,7 +514,7 @@ function HeroMetrics({
   ];
   return (
     <div aria-label="Our survival chance by estimate">
-      <p className="text-[11px] font-extrabold uppercase tracking-[0.24em] text-[var(--hero-dim)]">
+      <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--hero-dim)]">
         Our survival chance
       </p>
       <div className={variant === "desktop" ? "mt-2 space-y-3.5" : "mt-1.5 space-y-2"}>
@@ -527,7 +527,7 @@ function HeroMetrics({
                   className={`font-extrabold uppercase text-[var(--hero-dim)] ${
                     row.headline
                       ? "text-xs tracking-[0.22em]"
-                      : "text-[11px] tracking-[0.18em]"
+                      : "text-[12px] tracking-[0.12em]"
                   }`}
                 >
                   {row.name}
@@ -726,8 +726,8 @@ function MoodChart({ points }: { points: MoodPoint[] }) {
  * - big numerals: Archivo black, colour-coded where they carry meaning
  */
 const PUNCHY = "text-base font-semibold leading-snug text-white/95 sm:text-lg";
-const BODY = "text-[15px] font-medium leading-relaxed text-[var(--dim)] sm:text-base";
-const MICRO = "text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--dim)]";
+const BODY = "text-base font-medium leading-relaxed text-[var(--dim)] sm:text-base";
+const MICRO = "text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]";
 
 function SectionTitle({
   children,
@@ -953,7 +953,7 @@ function PaceChart({ cumulative, played, points, predicted, optaSurvival }: Pace
               type="button"
               aria-pressed={view === key}
               onClick={() => setView(key)}
-              className="min-h-10 rounded-full border px-4 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition"
+              className="min-h-11 rounded-full border px-4 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition"
               style={
                 view === key
                   ? { borderColor: "var(--sky)", background: "rgba(108,180,228,0.22)", color: "#ffffff", boxShadow: "0 0 14px rgba(108,180,228,0.35)" }
@@ -1312,14 +1312,11 @@ export function App() {
             {/* Phone: badge on top, title, then all three survival
                 metrics stacked full-width below the verdict.
                 Desktop: badge | title | three metrics top-right. */}
-            <div className="lg:hidden">
-              <img
-                src={badgeUrl}
-                alt="Sky Blues fan badge: a sky-blue elephant facing right with trunk raised and a football under its front foot, a white castle turret and star above, inside a sky-blue shield outline"
-                className="h-12 w-auto shrink-0 sm:h-24 drop-shadow-[0_0_22px_rgba(108,180,228,0.55)]"
-              />
-            </div>
-
+            <img
+              src={badgeUrl}
+              alt="Sky Blues fan badge: a sky-blue elephant facing right with trunk raised and a football under its front foot, a white castle turret and star above, inside a sky-blue shield outline"
+              className="absolute right-4 top-4 h-14 w-auto sm:right-8 sm:top-8 sm:h-20 lg:hidden drop-shadow-[0_0_22px_rgba(108,180,228,0.55)]"
+            />
             <div className="lg:flex lg:items-center lg:gap-6">
               <img
                 src={badgeUrl}
@@ -1327,20 +1324,20 @@ export function App() {
                 aria-hidden="true"
                 className="hidden h-44 w-auto shrink-0 drop-shadow-[0_0_28px_rgba(108,180,228,0.55)] lg:block"
               />
-              <div className="mt-2 min-w-0 flex-1 sm:mt-4 lg:mt-0">
-                <p className="inline-block rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.24em] text-[var(--sky)]">
+              <div className="min-w-0 flex-1">
+                <p className="mr-16 inline-block rounded-full sm:mr-24 lg:mr-0 border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-3 py-1 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--sky)]">
                   {snap.season}
                 </p>
                 {/* Two lines exactly: white club name, sky-blue tracker.
                     Sizes are set so "Survival Tracker" (the longer line)
                     fits its column beside badge + metrics without wrapping. */}
-                <h1 className="mt-3 font-[family-name:var(--font-display)] text-[7.9vw] font-black uppercase leading-[0.95] tracking-tighter sm:text-[3.2rem] lg:text-[2.55rem] xl:text-[3.1rem]">
+                <h1 className="mt-3 pr-16 sm:pr-24 lg:pr-0 font-[family-name:var(--font-display)] text-[7.9vw] font-black uppercase leading-[0.95] tracking-tighter sm:text-[3.2rem] lg:text-[2.55rem] xl:text-[3.1rem]">
                   <span className="block whitespace-nowrap">Coventry City</span>
                   <span className="block whitespace-nowrap text-[var(--sky)] [text-shadow:0_0_30px_rgba(108,180,228,0.45)]">
                     Survival Tracker
                   </span>
                 </h1>
-                <p className="mt-3 max-w-2xl border-l-4 sm:mt-4 border-[var(--sky)] pl-4 text-lg font-bold leading-snug text-white sm:text-xl sm:leading-snug">
+                <p className="mt-3 max-w-2xl text-balance border-l-4 sm:mt-4 border-[var(--sky)] pl-4 text-lg font-bold leading-snug text-white sm:text-xl sm:leading-snug">
                   <HighlightedVerdict text={verdict.lead} />{" "}
                   <span className="font-medium text-[var(--hero-dim)]">
                     <HighlightedVerdict text={verdict.rest} />
@@ -1371,29 +1368,29 @@ export function App() {
             <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-2.5 lg:grid-cols-4" aria-label="Key stats">
               {[
                 { value: ordinal(cov.pos), label: `Position · ${cov.points} points` },
-                { value: `+${cushion}`, label: "Clear of the drop" },
+                { value: `${cushion >= 0 ? "+" : ""}${cushion}`, label: cushion >= 0 ? "Clear of the drop" : "Points from safety", tone: survivalColour(Math.min(95, Math.max(5, 50 + cushion * 7))).text },
                 { value: `${gamesLeft}`, label: "Games left" },
                 {
                   value: snap.fixtures[0]?.opponent ?? "—",
-                  label: `Next · ${snap.fixtures[0]?.venue === "H" ? "home" : "away"} · ${snap.fixtures[0]?.date ?? ""}`,
+                  label: `Next · ${snap.fixtures[0]?.venue === "H" ? "home" : "away"} · ${snap.fixtures[0]?.date ?? ""}${snap.fixtures[0]?.kickoff ? ` · ${snap.fixtures[0].kickoff}` : ""}`,
                 },
               ].map((stat) => (
                 <div
                   key={stat.label}
                   className="min-w-0 rounded-xl border border-white/10 bg-[var(--hero-chip)] px-2.5 py-2.5 sm:px-4 sm:py-3"
                 >
-                  <p className={`truncate font-[family-name:var(--font-display)] font-black leading-none tracking-tight text-[var(--sky)] ${stat.value.length > 10 ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>
+                  <p style={"tone" in stat && stat.tone ? { color: stat.tone } : undefined} className={`truncate font-[family-name:var(--font-display)] font-black leading-none tracking-tight text-[var(--sky)] ${stat.value.length > 10 ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>
                     {stat.value}
                   </p>
-                  <p className="mt-1.5 text-[11px] font-extrabold uppercase leading-snug tracking-[0.12em] text-[var(--hero-dim)] sm:tracking-[0.18em]">
+                  <p className="mt-1.5 text-[12px] font-extrabold uppercase leading-snug tracking-[0.12em] text-[var(--hero-dim)] sm:tracking-[0.12em]">
                     {stat.label}
                   </p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-5 flex flex-wrap items-baseline gap-x-1.5 border-t border-white/10 pt-4 text-[11px] font-medium leading-relaxed text-[var(--hero-dim)] sm:text-xs">
-              <p>
+            <div className="mt-5 border-t border-white/10 pt-4 text-center text-[12px] font-medium leading-relaxed text-[var(--hero-dim)] sm:text-left sm:text-xs">
+              <p className="inline">
                 As of {snap.asOf} · after matchweek {cov.played}
                 {updatedLabel && !showRefreshLine ? ` · updated ${updatedLabel}` : ""}
               </p>
@@ -1406,7 +1403,7 @@ export function App() {
                   />
                 </>
               )}
-              <p>· refreshes every 6 hours</p>
+              <span> · refreshes every 6 hours</span>
             </div>
           </div>
         </header>
@@ -1414,7 +1411,7 @@ export function App() {
         {/* Sticky mini-nav */}
         <nav
           aria-label="Jump to a section"
-          className="sticky top-2 z-20 mt-4 flex flex-nowrap justify-start gap-1.5 overflow-x-auto rounded-full border border-[var(--border)] bg-[rgba(8,34,61,0.92)] p-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur sm:justify-center"
+          className="nav-fade sticky top-2 z-20 mt-4 flex flex-nowrap justify-start gap-1.5 overflow-x-auto rounded-full border border-[var(--border)] bg-[rgba(8,34,61,0.92)] p-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur sm:justify-center"
         >
           {[
             ["Chance", "#chance"],
@@ -1432,7 +1429,7 @@ export function App() {
             <a
               key={href}
               href={href}
-              className="min-h-10 shrink-0 rounded-full px-3.5 py-2.5 font-[family-name:var(--font-display)] text-[11px] font-black uppercase tracking-[0.1em] text-[var(--dim)] transition hover:bg-[rgba(108,180,228,0.22)] hover:text-white focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+              className="min-h-11 shrink-0 rounded-full px-3.5 py-2.5 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.1em] text-[var(--dim)] transition hover:bg-[rgba(108,180,228,0.22)] hover:text-white focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
             >
               {label}
             </a>
@@ -1449,10 +1446,10 @@ export function App() {
 
         {/* Gauge + three estimates */}
         <section id="chance" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.1fr_1fr]">
-          <div className={`${CARD} flex h-full flex-col`}>
+          <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
             <SectionTitle tight>Survival chance</SectionTitle>
             <Gauge survivalPct={estimates[estimate].survival} label={estimates[estimate].label} />
-            <p className="mt-6 flex items-center justify-center gap-2 text-center text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--sky)]">
+            <p className="mt-6 flex items-center justify-center gap-2 text-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
               <span aria-hidden="true" className="inline-block h-px w-6 bg-[var(--sky)]/60" />
               Tap an estimate to compare
               <span aria-hidden="true" className="inline-block h-px w-6 bg-[var(--sky)]/60" />
@@ -1484,7 +1481,7 @@ export function App() {
                     opacity: selected ? 1 : 0.82,
                   }}
                 >
-                  <span className="block whitespace-nowrap text-[10px] font-extrabold uppercase tracking-[0.06em] text-[var(--dim)] sm:text-[11px] sm:tracking-[0.14em]">{name}</span>
+                  <span className="block whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[0.06em] text-[var(--dim)] sm:text-[12px] sm:tracking-[0.14em]">{name}</span>
                   <span
                     className="block whitespace-nowrap font-[family-name:var(--font-display)] text-2xl font-black tracking-tight sm:text-3xl"
                     style={{ color: c.text, textShadow: selected ? `0 0 18px ${c.glow}` : undefined }}
@@ -1492,7 +1489,7 @@ export function App() {
                     {value.toFixed(1)}%
                   </span>
                   <span
-                    className="mt-1 block whitespace-nowrap text-[9px] font-extrabold uppercase tracking-[0.06em] min-[400px]:text-[10px] sm:text-[11px] sm:tracking-[0.12em]"
+                    className="mt-1 block whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[0.06em] min-[400px]:text-[12px] sm:text-[12px] sm:tracking-[0.12em]"
                     style={{ color: selected ? c.text : "var(--sky)" }}
                   >
                     {selected ? "● Viewing" : "Tap to view ›"}
@@ -1578,7 +1575,7 @@ export function App() {
           </div>
 
           {/* Trend: last three Opta snapshots only, no scrolling */}
-          <div className={`${CARD} flex h-full flex-col`}>
+          <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
             <SectionTitle tight oneLine>How the mood has swung</SectionTitle>
             <MoodChart points={moodPoints} />
             {moodLatest ? (
@@ -1596,8 +1593,8 @@ export function App() {
                 .{" "}
                 {moodPrevious
                   ? Math.abs(moodLatest.survival - moodPrevious.survival) < 0.05
-                    ? `Level with ${moodPrevious.label} — `
-                    : `${moodLatest.survival > moodPrevious.survival ? "Up" : "Down"} ${Math.abs(moodLatest.survival - moodPrevious.survival).toFixed(1)} percentage points since ${moodPrevious.label} — `
+                    ? `Level with the previous snapshot (${moodPrevious.label}) — `
+                    : `${moodLatest.survival > moodPrevious.survival ? "Up" : "Down"} ${Math.abs(moodLatest.survival - moodPrevious.survival).toFixed(1)} points on the previous snapshot (${moodPrevious.label}) — `
                   : ""}
                 {moodLatest.survival >= 60
                   ? "favourites to stay up, not safe yet."
@@ -1605,7 +1602,7 @@ export function App() {
                     ? "coin-flip territory. Every point counts."
                     : "backs to the wall. We need wins, fast."}
                 {moodLow && moodLow.label !== moodLatest.label
-                  ? ` Our low was ${moodLow.survival.toFixed(1)}% (${moodLow.label}).`
+                  ? ` Lowest of the three: ${moodLow.survival.toFixed(1)}% (${moodLow.label}).`
                   : ""}
               </p>
             ) : null}
@@ -1630,7 +1627,7 @@ export function App() {
                       <span className="block truncate font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-wide text-white">
                         {p.label}
                         {isLatest ? (
-                          <span className="ml-2 align-middle text-[9px] font-extrabold tracking-[0.18em] text-[var(--sky)]">
+                          <span className="ml-2 align-middle text-[12px] font-extrabold tracking-[0.12em] text-[var(--sky)]">
                             Latest
                           </span>
                         ) : null}
@@ -1648,7 +1645,7 @@ export function App() {
                       >
                         {p.survival.toFixed(1)}%
                       </span>
-                      <span className="mt-1 block text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--dim)]">
+                      <span className="mt-1 block text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">
                         safe
                       </span>
                     </span>
@@ -1680,7 +1677,7 @@ export function App() {
                   aria-pressed={active}
                   aria-label={`Show ${f.label.replace(/^[▲▼●] /, "")} (${count})`}
                   onClick={() => setUpdateFilter(f.key)}
-                  className="min-h-10 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition"
+                  className="min-h-11 rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition"
                   style={
                     f.colour
                       ? {
@@ -1710,7 +1707,7 @@ export function App() {
           <div
             ref={updatesScrollRef}
             onScroll={measureUpdatesScroll}
-            className="updates-scroll max-h-[360px] overflow-x-hidden overflow-y-auto pr-5 sm:max-h-[330px]"
+            className="updates-scroll updates-fade max-h-[360px] overflow-x-hidden overflow-y-auto pr-5 sm:max-h-[330px]"
             tabIndex={0}
             role="region"
             aria-label="What changed in the last week — scroll for more"
@@ -1719,25 +1716,25 @@ export function App() {
             {filteredUpdates.map((u) => (
               <li key={`${u.date}-${u.headline}`} className="flex gap-3 py-3 first:pt-0 last:pb-0 sm:gap-4">
                 <span
-                  className="mt-0.5 h-fit w-[104px] shrink-0 whitespace-nowrap rounded-full px-1 py-1.5 text-center font-[family-name:var(--font-display)] text-[11px] font-black uppercase tracking-wide sm:w-[118px] sm:text-xs"
+                  className="mt-1 h-fit w-[76px] shrink-0 whitespace-nowrap rounded-full px-1 py-1 text-center font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide sm:w-[118px] sm:py-1.5 sm:text-xs"
                   style={(() => { const c = survivalColour(u.impact === "helps" ? 85 : u.impact === "hurts" ? 15 : 50); return { background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }; })()}
                 >
-                  {u.impact === "helps" ? "▲ Helps us" : u.impact === "hurts" ? "▼ Hurts us" : "● Watch"}
+                  {u.impact === "helps" ? "▲ Helps" : u.impact === "hurts" ? "▼ Hurts" : "● Watch"}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[var(--sky)]">
+                  <p className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
                     {u.date} · {u.category === "Coventry result" ? "Our result" : u.category}
                   </p>
-                  <h3 className="mt-0.5 font-[family-name:var(--font-display)] text-base font-black leading-tight tracking-tight text-white sm:text-[17px]">
+                  <h3 className="mt-0.5 font-[family-name:var(--font-display)] text-[17px] font-black leading-tight tracking-tight text-white sm:text-[17px]">
                     {u.headline}
                   </h3>
-                  <p className="mt-1 text-sm font-medium leading-relaxed text-[var(--dim)]">
+                  <p className="mt-1 text-base font-medium leading-relaxed text-[var(--dim)] sm:text-sm">
                     {fanVoice(u.detail)}{" "}
                     <a
                       href={u.sourceUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4"
+                      className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4"
                     >
                       Source: {u.sourceLabel}
                     </a>
@@ -1768,7 +1765,7 @@ export function App() {
 
         {/* What matters this weekend + magic number / safe by Easter */}
         <section id="weekend" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.25fr_1fr]">
-          <div className={`${CARD} flex h-full flex-col`}>
+          <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
             <SectionTitle
               sub={
                 snap.weekend && snap.weekend.matchweek > cov.played
@@ -1827,14 +1824,14 @@ export function App() {
                   return (
                     <li key={`${f.home}-${f.away}`} className={`flex flex-col items-start gap-2 rounded-xl border px-3.5 py-2.5 ${ours ? "border-[var(--sky)]/70 bg-[rgba(108,180,228,0.16)] shadow-[0_0_18px_rgba(108,180,228,0.25)]" : "border-white/12 bg-white/[0.04]"}`}>
                       <span className="min-w-0">
-                        <span className="font-[family-name:var(--font-display)] text-base font-black uppercase tracking-tight text-white">
+                        <span className="font-[family-name:var(--font-display)] text-[17px] font-black uppercase tracking-tight text-white sm:text-base">
                           {f.home} v {f.away}
                         </span>
-                        <span className="ml-2 text-sm font-medium text-[var(--dim)]">{f.date}</span>
-                        <span className={`block text-[13px] ${ours ? "font-black text-white" : "font-medium text-[var(--dim)]"}`}>{why}</span>
+                        <span className="ml-2 text-sm font-medium text-[var(--dim)]">{f.date}{f.kickoff ? ` · ${f.kickoff}` : ""}</span>
+                        <span className={`mt-0.5 block text-base leading-relaxed sm:text-sm ${ours ? "font-black text-white" : "font-medium text-[var(--dim)]"}`}>{why}</span>
                       </span>
                       <span
-                        className="shrink-0 rounded-full px-3 py-1.5 font-[family-name:var(--font-display)] text-[11px] font-black uppercase tracking-[0.08em]"
+                        className="shrink-0 rounded-full px-3 py-1.5 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.08em]"
                         style={ours ? { background: "var(--sky)", color: "#05182b", boxShadow: "0 0 14px rgba(108,180,228,0.55)" } : { background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
                       >
                         {root}
@@ -1848,7 +1845,7 @@ export function App() {
             )}
           </div>
 
-          <div className={`${CARD} flex h-full flex-col`}>
+          <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
             <SectionTitle sub="The practical safety line from Opta's projected totals, and what 'safe by Easter' would take.">
               Magic number
             </SectionTitle>
@@ -1927,7 +1924,7 @@ export function App() {
 
         {/* Pace chart + points needed */}
         <section id="pace" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.4fr_1fr]">
-          <div className={`${CARD} flex h-full flex-col`}>
+          <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
             <SectionTitle
               longOneLine
               sub={`Our points against the pace needed for 36, 38 and 40. Dotted: Opta's projected path for us to ${(optaCov?.predictedPoints ?? 39).toFixed(1)}.`}
@@ -1943,7 +1940,7 @@ export function App() {
             />
           </div>
 
-          <div className={`${CARD} flex flex-col`}>
+          <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex flex-col`}>
             <SectionTitle sub={`${gamesLeft} games left. Current rate: ${(cov.points / cov.played).toFixed(2)} points per game.`}>
               What we need
             </SectionTitle>
@@ -1986,7 +1983,7 @@ export function App() {
                           boxShadow: `0 0 12px ${c.glow}`,
                         }}
                       />
-                      <span className="absolute inset-0 flex items-center justify-between px-2.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
+                      <span className="absolute inset-0 flex items-center justify-between px-2.5 text-[12px] font-extrabold uppercase tracking-[0.1em] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
                         <span>{cov.points} banked</span>
                         <span>{needed} to go</span>
                       </span>
@@ -2042,7 +2039,7 @@ export function App() {
         {/* Rival risk + table: matched panels, content spread to fill
             the shared height so neither ends in dead space. */}
         <section id="rivals" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-2">
-          <div className={`${CARD} flex h-full flex-col`}>
+          <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
             <SectionTitle sub={`Relegation probability for the scrap — the bottom nine clubs (12th–20th) fighting over three places. Opta where published; site-model figures are labelled where Opta has not published a club.`}>
               Rival risk
             </SectionTitle>
@@ -2061,7 +2058,7 @@ export function App() {
                           {isCov ? "Us (Coventry City)" : o.team}
                           {row ? <span className="ml-2 font-normal text-[var(--dim)]">{ordinal(row.pos)} · {row.points} pts</span> : null}
                         </span>
-                        <span className="font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" style={{ color: c.text }}>{o.relegationPct.toFixed(1)}%<span className="ml-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--dim)]">down</span></span>
+                        <span className="font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" style={{ color: c.text }}>{o.relegationPct.toFixed(1)}%<span className="ml-1 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--dim)]">down</span></span>
                       </div>
                       <div className="mt-1.5 h-4 overflow-hidden rounded-full bg-white/10" role="img" aria-label={`${o.team} relegation probability ${o.relegationPct.toFixed(1)} percent`}>
                         <div
@@ -2100,14 +2097,14 @@ export function App() {
             })()}
           </div>
 
-          <div id="table" className={`${CARD} flex h-full scroll-mt-20 flex-col`}>
+          <div id="table" className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full scroll-mt-20 flex-col`}>
             <SectionTitle sub="Bottom half of the table. Red line: the drop. Form is the last five, oldest to newest — latest on the right.">
               The table
             </SectionTitle>
             <div className="flex-1 overflow-x-auto">
               <table className="h-full w-full text-sm sm:text-[15px]">
                 <thead>
-                  <tr className="border-b-2 border-[var(--sky)]/50 text-left text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--sky)]">
+                  <tr className="border-b-2 border-[var(--sky)]/50 text-left text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
                     <th className="py-2 pr-1.5 font-semibold sm:pr-2">#</th>
                     <th className="py-2 pr-1.5 font-semibold sm:pr-2">Team</th>
                     <th className="py-2 pr-1.5 text-right font-semibold sm:pr-2">P</th>
@@ -2160,7 +2157,7 @@ export function App() {
                                 <span
                                   key={i}
                                   aria-hidden="true"
-                                  className="flex h-5 w-5 items-center justify-center rounded-md font-[family-name:var(--font-display)] text-[10px] font-black sm:h-6 sm:w-6 sm:text-xs"
+                                  className="flex h-5 w-5 items-center justify-center rounded-md font-[family-name:var(--font-display)] text-[12px] font-black sm:h-6 sm:w-6 sm:text-xs"
                                   style={
                                     isCov
                                       ? { background: "rgba(7,24,44,0.88)", color: c.text, boxShadow: `inset 0 0 0 1.5px ${c.borderStrong}` }
@@ -2252,7 +2249,7 @@ export function App() {
                       {f.opponent} <span className="text-[var(--sky)]">({f.venue === "H" ? "home" : "away"})</span>
                     </span>
                     <span className="ml-2 text-sm font-medium text-[var(--dim)]">
-                      {f.date} · MW{f.matchweek}
+                      {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}
                       {isSixPointer(snap, f.opponent) ? " · six-pointer" : ""}
                     </span>
                   </div>
@@ -2291,28 +2288,28 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "W" as Result])))}
-                  className="min-h-10 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
+                  className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
                 >
                   Win all five
                 </button>
                 <button
                   type="button"
                   onClick={() => setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "D" as Result])))}
-                  className="min-h-10 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
+                  className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
                 >
                   Draw all five
                 </button>
                 <button
                   type="button"
                   onClick={() => setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "L" as Result])))}
-                  className="min-h-10 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
+                  className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
                 >
                   Lose all five
                 </button>
                 <button
                   type="button"
                   onClick={() => setScenario({})}
-                  className="min-h-10 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
+                  className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
                 >
                   Reset
                 </button>
@@ -2444,7 +2441,7 @@ export function App() {
             <div className={`${INNER} text-center`}>
               <p className={MICRO}>Bookmakers on City</p>
               <p className="mt-1.5 font-[family-name:var(--font-display)] text-5xl font-black tracking-tighter" style={{ color: survivalColour(100 - impliedPct(snap.odds.manCity)).text }}>{snap.odds.manCity}</p>
-              <p className="mt-1 text-sm font-medium leading-relaxed text-[var(--dim)]">
+              <p className="mt-1 text-base font-medium leading-relaxed text-[var(--dim)] sm:text-sm">
                 ≈{impliedPct(snap.odds.manCity).toFixed(0)}% implied chance of relegation. That possibility
                 helps us in the market: it takes a relegation place, so our price is longer than it would be
                 on merit alone — the bookies are gloomier about us than {snap.odds.coventry} suggests.
@@ -2516,7 +2513,7 @@ export function App() {
                       <p className="font-[family-name:var(--font-display)] text-2xl font-black leading-none tracking-tight" style={{ color: stat.colour.text, textShadow: `0 0 16px ${stat.colour.glow}` }}>
                         {stat.value}
                       </p>
-                      <p className="mt-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-white/90">{stat.label}</p>
+                      <p className="mt-1 text-[12px] font-extrabold uppercase tracking-[0.12em] text-white/90">{stat.label}</p>
                       <p className="mt-0.5 text-xs font-medium leading-snug text-[var(--dim)]">{stat.note}</p>
                     </div>
                   ))}
@@ -2543,7 +2540,7 @@ export function App() {
                 aria-pressed={fixtureFilter === key}
                 aria-label={`Show ${label} fixtures`}
                 onClick={() => setFixtureFilter(key)}
-                className="min-h-10 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                className="min-h-11 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                 style={
                   fixtureFilter === key
                     ? { background: "rgba(108,180,228,0.30)", color: "#ffffff", boxShadow: "inset 0 0 0 2px var(--sky)" }
@@ -2554,7 +2551,7 @@ export function App() {
               </button>
             ))}
           </div>
-          <div className="mb-3.5 flex flex-wrap gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[var(--dim)]" aria-label="Difficulty scale">
+          <div className="mb-3.5 flex flex-wrap gap-1.5 text-[12px] font-extrabold uppercase tracking-[0.1em] text-[var(--dim)]" aria-label="Difficulty scale">
             {[
               [1, "Clear favourites"],
               [2, "Winnable"],
@@ -2597,7 +2594,7 @@ export function App() {
             if (visible.length === 0) return <p className={BODY}>No fixtures match that filter.</p>;
             return groups.map((group) => (
               <div key={group.month} className="mb-4 last:mb-0">
-                <h3 className="mb-2 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.18em] text-[var(--sky)]">
+                <h3 className="mb-2 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.12em] text-[var(--sky)]">
                   {group.month}
                 </h3>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -2616,8 +2613,8 @@ export function App() {
                           <p className="font-[family-name:var(--font-display)] font-black uppercase leading-tight tracking-tight text-white">
                             {f.opponent} <span className="text-[var(--sky)]">({f.venue})</span>
                           </p>
-                          <p className="mt-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--dim)]">
-                            {f.date} · MW{f.matchweek}
+                          <p className="mt-0.5 text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--dim)]">
+                            {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}
                             {sixPointer ? <span className="ml-1.5 font-black text-[var(--sky)]">★ Six-pointer</span> : null}
                           </p>
                           {f.oddsNote ? (
@@ -2632,7 +2629,7 @@ export function App() {
                           >
                             {f.fdr}
                           </span>
-                          <span className="text-[10px] font-extrabold uppercase tracking-[0.08em] text-[var(--dim)]">
+                          <span className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-[var(--dim)]">
                             {["", "Clear favourites", "Winnable", "Tough", "Big underdogs", "Elite opponent"][f.fdr] ?? ""}
                           </span>
                           {f.xPts != null ? (
@@ -2698,7 +2695,7 @@ export function App() {
                   aria-pressed={active}
                   aria-label={`Show ${f.label.replace(/^[▲▼●] /, "")} (${count})`}
                   onClick={() => setTrackerFilter(f.key)}
-                  className="min-h-10 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition"
+                  className="min-h-11 rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition"
                   style={
                     f.colour
                       ? {
@@ -2729,21 +2726,21 @@ export function App() {
                 const c = survivalColour(u.impact === "helps" ? 85 : u.impact === "hurts" ? 15 : 50);
                 return (
                   <li key={`${u.date}-${u.headline}`} className="rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3">
-                    <p className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--sky)]">
+                    <p className="flex flex-wrap items-center gap-2 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
                       <span>{u.date} · {u.category}</span>
                       <span
-                        className="rounded-full px-2.5 py-1 font-[family-name:var(--font-display)] text-[10px] font-black tracking-wide"
+                        className="rounded-full px-2.5 py-1 font-[family-name:var(--font-display)] text-[12px] font-black tracking-wide"
                         style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
                       >
-                        {u.impact === "helps" ? "▲ Helps us" : u.impact === "hurts" ? "▼ Hurts us" : "● Watch"}
+                        {u.impact === "helps" ? "▲ Helps" : u.impact === "hurts" ? "▼ Hurts" : "● Watch"}
                       </span>
                     </p>
                     <h3 className="mt-1 font-[family-name:var(--font-display)] text-base font-black leading-tight tracking-tight text-white">
                       {u.headline}
                     </h3>
-                    <p className="mt-1 text-sm font-medium leading-relaxed text-[var(--dim)]">
+                    <p className="mt-1 text-base font-medium leading-relaxed text-[var(--dim)] sm:text-sm">
                       {fanVoice(u.detail)}{" "}
-                      <a href={u.sourceUrl} target="_blank" rel="noreferrer" className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4">
+                      <a href={u.sourceUrl} target="_blank" rel="noreferrer" className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4">
                         Source: {u.sourceLabel}
                       </a>
                     </p>
@@ -2758,7 +2755,7 @@ export function App() {
         <section id="method" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-2">
           <div className={CARD}>
             <SectionTitle tight>How the site model works (and its limits)</SectionTitle>
-            <p className="mb-3 inline-block rounded-full border border-[var(--border)] bg-[var(--hero-chip)] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--sky)]">
+            <p className="mb-3 inline-block rounded-full border border-[var(--border)] bg-[var(--hero-chip)] px-3 py-1 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
               Data as of {snap.asOf}
             </p>
             <h3 className="font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-wide text-[var(--sky)]">
@@ -2809,7 +2806,7 @@ export function App() {
           </div>
           <div className={CARD}>
             <SectionTitle tight>History, briefly</SectionTitle>
-            <p className="mb-3 inline-block rounded-full border border-[var(--border)] bg-[var(--hero-chip)] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--sky)]">
+            <p className="mb-3 inline-block rounded-full border border-[var(--border)] bg-[var(--hero-chip)] px-3 py-1 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
               Odds as of {snap.odds.asOf}
             </p>
             <h3 className="font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-wide text-[var(--sky)]">

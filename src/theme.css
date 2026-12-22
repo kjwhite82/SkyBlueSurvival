@@ -32,7 +32,7 @@
   --surface: #0b2a4a;
   --surface-alt: #123a5f;
   --text: #ffffff;
-  --dim: #b9d6ee;
+  --dim: #cfe6f7;
   --border: rgba(108, 180, 228, 0.28);
   --accent: #6cb4e4;
   --sky: #6cb4e4;
@@ -63,7 +63,7 @@
     --surface: #0b2a4a;
     --surface-alt: #123a5f;
     --text: #ffffff;
-    --dim: #b9d6ee;
+    --dim: #cfe6f7;
     --border: rgba(108, 180, 228, 0.28);
     --accent: #6cb4e4;
     --sky: #6cb4e4;
@@ -133,3 +133,7 @@ summary::-webkit-details-marker {
 html {
   scroll-behavior: smooth;
 }
+
+/* Orphan control: no single word stranded on last line */
+p, li { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }

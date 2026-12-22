@@ -9,11 +9,12 @@ export interface TeamRow {
 }
 export interface OptaRow { team: string; predictedPoints: number | null; relegationPct: number; }
 export interface Fixture {
-  matchweek: number; date: string; opponent: string; venue: "H" | "A";
+  matchweek: number; date: string; kickoff?: string; opponent: string; venue: "H" | "A";
   fdr: number; xPts?: number | null; oddsNote?: string;
 }
 export interface UpdateItem {
-  date: string; headline: string; detail: string;
+  date: string;
+  kickoff?: string; headline: string; detail: string;
   impact: "helps" | "hurts" | "watch"; category: string;
   sourceLabel: string; sourceUrl: string;
 }
@@ -32,7 +33,7 @@ export interface Snapshot {
   cumulativePoints: { matchweek: number; points: number }[];
   updates: UpdateItem[];
   tracker: UpdateItem[];
-  weekend?: { matchweek: number; fixtures: { home: string; away: string; date: string }[] };
+  weekend?: { matchweek: number; fixtures: { home: string; away: string; date: string; kickoff?: string }[] };
   marketStrength?: Record<string, number>;
   marketStrengthAsOf?: string;
   sources: { label: string; url: string }[];
