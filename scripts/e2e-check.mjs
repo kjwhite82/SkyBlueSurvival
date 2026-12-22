@@ -552,7 +552,7 @@ async function main() {
     } catch (e) {
       console.error(`FAIL: [${vp.name}] ${e.message}`);
       ws.close(); browserWs.close(); chrome.kill(); mainServer?.server.close();
-      rmSync(profile, { recursive: true, force: true });
+      try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* profile cleanup best-effort; Chrome may still be exiting */ }
       process.exit(2);
     }
     const flows = [
@@ -588,7 +588,7 @@ async function main() {
     } catch { /* screenshot is best-effort */ }
   }
   ws.close(); browserWs.close(); chrome.kill(); mainServer?.server.close();
-  rmSync(profile, { recursive: true, force: true });
+  try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* profile cleanup best-effort; Chrome may still be exiting */ }
   console.log(`\nE2E: ${results.length - failures.length}/${results.length} checks passed` +
     (QUICK ? " (quick: pc-1440)" : " (pc-1440 + mobile-390)"));
   for (const f of failures) {

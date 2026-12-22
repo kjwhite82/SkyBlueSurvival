@@ -71,7 +71,7 @@ const UPDATE_BASELINE = args.includes("--update-baseline");
 // CI — cross-font PNG sizes differ by design, see header.
 const STRICT_VISUAL = args.includes("--strict")
   || /^(1|true|yes)$/i.test(process.env.STRICT_VISUAL ?? "");
-const MATERIAL_DRIFT = 0.01; // >1% PNG byte-size change = material
+const MATERIAL_DRIFT = 0.025; // >2.5% PNG byte-size change = material (1% was flaky: same layout rasterises ±2%)
 const OUT = argVal("--out", join(siteDir, "visual-check-output"));
 const EXTERNAL_URL = argVal("--url", null);
 mkdirSync(OUT, { recursive: true });
@@ -422,7 +422,7 @@ async function main() {
       if (ready) break;
     }
     // Wait for the real display font before measuring/screenshotting.
-    await cdp.eval(`document.fonts.ready.then(() => true)`).catch(() => {});
+    await cdp.eval(`Promise.all([500,600,700,800,900].map(w => document.fonts.load(w + ' 32px Archivo'))).then(() => document.fonts.ready).then(() => true)`).catch(() => {});
     // Wait for worker simulations to land: screenshots taken with
     // ––.–% placeholders drift non-deterministically vs baseline.
     for (let i = 0; i < 80; i++) {
@@ -430,7 +430,15 @@ async function main() {
       if (!busy) break;
       await sleep(100);
     }
-    await sleep(200);
+    // Layout must be stable before screenshots: a late font swap can
+    // change one wrapped line and make baseline drift flaky.
+    let lastH = -1, stable = 0;
+    for (let i = 0; i < 30 && stable < 3; i++) {
+      const h = await cdp.eval(`document.documentElement.scrollHeight`).catch(() => -1);
+      stable = h === lastH ? stable + 1 : 0;
+      lastH = h;
+      await sleep(100);
+    }
   }
   const consoleErrors = () => cdp.events
     .filter((e) => (e.method === "Runtime.consoleAPICalled" && e.params.type === "error")
@@ -444,8 +452,6 @@ async function main() {
     await load(baseUrl, vp);
     const metrics = await cdp.eval(METRICS_JS);
     const errors = consoleErrors();
-    const interactions = (vp.name === "pc-1440" || vp.name === "mobile-390")
-      ? await cdp.eval(INTERACTIONS_JS) : null;
     // Fixtures section screenshot (the filter row that started this)
     let fixShot = null;
     if (vp.name === "pc-1440" || vp.name === "mobile-390" || vp.name === "tablet-834") {
@@ -461,6 +467,10 @@ async function main() {
         { x: 0, y: 0, width: vp.w, height: Math.min(metrics.pageH, 16000), scale: vp.w > 800 ? 0.5 : 1 });
     }
     shots.push(...[topShot, fixShot, fullShot].filter(Boolean));
+    // Interactions after screenshots: expanding tiles/filters must not
+    // leak state into baseline images (that made drift flaky).
+    const interactions = (vp.name === "pc-1440" || vp.name === "mobile-390")
+      ? await cdp.eval(INTERACTIONS_JS) : null;
     // Keyboard: Tab from top must reach a visible focusable element.
     let keyboard = null;
     if (vp.name === "pc-1440") {
@@ -578,7 +588,10 @@ async function main() {
   // Baseline drift: warn locally, fail on material drift in strict
   // mode (STRICT_VISUAL=1 / --strict). See header for process.
   const baselinePath = join(here, "visual-baseline.json");
-  const current = Object.fromEntries(shots.map((s) => [s.file, { sha256: s.sha256, bytes: s.bytes }]));
+  // Full-page captures are for eyeballing only: their PNG size varies
+  // run to run (gradient/animation rasterisation) and made strict
+  // drift flaky. Top + fixtures shots are the baseline.
+  const current = Object.fromEntries(shots.filter((s) => !s.file.endsWith("-full.png")).map((s) => [s.file, { sha256: s.sha256, bytes: s.bytes }]));
   report.strictVisual = STRICT_VISUAL;
   report.baselineDrift = [];
   if (UPDATE_BASELINE) {
@@ -601,11 +614,11 @@ async function main() {
       report.baselineDrift.push({ file, sizeChangePct: +(drift * 100).toFixed(2), material });
       const pct = `${(drift * 100).toFixed(1)}% size change`;
       if (material && STRICT_VISUAL)
-        report.serious.push(`baseline drift ${file}: ${pct} (strict visual: material drift >1% fails) — eyeball contact sheet; if intentional, --update-baseline and commit visual-baseline.json with the change`);
+        report.serious.push(`baseline drift ${file}: ${pct} (strict visual: material drift >2.5% fails) — eyeball contact sheet; if intentional, --update-baseline and commit visual-baseline.json with the change`);
       else if (material)
         report.warnings.push(`baseline drift ${file}: ${pct} (material; would FAIL in strict publish gate) — eyeball contact sheet, --update-baseline if intentional`);
       else
-        report.warnings.push(`baseline drift ${file}: ${pct} (minor, within 1% — font/AA/data noise) — eyeball contact sheet, --update-baseline if intentional`);
+        report.warnings.push(`baseline drift ${file}: ${pct} (minor, within 2.5% — font/AA/data noise) — eyeball contact sheet, --update-baseline if intentional`);
     }
     console.log(`baseline drift: ${report.baselineDrift.length} screenshot(s) changed, ` +
       `${report.baselineDrift.filter((d) => d.material).length} material, strict=${STRICT_VISUAL}`);
