@@ -5,6 +5,13 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 22 December 2026 — publish pipeline prerender/staging freshness
+- Data-only publishes now explicitly run `bun run build` and push
+  `index.html` + `staging/*` (plus bundle/SEO/sitemap) with `data.json`,
+  so the prerendered hero and staging mirror can never go stale between
+  code publishes. Tests assert staging data is byte-identical to live
+  data and both prerenders carry the current figures.
+
 ## 22 December 2026 — CI font-fallback fix
 - Layout made font-independent after GitHub Actions (wide DejaVu Sans
   fallback, no Archivo) overflowed the pace-chart end label on tablet

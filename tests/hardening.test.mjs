@@ -52,7 +52,14 @@ describe("staging mirror", () => {
     expect(html).not.toContain("goatcounter");
     expect(html).toContain("(staging)");
     expect(read("staging/assets/app.js")).toBe(read("assets/app.js"));
-    expect(JSON.parse(read("staging/data.json")).snapshot.asOf).toBe(snap.asOf);
+    expect(read("staging/assets/app.css")).toBe(read("assets/app.css"));
+    // Publish pipeline: a data-only publish must rebuild, so staging data
+    // is byte-identical to live data and both prerenders carry it.
+    expect(read("staging/data.json")).toBe(read("data.json"));
+    const cov = snap.table.find((t) => t.team === "Coventry City");
+    expect(html).toContain("data-prerendered-hero");
+    expect(html).toContain(`${cov.points} points from ${cov.played} games`);
+    expect(html).toContain(snap.asOf);
     expect(read("robots.txt")).toContain("Disallow: /staging/");
     expect(read("sitemap.xml")).not.toContain("staging");
   });

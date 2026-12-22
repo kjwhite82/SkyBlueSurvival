@@ -62,8 +62,13 @@ bun run dev            # local preview on :8000
 ```
 
 To publish a data-only update manually: edit/replace `data.json`, run
-`node scripts/validate-data.mjs data.json data.json`, run the gate,
-then push via GitHub web UI or git. Never hand-edit the table
+`node scripts/validate-data.mjs data.json data.json`,
+`node scripts/update-seo-pages.mjs data.json .`, `bun run build`
+(prerenders the hero into `index.html`, regenerates `staging/`), run the
+gate, then push `data.json`, `index.html`, `staging/*`, `assets/app.js`,
+`assets/app.css`, the SEO pages and `sitemap.xml` together via GitHub
+web UI or git — never `data.json` alone, or prerender/staging go stale.
+Never hand-edit the table
 backwards — fix forward and let the merge guard do its job.
 
 ## If something breaks

@@ -124,7 +124,12 @@ python3 -m http.server 8000   # then open http://localhost:8000
 
 Edit `src/`, rebuild, and commit both `src/` and the built `assets/` —
 GitHub Pages serves the repo as-is, with no build step. Data-only refreshes
-commit just `data.json`.
+must still run `bun run build` after replacing `data.json` (it prerenders
+the hero into `index.html` and regenerates `staging/`) and push
+`data.json`, `index.html`, `staging/index.html`, `staging/data.json`,
+`staging/assets/app.js`, `staging/assets/app.css`, `assets/app.js`,
+`assets/app.css` plus the SEO pages/sitemap in the same push — otherwise
+the prerender and staging silently go stale between code publishes.
 
 ## Testing and publish gate
 
