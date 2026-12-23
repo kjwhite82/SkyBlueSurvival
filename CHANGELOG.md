@@ -5,6 +5,18 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — duplicate fixtures Reset, What's new titles/bullets
+- Fixtures empty state no longer shows a second "Reset filters"
+  button alongside the filter-bar Reset (Kevin screenshot). One
+  reset, in one place. Static test (only one fixtures reset control
+  in source) + E2E driving a real empty combination and counting
+  reset buttons in the browser.
+- What's new: card titles stay on one line on mobile (nowrap +
+  viewport-scaled size so the longest title fits), and every card
+  now uses bullets instead of body paragraphs. Static tests + E2E
+  measuring title height/overflow and bullet structure at PC and
+  mobile widths.
+
 ## 23 December 2026 — games-left pace, compact simulator, method alignment
 - Hero Games Left tile (mobile/tablet): points-pace fill under the
   number — progress bar to 36 pts, points/game needed and cheapest

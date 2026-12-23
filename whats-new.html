@@ -28,7 +28,10 @@
       main { max-width: 760px; margin: auto; }
       h1, h2 { font-family: Archivo, 'Arial Narrow', system-ui, sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; }
       h1 { font-size: clamp(2rem, 7vw, 3.2rem); margin: 0.5rem 0; }
-      h2 { font-size: 1.35rem; color: #6cb4e4; margin: 0 0 0.5rem; }
+      /* Card titles stay on one line even on mobile (Kevin, 23 Dec 2026):
+         nowrap + size scales with viewport so the longest title
+         ("The basics that were always here") still fits the card. */
+      h2 { font-size: min(1.35rem, calc((100vw - 4.5rem) / 19)); color: #6cb4e4; margin: 0 0 0.5rem; white-space: nowrap; }
       p { text-wrap: pretty; }
       a { color: #6cb4e4; font-weight: 700; }
       a:focus-visible { outline: 3px solid #6cb4e4; outline-offset: 3px; }
@@ -48,37 +51,62 @@
       <div class="card">
         <p class="date">23 December 2026</p>
         <h2>The cushion</h2>
-        <p>A new bar at the top of Rival Risk showing how many points clear of the drop we are, on a fixed scale from six short to ten clear. Red means trouble, amber a result from it, sky clear-but-not-safe, green breathing room.</p>
+        <ul>
+          <li>A new bar at the top of Rival Risk showing how many points clear of the drop we are.</li>
+          <li>Fixed scale, from six short to ten clear.</li>
+          <li>Red means trouble, amber a result from it, sky clear-but-not-safe, green breathing room.</li>
+        </ul>
       </div>
 
       <div class="card">
         <p class="date">23 December 2026</p>
         <h2>Changed tune?</h2>
-        <p>Doubters and believers now remembers what the pundits said before. Where we have an earlier take, tap “Changed tune?” to see it — who has warmed to us, who has cooled, and who sang the same tune all along. We've dug out older predictions going back to August, so plenty of doubters are on record.</p>
+        <ul>
+          <li>Doubters and believers now remembers what the pundits said before.</li>
+          <li>Where we have an earlier take, tap “Changed tune?” to see it — who has warmed to us, who has cooled, and who sang the same tune all along.</li>
+          <li>We've dug out older predictions going back to August, so plenty of doubters are on record.</li>
+        </ul>
       </div>
 
       <div class="card">
         <p class="date">23 December 2026</p>
         <h2>Matchweek verdict</h2>
-        <p>After each round of games, the “what matters” panel flips to the Verdict: every relevant score, what we wanted, what we got, and whether it helped us, hurt us, or could've been worse. It stays up until halfway to the next round, then the rooting guide returns.</p>
+        <ul>
+          <li>After each round of games, the “what matters” panel flips to the Verdict.</li>
+          <li>Every relevant score, what we wanted, what we got, and whether it helped us, hurt us, or could've been worse.</li>
+          <li>It stays up until halfway to the next round, then the rooting guide returns.</li>
+        </ul>
       </div>
 
       <div class="card">
         <p class="date">23 December 2026</p>
         <h2>Share &amp; stir it</h2>
-        <p>One tap in the hero makes a survival card with the live numbers — Opta, our model, the bookies, the cushion and the next game — ready to drop in the group chat. It is drawn fresh from the tracker each time, so it is never a stale screenshot.</p>
+        <ul>
+          <li>One tap in the hero makes a survival card, ready to drop in the group chat.</li>
+          <li>Live numbers on it: Opta, our model, the bookies, the cushion and the next game.</li>
+          <li>Drawn fresh from the tracker each time, so it is never a stale screenshot.</li>
+        </ul>
       </div>
 
       <div class="card">
         <p class="date">23 December 2026</p>
         <h2>Countdown to kick-off</h2>
-        <p>The next-match tile now counts down live, scoreboard-style. On matchday it says so, during the game it reads “Live now”, and after the whistle it rolls on to the next fixture by itself.</p>
+        <ul>
+          <li>The next-match tile now counts down live, scoreboard-style.</li>
+          <li>On matchday it says so; during the game it reads “Live now”.</li>
+          <li>After the whistle it rolls on to the next fixture by itself.</li>
+        </ul>
       </div>
 
       <div class="card">
         <p class="date">23 December 2026</p>
         <h2>Latest in the relegation battle</h2>
-        <p>One feed for everything that could move the scrap: results, transfer rumours and confirmed deals, injuries, suspensions, manager sackings, fan unrest, takeovers, points deductions and odds moves. Filter it by Helps us, Hurts us or Watch. Rumours are always labelled unconfirmed.</p>
+        <ul>
+          <li>One feed for everything that could move the scrap.</li>
+          <li>Results, transfer rumours and confirmed deals, injuries, suspensions, manager sackings, fan unrest, takeovers, points deductions and odds moves.</li>
+          <li>Filter it by Helps us, Hurts us or Watch.</li>
+          <li>Rumours are always labelled unconfirmed.</li>
+        </ul>
       </div>
 
       <div class="card">
