@@ -366,7 +366,7 @@ async function main() {
   }
   const mainServer = EXTERNAL_URL ? null : await serve(null);
   const baseUrl = EXTERNAL_URL ?? mainServer.url;
-  const profile = join(OUT, ".profile");
+  const profile = join(OUT, `.profile-${process.pid}`);
   const chrome = spawn(chromePath, [
     "--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
     "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank",
@@ -376,7 +376,7 @@ async function main() {
     const m = String(d).match(/DevTools listening on (ws:\/\/\S+)/);
     if (m) wsUrl = m[1];
   });
-  for (let i = 0; i < 100 && !wsUrl; i++) await sleep(100);
+  for (let i = 0; i < 300 && !wsUrl; i++) await sleep(100);
   if (!wsUrl) { console.error("FAIL: Chromium did not start"); chrome.kill(); process.exit(2); }
   // Browser-level socket -> create target
   const browserWs = new WebSocket(wsUrl);
