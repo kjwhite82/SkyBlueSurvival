@@ -5,6 +5,16 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — games-left pace, compact simulator, method alignment
+- Hero Games Left tile (mobile/tablet): points-pace fill under the
+  number — progress bar to 36 pts, points/game needed and cheapest
+  W/D route (`gamesLeftTileModel`, unit-tested). Desktop unchanged.
+- Scenario simulator rows compact on mobile: club/date and W/D/L on
+  one row instead of tall stacked cards with dead space.
+- Method/history panel titles top-align the icon with the multi-line
+  title. E2E regression checks for row height, pace visibility by
+  width and icon alignment.
+
 ## 23 December 2026 — pundit card alignment and source style
 - Doubters and believers: removed the "Latest take up top…" intro
   line; card footers stack source then Changed tune? toggle with the

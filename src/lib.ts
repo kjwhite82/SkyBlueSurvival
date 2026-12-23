@@ -1129,3 +1129,30 @@ export function rivalBarFill(pct: number | null | undefined): { widthPct: number
   if (pct == null || !Number.isFinite(pct) || pct <= 0) return { widthPct: 0, minWidthPx: 0 };
   return { widthPct: Math.min(100, pct), minWidthPx: 28 };
 }
+
+/** Mobile/tablet fill for the hero Games Left tile (23 Dec 2026): on
+ * phones the tile sits beside the taller next-fixture countdown tile,
+ * leaving dead space. Points pace to the usual-safety 36 line — same
+ * target and cheapest-route maths as What We Need — fills it with
+ * something useful instead of decoration. */
+export function gamesLeftTileModel(args: { points: number; gamesLeft: number }) {
+  const target = 36;
+  const needed = Math.max(0, target - args.points);
+  const progressPct = Math.min(100, Math.max(0, (args.points / target) * 100));
+  if (needed === 0) {
+    return { target, needed, progressPct, headline: `${target} banked. Feet up.`, sub: "Usual safety reached" };
+  }
+  if (args.gamesLeft <= 0) {
+    return { target, needed, progressPct, headline: `${needed} short of ${target}`, sub: "Season done" };
+  }
+  const wins = Math.floor(needed / 3);
+  const draws = needed - wins * 3;
+  const route = [wins > 0 ? `${wins}W` : null, draws > 0 ? `${draws}D` : null].filter(Boolean).join(" · ");
+  return {
+    target,
+    needed,
+    progressPct,
+    headline: `${needed} more to ${target} pts`,
+    sub: `${(needed / args.gamesLeft).toFixed(2)}/game needed\n${route} gets us there`,
+  };
+}

@@ -469,6 +469,34 @@ async function main() {
     const before = await simState();
     check("simulator baseline present", Number.isFinite(before.pct) && before.pressed.length === 0 && /no results fixed/i.test(before.label ?? ""),
       `${before.pct}% — ${before.label}`);
+    // Compact rows (Kevin 23 Dec: dead space on mobile): club/date and
+    // W/D/L share one row, so no row is a tall stacked card.
+    const rows = await ev(`(() => [...document.querySelectorAll('#simulator [data-simulator-row]')]
+      .map(r => Math.round(r.getBoundingClientRect().height)))()`);
+    check("simulator rows compact, no dead-space cards",
+      rows.length === 5 && rows.every(h => h <= 110),
+      `row heights ${rows.join("/")}`);
+    // Games-left pace fill: mobile/tablet only, hidden on desktop.
+    const pace = await ev(`(() => {
+      const el = [...document.querySelectorAll('[role="img"]')]
+        .find(e => /points banked, .* still needed/.test(e.getAttribute("aria-label") ?? ""));
+      const box = el?.parentElement;
+      return { label: el?.getAttribute("aria-label") ?? null,
+        visible: box ? getComputedStyle(box).display !== "none" : false,
+        text: box?.innerText.replace(/\\s+/g, " ") ?? "", innerWidth };
+    })()`);
+    check("games-left pace fill shows on mobile, hidden on desktop",
+      Boolean(pace.label) && pace.visible === (pace.innerWidth < 1024)
+        && (!pace.visible || /more to 36 pts|banked\\. Feet up|short of 36/.test(pace.text)),
+      `${pace.innerWidth}px visible=${pace.visible} "${pace.text}"`);
+    // Method/history titles top-align icon with multi-line title.
+    const methodAlign = await ev(`(() => [...document.querySelectorAll('#method [data-section-title="align-start"]')]
+      .map(t => { const icon = t.firstElementChild, h2 = t.querySelector('h2');
+        return { dTop: Math.abs(Math.round(icon.getBoundingClientRect().top - h2.getBoundingClientRect().top)),
+          align: getComputedStyle(t).alignItems }; }))()`);
+    check("method/history title icons top-aligned",
+      methodAlign.length === 2 && methodAlign.every(m => ["flex-start","start","flow-start"].includes(m.align) && m.dTop <= 2),
+      JSON.stringify(methodAlign));
     const pick = await click(
       { selector: '#simulator button[aria-label*="against"]', ariaRe: "^W — Win against" },
       "simulator Win pick (first game)");
