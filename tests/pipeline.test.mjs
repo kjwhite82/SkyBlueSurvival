@@ -122,6 +122,60 @@ describe("merge-snapshot monotonicity", () => {
       for (const u of merged.snapshot[field])
         expect(u.sourceLabel).not.toMatch(/\b(reporting|citing|via)\b|,\s*\d{1,2}\s+\w{3,9}\s+\d{4}$/i);
   });
+  test("same suspension told twice dedupes on merge (Kelleher, 23 Dec 2026)", () => {
+    const dup = [
+      { date: "20 Dec 2026", headline: "Kelleher banned at Ipswich", impact: "hurts",
+        category: "Suspension", sourceLabel: "Last Man Standing HQ",
+        detail: "Kelleher banned at Ipswich. Edge to side below us.",
+        sourceUrl: "https://example.com/kelleher-a" },
+      { date: "19 Dec 2026", headline: "Kelleher suspended for Brentford", impact: "hurts",
+        category: "Suspension", sourceLabel: "The Precedent",
+        detail: "Kelleher sent off, misses Ipswich trip. Hurts us.",
+        sourceUrl: "https://example.com/kelleher-b" },
+    ];
+    const incoming = tmpData((d) => { d.snapshot.latest = [...dup, ...d.snapshot.latest]; });
+    const out = join(scratch, `merged-${seq++}.json`);
+    expect(run("merge-snapshot.mjs", [incoming.path, join(root, "data.json"), out]).status).toBe(0);
+    const merged = readJson(out);
+    for (const field of ["latest", "tracker"])
+      expect(merged.snapshot[field].filter((u) => u.headline.includes("Kelleher"))).toHaveLength(1);
+  });
+  test("Garner/Mateta duplicates dedupe on merge, validator fails stored duplicates", () => {
+    const dup = [
+      { date: "22 Dec 2026", headline: "Garner suspended v Sunderland", impact: "hurts",
+        category: "Suspension", sourceLabel: "The Precedent",
+        detail: "Garner misses Everton v Sunderland on Boxing Day.",
+        sourceUrl: "https://example.com/garner-a" },
+      { date: "20 Dec 2026", headline: "James Garner suspended for Everton", impact: "helps",
+        category: "Suspension", sourceLabel: "FPL Cat",
+        detail: "Garner banned until 29 Dec, misses Sunderland.",
+        sourceUrl: "https://example.com/garner-b" },
+      { date: "20 Dec 2026", headline: "Everton lose Garner to ban", impact: "hurts",
+        category: "Suspension", sourceLabel: "Last Man Standing HQ",
+        detail: "Garner out v Sunderland Boxing Day.",
+        sourceUrl: "https://example.com/garner-c" },
+      { date: "20 Dec 2026", headline: "Mateta doubtful for Palace", impact: "watch",
+        category: "Injury", sourceLabel: "FPL Cat",
+        detail: "Mateta doubtful, thigh problem.",
+        sourceUrl: "https://example.com/mateta-a" },
+      { date: "20 Dec 2026", headline: "Palace sweat on Mateta", impact: "watch",
+        category: "Injury", sourceLabel: "SoccerNews",
+        detail: "Mateta racing to face Arsenal Sunday.",
+        sourceUrl: "https://example.com/mateta-b" },
+    ];
+    const incoming = tmpData((d) => { d.snapshot.latest = [...dup, ...d.snapshot.latest]; });
+    const out = join(scratch, `merged-${seq++}.json`);
+    expect(run("merge-snapshot.mjs", [incoming.path, join(root, "data.json"), out]).status).toBe(0);
+    const merged = readJson(out);
+    expect(merged.snapshot.latest.filter((u) => u.headline.includes("Garner"))).toHaveLength(1);
+    expect(merged.snapshot.latest.filter((u) => u.headline.includes("Mateta")
+      && u.category === "Injury")).toHaveLength(1);
+    // Validator fails closed if duplicates reach storage anyway.
+    const stored = tmpData((d) => { d.snapshot.latest = [...dup, ...d.snapshot.latest]; });
+    const r = run("validate-data.mjs", [stored.path, join(root, "data.json"), "--allow-stale"]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("latest duplicate story");
+  });
   test("kick-offs preserved when incoming omits them", () => {
     const incoming = tmpData((d) => { for (const f of d.snapshot.fixtures) delete f.kickoff; });
     const out = join(scratch, `merged-${seq++}.json`);
@@ -238,8 +292,11 @@ describe("provenance / stale checks", () => {
     d.snapshot.odds.asOf = fmt(now);
     d.snapshot.marketStrengthAsOf = fmt(now);
     d.snapshot.optaAsOf = fmt(now - optaAgeDays * 86400e3);
-    for (const i of [...(d.snapshot.latest ?? []), ...d.snapshot.updates, ...d.snapshot.tracker])
-      i.date = fmt(now - editorialAgeDays * 86400e3);
+    // Stagger editorial dates (newest = editorialAgeDays old) so
+    // freshening does not collapse distinct stories onto one day
+    // and trip the duplicate-story validator.
+    [...(d.snapshot.latest ?? []), ...d.snapshot.updates, ...d.snapshot.tracker]
+      .forEach((i, idx) => { i.date = fmt(now - (editorialAgeDays + idx) * 86400e3); });
   };
   test("stale Opta asOf fails, --allow-stale downgrades to a warning", () => {
     const { path } = tmpData((d) => freshen(d, 30));

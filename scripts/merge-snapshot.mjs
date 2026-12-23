@@ -339,8 +339,57 @@ function mergeItems(pubItems, incItems, cap) {
     if (!byKey.has(key(i))) added++;
     byKey.set(key(i), i);
   }
-  const items = [...byKey.values()]
-    .sort((a, b) => (parseDate(b.date) ?? 0) - (parseDate(a.date) ?? 0)).slice(0, cap);
+  const sorted = [...byKey.values()]
+    .sort((a, b) => (parseDate(b.date) ?? 0) - (parseDate(a.date) ?? 0));
+  // Entity + event fuzzy dedupe (Kevin, 23 Dec 2026: Garner x3,
+  // Kelleher x2, Mateta x3 — one story, one tile). Mirrors
+  // isSameStory in src/lib.ts; keep the three copies in sync.
+  const TEAMS = ["arsenal","aston villa","villa","bournemouth","brentford","brighton","chelsea","coventry","crystal palace","palace","everton","fulham","hull","ipswich","leeds","liverpool","manchester city","man city","manchester united","man utd","man united","united","newcastle","nottingham forest","forest","sunderland","tottenham","spurs"];
+  const teamWords = new Set(TEAMS.flatMap((t) => t.split(" ")));
+  const GENERIC = new Set(["banned","suspended","suspension","injured","injury","doubt","doubtful","sweat","hamstring","thigh","misses","missing","ruled","fitness","return","returns","back","trip","game","match","clash","lose","loses","lost","draw","late","rescues","blow","lead","bottom","christmas","leapfrog","weekend","result","beat","defeat","earn","point","points","target","targets","linked","move","talks","deal","open","leave","could","sign","signing","sale","exit","bookies","odds","relegation","drop","ease","eases","easing","cut","drift","drifts","shorten","shortens","lengthen","price","sack","sacked","appointed","interim","face","games","days","still","three","pair","minute","banked","clear","first","away","season","week","after","rival","below","above","weakened","edge","side","need","them","they","behind","exactly","break","until","from","with","that","this","will","would","could","have","been","were","their","there","about","into","over","under","more","than","then","when","what","only","also","just","like","make","makes","keep","keeps","stay","stays","help","helps","hurt","hurts","watch","confirmed","absence","talisman","racing","limped","problem"]);
+  const familyOf = (c) => {
+    const k = String(c ?? "").toLowerCase();
+    if (/suspension|suspended|\bban/.test(k)) return "ban";
+    if (/injur/.test(k)) return "injury";
+    if (/result/.test(k)) return "result";
+    if (/transfer|signing|sale/.test(k)) return "transfer";
+    if (/odds/.test(k)) return "odds";
+    if (/manager/.test(k)) return "manager";
+    return k.trim() || null;
+  };
+  const entitiesOf = (h, fam) => new Set(String(h ?? "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/)
+    .filter((w) => w.length >= 4 && !teamWords.has(w) && !/^\d+$/.test(w)
+      && (!GENERIC.has(w) || (w === "pair" && (fam === "ban" || fam === "injury")))));
+  const teamsInText = (t) => new Set(TEAMS.filter((team) =>
+    ` ${String(t ?? "").toLowerCase().replace(/[^a-z0-9\s]/g, " ")} `.includes(` ${team} `)));
+  const sameStory = (a, b) => {
+    const norm = (h) => String(h ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (norm(a.headline) && norm(a.headline) === norm(b.headline)) return true;
+    const fam = familyOf(a.category);
+    if (fam === null || fam !== familyOf(b.category)) return false;
+    const entityText = (u) => (fam === "result" || fam === "ban" || fam === "injury")
+      ? `${u.headline} ${u.detail ?? ""}` : u.headline;
+    const sharedEntity = [...entitiesOf(entityText(a), fam)].some((w) => entitiesOf(entityText(b), fam).has(w));
+    const teamsB = teamsInText(`${b.headline} ${b.detail ?? ""}`);
+    const sharedTeams = [...teamsInText(`${a.headline} ${a.detail ?? ""}`)].filter((t) => teamsB.has(t)).length;
+    const wa = parseDate(a.date), wb = parseDate(b.date);
+    const windowDays = fam === "transfer" ? 7 : fam === "result" ? 2 : 3;
+    const close = wa !== null && wb !== null && Math.abs(wa - wb) <= windowDays * 86_400_000;
+    if (sharedEntity && sharedTeams >= 1 && close) return true;
+    if (fam === "result" && sharedTeams >= 2 && close) return true;
+    if (fam === "odds" && sharedTeams >= 1 && close) {
+      const direction = (t) => /ease|drift|lengthen/.test(String(t).toLowerCase()) ? "ease"
+        : /cut|shorten/.test(String(t).toLowerCase()) ? "cut" : null;
+      const dA = direction(`${a.headline} ${a.detail ?? ""}`);
+      if (dA !== null && dA === direction(`${b.headline} ${b.detail ?? ""}`)) return true;
+    }
+    return false;
+  };
+  const items = [];
+  for (const item of sorted) {
+    if (!items.some((k) => sameStory(k, item))) items.push(item);
+    if (items.length >= cap) break;
+  }
   return { items, added };
 }
 {

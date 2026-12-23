@@ -5,6 +5,31 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — congestion Helps/Hurts, Latest dedupe audit
+- Directional fixture congestion now Helps/Hurts (Kevin: Palace's
+  14 games in 45 days favours us) — whitelist updated in
+  `applyImpactRules`, validator, refresh prompt and README; a
+  rival's congestion Helps, ours Hurts, no clear direction Watch.
+  Palace tile re-tagged Helps us.
+- Full Latest dedupe audit (Kevin: Garner suspension x3 with
+  three impacts, Kelleher ban x2, Mateta injury x3): entity +
+  event fuzzy dedupe — same family (ban/injury/result/transfer/
+  odds/manager), shared player/entity token, shared team, close
+  in time — in `isSameStory` (display, newest wins),
+  merge-snapshot (storage) and the validator, which now fails
+  closed on stored duplicates. Odds arc (cut then ease) is two
+  stories, never deduped. Data cleaned 49 -> 39 Latest tiles:
+  Garner one tile (Hurts — Sunderland below us gain the edge),
+  Mateta injury one tile, plus result/transfer/Fulham-pair/
+  Sakamoto/Rudoni duplicates removed. Refresh prompt: keep an
+  eye on duplicates as part of data gathering; one story, one
+  tile, one category/impact.
+- Tests: congestion direction, Garner/Mateta/Kelleher/result/
+  transfer dedupe unit + pipeline merge regression (different-
+  player, weeks-later and odds-arc negatives), validator
+  duplicate-failure test, E2E congestion-pill and
+  Garner/Kelleher/Mateta-shows-once checks.
+
 ## 23 December 2026 — kicker layout, more odds stories
 - Tile kickers (pundit verdict line, Latest category) always sit
   on their own line under the pills, mobile and PC. Beside a

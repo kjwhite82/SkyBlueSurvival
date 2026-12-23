@@ -825,6 +825,28 @@ async function main() {
     check("Latest odds-move tiles are Helps/Hurts, not Watch",
       oddsTiles.every(t => /helps us|hurts us/i.test(t) && !/watch/i.test(t)),
       oddsTiles.join(" | ") || "no odds-move tiles in window");
+    // Directional fixture congestion is Helps/Hurts, never Watch
+    // (Kevin, 23 Dec 2026: Palace's congestion favours us), and
+    // the same suspension told twice shows once (Kelleher ban).
+    const congestionTiles = await ev(`(() => [...document.querySelectorAll("#latest ol > li")]
+      .filter(li => /fixture congestion/i.test(li.querySelector("[data-tile-kicker]")?.innerText ?? ""))
+      .map(li => li.innerText.replace(/\\s+/g, " ").slice(0, 80)))()`);
+    check("Latest congestion tiles are Helps/Hurts, not Watch",
+      congestionTiles.every(t => /helps us|hurts us/i.test(t) && !/watch/i.test(t)),
+      congestionTiles.join(" | ") || "no congestion tiles in window");
+    for (const who of ["kelleher", "garner"]) {
+      const tiles = latest.filter((t) => new RegExp(who, "i").test(t.name ?? ""));
+      check(`Latest shows the ${who} suspension once`,
+        tiles.length <= 1,
+        tiles.map((t) => t.name).join(" | ") || `no ${who} tile in window`);
+    }
+    const matetaInjury = await ev(`(() => [...document.querySelectorAll("#latest ol > li")]
+      .filter(li => /injury/i.test(li.querySelector("[data-tile-kicker]")?.innerText ?? "")
+        && /mateta/i.test(li.innerText))
+      .map(li => li.innerText.replace(/\\s+/g, " ").slice(0, 60)))()`);
+    check("Latest shows the Mateta injury once",
+      matetaInjury.length <= 1,
+      matetaInjury.join(" | ") || "no Mateta injury tile in window");
     await collapseTiles("latest");
 
     // Pundits: most recent take per pundit only (Shearer appeared

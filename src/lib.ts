@@ -287,31 +287,81 @@ export function teamsIn(headline: string): Set<string> {
 export function isSameStory(a: Snapshot["updates"][number], b: Snapshot["updates"][number]): boolean {
   const norm = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, "");
   if (norm(a.headline) === norm(b.headline)) return true;
+  // Odds arc (cut one day, ease the next) is two stories, however
+  // similar the headlines — never dedupe opposite directions.
+  if (/odds/i.test(a.category) && /odds/i.test(b.category)) {
+    const direction = (u: Snapshot["updates"][number]) =>
+      /ease|drift|lengthen/.test(`${u.headline} ${u.detail}`.toLowerCase()) ? "ease"
+      : /cut|shorten/.test(`${u.headline} ${u.detail}`.toLowerCase()) ? "cut" : null;
+    const dA = direction(a), dB = direction(b);
+    if (dA !== null && dB !== null && dA !== dB) return false;
+  }
   const ta = updateTokens(a.headline); const tb = updateTokens(b.headline);
   if (ta.size === 0 || tb.size === 0) return false;
   const shared = [...ta].filter((w) => tb.has(w)).length;
   const jaccard = shared / new Set([...ta, ...tb]).size;
   if (jaccard >= 0.45 || (a.date === b.date && shared >= 3 && jaccard >= 0.3)) return true;
-  // Same two teams in two result stories within two days is the same match,
-  // however differently the headlines are worded ("Man Utd lose at Arsenal"
-  // vs "Arsenal 3-2 Man Utd").
-  const resultish = (c: string) => /result/i.test(c);
-  if (resultish(a.category) && resultish(b.category)) {
-    const ta2 = teamsIn(a.headline);
-    const tb2 = teamsIn(b.headline);
-    const sharedTeams = [...ta2].filter((t) => tb2.has(t)).length;
-    const whenA = parseDateLabel(a.date);
-    const whenB = parseDateLabel(b.date);
-    if (sharedTeams >= 2 && whenA !== null && whenB !== null && Math.abs(whenA - whenB) <= 2 * 86_400_000) return true;
+  // Entity + event fuzzy dedupe (Kevin, 23 Dec 2026: Garner
+  // suspension x3 with three impacts, Kelleher ban x2, Mateta
+  // injury x3 — one story, one tile, one category/impact). Same
+  // event family, a shared non-team entity token (player name) in
+  // the headlines, a shared team across headline+detail, close in
+  // time. Keep in sync with merge-snapshot.mjs + validate-data.mjs.
+  const family = (c: string) => {
+    const k = c.toLowerCase();
+    if (/suspension|suspended|\bban/.test(k)) return "ban";
+    if (/injur/.test(k)) return "injury";
+    if (/result/.test(k)) return "result";
+    if (/transfer|signing|sale/.test(k)) return "transfer";
+    if (/odds/.test(k)) return "odds";
+    if (/manager/.test(k)) return "manager";
+    return k.trim() || null;
+  };
+  const famA = family(a.category); const famB = family(b.category);
+  if (famA !== null && famA === famB) {
+    const generic = new Set(["banned","suspended","suspension","injured","injury","doubt","doubtful","sweat","hamstring","thigh","misses","missing","ruled","fitness","return","returns","back","trip","game","match","clash","lose","loses","lost","draw","late","rescues","blow","lead","bottom","christmas","leapfrog","weekend","result","beat","defeat","earn","point","points","target","targets","linked","move","talks","deal","open","leave","could","sign","signing","sale","exit","bookies","odds","relegation","drop","ease","eases","easing","cut","drift","drifts","shorten","shortens","lengthen","price","sack","sacked","appointed","interim","face","games","days","still","three","pair","minute","banked","clear","first","away","season","week","after","rival","below","above","weakened","edge","side","need","them","they","behind","exactly","break","until","from","with","that","this","will","would","could","have","been","were","their","there","about","into","over","under","more","than","then","when","what","only","also","just","like","make","makes","keep","keeps","stay","stays","help","helps","hurt","hurts","watch","confirmed","absence","talisman","racing","limped","problem","racing"]);
+    const teamWords = new Set(TEAM_ALIASES.flatMap(([, aliases]) => aliases.flatMap((x) => x.split(" "))));
+    // "pair" is the entity in "Fulham pair suspended" vs "Fulham
+    // lose pair to suspension" — keep it for ban/injury only.
+    if (famA === "ban" || famA === "injury") generic.delete("pair");
+    const entities = (t: Set<string>) => [...t].filter((w) => w.length >= 4 && !generic.has(w) && !teamWords.has(w) && !/^\d+$/.test(w));
+    // Result/absence entities may sit in the detail ("Late draw
+    // for us at Bournemouth" / "Sakamoto rescues us…" — Sakamoto
+    // is in the first tile's detail, the second's headline).
+    const entityText = (u: Snapshot["updates"][number], t: Set<string>) =>
+      famA === "result" || famA === "ban" || famA === "injury"
+        ? entities(updateTokens(`${u.headline} ${u.detail}`)) : entities(t);
+    const sharedEntity = entityText(a, ta).some((w) => entityText(b, tb).includes(w));
+    const teamsA = teamsIn(`${a.headline} ${a.detail}`);
+    const teamsB = teamsIn(`${b.headline} ${b.detail}`);
+    const sharedTeams = [...teamsA].filter((t) => teamsB.has(t)).length;
+    const whenA = parseDateLabel(a.date); const whenB = parseDateLabel(b.date);
+    const windowDays = famA === "transfer" ? 7 : famA === "result" ? 2 : 3;
+    const close = whenA !== null && whenB !== null
+      && Math.abs(whenA - whenB) <= windowDays * 86_400_000;
+    if (sharedEntity && sharedTeams >= 1 && close) return true;
+    // Results: same two teams within two days is the same match,
+    // however differently worded ("Palace blow lead at Sunderland"
+    // vs "Sunderland 2-2 Crystal Palace").
+    if (famA === "result" && sharedTeams >= 2 && close) return true;
+    // Odds: same club, same direction, close together is one move;
+    // the opposite direction is the arc (cut then ease) — keep both.
+    if (famA === "odds" && sharedTeams >= 1 && close) {
+      const direction = (h: string) => /ease|drift|lengthen/.test(h.toLowerCase()) ? "ease"
+        : /cut|shorten/.test(h.toLowerCase()) ? "cut" : null;
+      const dA = direction(`${a.headline} ${a.detail}`);
+      if (dA !== null && dA === direction(`${b.headline} ${b.detail}`)) return true;
+    }
   }
   return false;
 }
 export function dedupeUpdates(updates: Snapshot["updates"]): Snapshot["updates"] {
+  // Callers sort newest first: the newest telling wins, so a
+  // duplicate can never resurrect an older category/impact
+  // (Garner ban arrived as watch/helps/hurts, 23 Dec 2026).
   const kept: Snapshot["updates"] = [];
   for (const u of updates) {
-    const i = kept.findIndex((k) => isSameStory(k, u));
-    if (i === -1) kept.push(u);
-    else if ((kept[i]?.detail.length ?? 0) < u.detail.length) kept[i] = u;
+    if (!kept.some((k) => isSameStory(k, u))) kept.push(u);
   }
   return kept;
 }
@@ -319,16 +369,17 @@ export function dedupeUpdates(updates: Snapshot["updates"]): Snapshot["updates"]
 /**
  * Impact tagging rules (mirrors the server): Helps/Hurts only for results,
  * confirmed signings/sales, confirmed injuries/suspensions, points
- * deductions and directional relegation odds moves (Kevin, 23 Dec
- * 2026: our odds easing / a rival's shortening Helps us; our odds
- * shortening / a rival's easing Hurts us — extraction tags the
+ * deductions, directional relegation odds moves and directional
+ * fixture congestion (Kevin, 23 Dec 2026: our odds easing / a
+ * rival's shortening Helps us, the reverse Hurts us; a rival's
+ * congestion Helps us, ours Hurts us — extraction tags the
  * direction, this rule only allows the category through).
  * Everything else in the merged "Latest in the relegation
  * battle" feed — transfer rumours, manager changes/sacking rumours,
  * fan unrest/protests, board confidence statements, takeovers, PSR
  * charges (not yet a deduction), postponements, international
- * call-ups/AFCON, contracts/free agents, dressing-room fallouts and
- * fixture congestion — is always Watch, however the
+ * call-ups/AFCON, contracts/free agents and dressing-room
+ * fallouts — is always Watch, however the
  * extraction tagged it. Whitelist, not blacklist: a new category
  * defaults to Watch until it is deliberately allowed Helps/Hurts.
  * Rumours are labelled exactly once: the "Transfer rumour" category
@@ -369,7 +420,8 @@ export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["update
       /confirmed (signing|sale)|done deal/.test(category) ||
       /injur|suspension|suspended/.test(category) ||
       /points deduction|deducted/.test(category) ||
-      /odds move/.test(category);
+      /odds move/.test(category) ||
+      /congestion/.test(category);
     if (!helpsHurtsAllowed) return { ...u, impact: "watch" as const };
     return u;
   });
