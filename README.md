@@ -251,7 +251,12 @@ confirmed signings/sales, injuries/suspensions, imposed points
 deductions only; rumours, managers, fan unrest, boardroom,
 takeovers, PSR charges, postponements, call-ups, contracts,
 fallouts, congestion and odds moves are always Watch. Extraction
-prompt: LATEST-PANEL-REFRESH-PROMPT.md.
+prompt: LATEST-PANEL-REFRESH-PROMPT.md. Local press angle: both
+Latest and Doubters and believers carry a ⌂ Local filter and pill
+for Coventry Telegraph / CoventryLive and BBC Coventry &
+Warwickshire items (`isLocalSource` in src/lib.ts, detected from
+outlet label / source URL, no schema change); extraction prefers
+those outlets for Coventry stories and hunts local pundit voices.
 Fixture filters sit on one scrollable line: All / Six-pointers /
 Home / Away combinable with difficulty 1 Banker · 2 Winnable ·
 3 Scrap · 4 Underdogs · 5 Free hit, faceted counts, toggle the

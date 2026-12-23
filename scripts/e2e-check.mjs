@@ -303,7 +303,7 @@ async function main() {
     const tiles = [...sec.querySelectorAll('ol > li')];
     const show = [...sec.querySelectorAll('button')].find(b => /^Show (\\d+ more|fewer)$/i.test(b.innerText.trim()));
     return { filters, tileCount: tiles.length,
-      badges: tiles.map(li => li.querySelector('span')?.innerText.trim() ?? null),
+      badges: tiles.map(li => [...li.querySelectorAll('span')].map(s => s.innerText.trim())),
       showText: show?.innerText.trim() ?? null,
       showExpanded: show?.getAttribute("aria-expanded") ?? null,
       innerWidth };
@@ -341,6 +341,29 @@ async function main() {
       check("focused nav link inside viewport", navFocus.left >= -1 && navFocus.right <= navFocus.innerWidth + 1,
         `left ${navFocus.left}, right ${navFocus.right}, viewport ${navFocus.innerWidth}`);
     }
+  }
+
+  async function flowScrollSpy() {
+    // Regression (23 Dec 2026): sticky nav had no active pill. Scroll
+    // Pundits under the bar; exactly that pill must light up
+    // (aria-current + sky background) and sit inside the nav row.
+    await ev(`(() => { const el = document.getElementById("pundits");
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: "instant" }); })()`);
+    await waitFor(`function() { return document.querySelector('.sticky-nav a[aria-current="true"]')?.getAttribute("href") === "#pundits"; }`,
+      "scroll-spy highlights Pundits", 4000);
+    await sleep(400); // let the pill colour transition settle
+    const s = await ev(`(() => { const nav = document.querySelector(".sticky-nav");
+      const act = [...nav.querySelectorAll('a[aria-current="true"]')];
+      const a = act[0]; const cs = a ? getComputedStyle(a) : null;
+      const nr = nav.getBoundingClientRect(); const ar = a?.getBoundingClientRect();
+      return { count: act.length, href: a?.getAttribute("href"), bg: cs?.backgroundColor,
+        inRow: Boolean(ar && ar.left >= nr.left - 1 && ar.right <= nr.right + 1) }; })()`);
+    check("scroll-spy highlights exactly the current section",
+      s.count === 1 && s.href === "#pundits" && s.bg === "rgb(108, 180, 228)",
+      `active=${s.count} href=${s.href} bg=${s.bg}`);
+    check("scroll-spy keeps active pill inside nav row", s.inRow, `inRow=${s.inRow}`);
+    await ev(`window.scrollTo({ top: 0, behavior: "instant" })`);
+    await sleep(150);
   }
 
   async function flowEstimates() {
@@ -416,8 +439,8 @@ async function main() {
         filtered.tileCount === Math.min(targetCount, tilePage),
         `${filtered.tileCount} tile(s), filter count ${targetCount}, page ${tilePage}`);
       check(`${label}: filtered tile badges match`,
-        filtered.badges.length > 0 && filtered.badges.every((b) => b === badge),
-        [...new Set(filtered.badges)].join(", "));
+        filtered.badges.length > 0 && filtered.badges.every((b) => b.includes(badge)),
+        [...new Set(filtered.badges.flat())].join(", "));
       // Filter counts are the full set, never collapsed by filtering.
       const allAfter = filtered.filters.find((f) => /^all\b/i.test(f.text));
       check(`${label}: counts survive filtering`, countOf(allAfter.text) === allCount,
@@ -738,7 +761,10 @@ async function main() {
       || (t.meta.match(/\d{4}/g) ?? []).length !== 1
       || !t.source
       || t.source.replace(/^source:\s*/i, "").toLowerCase()
-        !== t.meta.replace(/\s*·\s*\d{1,2}\s+\w{3,9}\s+\d{4}$/, "").toLowerCase());
+        // Outlet line abbreviates BBC Coventry & Warwickshire to
+        // BBC C&W so it fits one line; Source link keeps full name.
+        !== t.meta.replace(/\s*·\s*\d{1,2}\s+\w{3,9}\s+\d{4}$/, "").toLowerCase()
+          .replace("bbc c&w", "bbc coventry & warwickshire"));
     check("Latest attribution plain Outlet · date on all tiles",
       latest.length > 0 && badLatest.length === 0,
       badLatest.length ? badLatest.slice(0, 3).map((t) => `"${t.meta}" / "${t.source}"`).join(" | ")
@@ -826,6 +852,58 @@ async function main() {
     }
     await collapseTiles("pundits");
 
+
+    // Local press angle: ⌂ Local filter in both panels narrows to
+    // Telegraph / BBC C&W tiles carrying the Local pill.
+    for (const id of ["latest", "pundits"]) {
+      await click(btnIn(id, "^⌂ local\\b"), `${id} Local filter`);
+      const local = await ev(`(() => {
+        const sec = document.querySelector("#${id}");
+        const tiles = [...sec.querySelectorAll("ol > li")];
+        return { tiles: tiles.length,
+          pill: tiles.filter(li => /⌂ local/i.test(li.innerText)).length,
+          empty: /no local/i.test(sec.innerText) };
+      })()`);
+      check(`${id}: Local filter shows only local tiles`,
+        (local.tiles > 0 && local.pill === local.tiles) || (local.tiles === 0 && local.empty),
+        JSON.stringify(local));
+      // Tile ⌂ Local pills must match the Local filter button colour
+      // exactly, in both panels (Kevin, 23 Dec 2026).
+      const pillColour = await ev(`(() => {
+        const sec = document.querySelector("#${id}");
+        const btn = [...sec.querySelectorAll("button")]
+          .find(b => /^⌂ local\\b/i.test(b.innerText.trim()));
+        const pill = sec.querySelector("[data-local-pill]");
+        if (!btn || !pill) return { btn: !!btn, pill: !!pill };
+        const b = getComputedStyle(btn), p = getComputedStyle(pill);
+        return { btnColour: b.color, pillColour: p.color,
+          btnBg: b.backgroundColor, pillBg: p.backgroundColor };
+      })()`);
+      check(`${id}: Local pill colour matches Local filter button`,
+        pillColour.pill === false
+          || (pillColour.btnColour === pillColour.pillColour
+            // Same hue; alpha differs (active filter bgStrong vs
+            // tile pill bg), so compare RGB channels only.
+            && pillColour.btnBg.replace(/,[^,)]+\)$/, ")")
+              === pillColour.pillBg.replace(/,[^,)]+\)$/, ")")),
+        JSON.stringify(pillColour));
+      await click(btnIn(id, "^all\\b"), `${id} filter All (restore)`);
+    }
+
+    // Outlet/date lines stay on one line (longest: BBC Coventry &
+    // Warwickshire · date wrapped on mobile, Kevin 23 Dec 2026) and
+    // outlet names never fan-voice into "BBC us".
+    const outletLines = await ev(`(() => {
+      const lines = [...document.querySelectorAll("[data-outlet-line]")];
+      return { count: lines.length,
+        wrapped: lines.filter(el => el.getBoundingClientRect().height
+          > parseFloat(getComputedStyle(el).lineHeight) * 1.4)
+          .map(el => el.innerText.trim()),
+        bbcUs: /BBC us\\b/.test(document.body.innerText) };
+    })()`);
+    check("outlet/date lines one line, no BBC us",
+      outletLines.count > 0 && outletLines.wrapped.length === 0 && !outletLines.bbcUs,
+      JSON.stringify(outletLines));
 
     // Cushion bar atop Rival Risk + section intros flush left with
     // panel content (no indent under the title icon, Kevin 23 Dec).
@@ -1042,6 +1120,7 @@ async function main() {
     }
     const flows = [
       ["keyboard", flowKeyboard],
+      ["scroll-spy nav", flowScrollSpy],
       ["estimates", flowEstimates],
       ["mood", flowMood],
       ["latest tiles", () => flowTiles("latest", "Latest")],

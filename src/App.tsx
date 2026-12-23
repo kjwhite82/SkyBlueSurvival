@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
-  cleanSourceLabel, computedVerdict, countdownState, cushionBarModel, gamesLeftTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
+  cleanSourceLabel, computedVerdict, isLocalSource, countdownState, cushionBarModel, gamesLeftTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   latestBattleItems, matchweekPhase, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
   survivalColour, swingSignificance, type Fixture, type Pundit, type Result,
@@ -979,6 +979,10 @@ function FilterSectionTitle({
 }
 
 /** The one card treatment used by every section. */
+// Local press colour: ONE definition shared by the ⌂ Local filter
+// buttons and the ⌂ Local tile pills in Latest + Pundits, so they
+// can never drift apart (Kevin, 23 Dec 2026).
+const LOCAL_COLOUR = survivalColour(65);
 const CARD = "relative overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[linear-gradient(155deg,#0e365c_0%,#0b2a4a_52%,#08223d_100%)] p-4 shadow-[0_18px_44px_rgba(0,0,0,0.38)] sm:p-6";
 /** The one inner-panel treatment used inside cards. */
 const INNER = "rounded-xl border border-white/10 bg-[var(--hero-chip)] p-4";
@@ -1499,11 +1503,13 @@ export function App() {
   // fan unrest, boardroom, deductions, odds moves, the lot.
   // Pundits stay separate: opinion is not news.
   const latestItems = useMemo(() => (snap ? latestBattleItems(snap) : []), [snap]);
-  const [latestFilter, setLatestFilter] = useState<"all" | "helps" | "hurts" | "watch">("all");
+  const [latestFilter, setLatestFilter] = useState<"all" | "helps" | "hurts" | "watch" | "local">("all");
   const [latestExpanded, setLatestExpanded] = useState(false);
   const [moodSelected, setMoodSelected] = useState<number | null>(null);
   const filteredLatest = useMemo(
-    () => (latestFilter === "all" ? latestItems : latestItems.filter((u) => u.impact === latestFilter)),
+    () => (latestFilter === "all" ? latestItems
+      : latestFilter === "local" ? latestItems.filter((u) => isLocalSource(u.sourceLabel, u.sourceUrl))
+      : latestItems.filter((u) => u.impact === latestFilter)),
     [latestItems, latestFilter],
   );
   // Pundit sentiment is reading material only: sorted newest first and
@@ -1521,7 +1527,7 @@ export function App() {
     },
     [snap],
   );
-  const [punditFilter, setPunditFilter] = useState<"all" | Pundit["sentiment"]>("all");
+  const [punditFilter, setPunditFilter] = useState<"all" | Pundit["sentiment"] | "local">("all");
   // Pundit and Latest tiles share one format and paging:
   // four by default on single-column mobile (nine single-column
   // tiles would bury everything below), nine on wider screens; the
@@ -1531,6 +1537,51 @@ export function App() {
     typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches ? 4 : 9,
   );
   const [punditExpanded, setPunditExpanded] = useState(false);
+  // Scroll-spy for the sticky mini-nav (23 Dec 2026): the section
+  // currently under the sticky bar gets the highlighted pill, and
+  // the nav row auto-scrolls sideways to keep it in view on mobile.
+  const [activeNav, setActiveNav] = useState("#chance");
+  const navRef = useRef<HTMLElement | null>(null);
+  const hasSnap = Boolean(snap);
+  useEffect(() => {
+    if (!hasSnap) return;
+    const ids = ["chance", "latest", "weekend", "rivals", "table", "pundits", "simulator", "pace", "fixtures", "wildcard", "method"];
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      // Sticky bar sits ~84px tall incl. offset; a section counts as
+      // current once its top passes just under the bar. Last match
+      // wins, so Table (nested beside Rivals) takes over correctly.
+      let current = "#chance";
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 110) current = `#${id}`;
+      }
+      // Bottom of page: Method/History may never reach the line on
+      // tall screens, so pin the last item when fully scrolled.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        current = "#method";
+      }
+      setActiveNav((prev) => (prev === current ? prev : current));
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [hasSnap]);
+  useEffect(() => {
+    const nav = navRef.current;
+    const link = nav?.querySelector<HTMLElement>(`a[data-nav="${activeNav}"]`);
+    if (!nav || !link) return;
+    const left = link.offsetLeft - nav.clientWidth / 2 + link.clientWidth / 2;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    nav.scrollTo({ left: Math.max(0, left), behavior: reduced ? "auto" : "smooth" });
+  }, [activeNav]);
   // Receipts: which pundit cards have their earlier takes open.
   const [openReceipts, setOpenReceipts] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
@@ -1541,7 +1592,9 @@ export function App() {
     return () => mq.removeEventListener("change", apply);
   }, []);
   const filteredPundits = useMemo(
-    () => (punditFilter === "all" ? pundits : pundits.filter((p) => p.sentiment === punditFilter)),
+    () => (punditFilter === "all" ? pundits
+      : punditFilter === "local" ? pundits.filter((p) => isLocalSource(p.outlet, p.sourceUrl))
+      : pundits.filter((p) => p.sentiment === punditFilter)),
     [pundits, punditFilter],
   );
   const visiblePundits = punditExpanded ? filteredPundits : filteredPundits.slice(0, tilePage);
@@ -1901,6 +1954,7 @@ export function App() {
             to zero when it scrolls, so every item stays reachable. */}
         <div className="sticky top-2 z-20 mt-4 overflow-hidden rounded-full border border-[var(--border)] bg-[rgba(8,34,61,0.92)] shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur">
           <nav
+            ref={navRef}
             aria-label="Jump to a section"
             className="sticky-nav flex flex-nowrap justify-start gap-1 overflow-x-auto p-1.5"
           >
@@ -1917,15 +1971,23 @@ export function App() {
               ["Fixtures", "#fixtures"],
               ["Wildcard", "#wildcard"],
               ["Method", "#method"],
-            ].map(([label, href]) => (
-              <a
-                key={href}
-                href={href}
-                className="flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-2.5 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.06em] text-[var(--dim)] transition hover:bg-[rgba(108,180,228,0.22)] hover:text-white focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-              >
-                {label}
-              </a>
-            ))}
+            ].map(([label, href]) => {
+              const active = activeNav === href;
+              return (
+                <a
+                  key={href}
+                  href={href}
+                  data-nav={href}
+                  aria-current={active ? "true" : undefined}
+                  onClick={() => setActiveNav(href)}
+                  className={`flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-2.5 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.06em] transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] ${active
+                    ? "bg-[var(--sky)] text-[#06263f] shadow-[0_0_16px_rgba(108,180,228,0.55)]"
+                    : "text-[var(--dim)] hover:bg-[rgba(108,180,228,0.22)] hover:text-white"}`}
+                >
+                  {label}
+                </a>
+              );
+            })}
             <span aria-hidden="true" className="w-2 shrink-0" />
           </nav>
         </div>
@@ -2180,9 +2242,12 @@ export function App() {
                   { key: "helps", label: "▲ Helps us", colour: survivalColour(85) },
                   { key: "hurts", label: "▼ Hurts us", colour: survivalColour(15) },
                   { key: "watch", label: "● Watch", colour: survivalColour(50) },
+                  { key: "local", label: "⌂ Local", colour: LOCAL_COLOUR },
                 ] as const
               ).map((f) => {
-                const count = f.key === "all" ? latestItems.length : latestItems.filter((u) => u.impact === f.key).length;
+                const count = f.key === "all" ? latestItems.length
+                  : f.key === "local" ? latestItems.filter((u) => isLocalSource(u.sourceLabel, u.sourceUrl)).length
+                  : latestItems.filter((u) => u.impact === f.key).length;
                 const active = latestFilter === f.key;
                 return (
                   <button
@@ -2217,7 +2282,9 @@ export function App() {
           </FilterSectionTitle>
           {filteredLatest.length === 0 ? (
             <p className={BODY}>
-              Quiet fortnight down there. Too quiet.
+              {latestFilter === "local"
+                ? "No local angle in the last fortnight. The Telegraph and BBC C&W will fill this."
+                : "Quiet fortnight down there. Too quiet."}
             </p>
           ) : (
             <>
@@ -2238,6 +2305,15 @@ export function App() {
                       >
                         {u.impact === "helps" ? "▲ Helps us" : u.impact === "hurts" ? "▼ Hurts us" : "● Watch"}
                       </span>
+                      {isLocalSource(u.sourceLabel, u.sourceUrl) ? (
+                        <span
+                          data-local-pill
+                          className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                          style={{ background: LOCAL_COLOUR.bg, color: LOCAL_COLOUR.text, boxShadow: `inset 0 0 0 1px ${LOCAL_COLOUR.border}` }}
+                        >
+                          ⌂ Local
+                        </span>
+                      ) : null}
                       <span
                         title={category}
                         className="min-w-0 truncate text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
@@ -2245,11 +2321,15 @@ export function App() {
                         {category}
                       </span>
                     </p>
-                    <h3 className="mt-2.5 text-balance font-[family-name:var(--font-display)] text-[17px] font-black leading-tight tracking-tight text-white sm:text-lg">
+                    <h3
+                      data-latest-headline
+                      className="mt-2.5 text-balance font-[family-name:var(--font-display)] font-black leading-tight tracking-tight text-white"
+                      style={{ fontSize: u.headline.length > 42 ? 15 : u.headline.length > 34 ? 16 : 17 }}
+                    >
                       {shortTeamNamesInText(u.headline)}
                     </h3>
-                    <p className="mt-1.5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
-                      {source} · {u.date}
+                    <p data-outlet-line className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-[var(--sky)] sm:text-[12px] sm:tracking-[0.08em]">
+                      {source.replace("BBC Coventry & Warwickshire", "BBC C&W")} · {u.date}
                     </p>
                     <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
                       {shortTeamNamesInText(fanVoice(u.detail))}
@@ -2817,9 +2897,12 @@ export function App() {
                   [
                     { key: "all", label: "All", colour: null },
                     ...PUNDIT_SENTIMENTS.map((s) => ({ key: s.key, label: s.label, colour: survivalColour(s.colourPct) })),
+                    { key: "local", label: "⌂ Local", colour: LOCAL_COLOUR },
                   ] as const
                 ).map((f) => {
-                  const count = f.key === "all" ? pundits.length : pundits.filter((p) => p.sentiment === f.key).length;
+                  const count = f.key === "all" ? pundits.length
+                    : f.key === "local" ? pundits.filter((p) => isLocalSource(p.outlet, p.sourceUrl)).length
+                    : pundits.filter((p) => p.sentiment === f.key).length;
                   const active = punditFilter === f.key;
                   return (
                     <button
@@ -2858,7 +2941,7 @@ export function App() {
           ) : (
             <>
               {filteredPundits.length === 0 ? (
-                <p className={BODY}>No one&apos;s said it yet. Give them time.</p>
+                <p className={BODY}>{punditFilter === "local" ? "No local voices yet. Give the Telegraph and BBC C&W time." : "No one's said it yet. Give them time."}</p>
               ) : (
               <>
               <ol className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
@@ -2882,6 +2965,15 @@ export function App() {
                         >
                           {meta.label}
                         </span>
+                        {isLocalSource(p.outlet, p.sourceUrl) ? (
+                          <span
+                            data-local-pill
+                            className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                            style={{ background: LOCAL_COLOUR.bg, color: LOCAL_COLOUR.text, boxShadow: `inset 0 0 0 1px ${LOCAL_COLOUR.border}` }}
+                          >
+                            ⌂ Local
+                          </span>
+                        ) : null}
                         {p.kicker ? (
                           <span
                             title={p.kicker}
@@ -2902,8 +2994,8 @@ export function App() {
                           </span>
                         ) : null}
                       </h3>
-                      <p className="mt-1.5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
-                        {punditOutletLabel(p.outlet)} · {punditDateLabel(p)}
+                      <p data-outlet-line className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-[var(--sky)] sm:text-[12px] sm:tracking-[0.08em]">
+                        {punditOutletLabel(p.outlet).replace("BBC Coventry & Warwickshire", "BBC C&W")} · {punditDateLabel(p)}
                       </p>
                       <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
                         {shortTeamNamesInText(p.paraphrase)}
