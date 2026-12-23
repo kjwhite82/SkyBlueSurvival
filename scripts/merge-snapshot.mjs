@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Monotonic merge: new Space snapshot + last published data.json -> merged.
 // Core (table/fixtures/weekend/cumulative) is accepted only if it never
-// regresses vs published; editorial (updates/tracker) is union-merged and
+// regresses vs published; editorial (latest/updates/tracker) is union-merged and
 // can publish even when core is rejected. This is the reliability fix for
 // 22 Dec 2026: an LLM-reconstructed stale table (Chelsea/Villa 15 played)
 // blocked fresh editorial for hours because publish was all-or-nothing.
@@ -330,8 +330,27 @@ function mergeItems(pubItems, incItems, cap) {
   const u = mergeItems(stripRumourSuffix(pub.updates), stripRumourSuffix(inc.updates), 25);
   const t = mergeItems(stripRumourSuffix(pub.tracker), stripRumourSuffix(inc.tracker), 30);
   out.updates = u.items; out.tracker = t.items;
-  report.editorialMerged = u.added + t.added;
-  report.fieldsAccepted.push("updates", "tracker");
+  // "Latest in the relegation battle" (23 Dec 2026): one merged feed
+  // replacing What's Changed + January Window. Union of every
+  // editorial field either side carries (latest, plus legacy
+  // updates/tracker so a pre-merge refresh still feeds the panel),
+  // last 14 days relative to the newest date in play, cap 100.
+  // updates/tracker stay published (capped as before) for rollback
+  // and older clients; the panel reads latest.
+  const pubLatest = [...arr(pub.latest), ...arr(pub.updates), ...arr(pub.tracker)];
+  const incLatest = [...arr(inc.latest), ...arr(inc.updates), ...arr(inc.tracker)];
+  const mergedLatest = mergeItems(stripRumourSuffix(pubLatest), stripRumourSuffix(incLatest), 100);
+  const refMs = Math.max(parseDate(inc.asOf) ?? 0, parseDate(pub.asOf) ?? 0,
+    ...mergedLatest.items.map(i => parseDate(i.date) ?? 0));
+  out.latest = refMs > 0
+    ? mergedLatest.items.filter(i => {
+        const when = parseDate(i.date);
+        return when !== null && refMs - when <= 14 * 86_400_000 && when - refMs <= 2 * 86_400_000;
+      })
+    : mergedLatest.items;
+  report.editorialMerged = mergedLatest.added;
+  report.latestItems = out.latest.length;
+  report.fieldsAccepted.push("updates", "tracker", "latest");
 }
 
 // ---- pundit sentiment: editorial union merge, opinion only ----
@@ -386,12 +405,12 @@ report.optaAsOf = out.optaAsOf ?? null;
     report.provenanceWarnings.push(`Opta as of ${out.optaAsOf} lags snapshot ${out.asOf} by over 7 days`);
   if (report.oddsStale)
     report.provenanceWarnings.push(`odds as of ${report.oddsAsOf ?? "unknown"} are stale vs snapshot ${out.asOf ?? "unknown"} (48h limit)`);
-  const editorialDates = [...arr(out.updates), ...arr(out.tracker)]
+  const editorialDates = [...arr(out.latest), ...arr(out.updates), ...arr(out.tracker)]
     .map(i => parseDate(i?.date)).filter(t => t !== null);
   const newest = editorialDates.length ? Math.max(...editorialDates) : null;
   report.editorialNewestDate = newest === null ? null : new Date(newest).toISOString().slice(0, 10);
   if (newest === null)
-    report.provenanceWarnings.push("no dated editorial items (updates/tracker)");
+    report.provenanceWarnings.push("no dated editorial items (latest/updates/tracker)");
   else if (outAsOfMs !== null && outAsOfMs - newest > 7 * 24 * 3600e3)
     report.provenanceWarnings.push(`newest editorial item ${report.editorialNewestDate} lags snapshot ${out.asOf} by over 7 days`);
   const sourceDated = s => {

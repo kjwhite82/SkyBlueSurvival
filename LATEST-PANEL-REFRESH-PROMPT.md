@@ -1,0 +1,81 @@
+# Refresh extraction prompt — "Latest in the relegation battle"
+
+Status: applied 23 Dec 2026 to the Space on Kevin approval
+(`sky-blue-survival-tracker`). Apply on Kevin's approval of the
+preview, in the same publish as the panel, so live data collection
+and the live page change together. Until then the hourly refresh
+keeps emitting `updates`/`tracker` and merge builds `latest` from
+them, so nothing breaks either way.
+
+## Prompt text to use in the editorial (news) extraction layer
+
+Replace the separate "what's changed" and "January window / injury
+tracker" instructions with one feed:
+
+> Produce ONE editorial feed, `latest`: everything from the last
+> 14 days that could plausibly move the Premier League relegation
+> battle for Coventry City ("us") or the clubs in the scrap
+> (12th–20th). Aim for breadth — up to 100 items stored — but every
+> item must be dated, sourced (https), and genuinely relevant to
+> survival. No filler, no content-farm rewrites, no unattributed
+> quote pieces, no duplicates of the same story from several
+> outlets (pick the most credible source).
+>
+> Include, where reported by credible outlets:
+> - rival and Coventry results;
+> - transfer rumours and confirmed signings/sales (ours and rivals');
+> - injuries, injury returns, suspensions and bans;
+> - manager sackings, appointments, interim managers, and credible
+>   sacking-pressure reporting;
+> - fan unrest and protests (e.g. fans calling for a manager to go,
+>   training-ground protests), board votes of confidence;
+> - takeovers, ownership/boardroom upheaval, administration risk;
+> - points deductions, PSR/financial charges and hearings;
+> - fixture postponements/rearrangements and fixture congestion
+>   (cup runs, four games in ten days);
+> - international call-ups and tournament absences (AFCON etc.);
+> - contract expiries, free agents, release clauses where reported;
+> - dressing-room fallouts and player-manager disputes;
+> - relegation odds moves;
+> - our own team news (fitness, selection, Lampard press-conference
+>   lines that affect the next game).
+>
+> Each item: `date` ("23 Dec 2026"), `headline` (fan voice, "us"
+> for Coventry), `detail` (1–2 sentences: what happened and why it
+> matters to our survival), `impact`, `category`, `sourceLabel`
+> (plain outlet name), `sourceUrl` (https).
+>
+> Categories — use exactly one of: `Result`, `Confirmed signing`,
+> `Confirmed sale`, `Injury`, `Suspension`, `Points deduction`,
+> `Transfer rumour`, `Manager change`, `Manager rumour`,
+> `Fan unrest`, `Boardroom`, `Takeover`, `PSR charge`,
+> `Postponement`, `International call-up`, `Contract`,
+> `Dressing room`, `Fixture congestion`, `Odds move`, `Team news`.
+>
+> Impact rules — Helps us / Hurts us ONLY for: results, confirmed
+> signings/sales, confirmed injuries/suspensions, and points
+> deductions actually imposed. Everything else is `watch`:
+> rumours of any kind, manager changes and sacking rumours, fan
+> unrest/protests, board confidence statements, takeovers, PSR
+> charges (until a deduction lands), postponements, call-ups,
+> contracts, fallouts, congestion, odds moves, team news. When in
+> doubt, `watch`. Rumours are labelled by the `Transfer rumour`
+> category — do not add "(rumour)" to headlines.
+>
+> Pundit sentiment stays a separate feed (`pundits`) with its
+> existing rules. Opinion never goes in `latest`, and `latest`
+> never feeds the model, simulator or any percentage.
+
+## Pipeline contract (already implemented locally)
+
+- `scripts/merge-snapshot.mjs` union-merges `latest` + legacy
+  `updates`/`tracker` from published and incoming, newest first,
+  last 14 days, cap 100; `updates`/`tracker` still published
+  (capped 25/30) for rollback.
+- `scripts/validate-data.mjs` fails closed on: `latest` over 100,
+  non-https source URLs, Helps/Hurts outside the whitelist above.
+- `src/lib.ts` `latestBattleItems()` dedupes across fields,
+  windows to 14 days, caps 100, and re-applies the impact
+  whitelist at display time (defence in depth).
+- Panel defaults unchanged: 4 tiles mobile / 9 desktop, filters
+  All / Helps us / Hurts us / Watch with counts, Show more/fewer.

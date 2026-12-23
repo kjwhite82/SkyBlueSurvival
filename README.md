@@ -77,12 +77,13 @@ build.mjs           bun build script
         "oddsNote": "Bookies: us 17/5, Chelsea 8/11" }  // oddsNote when priced
     ],
     "cumulativePoints": [{ "matchweek": 16, "points": 16 }],
-    "updates": [                          // What Changed (last ~4 days, max 25)
-      { "date": "20 Dec 2026", "headline": "…", "detail": "…",
-        "impact": "helps | hurts | watch", "category": "Weekend result",
+    "latest": [                           // Latest in the relegation battle
+      { "date": "20 Dec 2026", "headline": "…", "detail": "…",   // last 14 days, max 100
+        "impact": "helps | hurts | watch", "category": "Result",
         "sourceLabel": "Reuters", "sourceUrl": "https://…" }
     ],
-    "tracker": [ /* same item shape: January window / injury tracker */ ],
+    "updates": [ /* legacy feed, still published capped 25 for rollback */ ],
+    "tracker": [ /* legacy feed, still published capped 30 for rollback */ ],
     "pundits": [                          // What they're saying: opinion only
       { "pundit": "Tony Cascarino",
         "background": "Ex-pro talkSPORT voice", // punchy, factual, max 24 chars
@@ -191,8 +192,8 @@ matchweek 16 completed, blocking fresh editorial for hours).
 `scripts/merge-snapshot.mjs` therefore merges every incoming snapshot
 into the last published `data.json` field by field: table, fixtures,
 weekend, Opta and verdict are accepted only if no club's
-played/W/D/L/GF/GA/points regress; editorial updates/tracker are
-union-merged and publish even when core is rejected; pundit sentiment
+played/W/D/L/GF/GA/points regress; editorial latest/updates/tracker are
+union-merged (latest: last 14 days, cap 100) and publish even when core is rejected; pundit sentiment
 is union-merged the same way (opinion only, never a model input, and
 the validator blocks a refresh stripping it once published); odds are
 date-guarded; kick-offs and priced fixture fields are preserved;
@@ -225,22 +226,29 @@ a pundit changing their mind is a new dated entry. The section shows
 the most recent four tiles by default on mobile and nine on wider
 screens; Show more reveals the rest of the filtered stored set
 (up to 30), Show fewer collapses back to the default count.
-Filter counts cover the full stored set. The January window &
-injury tracker uses the same tile format and paging (impact pill +
-category kicker, headline, source · date, detail, source link pinned
-at the bottom; four tiles by default on mobile, nine on wider
-screens, Show more/fewer, filter counts over the stored set capped
-at 30), with GoatCounter events (`window-filter-*`,
-`window-show-more`/`window-show-fewer`, `window-source-click`).
+Filter counts cover the full stored set. "Latest in the relegation
+battle" (23 Dec 2026, replacing What's Changed + January Window,
+which were duplicating each other) uses the same tile format and
+paging (impact pill + category kicker, headline, source · date,
+detail, source link pinned at the bottom; four tiles by default on
+mobile, nine on wider screens, Show more/fewer, filter counts over
+the stored set capped at 100 / last 14 days), with GoatCounter
+events (`latest-filter-*`, `latest-show-more`/`latest-show-fewer`,
+`latest-source-click`). Helps/Hurts is a whitelist — results,
+confirmed signings/sales, injuries/suspensions, imposed points
+deductions only; rumours, managers, fan unrest, boardroom,
+takeovers, PSR charges, postponements, call-ups, contracts,
+fallouts, congestion and odds moves are always Watch. Extraction
+prompt: LATEST-PANEL-REFRESH-PROMPT.md.
 Fixture filters sit on one scrollable line: All / Six-pointers /
 Home / Away combinable with difficulty 1 Banker · 2 Winnable ·
 3 Scrap · 4 Underdogs · 5 Free hit, faceted counts, toggle the
 active difficulty off or use Reset to clear both
 (`fixtures-filter-*`, `fixtures-difficulty-*`,
 `fixtures-filter-reset` events). Page order runs frequent
-first, rare last — Chance, Changed, Weekend, Rivals/Table, Pundits,
-Window, Simulator, Pace, Fixtures, Wildcard, Method — and the sticky
-nav mirrors it (anchors unchanged). Pundit filter, Show more/fewer
+first, rare last — Chance, Latest, Weekend, Rivals/Table, Pundits,
+Simulator, Pace, Fixtures, Wildcard, Method — and the sticky
+nav mirrors it (#changed/#window kept as anchor aliases to Latest). Pundit filter, Show more/fewer
 and source clicks fire GoatCounter events (`pundits-filter-*`,
 `pundits-show-more`/`pundits-show-fewer`, `pundit-source-click`). Pundit
 sentiment is reading material only and never feeds the model,

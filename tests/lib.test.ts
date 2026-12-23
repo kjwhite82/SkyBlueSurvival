@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, decimalToFractional, dedupeUpdates, fanVoice,
-  formatFixtureOdds, formatOddsNote, impliedPct, isSixPointer, marketXPts, matchweekTiming, mulberry32,
+  formatFixtureOdds, formatOddsNote, impliedPct, isSixPointer, latestBattleItems, marketXPts, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, punditTime, recentUpdates, scrapTeams,
   simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
@@ -146,6 +146,54 @@ describe("editorial rules", () => {
     ];
     const recent = recentUpdates(s);
     expect(recent.map((u) => u.headline)).toEqual(["Coventry City beat Chelsea"]);
+  });
+  test("latestBattleItems merges fields, dedupes, windows 14 days, caps 100", () => {
+    const s = structuredClone(snap);
+    s.asOf = "23 December 2026";
+    const story = item({ date: "22 Dec 2026", headline: "Man Utd fans protest at training ground", category: "Fan unrest", impact: "helps" });
+    s.latest = [story];
+    s.updates = [story, item({ date: "10 Dec 2026", headline: "Arsenal beat Liverpool in a thriller", category: "Result" })];
+    s.tracker = [item({ date: "8 Dec 2026", headline: "Everton takeover talks collapse", category: "Takeover", impact: "helps" })];
+    const latest = latestBattleItems(s);
+    // 10 Dec is within 14 days of 23 Dec; 8 Dec is not. Duplicate story once.
+    expect(latest.map((u) => u.headline)).toEqual([
+      "Man Utd fans protest at training ground",
+      "Arsenal beat Liverpool in a thriller",
+    ]);
+    // Fan unrest is Watch however extraction tagged it.
+    expect(latest[0]!.impact).toBe("watch");
+    const many = structuredClone(snap);
+    many.asOf = "23 December 2026";
+    many.latest = Array.from({ length: 130 }, (_, i) =>
+      item({ date: "23 Dec 2026", headline: `Story${i} alpha${i} bravo${i} charlie${i}`, category: "Team news", impact: "watch" }));
+    many.updates = []; many.tracker = [];
+    expect(latestBattleItems(many)).toHaveLength(100);
+  });
+  test("Helps/Hurts whitelist: only results, confirmed deals, injuries, suspensions, deductions", () => {
+    const cases: [string, string, string][] = [
+      ["Result", "Leeds beat Fulham", "helps"],
+      ["Confirmed signing", "Coventry sign striker", "helps"],
+      ["Confirmed sale", "Ipswich sell top scorer", "helps"],
+      ["Injury", "Palace lose striker to injury", "helps"],
+      ["Suspension", "Everton midfielder suspended", "helps"],
+      ["Points deduction", "Man City deducted ten points", "helps"],
+      ["Fan unrest", "Ipswich fans call for manager to go", "watch"],
+      ["Boardroom", "Board give manager vote of confidence", "watch"],
+      ["Takeover", "Everton takeover completed", "watch"],
+      ["PSR charge", "Forest charged over PSR breach", "watch"],
+      ["Postponement", "Fulham game postponed", "watch"],
+      ["International call-up", "Sunderland lose two to AFCON", "watch"],
+      ["Contract", "Hull striker out of contract in June", "watch"],
+      ["Dressing room", "United fallout after training bust-up", "watch"],
+      ["Fixture congestion", "Palace face four games in ten days", "watch"],
+      ["Odds move", "Bookies shorten Coventry relegation odds", "watch"],
+      ["Manager rumour", "Ipswich manager facing the sack", "watch"],
+      ["Team news", "Rudoni fit for Chelsea", "watch"],
+    ];
+    for (const [category, headline, expected] of cases) {
+      const [r] = applyImpactRules([item({ category, headline, impact: "helps" })]);
+      expect(r!.impact).toBe(expected);
+    }
   });
   test("fan voice and source label cleanup", () => {
     expect(fanVoice("Coventry City are 15th. Coventry's form is poor."))

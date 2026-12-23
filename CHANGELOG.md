@@ -5,6 +5,23 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — Latest in the relegation battle
+- What's Changed + January Window merged into one panel, "Latest in
+  the relegation battle": results, transfer rumours/confirmed deals,
+  injuries/suspensions, manager changes/sacking rumours, fan
+  unrest/protests, board confidence, takeovers, deductions/PSR,
+  postponements, AFCON/call-ups, contracts/free agents, dressing-room
+  fallouts, fixture congestion, odds moves and our team news.
+  Pundits stay separate (opinion is not news).
+- One `latest` feed: union of latest/updates/tracker, deduped,
+  last 14 days, cap 100; defaults unchanged (4 mobile / 9 desktop,
+  All/Helps/Hurts/Watch). Helps/Hurts whitelist enforced in lib,
+  merge and validator; everything else Watch.
+- Nav: Changed/Window → Latest (#changed/#window anchor aliases
+  kept). Analytics: `latest-*` events replace `updates-*`/`window-*`.
+- Refresh extraction prompt rewritten for the wider feed
+  (LATEST-PANEL-REFRESH-PROMPT.md), applied to the Space on publish.
+
 ## 22 December 2026 — hardening batch
 - Kick-off guard: merge preserves published verified kick-off date+time
   against silent changes and strips new March 2027 onwards kick-offs

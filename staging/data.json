@@ -72,7 +72,7 @@
         "date": "Sun 27 Dec",
         "fdr": 3,
         "matchweek": 17,
-        "oddsNote": "Bookies: us 15/4, Chelsea 13/20",
+        "oddsNote": "Bookies: us 93/25, Chelsea 13/20",
         "opponent": "Chelsea",
         "venue": "H",
         "xPts": 0.82,
@@ -83,17 +83,17 @@
         "formExpectedGoalsAgainst": 1.997,
         "blendedXPts": 0.99,
         "leverage": {
-          "winSurvivalPct": 68,
-          "drawSurvivalPct": 56.6,
-          "lossSurvivalPct": 50.6,
-          "swingPp": 17.4,
-          "winDeltaPp": 12.6,
-          "drawDeltaPp": 1.2,
+          "winSurvivalPct": 66.1,
+          "drawSurvivalPct": 54.6,
+          "lossSurvivalPct": 48.6,
+          "swingPp": 17.5,
+          "winDeltaPp": 12.7,
+          "drawDeltaPp": 1.1,
           "lossDeltaPp": -4.8,
           "rank": 14,
           "label": "Big swing"
         },
-        "drawOdds": "4.58"
+        "drawOdds": "4.50"
       },
       {
         "date": "Wed 30 Dec",
@@ -110,10 +110,10 @@
         "formExpectedGoalsAgainst": 1.949,
         "blendedXPts": 0.955,
         "leverage": {
-          "winSurvivalPct": 66.9,
-          "drawSurvivalPct": 55.4,
-          "lossSurvivalPct": 49.3,
-          "swingPp": 17.5,
+          "winSurvivalPct": 64.9,
+          "drawSurvivalPct": 53.4,
+          "lossSurvivalPct": 47.4,
+          "swingPp": 17.6,
           "winDeltaPp": 11.4,
           "drawDeltaPp": 0,
           "lossDeltaPp": -6.1,
@@ -137,13 +137,13 @@
         "formExpectedGoalsAgainst": 2.194,
         "blendedXPts": 0.524,
         "leverage": {
-          "winSurvivalPct": 69.7,
-          "drawSurvivalPct": 58.6,
-          "lossSurvivalPct": 52.7,
-          "swingPp": 17,
-          "winDeltaPp": 14.3,
+          "winSurvivalPct": 67.9,
+          "drawSurvivalPct": 56.7,
+          "lossSurvivalPct": 50.7,
+          "swingPp": 17.2,
+          "winDeltaPp": 14.4,
           "drawDeltaPp": 3.2,
-          "lossDeltaPp": -2.7,
+          "lossDeltaPp": -2.8,
           "rank": 21,
           "label": "Big swing"
         },
@@ -163,14 +163,14 @@
         "formExpectedGoalsAgainst": 1.875,
         "blendedXPts": 1.234,
         "leverage": {
-          "winSurvivalPct": 66.5,
-          "drawSurvivalPct": 53.9,
-          "lossSurvivalPct": 45.7,
-          "swingPp": 20.8,
-          "winDeltaPp": 11.1,
-          "drawDeltaPp": -1.5,
-          "lossDeltaPp": -9.7,
-          "rank": 3,
+          "winSurvivalPct": 64.7,
+          "drawSurvivalPct": 51.9,
+          "lossSurvivalPct": 43.7,
+          "swingPp": 20.9,
+          "winDeltaPp": 11.2,
+          "drawDeltaPp": -1.6,
+          "lossDeltaPp": -9.8,
+          "rank": 2,
           "label": "Season-defining swing"
         }
       },
@@ -180,46 +180,46 @@
         "matchweek": 21,
         "opponent": "Everton",
         "venue": "H",
-        "xPts": 1.43,
+        "xPts": 1.38,
         "kickoff": "12:30",
-        "marketXPts": 1.43,
+        "marketXPts": 1.38,
         "formXPts": 1.342,
         "formExpectedGoalsFor": 1.371,
         "formExpectedGoalsAgainst": 1.417,
-        "blendedXPts": 1.386,
+        "blendedXPts": 1.361,
         "leverage": {
-          "winSurvivalPct": 65.3,
-          "drawSurvivalPct": 53,
-          "lossSurvivalPct": 46.4,
-          "swingPp": 18.9,
-          "winDeltaPp": 9.9,
-          "drawDeltaPp": -2.4,
-          "lossDeltaPp": -9,
+          "winSurvivalPct": 63.7,
+          "drawSurvivalPct": 51.2,
+          "lossSurvivalPct": 44.7,
+          "swingPp": 19,
+          "winDeltaPp": 10.2,
+          "drawDeltaPp": -2.2,
+          "lossDeltaPp": -8.8,
           "rank": 6,
           "label": "Huge swing"
         }
       },
       {
         "date": "Sun 24 Jan",
-        "fdr": 3,
+        "fdr": 2,
         "matchweek": 22,
         "opponent": "Sunderland",
         "venue": "A",
-        "xPts": 1.26,
+        "xPts": 1.3,
         "kickoff": "14:00",
-        "marketXPts": 1.26,
+        "marketXPts": 1.3,
         "formXPts": 1.021,
         "formExpectedGoalsFor": 1.097,
         "formExpectedGoalsAgainst": 1.619,
-        "blendedXPts": 1.14,
+        "blendedXPts": 1.16,
         "leverage": {
-          "winSurvivalPct": 67.2,
-          "drawSurvivalPct": 54.6,
-          "lossSurvivalPct": 46.9,
-          "swingPp": 20.3,
-          "winDeltaPp": 11.8,
-          "drawDeltaPp": -0.8,
-          "lossDeltaPp": -8.5,
+          "winSurvivalPct": 65,
+          "drawSurvivalPct": 52.3,
+          "lossSurvivalPct": 44.6,
+          "swingPp": 20.4,
+          "winDeltaPp": 11.5,
+          "drawDeltaPp": -1.1,
+          "lossDeltaPp": -8.9,
           "rank": 5,
           "label": "Season-defining swing"
         }
@@ -238,14 +238,14 @@
         "formExpectedGoalsAgainst": 1.611,
         "blendedXPts": 0.991,
         "leverage": {
-          "winSurvivalPct": 66.7,
-          "drawSurvivalPct": 55,
-          "lossSurvivalPct": 49.1,
-          "swingPp": 17.5,
+          "winSurvivalPct": 64.8,
+          "drawSurvivalPct": 53,
+          "lossSurvivalPct": 47.1,
+          "swingPp": 17.7,
           "winDeltaPp": 11.3,
-          "drawDeltaPp": -0.4,
-          "lossDeltaPp": -6.3,
-          "rank": 12,
+          "drawDeltaPp": -0.5,
+          "lossDeltaPp": -6.4,
+          "rank": 10,
           "label": "Huge swing"
         }
       },
@@ -255,22 +255,22 @@
         "matchweek": 24,
         "opponent": "Crystal Palace",
         "venue": "A",
-        "xPts": 1.36,
+        "xPts": 1.32,
         "kickoff": "15:00",
-        "marketXPts": 1.36,
+        "marketXPts": 1.32,
         "formXPts": 1.013,
         "formExpectedGoalsFor": 1.49,
         "formExpectedGoalsAgainst": 2.13,
-        "blendedXPts": 1.187,
+        "blendedXPts": 1.167,
         "leverage": {
-          "winSurvivalPct": 66.8,
-          "drawSurvivalPct": 54,
-          "lossSurvivalPct": 45.8,
+          "winSurvivalPct": 65,
+          "drawSurvivalPct": 52.3,
+          "lossSurvivalPct": 44.1,
           "swingPp": 20.9,
-          "winDeltaPp": 11.3,
-          "drawDeltaPp": -1.4,
-          "lossDeltaPp": -9.6,
-          "rank": 2,
+          "winDeltaPp": 11.6,
+          "drawDeltaPp": -1.2,
+          "lossDeltaPp": -9.3,
+          "rank": 3,
           "label": "Season-defining swing"
         }
       },
@@ -280,22 +280,22 @@
         "matchweek": 25,
         "opponent": "Liverpool",
         "venue": "H",
-        "xPts": 0.84,
+        "xPts": 0.79,
         "kickoff": "20:00",
-        "marketXPts": 0.84,
+        "marketXPts": 0.79,
         "formXPts": 0.994,
         "formExpectedGoalsFor": 1.092,
         "formExpectedGoalsAgainst": 1.659,
-        "blendedXPts": 0.917,
+        "blendedXPts": 0.892,
         "leverage": {
-          "winSurvivalPct": 68.1,
-          "drawSurvivalPct": 56.5,
-          "lossSurvivalPct": 50.4,
-          "swingPp": 17.6,
-          "winDeltaPp": 12.7,
-          "drawDeltaPp": 1.1,
-          "lossDeltaPp": -5,
-          "rank": 9,
+          "winSurvivalPct": 66.4,
+          "drawSurvivalPct": 54.7,
+          "lossSurvivalPct": 48.8,
+          "swingPp": 17.7,
+          "winDeltaPp": 13,
+          "drawDeltaPp": 1.3,
+          "lossDeltaPp": -4.7,
+          "rank": 11,
           "label": "Huge swing"
         },
         "drawOdds": "17/4"
@@ -314,14 +314,14 @@
         "formExpectedGoalsAgainst": 2.578,
         "blendedXPts": 0.645,
         "leverage": {
-          "winSurvivalPct": 67.9,
-          "drawSurvivalPct": 56.6,
-          "lossSurvivalPct": 50.8,
-          "swingPp": 17.2,
-          "winDeltaPp": 12.5,
+          "winSurvivalPct": 66.1,
+          "drawSurvivalPct": 54.7,
+          "lossSurvivalPct": 48.7,
+          "swingPp": 17.3,
+          "winDeltaPp": 12.6,
           "drawDeltaPp": 1.2,
-          "lossDeltaPp": -4.7,
-          "rank": 20,
+          "lossDeltaPp": -4.8,
+          "rank": 18,
           "label": "Big swing"
         },
         "drawOdds": "3/1"
@@ -340,14 +340,14 @@
         "formExpectedGoalsAgainst": 1.611,
         "blendedXPts": 1.191,
         "leverage": {
-          "winSurvivalPct": 66,
-          "drawSurvivalPct": 54.5,
-          "lossSurvivalPct": 48.4,
-          "swingPp": 17.6,
+          "winSurvivalPct": 64.1,
+          "drawSurvivalPct": 52.4,
+          "lossSurvivalPct": 46.4,
+          "swingPp": 17.7,
           "winDeltaPp": 10.6,
-          "drawDeltaPp": -0.9,
+          "drawDeltaPp": -1.1,
           "lossDeltaPp": -7.1,
-          "rank": 10,
+          "rank": 9,
           "label": "Huge swing"
         }
       },
@@ -357,21 +357,21 @@
         "matchweek": 28,
         "opponent": "Chelsea",
         "venue": "A",
-        "xPts": 0.79,
-        "marketXPts": 0.79,
+        "xPts": 0.74,
+        "marketXPts": 0.74,
         "formXPts": 0.632,
         "formExpectedGoalsFor": 1.218,
         "formExpectedGoalsAgainst": 2.642,
-        "blendedXPts": 0.711,
+        "blendedXPts": 0.686,
         "leverage": {
-          "winSurvivalPct": 68.3,
-          "drawSurvivalPct": 56.8,
-          "lossSurvivalPct": 51,
-          "swingPp": 17.3,
-          "winDeltaPp": 12.9,
-          "drawDeltaPp": 1.4,
-          "lossDeltaPp": -4.4,
-          "rank": 16,
+          "winSurvivalPct": 66.7,
+          "drawSurvivalPct": 55.1,
+          "lossSurvivalPct": 49.2,
+          "swingPp": 17.5,
+          "winDeltaPp": 13.2,
+          "drawDeltaPp": 1.6,
+          "lossDeltaPp": -4.2,
+          "rank": 15,
           "label": "Big swing"
         },
         "drawOdds": "10/3"
@@ -382,21 +382,21 @@
         "matchweek": 29,
         "opponent": "Manchester City",
         "venue": "H",
-        "xPts": 0.79,
-        "marketXPts": 0.79,
+        "xPts": 0.72,
+        "marketXPts": 0.72,
         "formXPts": 0.905,
         "formExpectedGoalsFor": 1.291,
         "formExpectedGoalsAgainst": 2.094,
-        "blendedXPts": 0.848,
+        "blendedXPts": 0.813,
         "leverage": {
-          "winSurvivalPct": 68.1,
-          "drawSurvivalPct": 56.8,
-          "lossSurvivalPct": 50.9,
-          "swingPp": 17.2,
-          "winDeltaPp": 12.7,
-          "drawDeltaPp": 1.4,
-          "lossDeltaPp": -4.5,
-          "rank": 19,
+          "winSurvivalPct": 66.7,
+          "drawSurvivalPct": 55.3,
+          "lossSurvivalPct": 49.4,
+          "swingPp": 17.3,
+          "winDeltaPp": 13.2,
+          "drawDeltaPp": 1.8,
+          "lossDeltaPp": -4.1,
+          "rank": 20,
           "label": "Big swing"
         }
       },
@@ -413,14 +413,14 @@
         "formExpectedGoalsAgainst": 2.77,
         "blendedXPts": 0.405,
         "leverage": {
-          "winSurvivalPct": 69.8,
-          "drawSurvivalPct": 58.5,
-          "lossSurvivalPct": 52.6,
-          "swingPp": 17.2,
+          "winSurvivalPct": 67.9,
+          "drawSurvivalPct": 56.6,
+          "lossSurvivalPct": 50.6,
+          "swingPp": 17.3,
           "winDeltaPp": 14.4,
           "drawDeltaPp": 3.1,
-          "lossDeltaPp": -2.8,
-          "rank": 18,
+          "lossDeltaPp": -2.9,
+          "rank": 19,
           "label": "Big swing"
         }
       },
@@ -430,20 +430,20 @@
         "matchweek": 31,
         "opponent": "Arsenal",
         "venue": "H",
-        "xPts": 0.51,
-        "marketXPts": 0.51,
+        "xPts": 0.49,
+        "marketXPts": 0.49,
         "formXPts": 0.813,
         "formExpectedGoalsFor": 1.012,
         "formExpectedGoalsAgainst": 1.901,
-        "blendedXPts": 0.662,
+        "blendedXPts": 0.652,
         "leverage": {
-          "winSurvivalPct": 69.6,
-          "drawSurvivalPct": 58.5,
-          "lossSurvivalPct": 52.7,
-          "swingPp": 16.9,
-          "winDeltaPp": 14.2,
-          "drawDeltaPp": 3.1,
-          "lossDeltaPp": -2.8,
+          "winSurvivalPct": 67.8,
+          "drawSurvivalPct": 56.7,
+          "lossSurvivalPct": 50.8,
+          "swingPp": 17.1,
+          "winDeltaPp": 14.3,
+          "drawDeltaPp": 3.2,
+          "lossDeltaPp": -2.7,
           "rank": 22,
           "label": "Big swing"
         }
@@ -461,14 +461,14 @@
         "formExpectedGoalsAgainst": 2.13,
         "blendedXPts": 0.771,
         "leverage": {
-          "winSurvivalPct": 67.4,
-          "drawSurvivalPct": 55.8,
-          "lossSurvivalPct": 49.9,
+          "winSurvivalPct": 65.5,
+          "drawSurvivalPct": 53.8,
+          "lossSurvivalPct": 47.9,
           "swingPp": 17.6,
           "winDeltaPp": 12,
-          "drawDeltaPp": 0.4,
+          "drawDeltaPp": 0.3,
           "lossDeltaPp": -5.6,
-          "rank": 11,
+          "rank": 12,
           "label": "Huge swing"
         }
       },
@@ -485,14 +485,14 @@
         "formExpectedGoalsAgainst": 2.578,
         "blendedXPts": 0.693,
         "leverage": {
-          "winSurvivalPct": 68,
-          "drawSurvivalPct": 56.5,
-          "lossSurvivalPct": 50.7,
+          "winSurvivalPct": 66.1,
+          "drawSurvivalPct": 54.7,
+          "lossSurvivalPct": 48.8,
           "swingPp": 17.4,
-          "winDeltaPp": 12.6,
-          "drawDeltaPp": 1.1,
+          "winDeltaPp": 12.7,
+          "drawDeltaPp": 1.2,
           "lossDeltaPp": -4.7,
-          "rank": 15,
+          "rank": 17,
           "label": "Big swing"
         }
       },
@@ -502,20 +502,20 @@
         "matchweek": 34,
         "opponent": "Manchester United",
         "venue": "H",
-        "xPts": 1.58,
-        "marketXPts": 1.58,
+        "xPts": 1.54,
+        "marketXPts": 1.54,
         "formXPts": 1.567,
         "formExpectedGoalsFor": 1.851,
         "formExpectedGoalsAgainst": 1.562,
-        "blendedXPts": 1.573,
+        "blendedXPts": 1.553,
         "leverage": {
-          "winSurvivalPct": 65.3,
-          "drawSurvivalPct": 52.4,
-          "lossSurvivalPct": 44,
-          "swingPp": 21.3,
-          "winDeltaPp": 9.9,
-          "drawDeltaPp": -3,
-          "lossDeltaPp": -11.4,
+          "winSurvivalPct": 63.6,
+          "drawSurvivalPct": 50.6,
+          "lossSurvivalPct": 42.2,
+          "swingPp": 21.4,
+          "winDeltaPp": 10.1,
+          "drawDeltaPp": -2.8,
+          "lossDeltaPp": -11.3,
           "rank": 1,
           "label": "Season-defining swing"
         }
@@ -533,14 +533,14 @@
         "formExpectedGoalsAgainst": 2.322,
         "blendedXPts": 0.746,
         "leverage": {
-          "winSurvivalPct": 67.8,
-          "drawSurvivalPct": 56.4,
-          "lossSurvivalPct": 50.5,
-          "swingPp": 17.3,
+          "winSurvivalPct": 65.9,
+          "drawSurvivalPct": 54.4,
+          "lossSurvivalPct": 48.4,
+          "swingPp": 17.4,
           "winDeltaPp": 12.4,
-          "drawDeltaPp": 1,
-          "lossDeltaPp": -4.9,
-          "rank": 17,
+          "drawDeltaPp": 0.9,
+          "lossDeltaPp": -5,
+          "rank": 16,
           "label": "Big swing"
         }
       },
@@ -557,13 +557,13 @@
         "formExpectedGoalsAgainst": 1.369,
         "blendedXPts": 1.238,
         "leverage": {
-          "winSurvivalPct": 65.7,
-          "drawSurvivalPct": 53.9,
-          "lossSurvivalPct": 47.8,
-          "swingPp": 17.9,
+          "winSurvivalPct": 63.8,
+          "drawSurvivalPct": 51.8,
+          "lossSurvivalPct": 45.8,
+          "swingPp": 18,
           "winDeltaPp": 10.3,
-          "drawDeltaPp": -1.5,
-          "lossDeltaPp": -7.6,
+          "drawDeltaPp": -1.6,
+          "lossDeltaPp": -7.7,
           "rank": 8,
           "label": "Huge swing"
         }
@@ -581,13 +581,13 @@
         "formExpectedGoalsAgainst": 1.683,
         "blendedXPts": 1.116,
         "leverage": {
-          "winSurvivalPct": 67.1,
-          "drawSurvivalPct": 54.4,
-          "lossSurvivalPct": 46.4,
-          "swingPp": 20.6,
-          "winDeltaPp": 11.6,
-          "drawDeltaPp": -1,
-          "lossDeltaPp": -9,
+          "winSurvivalPct": 65.1,
+          "drawSurvivalPct": 52.3,
+          "lossSurvivalPct": 44.4,
+          "swingPp": 20.7,
+          "winDeltaPp": 11.7,
+          "drawDeltaPp": -1.2,
+          "lossDeltaPp": -9.1,
           "rank": 4,
           "label": "Season-defining swing"
         }
@@ -598,20 +598,20 @@
         "matchweek": 38,
         "opponent": "Nottingham Forest",
         "venue": "H",
-        "xPts": 1.43,
-        "marketXPts": 1.43,
+        "xPts": 1.38,
+        "marketXPts": 1.38,
         "formXPts": 1.316,
         "formExpectedGoalsFor": 1.291,
         "formExpectedGoalsAgainst": 1.369,
-        "blendedXPts": 1.373,
+        "blendedXPts": 1.348,
         "leverage": {
-          "winSurvivalPct": 65.2,
-          "drawSurvivalPct": 53.1,
-          "lossSurvivalPct": 46.4,
-          "swingPp": 18.8,
-          "winDeltaPp": 9.8,
-          "drawDeltaPp": -2.3,
-          "lossDeltaPp": -9,
+          "winSurvivalPct": 63.6,
+          "drawSurvivalPct": 51.3,
+          "lossSurvivalPct": 44.8,
+          "swingPp": 18.7,
+          "winDeltaPp": 10.1,
+          "drawDeltaPp": -2.1,
+          "lossDeltaPp": -8.7,
           "rank": 7,
           "label": "Huge swing"
         }
@@ -846,18 +846,6 @@
     ],
     "sources": [
       {
-        "label": "Coventry v Chelsea best draw price 4.58, checked 22 Dec 2026",
-        "url": "https://tipskick.com/premier-league/coventry-vs-chelsea-2026-12-27/"
-      },
-      {
-        "label": "Premier League title odds supporting market strength, 21 December 2026",
-        "url": "https://agc.asuis.workers.dev/read-https-www.telegraph.co.uk/betting/football/premier-league-winner-odds/"
-      },
-      {
-        "label": "Premier League title odds for all priced clubs supporting market strength",
-        "url": "https://winbar.ai/post/premier-league-title-race-arsenal-1-4-favourites"
-      },
-      {
         "label": "League table — The Dugout (updated 21 Dec 2026)",
         "url": "https://www.thedugout.football/standings/premier-league"
       },
@@ -866,7 +854,7 @@
         "url": "https://plstats.uk/table/"
       },
       {
-        "label": "Opta supercomputer — Sports Illustrated / LiveScore",
+        "label": "Opta relegation percentages and predicted points for Fulham, Coventry City and Manchester United after Arsenal loss",
         "url": "https://www.si.com/soccer/supercomputer-predicts-man-utd-final-premier-league-standings-loss-at-arsenal"
       },
       {
@@ -886,7 +874,7 @@
         "url": "https://www.sportytrader.com/en/odds/liverpool-coventry-city-8558999/"
       },
       {
-        "label": "Title odds for market strength, checked 21 Dec 2026",
+        "label": "Best title prices for Arsenal, Liverpool, Manchester City and Brighton supporting market strength",
         "url": "https://www.compare.bet/betting/football/english-premier-league/winner-odds"
       },
       {
@@ -898,7 +886,7 @@
         "url": "https://www.nbcsports.com/soccer/news/premier-league-festive-fixtures-how-to-watch-dates-details-as-holiday-season-arrives"
       },
       {
-        "label": "Relegation odds for Fulham, Everton and Hull, 21 Dec 2026",
+        "label": "Relegation odds including Crystal Palace 5/4, published 21 December 2026",
         "url": "https://agc.asuis.workers.dev/read-https-www.telegraph.co.uk/betting/football/premier-league-relegation-odds/"
       },
       {
@@ -910,7 +898,7 @@
         "url": "https://www.soccernews.com/soccer-stats/english-premier-league/fixtures-and-results/"
       },
       {
-        "label": "Coventry City v Chelsea match odds, updated 22 December 2026",
+        "label": "Coventry City v Chelsea match odds and margin-removed percentages, updated 23 December 2026",
         "url": "https://prognostika.cy/en/premier-league/agones/coventry-chelsea-2026-12-27/"
       },
       {
@@ -950,7 +938,7 @@
         "url": "https://www.youtube.com/shorts/Pnt1KX0viu0"
       },
       {
-        "label": "Premier League title odds supporting market strength, 21 December 2026",
+        "label": "Title odds for Arsenal, Liverpool, Manchester City and Brighton supporting market strength, 21 December 2026",
         "url": "https://sideaction.co.uk/sportsbook/news/premier-league-title-odds-2026-27-arsenal-christmas-liverpool-man-city/"
       },
       {
@@ -964,6 +952,18 @@
       {
         "label": "Best relegation odds for Ipswich Town, Manchester City, Coventry City and Manchester United, 21 December 2026",
         "url": "https://www.oddschecker.com/insight/football/20261221-premier-league-relegation-odds-man-united-5-1-after-arsenal-defeat"
+      },
+      {
+        "label": "Opta relegation percentages and predicted points for Nottingham Forest, Sunderland, Ipswich Town and Crystal Palace, 20 December 2026",
+        "url": "https://allsport.com.ng/2026/12/20/supercomputer-has-updated-its-prediction-for-the-final-2026-27-premier-league-table-following-the-last-month-of-2026-27-season/"
+      },
+      {
+        "label": "Best relegation prices checked 21 December 2026",
+        "url": "https://www.compare.bet/betting/football/english-premier-league/relegation-odds"
+      },
+      {
+        "label": "Coventry City v Chelsea odds comparison, best draw price 4.50, updated 23 December 2026",
+        "url": "https://bettingworlds.com/coventry-city-vs-chelsea-2026-12-27/"
       }
     ],
     "table": [
@@ -1351,6 +1351,15 @@
     "tracker": [
       {
         "category": "Transfer rumour",
+        "date": "23 Dec 2026",
+        "detail": "The Hard Tackle, citing Football Insider, reports we have not ruled out selling our key midfielder if a substantial January offer arrives, with Leeds interested. It is unconfirmed, but losing a player central to our survival hopes would be a major blow.",
+        "headline": "Jack Rudoni could leave us for Leeds",
+        "impact": "watch",
+        "sourceLabel": "The Hard Tackle",
+        "sourceUrl": "https://thehardtackle.com/transfer-news/2026/12/23/coventry-city-could-sell-jack-rudoni-if-they-receive-a-big-offer/"
+      },
+      {
+        "category": "Transfer rumour",
         "date": "22 Dec 2026",
         "detail": "Sky Sports reports the exiled Tottenham forward has been linked with a January move, and any Palace deal remains unconfirmed. We need to watch this closely because a star signing for the side four points below us would tighten the fight.",
         "headline": "Crystal Palace explore Richarlison move",
@@ -1379,11 +1388,11 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "Sky Sports reports United are considering a January move for Al Ahli and England striker Ivan Toney; this is unconfirmed. We watch closely because a major attacking signing could lift the bottom club towards us.",
+        "detail": "LiveScore reports Ivan Toney is among Manchester United's striker options and is interested in a move to Old Trafford, although other targets are ahead of him. It is unconfirmed, and we must watch whether the bottom club adds a striker to chase us.",
         "headline": "Manchester United consider Ivan Toney move",
         "impact": "watch",
-        "sourceLabel": "Sky Sports",
-        "sourceUrl": "https://www.skysports.com/football/news/13626854/man-utd-transfer-news-ivan-toney-among-striker-targets-as-united-consider-january-move-for-al-ahli-forward"
+        "sourceLabel": "LiveScore",
+        "sourceUrl": "https://www.livescore.com/en/news/football/premier-league/we-dont-have-too-much-time-mauricio-pochettino-wants-early-man-utd-signings-in-january-with-al-ahlis-ivan-toney-among-striker-options-goal/"
       },
       {
         "category": "Transfer rumour",
@@ -1397,7 +1406,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "talkSPORT reports Sunderland want to re-sign Amad Diallo and United are open to offloading him to fund signings; this is unconfirmed. We watch whether losing him weakens a rival below us or finances their rebuild.",
+        "detail": "talkSPORT reports Sunderland are interested in re-signing Amad Diallo, with Manchester United open to offloading him to help fund signings. It is unconfirmed; his exit could weaken a side below us, but Sunderland strengthening is also worth watching.",
         "headline": "Sunderland interested in Manchester United's Amad Diallo",
         "impact": "watch",
         "sourceLabel": "talkSPORT",
@@ -1411,6 +1420,15 @@
         "impact": "helps",
         "sourceLabel": "FPL Support",
         "sourceUrl": "https://fplsupport.com/news/gw17-injury-news-and-transfers"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "22 Dec 2026",
+        "detail": "Daily Sports, citing journalist Mark Bruce of The Daily Briefing, reports Frank Lampard is keen to reunite with the Manchester United midfielder and we would prefer a loan. It is unconfirmed, but landing a star name would boost our survival bid.",
+        "headline": "Mason Mount linked with move to us",
+        "impact": "watch",
+        "sourceLabel": "Daily Sports",
+        "sourceUrl": "https://dailysports.net/news/a-major-reunion-in-the-premier-league-coventry-city-eye-manchester-united-star/"
       },
       {
         "category": "Transfer rumour",
@@ -1533,6 +1551,15 @@
     "updates": [
       {
         "category": "Transfer rumour",
+        "date": "23 Dec 2026",
+        "detail": "The Hard Tackle, citing Football Insider, reports we have not ruled out selling our key midfielder if a substantial January offer arrives, with Leeds interested. It is unconfirmed, but losing a player central to our survival hopes would be a major blow.",
+        "headline": "Jack Rudoni could leave us for Leeds",
+        "impact": "watch",
+        "sourceLabel": "The Hard Tackle",
+        "sourceUrl": "https://thehardtackle.com/transfer-news/2026/12/23/coventry-city-could-sell-jack-rudoni-if-they-receive-a-big-offer/"
+      },
+      {
+        "category": "Transfer rumour",
         "date": "22 Dec 2026",
         "detail": "Sky Sports reports the exiled Tottenham forward has been linked with a January move, and any Palace deal remains unconfirmed. We need to watch this closely because a star signing for the side four points below us would tighten the fight.",
         "headline": "Crystal Palace explore Richarlison move",
@@ -1561,11 +1588,11 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "Sky Sports reports United are considering a January move for Al Ahli and England striker Ivan Toney; this is unconfirmed. We watch closely because a major attacking signing could lift the bottom club towards us.",
+        "detail": "LiveScore reports Ivan Toney is among Manchester United's striker options and is interested in a move to Old Trafford, although other targets are ahead of him. It is unconfirmed, and we must watch whether the bottom club adds a striker to chase us.",
         "headline": "Manchester United consider Ivan Toney move",
         "impact": "watch",
-        "sourceLabel": "Sky Sports",
-        "sourceUrl": "https://www.skysports.com/football/news/13626854/man-utd-transfer-news-ivan-toney-among-striker-targets-as-united-consider-january-move-for-al-ahli-forward"
+        "sourceLabel": "LiveScore",
+        "sourceUrl": "https://www.livescore.com/en/news/football/premier-league/we-dont-have-too-much-time-mauricio-pochettino-wants-early-man-utd-signings-in-january-with-al-ahlis-ivan-toney-among-striker-options-goal/"
       },
       {
         "category": "Transfer rumour",
@@ -1579,7 +1606,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "talkSPORT reports Sunderland want to re-sign Amad Diallo and United are open to offloading him to fund signings; this is unconfirmed. We watch whether losing him weakens a rival below us or finances their rebuild.",
+        "detail": "talkSPORT reports Sunderland are interested in re-signing Amad Diallo, with Manchester United open to offloading him to help fund signings. It is unconfirmed; his exit could weaken a side below us, but Sunderland strengthening is also worth watching.",
         "headline": "Sunderland interested in Manchester United's Amad Diallo",
         "impact": "watch",
         "sourceLabel": "talkSPORT",
@@ -1593,6 +1620,24 @@
         "impact": "helps",
         "sourceLabel": "FPL Support",
         "sourceUrl": "https://fplsupport.com/news/gw17-injury-news-and-transfers"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "22 Dec 2026",
+        "detail": "Daily Sports, citing journalist Mark Bruce of The Daily Briefing, reports Frank Lampard is keen to reunite with the Manchester United midfielder and we would prefer a loan. It is unconfirmed, but landing a star name would boost our survival bid.",
+        "headline": "Mason Mount linked with move to us",
+        "impact": "watch",
+        "sourceLabel": "Daily Sports",
+        "sourceUrl": "https://dailysports.net/news/a-major-reunion-in-the-premier-league-coventry-city-eye-manchester-united-star/"
+      },
+      {
+        "category": "Manager change",
+        "date": "22 Dec 2026",
+        "detail": "Sky Sports News' Lyall Thomas reports England assistant coach Anthony Barry is in advanced talks to take over at Ipswich. We need to watch whether he is appointed and can spark a side four points behind us.",
+        "headline": "Anthony Barry in advanced talks with Ipswich",
+        "impact": "watch",
+        "sourceLabel": "Sky Sports",
+        "sourceUrl": "https://www.skysports.com/football/live-blog/12476234/transfer-centre-live-ansu-fati-sofyan-amrabat-and-ryan-gravenberch-latest?postid=6373999"
       },
       {
         "category": "Transfer rumour",
@@ -1633,11 +1678,11 @@
       {
         "category": "Weekend result",
         "date": "20 Dec 2026",
-        "detail": "A fourth successive defeat dropped Ipswich to 19th on 12 points, four behind us. That helps us and deepened the crisis that cost Gary O'Neil his job.",
+        "detail": "Brighton's 4-0 win kept Ipswich 19th and four points behind us after a fourth successive league defeat. A heavy defeat for a direct rival helps our survival chances.",
         "headline": "Brighton 4-0 Ipswich Town",
         "impact": "helps",
-        "sourceLabel": "talkSPORT",
-        "sourceUrl": "https://talksport.com/football/4779561/heroes-and-villains-ben-white-gary-oneil/"
+        "sourceLabel": "deepee.info",
+        "sourceUrl": "https://deepee.info/uk/sports/premier-league-on-tv-this-weekend-19-21-december/"
       },
       {
         "category": "Manager change",
@@ -1728,33 +1773,6 @@
         "impact": "helps",
         "sourceLabel": "deepee.info",
         "sourceUrl": "https://deepee.info/uk/sports/premier-league-on-tv-this-weekend-19-21-december/"
-      },
-      {
-        "category": "Suspension",
-        "date": "19 Dec 2026",
-        "detail": "Robinson was sent off at Leeds and is suspended until 30 Dec, with Charles also suspended, weakening a rival three points behind us.",
-        "headline": "Antonee Robinson suspended for Fulham",
-        "impact": "helps",
-        "sourceLabel": "FPL Cat",
-        "sourceUrl": "https://fplcat.com/fpl-injuries/news"
-      },
-      {
-        "category": "Transfer rumour",
-        "date": "19 Dec 2026",
-        "detail": "Reported interest only, nothing agreed. Simms has six months left on his deal and has barely played; a sale could free room for a January forward — or thin our squad. Jack Rudoni interest from Leeds/Fulham is also reported, at low likelihood.",
-        "headline": "Transfer watch: Wolves interested in Ellis Simms",
-        "impact": "watch",
-        "sourceLabel": "Football League World via Yardbarker",
-        "sourceUrl": "https://www.yardbarker.com/soccer/articles/fresh_wolves_ellis_simms_development_emerges_as_coventry_city_exit_likely/s1_17896_44734220"
-      },
-      {
-        "category": "Suspension",
-        "date": "19 Dec 2026",
-        "detail": "Robinson was sent off at Leeds and misses Fulham's Boxing Day visit of Brighton. Losing a key rival defender for that match helps us.",
-        "headline": "Antonee Robinson suspended for Fulham against Brighton",
-        "impact": "helps",
-        "sourceLabel": "The Precedent, 22 Dec 2026",
-        "sourceUrl": "https://theprecedentmedia.com/the-precedent-premier-league-2026-12-22/"
       }
     ],
     "weekend": {
@@ -1805,8 +1823,8 @@
       "matchweek": 17
     },
     "heroVerdict": {
-      "lead": "Four points clear, still fancied for the drop — perfect motivation.",
-      "rest": "Opta gives us a 60.8% survival chance, yet the bookmakers price us at 10/11 for relegation with Crystal Palace, Ipswich Town and Manchester United below us. Let them doubt us before Chelsea visit on Sunday."
+      "lead": "15th, four points clear, and the doubters still won't shut up.",
+      "rest": "Opta give us a 60.7% survival chance, yet the bookmakers still price us at 10/11 to go down. Let them doubt us — Chelsea at home on Sunday is our next chance to widen that gap."
     },
     "marketStrengthEstimated": {
       "AFC Bournemouth": 1.53
@@ -1944,9 +1962,9 @@
       "formWeight": 0.5,
       "totals": {
         "fixtures": 22,
-        "marketXPts": 22.53,
+        "marketXPts": 22.2,
         "formXPts": 20.07,
-        "blendedXPts": 21.3
+        "blendedXPts": 21.13
       }
     },
     "leverageModel": {
@@ -1954,45 +1972,325 @@
       "asOf": "23 December 2026",
       "runs": 50000,
       "seed": 20261221,
-      "baselineSurvivalPct": 55.4,
+      "baselineSurvivalPct": 53.5,
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-23T05:46:55.769Z",
+      "mergedAt": "2026-12-23T11:54:29.643Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "16-16",
-      "editorialItemsAdded": 5,
-      "kickoffWarnings": [
-        "MW17 Chelsea: incoming date \"Sun 27 Dec · 14:00\" differs from published verified \"Sun 27 Dec\" 14:00; published date and time preserved",
-        "MW18 Brentford: incoming date \"Wed 30 Dec · 19:30\" differs from published verified \"Wed 30 Dec\" 19:30; published date and time preserved",
-        "MW19 Liverpool: incoming date \"Sat 2 Jan · 15:00\" differs from published verified \"Sat 2 Jan\" 15:00; published date and time preserved",
-        "MW20 Ipswich Town: incoming date \"Wed 6 Jan · 19:30\" differs from published verified \"Wed 6 Jan\" 19:30; published date and time preserved",
-        "MW21 Everton: incoming date \"Sat 16 Jan · 12:30\" differs from published verified \"Sat 16 Jan\" 12:30; published date and time preserved",
-        "MW22 Sunderland: incoming date \"Sun 24 Jan · 14:00\" differs from published verified \"Sun 24 Jan\" 14:00; published date and time preserved",
-        "MW23 Leeds United: incoming date \"Sun 31 Jan · 14:00\" differs from published verified \"Sun 31 Jan\" 14:00; published date and time preserved",
-        "MW24 Crystal Palace: incoming date \"Sat 6 Feb · 15:00\" differs from published verified \"Sat 6 Feb\" 15:00; published date and time preserved",
-        "MW25 Liverpool: incoming date \"Wed 10 Feb · 19:30\" differs from published verified \"Wed 10 Feb\" 20:00; published date and time preserved",
-        "MW26 Brentford: incoming date \"Sat 20 Feb · 15:00\" differs from published verified \"Sat 20 Feb\" 15:00; published date and time preserved",
-        "MW27 AFC Bournemouth: incoming date \"Sat 27 Feb · 15:00\" differs from published verified \"Sat 27 Feb\" 15:00; published date and time preserved",
-        "Everton v Sunderland: incoming date \"Sat 26 Dec · 15:00\" differs from published verified \"Sat 26 Dec\" 15:00; published date and time preserved",
-        "Fulham v Brighton: incoming date \"Sat 26 Dec · 15:00\" differs from published verified \"Sat 26 Dec\" 15:00; published date and time preserved",
-        "Ipswich Town v Brentford: incoming date \"Sat 26 Dec · 15:00\" differs from published verified \"Sat 26 Dec\" 15:00; published date and time preserved",
-        "Tottenham Hotspur v AFC Bournemouth: incoming date \"Sat 26 Dec · 15:00\" differs from published verified \"Sat 26 Dec\" 15:00; published date and time preserved",
-        "Coventry City v Chelsea: incoming date \"Sun 27 Dec · 14:00\" differs from published verified \"Sun 27 Dec\" 14:00; published date and time preserved",
-        "Manchester United v Nottingham Forest: incoming date \"Sun 27 Dec · 16:30\" differs from published verified \"Sun 27 Dec\" 16:30; published date and time preserved",
-        "Crystal Palace v Arsenal: incoming date \"Sun 27 Dec · 19:00\" differs from published verified \"Sun 27 Dec\" 19:00; published date and time preserved"
-      ],
+      "editorialItemsAdded": 0,
+      "kickoffWarnings": [],
       "optaAsOf": null,
       "oddsAsOf": "23 December 2026",
-      "editorialNewestDate": "2026-12-22",
+      "editorialNewestDate": "2026-12-23",
       "sourcesDated": 23,
       "sourcesUndated": 7
-    }
+    },
+    "latest": [
+      {
+        "category": "Transfer rumour",
+        "date": "23 Dec 2026",
+        "detail": "The Hard Tackle, citing Football Insider, reports we have not ruled out selling our key midfielder if a substantial January offer arrives, with Leeds interested. It is unconfirmed, but losing a player central to our survival hopes would be a major blow.",
+        "headline": "Jack Rudoni could leave us for Leeds",
+        "impact": "watch",
+        "sourceLabel": "The Hard Tackle",
+        "sourceUrl": "https://thehardtackle.com/transfer-news/2026/12/23/coventry-city-could-sell-jack-rudoni-if-they-receive-a-big-offer/"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "22 Dec 2026",
+        "detail": "Sky Sports reports the exiled Tottenham forward has been linked with a January move, and any Palace deal remains unconfirmed. We need to watch this closely because a star signing for the side four points below us would tighten the fight.",
+        "headline": "Crystal Palace explore Richarlison move",
+        "impact": "watch",
+        "sourceLabel": "Sky Sports",
+        "sourceUrl": "https://www.skysports.com/football/live-blog/12476234/transfer-centre-live-football-transfer-news-updates-and-rumours?postid=9989742"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "22 Dec 2026",
+        "detail": "Sky Sports News reports United want Fulham left-back Antonee Robinson or Lewis Hall, plus centre-back Mohamed Simakan and a striker, but this is unconfirmed. If bottom-placed United spend big, our cushion could come under pressure.",
+        "headline": "Manchester United target Robinson, Simakan and a striker",
+        "impact": "watch",
+        "sourceLabel": "EPL News reporting Sky Sports News, 22 Dec 2026",
+        "sourceUrl": "https://eplnews.com/man-united-january-list-hall-robinson-simakan-striker/"
+      },
+      {
+        "category": "Suspension",
+        "date": "22 Dec 2026",
+        "detail": "Garner picked up the booking that rules him out of Everton's Boxing Day match with Sunderland. With both clubs around us, we should watch which rival benefits most.",
+        "headline": "James Garner suspended for Everton against Sunderland",
+        "impact": "watch",
+        "sourceLabel": "The Precedent, 22 Dec 2026",
+        "sourceUrl": "https://theprecedentmedia.com/the-precedent-premier-league-2026-12-22/"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "22 Dec 2026",
+        "detail": "LiveScore reports Ivan Toney is among Manchester United's striker options and is interested in a move to Old Trafford, although other targets are ahead of him. It is unconfirmed, and we must watch whether the bottom club adds a striker to chase us.",
+        "headline": "Manchester United consider Ivan Toney move",
+        "impact": "watch",
+        "sourceLabel": "LiveScore",
+        "sourceUrl": "https://www.livescore.com/en/news/football/premier-league/we-dont-have-too-much-time-mauricio-pochettino-wants-early-man-utd-signings-in-january-with-al-ahlis-ivan-toney-among-striker-options-goal/"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "22 Dec 2026",
+        "detail": "Sky Sports News reports bottom club United want Lewis Hall or Antonee Robinson at left-back, with Simakan also targeted and summer money brought forward; this is unconfirmed. We watch whether that spending helps them close the gap below us.",
+        "headline": "Manchester United target Hall, Robinson and Simakan",
+        "impact": "watch",
+        "sourceLabel": "EPL News",
+        "sourceUrl": "https://eplnews.com/man-united-january-list-hall-robinson-simakan-striker/"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "22 Dec 2026",
+        "detail": "talkSPORT reports Sunderland are interested in re-signing Amad Diallo, with Manchester United open to offloading him to help fund signings. It is unconfirmed; his exit could weaken a side below us, but Sunderland strengthening is also worth watching.",
+        "headline": "Sunderland interested in Manchester United's Amad Diallo",
+        "impact": "watch",
+        "sourceLabel": "talkSPORT",
+        "sourceUrl": "https://talksport.com/football/4782632/transfer-news-amad-diallo-man-utd-january-window-premier-league/"
+      },
+      {
+        "category": "Injury",
+        "date": "22 Dec 2026",
+        "detail": "Official FPL feeds list James among the key absences for the Boxing Day gameweek, boosting our hopes when Chelsea visit on 27 December. That helps us, though we still have to turn a weakened opponent into points.",
+        "headline": "Reece James remains injured for Chelsea",
+        "impact": "helps",
+        "sourceLabel": "FPL Support",
+        "sourceUrl": "https://fplsupport.com/news/gw17-injury-news-and-transfers"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "22 Dec 2026",
+        "detail": "Daily Sports, citing journalist Mark Bruce of The Daily Briefing, reports Frank Lampard is keen to reunite with the Manchester United midfielder and we would prefer a loan. It is unconfirmed, but landing a star name would boost our survival bid.",
+        "headline": "Mason Mount linked with move to us",
+        "impact": "watch",
+        "sourceLabel": "Daily Sports",
+        "sourceUrl": "https://dailysports.net/news/a-major-reunion-in-the-premier-league-coventry-city-eye-manchester-united-star/"
+      },
+      {
+        "category": "Manager change",
+        "date": "22 Dec 2026",
+        "detail": "Sky Sports News' Lyall Thomas reports England assistant coach Anthony Barry is in advanced talks to take over at Ipswich. We need to watch whether he is appointed and can spark a side four points behind us.",
+        "headline": "Anthony Barry in advanced talks with Ipswich",
+        "impact": "watch",
+        "sourceLabel": "Sky Sports",
+        "sourceUrl": "https://www.skysports.com/football/live-blog/12476234/transfer-centre-live-ansu-fati-sofyan-amrabat-and-ryan-gravenberch-latest?postid=6373999"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "21 Dec 2026",
+        "detail": "LiveScore cites TEAMtalk's Graeme Bailey and talkSPORT reporting United contact with Palace and Mateta's openness to the move, but it is unconfirmed. We are watching a double-edged one: Palace losing their striker would help us, while United gaining him would not.",
+        "headline": "Jean-Philippe Mateta open to Manchester United move",
+        "impact": "watch",
+        "sourceLabel": "LiveScore",
+        "sourceUrl": "https://WWW.LIVESCORE.COM/en/news/football/premier-league/man-utd-in-club-to-club-contact-after-30m-striker-says-yes-to-old-trafford-move-teamtalk/"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "21 Dec 2026",
+        "detail": "Mike Keegan and Fabrizio Romano are reported as saying United are open to offers for Joshua Zirkzee, Lisandro Martinez and Amad Diallo, with Mason Mount also possibly sacrificed; it is unconfirmed, so we watch whether sales weaken a rival or fund their rebuild.",
+        "headline": "Six Manchester United stars available for sale",
+        "impact": "watch",
+        "sourceLabel": "LiveScore",
+        "sourceUrl": "https://WWW.LIVESCORE.COM/en/news/football/premier-league/man-utd-put-six-stars-signed-for-193m-up-for-sale-in-january-top-sources-football365/"
+      },
+      {
+        "category": "Points deduction",
+        "date": "21 Dec 2026",
+        "detail": "City are second on 31 points but priced at 8/11 for relegation while their appeal over the guilty verdict remains unresolved. A confirmed deduction could take one drop place away from us, but nothing is decided yet.",
+        "headline": "Manchester City appeal still hangs over relegation race",
+        "impact": "watch",
+        "sourceLabel": "Oddschecker relegation odds, 21 Dec 2026",
+        "sourceUrl": "https://www.oddschecker.com/insight/football/20261221-premier-league-relegation-odds-man-united-5-1-after-arsenal-defeat"
+      },
+      {
+        "category": "Weekend result",
+        "date": "20 Dec 2026",
+        "detail": "Bottom at Christmas for the first time since 1936. Only four of the previous 34 Premier League clubs in that position stayed up — history now strongly favours us over United.",
+        "headline": "Arsenal 3–2 Man Utd: United bottom at Christmas",
+        "impact": "helps",
+        "sourceLabel": "Reuters",
+        "sourceUrl": "https://www.reuters.com/sports/soccer/leaders-arsenal-hang-win-over-man-utd-leave-visitors-bottom-2026-12-20/"
+      },
+      {
+        "category": "Weekend result",
+        "date": "20 Dec 2026",
+        "detail": "Brighton's 4-0 win kept Ipswich 19th and four points behind us after a fourth successive league defeat. A heavy defeat for a direct rival helps our survival chances.",
+        "headline": "Brighton 4-0 Ipswich Town",
+        "impact": "helps",
+        "sourceLabel": "deepee.info",
+        "sourceUrl": "https://deepee.info/uk/sports/premier-league-on-tv-this-weekend-19-21-december/"
+      },
+      {
+        "category": "Manager change",
+        "date": "20 Dec 2026",
+        "detail": "Ten league games without a win, 19th on 12 points, and no successor named yet. Tagged Watch: a sacking alone tells us nothing until we see who comes in and how they play — the six-pointer at Portman Road on 6 January is the real test.",
+        "headline": "Ipswich sack Gary O'Neil after 4–0 defeat at Brighton",
+        "impact": "watch",
+        "sourceLabel": "Reuters",
+        "sourceUrl": "https://www.reuters.com/sports/soccer/ipswich-sack-manager-oneil-after-heavy-brighton-defeat-2026-12-20/"
+      },
+      {
+        "category": "Weekend result",
+        "date": "20 Dec 2026",
+        "detail": "Palace let a lead slip for the third time in four games and stay in the bottom three on 12 points. Sunderland's 94th-minute equaliser keeps them 16th, two points behind us.",
+        "headline": "Sunderland 2–2 Crystal Palace: Palace blow a 2–0 lead",
+        "impact": "helps",
+        "sourceLabel": "FOX Sports",
+        "sourceUrl": "https://www.foxsports.com.au/en-AU/news/football/man-united-bottom-of-premier-league-as-arsenal-makes-relegation-nightmare-all-too-real/1dif2pm02yxbg1s9i7h8n9q3l1"
+      },
+      {
+        "category": "Weekend result",
+        "date": "20 Dec 2026",
+        "detail": "Everton stay on 18 points, two ahead of us, while Forest also reach 18; we watch both clubs immediately above us rather than gaining ground on either.",
+        "headline": "Nottingham Forest 2-1 Everton",
+        "impact": "watch",
+        "sourceLabel": "Palmerbet Blog",
+        "sourceUrl": "https://blog.palmerbet.com/epl/sports-review/epl-matchday-16-review-2/"
+      },
+      {
+        "category": "Injury",
+        "date": "20 Dec 2026",
+        "detail": "Palace's talisman is flagged doubtful at 75% after a thigh problem against Sunderland; his absence is not confirmed, so we watch team news for Arsenal's visit.",
+        "headline": "Jean-Philippe Mateta doubtful with thigh injury",
+        "impact": "watch",
+        "sourceLabel": "FPL Cat",
+        "sourceUrl": "https://fplcat.com/fpl-injuries/news"
+      },
+      {
+        "category": "Suspension",
+        "date": "20 Dec 2026",
+        "detail": "Garner is flagged suspended until 29 Dec, weakening Everton for Sunderland's visit and helping keep a club just above us within reach.",
+        "headline": "James Garner suspended for Everton",
+        "impact": "helps",
+        "sourceLabel": "FPL Cat",
+        "sourceUrl": "https://fplcat.com/fpl-injuries/news"
+      },
+      {
+        "category": "Injury",
+        "date": "20 Dec 2026",
+        "detail": "Mateta went off late at Sunderland with what looked like a hamstring problem and no update has confirmed his absence. We should watch whether Palace lose their chief goal threat for Arsenal.",
+        "headline": "Jean-Philippe Mateta doubtful after hamstring problem",
+        "impact": "watch",
+        "sourceLabel": "Premier League News Now injury list, updated 21 Dec 2026",
+        "sourceUrl": "https://premierleaguenewsnow.com/category/premier-league-football-news-now/premier-league-injury-news/"
+      },
+      {
+        "category": "Weekend result",
+        "date": "20 Dec 2026",
+        "detail": "Palace threw away a two-goal lead as Sunderland equalised in added time, so two rivals below us both dropped two points. That helps us, with Palace still 18th and four points behind our total.",
+        "headline": "Sunderland 2-2 Crystal Palace",
+        "impact": "helps",
+        "sourceLabel": "deepee.info",
+        "sourceUrl": "https://deepee.info/uk/sports/premier-league-on-tv-this-weekend-19-21-december/"
+      },
+      {
+        "category": "Injury",
+        "date": "20 Dec 2026",
+        "detail": "Mateta is listed as returning soon from a hamstring injury, with Arsenal at home on 27 December next for Palace. We watch his fitness because a confirmed absence for their key striker would help us, but this is not confirmed yet.",
+        "headline": "Jean-Philippe Mateta hamstring doubt for Crystal Palace",
+        "impact": "watch",
+        "sourceLabel": "SoccerNews",
+        "sourceUrl": "https://www.soccernews.com/soccer-stats/english-premier-league/injuries-suspensions/"
+      },
+      {
+        "category": "Suspension",
+        "date": "20 Dec 2026",
+        "detail": "Everton lose Garner for Sunderland's visit on Boxing Day, which slightly improves Sunderland's chances of taking points we would rather they didn't.",
+        "headline": "Everton: Garner suspended against Sunderland",
+        "impact": "hurts",
+        "sourceLabel": "Last Man Standing HQ",
+        "sourceUrl": "https://www.lastmanstandinghq.com/guides/gameweek/17"
+      },
+      {
+        "category": "Suspension",
+        "date": "20 Dec 2026",
+        "detail": "Both miss Fulham's Boxing Day home game against third-placed Brighton. A confirmed absence for a rival — exactly the kind of small break we need.",
+        "headline": "Fulham: Robinson and Charles suspended for Brighton",
+        "impact": "helps",
+        "sourceLabel": "Last Man Standing HQ",
+        "sourceUrl": "https://www.lastmanstandinghq.com/guides/gameweek/17"
+      },
+      {
+        "category": "Suspension",
+        "date": "20 Dec 2026",
+        "detail": "Brentford's goalkeeper misses the trip to Ipswich after his red card, handing the side below us a small edge in a game we need them to lose.",
+        "headline": "Brentford: Kelleher suspended at Ipswich",
+        "impact": "hurts",
+        "sourceLabel": "Last Man Standing HQ",
+        "sourceUrl": "https://www.lastmanstandinghq.com/guides/gameweek/17"
+      },
+      {
+        "category": "Result",
+        "date": "19 Dec 2026",
+        "detail": "Tatsuhiro Sakamoto's 89th-minute header earned Coventry a 1-1 draw at Bournemouth. The point left Coventry four points clear of the Premier League relegation zone.",
+        "headline": "Coventry snatch late draw at Bournemouth",
+        "impact": "helps",
+        "sourceLabel": "coventrycitynews.co.uk",
+        "sourceUrl": "https://coventrycitynews.co.uk/news/coventry-city-bournemouth-draw-sakamoto-late-equaliser"
+      },
+      {
+        "category": "Weekend result",
+        "date": "19 Dec 2026",
+        "detail": "Fulham stay 17th on 13 points, three behind us, after holding out with ten men until the 77th minute at Leeds.",
+        "headline": "Leeds United 3-0 Fulham",
+        "impact": "helps",
+        "sourceLabel": "deepee.info",
+        "sourceUrl": "https://deepee.info/uk/sports/premier-league-on-tv-this-weekend-19-21-december/"
+      },
+      {
+        "category": "Suspension",
+        "date": "19 Dec 2026",
+        "detail": "Robinson and Charles are suspended until 30 December and miss Brighton at home, weakening a Fulham side three points behind us.",
+        "headline": "Fulham lose Antonee Robinson and Charles to suspension",
+        "impact": "helps",
+        "sourceLabel": "FPL Cat",
+        "sourceUrl": "https://fplcat.com/fpl-injuries/news"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "19 Dec 2026",
+        "detail": "Reported interest only, nothing agreed. Simms has six months left on his deal and has barely played; a sale could free room for a January forward — or thin our squad. Jack Rudoni interest from Leeds/Fulham is also reported, at low likelihood.",
+        "headline": "Transfer watch: Wolves interested in Ellis Simms",
+        "impact": "watch",
+        "sourceLabel": "Football League World via Yardbarker",
+        "sourceUrl": "https://www.yardbarker.com/soccer/articles/fresh_wolves_ellis_simms_development_emerges_as_coventry_city_exit_likely/s1_17896_44734220"
+      },
+      {
+        "category": "Suspension",
+        "date": "19 Dec 2026",
+        "detail": "Brentford's goalkeeper was sent off against Newcastle and misses the Boxing Day trip to Ipswich. That boosts a rival below us, so it hurts our chances of Ipswich staying cut adrift.",
+        "headline": "Caoimhín Kelleher suspended for Brentford at Ipswich",
+        "impact": "hurts",
+        "sourceLabel": "The Precedent, 22 Dec 2026",
+        "sourceUrl": "https://theprecedentmedia.com/the-precedent-premier-league-2026-12-22/"
+      },
+      {
+        "category": "Injury",
+        "date": "18 Dec 2026",
+        "detail": "Quinten Timber, Cheick Doucoure and Honest Ahanor are out with injuries and expected back in early January, thinning the squad of a rival four points behind us.",
+        "headline": "Crystal Palace lose Timber, Doucoure and Ahanor to injury",
+        "impact": "helps",
+        "sourceLabel": "SoccerNews",
+        "sourceUrl": "https://www.soccernews.com/soccer-stats/english-premier-league/injuries-suspensions/"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "18 Dec 2026",
+        "detail": "talkSPORT reports Premier League clubs are watching our key midfielder but we are unlikely to sanction a mid-season sale; it is unconfirmed and we watch for any January approach.",
+        "headline": "Jack Rudoni to Leeds United",
+        "impact": "watch",
+        "sourceLabel": "OneFootball",
+        "sourceUrl": "https://onefootball.com.br/en/news/leeds-united-are-in-the-race-to-sign-premier-league-midfielder-43983440"
+      }
+    ]
   },
   "status": {
-    "asOf": "2026-12-23T05:33:11.347Z",
-    "attemptedAt": "2026-12-23T05:30:17.533Z",
+    "asOf": "2026-12-23T11:30:20.809Z",
+    "attemptedAt": "2026-12-23T11:29:12.391Z",
     "error": null,
     "items": {},
     "key": "league-snapshot",

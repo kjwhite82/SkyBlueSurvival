@@ -205,16 +205,36 @@ else if (asOf !== null && asOf - marketAsOf > 14 * DAY) staleError(`market stren
 else if (asOf !== null && asOf - marketAsOf > 7 * DAY) warnings.push(`market strength as of ${snap.marketStrengthAsOf} lags snapshot ${snap.asOf} by over 7 days`);
 // Editorial newest date: a snapshot claiming to be fresh while its
 // newest story is weeks old is mixed-vintage, however fresh the table.
-for (const field of ["updates", "tracker"])
+for (const field of ["updates", "tracker", "latest"])
   if (snap[field] != null && !Array.isArray(snap[field])) errors.push(`${field} is not an array: ${typeof snap[field]}`);
-const editorial = [...arr(snap.updates), ...arr(snap.tracker)];
+// Merged Latest feed contract (23 Dec 2026): cap 100, and Helps/Hurts
+// only where the whitelist allows — the UI re-applies the rule, but a
+// snapshot that ships a fan-unrest "helps" is extraction drift and
+// should fail here, not be silently corrected at display time.
+if (Array.isArray(snap.latest)) {
+  if (snap.latest.length > 100) errors.push(`latest has ${snap.latest.length} items, cap is 100`);
+  for (const [i, item] of snap.latest.entries()) {
+    if (!plain(item)) { errors.push(`latest[${i}] is not an object`); continue; }
+    const category = typeof item.category === "string" ? item.category.toLowerCase() : "";
+    const headline = typeof item.headline === "string" ? item.headline.toLowerCase() : "";
+    const rumour = /rumour|rumor/.test(category) || /\brumours?\b|\brumors?\b/.test(headline) ||
+      (/\btransfer\b/.test(category) && !/confirmed|signing|sale|done deal/.test(category));
+    const allowed = !rumour && (/result/.test(category) ||
+      /confirmed (signing|sale)|done deal/.test(category) ||
+      /injur|suspension|suspended/.test(category) ||
+      /points deduction|deducted/.test(category));
+    if ((item.impact === "helps" || item.impact === "hurts") && !allowed)
+      errors.push(`latest[${i}] impact ${item.impact} not allowed for category ${JSON.stringify(item.category)}: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+  }
+}
+const editorial = [...arr(snap.latest), ...arr(snap.updates), ...arr(snap.tracker)];
 const editorialDates = editorial.map(i => parseDate(plain(i) ? i.date : null)).filter(t => t !== null);
 const editorialNewest = editorialDates.length ? Math.max(...editorialDates) : null;
 let editorialSummary = "editorial n/a";
 if (!editorial.length) {
-  if ((arr(pubSnap?.updates).length + arr(pubSnap?.tracker).length) > 0)
-    errors.push("editorial (updates/tracker) stripped vs published");
-  else warnings.push("no editorial items (updates/tracker)");
+  if ((arr(pubSnap?.latest).length + arr(pubSnap?.updates).length + arr(pubSnap?.tracker).length) > 0)
+    errors.push("editorial (latest/updates/tracker) stripped vs published");
+  else warnings.push("no editorial items (latest/updates/tracker)");
 } else if (editorialNewest === null) {
   errors.push("no editorial item has a parseable date");
 } else {
@@ -494,7 +514,7 @@ if (pundits == null || (Array.isArray(pundits) && pundits.length === 0)) {
 }
 // Every outbound link must be https: source URLs arrive via LLM
 // extraction, and a javascript:/data: URL must never publish.
-for (const [field, items] of [["updates", snap.updates], ["tracker", snap.tracker], ["sources", snap.sources]]) {
+for (const [field, items] of [["updates", snap.updates], ["tracker", snap.tracker], ["latest", snap.latest], ["sources", snap.sources]]) {
   for (const [i, item] of arr(items).entries()) {
     const url = plain(item) ? item.sourceUrl ?? item.url : null;
     if (typeof url !== "string" || !/^https:\/\//.test(url))
