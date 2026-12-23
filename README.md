@@ -33,7 +33,7 @@ build.mjs           bun build script
 - The front end (`src/App.tsx`) fetches `./data.json` on load and does
   everything else in the browser: the gauge, the 6,000-season Monte Carlo
   simulator, filters, charts and the rooting guide are all client-side.
-- **`data.json` is refreshed every 6 hours by Muse** (Kevin's AI assistant),
+- **`data.json` is refreshed every hour by Muse** (Kevin's AI assistant),
   which re-reads the live sources — league table, Opta probabilities,
   bookmaker prices, fixtures, results, transfer/injury news and pundit
   sentiment — runs
@@ -167,7 +167,7 @@ TESTING-AND-DEPLOYMENT.md).
 
 ## Changelog and release highlights
 
-`CHANGELOG.md` records features/fixes/methodology (not 6-hourly data
+`CHANGELOG.md` records features/fixes/methodology (not hourly data
 refreshes), linked from the site footer as "What's new". Every code or
 methodology publish: add a changelog entry, then generate a highlights
 pack for social/forum posts:

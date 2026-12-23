@@ -5,6 +5,16 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — dynamic hero verdict, hourly copy
+- Hero verdict generated from live data on every render (gap, next
+  opponent/venue/day, last result): "Four clear, doubters rattled —
+  Chelsea, you're next… Chelsea at home Sunday. Beat them, and watch
+  them panic below us." Stored verdict ignored, so it can never go
+  stale; updates hourly and straight after a result.
+- All "every 6 hours" copy corrected to hourly (hero, stale banner,
+  method/footer, meta/OG/Twitter/FAQ schema, SEO pages, docs).
+- Section icons (sky-blue line icons in rounded chips per section).
+
 ## 23 December 2026 — Latest in the relegation battle
 - What's Changed + January Window merged into one panel, "Latest in
   the relegation battle": results, transfer rumours/confirmed deals,

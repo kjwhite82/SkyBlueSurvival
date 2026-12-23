@@ -143,7 +143,7 @@ describe("HARDENING.md", () => {
   });
 
   test("warns that strict branch protection breaks the direct-push pipeline", () => {
-    expect(doc).toMatch(/directly to `main` every 6 hours/);
+    expect(doc).toMatch(/directly to `main` every hour/);
     expect(doc).toMatch(/signed commits/i);
   });
 

@@ -3,7 +3,7 @@
 //   assets/app.js|css   (React bundle + Tailwind, minified)
 //   assets/sim-worker.js (Monte Carlo Web Worker, minified)
 //   assets/badge.png    (copied from src/assets)
-//   data.json           (refreshed separately, every 6 hours)
+//   data.json           (refreshed separately, every hour)
 //   staging/            (noindex mirror for real-device checks, £0)
 // Run: bun install && bun run build
 import tailwind from "bun-plugin-tailwind";
@@ -79,7 +79,7 @@ function prerenderHero() {
       `<h1>Coventry City Survival Tracker — will we stay up?</h1>`,
       cov ? `<p>Coventry City are ${ordinal(cov.pos)} in the ${esc(snap.season)} on ${cov.points} points from ${cov.played} games (as of ${esc(snap.asOf)}).</p>` : "",
       survival ? `<p>Opta gives us a ${survival}% survival chance${snap.odds?.coventry ? `; the bookmakers price us at ${esc(snap.odds.coventry)} to go down` : ""}.</p>` : "",
-      snap.heroVerdict?.lead ? `<p>${esc(snap.heroVerdict.lead)} ${esc(snap.heroVerdict.rest ?? "")}</p>` : "",
+      cov && next ? `<p>${esc(["No points","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"][Math.max(0, cov.points - (snap.table.find((x) => x.pos === 18)?.points ?? cov.points))] ?? Math.max(0, cov.points - (snap.table.find((x) => x.pos === 18)?.points ?? cov.points)))} clear, doubters rattled — ${esc(next.opponent)}, you're next.</p>` : "",
       next ? `<p>Next up: ${esc(next.opponent)} (${next.venue === "H" ? "home" : "away"}), ${esc(next.date)}${next.kickoff ? `, kick-off ${esc(next.kickoff)}` : ""}.</p>` : "",
     ].filter(Boolean).join("\n        ");
     return `<!-- prerender:start -->\n      <main data-prerendered-hero style="font-family: system-ui, sans-serif; color: #fff; background: #05182b; padding: 2rem 1rem; text-align: center;">\n        ${bits}\n      </main>\n      <!-- prerender:end -->`;

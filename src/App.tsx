@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
-  cleanSourceLabel, computedVerdict, fanVoice, formXPts,
+  cleanSourceLabel, computedVerdict, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   latestBattleItems, parseDateLabel, punditTime, scrapTeams, simulateSteps,
   survivalColour, swingSignificance, type Fixture, type Pundit, type Result,
@@ -1099,11 +1099,9 @@ export function App() {
   const moodPoint = moodPoints[moodSelectedIndex];
   const moodPointPrevious = moodPoints[moodSelectedIndex - 1];
 
-  // Hero verdict: written fresh by every refresh; computed from the live
-  // numbers when the stored snapshot predates that (never stale copy).
-  const verdict =
-    snap.heroVerdict ??
-    computedVerdict({
+  // Hero verdict: generated from live data on every render, so it
+  // updates hourly and straight after a result (never stale copy).
+  const verdict = computedVerdict({
       pos: cov.pos,
       points: cov.points,
       cushion,
@@ -1114,6 +1112,8 @@ export function App() {
       nextOpponent: snap.fixtures[0]?.opponent,
       nextVenue: snap.fixtures[0]?.venue,
       nextDate: snap.fixtures[0]?.date,
+      lastResult: cov.form?.[cov.form.length - 1],
+      daysToNext: daysUntilFixture(snap.fixtures[0]?.date, snap.asOf),
     });
 
   const nextFixture = snap.fixtures[0];
@@ -1301,7 +1301,7 @@ export function App() {
                   />
                 </>
               )}
-              <span> · refreshes every 6 hours</span>
+              <span> · refreshes every hour</span>
             </div>
           </div>
         </header>
@@ -1346,7 +1346,7 @@ export function App() {
           <p role="alert" className="mt-4 text-balance rounded-xl border px-4 py-3 text-base font-semibold leading-relaxed text-white" style={{ borderColor: survivalColour(32).borderStrong, background: survivalColour(32).bgStrong }}>
             Heads up: this data may be stale — last verified as of {snap.asOf}
             {refreshStatus?.error ? ", and the latest automatic refresh didn't complete" : ""}. It retries
-            every 6 hours; treat the percentages as the last confirmed picture, not live.
+            every hour; treat the percentages as the last confirmed picture, not live.
           </p>
         ) : null}
 
@@ -3039,7 +3039,7 @@ export function App() {
             </ul>
             <p className="mt-3.5 text-[13px] font-medium leading-relaxed text-[var(--dim)]">
               Odds as quoted {snap.odds.asOf}; prices move and include bookmaker margin. Probabilities are
-              model estimates, not guarantees. Data refreshes automatically every 6 hours.
+              model estimates, not guarantees. Data refreshes automatically every hour.
               Unofficial fan site — not affiliated with or endorsed by Coventry City Football Club, the Premier
               League, Opta or any bookmaker. The badge is original artwork drawn for this page; the official
               club crest is copyrighted, so it is not used here. Probabilities attributed to Opta and prices
