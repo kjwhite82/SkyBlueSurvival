@@ -5,6 +5,29 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — kicker layout, more odds stories
+- Tile kickers (pundit verdict line, Latest category) always sit
+  on their own line under the pills, mobile and PC. Beside a
+  ⌂ Local / ⚽ Club pill they used to slide to the next line
+  only sometimes, so tiles looked inconsistent (Kevin).
+- Five significant relegation odds moves added to Latest with
+  directional Helps/Hurts: Ipswich cut to 2/5 and Fulham cut
+  7/2→11/4 (Helps us), Palace eased to 11/8, Forest drifted
+  12/1→16/1 and our price cut 4/5→8/15 on 20 Dec (Hurts us).
+  Sources: GG relegation-odds page, Oddschecker.
+- Refresh prompt: hunt odds moves every refresh — ours
+  specifically, plus significant rival moves (multi-book cuts/
+  drifts, through odds-on/evens, clear favourites), fractional
+  prices, from/to where reported, no one-book noise.
+- Latest headlines shortened across latest/updates/tracker
+  (max 35 characters; e.g. "Forest in talks for McAtee",
+  "United target Robinson, Simakan", "Garner suspended v
+  Sunderland") so they balance on mobile; extraction prompt
+  now aims ≤34 characters with that example.
+- Tests: E2E asserts every tile kicker clears its pill row at
+  PC + mobile, headline ragged threshold tightened (last line
+  ≥40% of widest); existing odds-pill check covers new tiles.
+
 ## 23 December 2026 — hero tile fills, odds moves Helps/Hurts
 - Hero Position and +4 cushion tiles filled on mobile/tablet
   (desktop unchanged): form chips, points from last five and gap

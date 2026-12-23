@@ -36,14 +36,24 @@ tracker" instructions with one feed:
 > - international call-ups and tournament absences (AFCON etc.);
 > - contract expiries, free agents, release clauses where reported;
 > - dressing-room fallouts and player-manager disputes;
-> - relegation odds moves;
+> - relegation odds moves — hunt these every refresh (Kevin,
+>   23 Dec 2026: he loves the odds angle). Ours specifically,
+>   plus significant price moves for any club in the scrap
+>   (12th-20th): a cut or drift across several bookmakers, a
+>   move through odds-on/evens, or a rival becoming clear
+>   favourites. Check Oddschecker insight pieces and the GG
+>   relegation-odds page (the site's odds source) at minimum.
+>   One tile per club per move, fractional prices only, say
+>   from-price and to-price where reported; ignore one-book
+>   noise and unchanged prices.
 > - our own team news (fitness, selection, Lampard press-conference
 >   lines that affect the next game).
 >
 > Each item: `date` ("23 Dec 2026"), `headline` (short — aim
-> ≤38 characters so it fits the tile cleanly on mobile; fan voice, "us"
-> for Coventry; short — aim ≤34 characters so it sits cleanly on
-> a mobile tile; outlet names like BBC Coventry & Warwickshire /
+> ≤34 characters so it fits the tile cleanly on mobile without
+> a ragged wrap (Kevin, 23 Dec: "Forest in advanced / talks for
+> James McAtee" is too long — "Forest in talks for McAtee");
+> fan voice, "us" for Coventry; outlet names like BBC Coventry & Warwickshire /
 > Coventry Telegraph are never fan-voiced), `detail` (1–2 short punchy sentences, tribal fan
 > voice, not abusive: what happened, attribution, and why it
 > matters to us — end on the survival consequence), `impact`,
