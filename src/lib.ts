@@ -1,8 +1,8 @@
 // Pure logic for the tracker: model, odds, dates, editorial rules.
 // Extracted from App.tsx so tests/ can unit-test it directly — the UI
 // imports everything from here, so tested code is shipped code.
-import type { Fixture, PunditItem, Snapshot, TeamRow } from "./api";
-export type { Fixture, Snapshot, TeamRow };
+import type { Fixture, PunditItem, Snapshot, TeamRow, WeekendFixture, WeekendRound } from "./api";
+export type { Fixture, Snapshot, TeamRow, WeekendFixture, WeekendRound };
 
 export type Result = "W" | "D" | "L";
 
@@ -190,6 +190,69 @@ export function matchweekTiming(
   if (weekend > 0 && midweek === 0)
     return { title: "What matters this weekend", nav: "Weekend" };
   return { title: "What matters this matchweek", nav: "Matchweek" };
+}
+
+/**
+ * Post-round verdict for one fixture (Kevin, 23 Dec 2026): green when
+ * we got what we wanted, red when the opposite happened, yellow for
+ * neutral — a draw when we wanted a winner, or a winner when we
+ * wanted a draw (one rival still dropped points). Coventry's own game
+ * is win green / draw yellow / defeat red. `wanted` comes from the
+ * pre-round table, never recomputed after the scores land.
+ */
+export type ResultImpact = "helps" | "neutral" | "hurts";
+
+/** Rotating pill labels by outcome (Kevin's picks, 23 Dec 2026).
+ * Rotation counts occurrences within the same outcome, so a panel
+ * never repeats a label until that outcome's list is exhausted. */
+export const RESULT_OUTCOME_LABELS: Record<ResultImpact, readonly string[]> = {
+  helps: ["Got it", "Lovely", "Perfect", "Job done"],
+  neutral: ["Could've been worse", "No harm done", "Fair enough", "We'll take it", "Not fatal"],
+  hurts: ["Hurt us", "Backfired", "Annoying", "Bad news", "Ouch"],
+};
+export function resultOutcomeLabel(impact: ResultImpact, occurrence: number): string {
+  const labels = RESULT_OUTCOME_LABELS[impact];
+  const label = labels[Math.abs(Math.trunc(occurrence)) % labels.length];
+  return impact === "helps" ? `${label} \u2713` : impact === "hurts" ? `${label} \u2717` : label;
+}
+export function resultImpact(f: WeekendFixture): ResultImpact | null {
+  if (f.homeGoals == null || f.awayGoals == null) return null;
+  const outcome = f.homeGoals > f.awayGoals ? "home" : f.homeGoals < f.awayGoals ? "away" : "draw";
+  if (f.home === "Coventry City" || f.away === "Coventry City") {
+    const ours = f.home === "Coventry City" ? "home" : "away";
+    return outcome === ours ? "helps" : outcome === "draw" ? "neutral" : "hurts";
+  }
+  if (!f.wanted || f.wanted === "none") return "neutral";
+  if (outcome === f.wanted) return "helps";
+  if (outcome === "draw" || f.wanted === "draw") return "neutral";
+  return "hurts";
+}
+
+/**
+ * Which face the matchweek panel shows. Before/during the round:
+ * rooting guide. Once every fixture has a score: results verdicts,
+ * held until halfway to the next round (`flipsAt`, or the midpoint
+ * between the last kick-off +2h and the next round's first kick-off),
+ * then the next round's rooting guide. No next round known: results
+ * stay up rather than blanking the panel.
+ */
+export type MatchweekPhase = "upcoming" | "results" | "next";
+export function matchweekPhase(
+  weekend: WeekendRound | undefined | null,
+  nowMs: number,
+): MatchweekPhase {
+  const fixtures = weekend?.fixtures ?? [];
+  if (!fixtures.length || fixtures.some((f) => f.homeGoals == null || f.awayGoals == null))
+    return "upcoming";
+  if (!weekend?.next?.fixtures.length) return "results";
+  let flip = weekend.flipsAt ? Date.parse(weekend.flipsAt) : NaN;
+  if (!Number.isFinite(flip)) {
+    const lastKo = Math.max(...fixtures.map((f) => Date.parse(f.kickoffAt ?? "")));
+    const nextKo = Math.min(...weekend.next.fixtures.map((f) => Date.parse(f.kickoffAt ?? "")));
+    if (!Number.isFinite(lastKo) || !Number.isFinite(nextKo)) return "results";
+    flip = (lastKo + 2 * 3_600_000 + nextKo) / 2;
+  }
+  return nowMs >= flip ? "next" : "results";
 }
 
 export const UPDATE_STOPWORDS = new Set(["the","a","an","and","or","of","to","in","on","at","after","before","with","from","into","over","under","for","as","is","are","was","were","be","by","it","its","this","that","win","wins","won","defeat","loss","draw","game","match","league","premier"]);

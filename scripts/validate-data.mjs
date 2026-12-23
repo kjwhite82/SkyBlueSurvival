@@ -126,17 +126,27 @@ else if (Number.isInteger(cov.played) && cov.played >= 0 && cov.played < 38) {
     errors.push(`fixtures should be matchweeks ${expected[0]}-38 (${expected.length} games), got ${fixtures.length} fixtures [${actual.join(",")}]`);
   if (plain(snap.weekend) && weekendFixtures.length) {
     if (!Number.isInteger(snap.weekend.matchweek)) warnings.push("weekend matchweek missing/not an integer");
-    else if (snap.weekend.matchweek <= cov.played)
-      errors.push(`weekend matchweek ${snap.weekend.matchweek} is not after Coventry played ${cov.played}; weekend fixtures are stale`);
+    else if (snap.weekend.matchweek < cov.played)
+      errors.push(`weekend matchweek ${snap.weekend.matchweek} is before Coventry played ${cov.played}; weekend fixtures are stale`);
+    // matchweek == played is the results/verdict phase (or round still
+    // finishing); matchweek > played is the rooting guide. Both valid.
   }
 }
 for (const f of fixtures)
   if (typeof f.opponent !== "string" || !f.opponent.trim() || typeof f.date !== "string" || !f.date.trim())
     errors.push(`fixture MW${f.matchweek ?? "?"} missing opponent/date`);
-for (const f of weekendFixtures)
+for (const f of [...weekendFixtures, ...(plain(snap.weekend?.next) ? arr(snap.weekend.next.fixtures).filter(plain) : [])]) {
   if (typeof f.home !== "string" || !f.home.trim() || typeof f.away !== "string" || !f.away.trim() ||
       typeof f.date !== "string" || !f.date.trim())
     errors.push(`weekend fixture ${f.home ?? "?"} v ${f.away ?? "?"} missing home/away/date`);
+  for (const k of ["homeGoals", "awayGoals"])
+    if (f[k] != null && (!Number.isInteger(f[k]) || f[k] < 0 || f[k] > 15))
+      errors.push(`weekend fixture ${f.home} v ${f.away} ${k} not a sane score: ${f[k]}`);
+  if ((f.homeGoals == null) !== (f.awayGoals == null))
+    errors.push(`weekend fixture ${f.home} v ${f.away} has only one score`);
+  if (f.wanted != null && !["home", "draw", "away", "none"].includes(f.wanted))
+    errors.push(`weekend fixture ${f.home} v ${f.away} wanted invalid: ${f.wanted}`);
+}
 // Cumulative points, when present, must be sane and non-decreasing.
 if (snap.cumulativePoints != null) {
   if (!Array.isArray(snap.cumulativePoints)) errors.push("cumulativePoints is not an array");

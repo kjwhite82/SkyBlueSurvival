@@ -249,17 +249,40 @@ if (report.coreAccepted && Array.isArray(inc.fixtures) && cov && inc.fixtures.le
   report.fieldsKept.push("fixtures");
 }
 
-// ---- weekend rooting fixtures ----
+// ---- weekend rooting fixtures / matchweek verdict ----
+// Rooting guide: matchweek > Coventry played. Results phase:
+// matchweek == played, scores landing fixture by fixture; `wanted`
+// (captured pre-round) and any score already published are preserved
+// if a refresh drops them, so verdicts cannot be rewritten. If the
+// refresh jumps straight to the next round while the completed
+// round's verdict is still up (before the halfway flip), wrap the
+// incoming round as weekend.next instead of losing the verdict.
 const pubWeekendByPair = new Map(arr(pub.weekend?.fixtures).filter(plain).map(f => [`${f.home}|${f.away}`, f]));
-if (report.coreAccepted && plain(inc.weekend) && Array.isArray(inc.weekend.fixtures) &&
+const allScored = fs => fs.length && fs.every(f => Number.isInteger(f.homeGoals) && Number.isInteger(f.awayGoals));
+const incWeekendValid = report.coreAccepted && plain(inc.weekend) && Array.isArray(inc.weekend.fixtures) &&
     inc.weekend.fixtures.length && cov && Number.isInteger(inc.weekend.matchweek) &&
-    inc.weekend.matchweek > cov.played &&
-    inc.weekend.fixtures.every(f => plain(f) && str(f.home) && str(f.away) && str(f.date))) {
-  out.weekend = { ...inc.weekend, fixtures: inc.weekend.fixtures.map(f => {
-    const decision = evaluateKickoff("weekend", f, pubWeekendByPair.get(`${f.home}|${f.away}`));
+    inc.weekend.matchweek >= cov.played &&
+    inc.weekend.fixtures.every(f => plain(f) && str(f.home) && str(f.away) && str(f.date));
+if (incWeekendValid) {
+  const clean = round => ({ ...round, fixtures: round.fixtures.map(f => {
+    const prev = pubWeekendByPair.get(`${f.home}|${f.away}`);
+    const decision = evaluateKickoff("weekend", f, prev);
     recordKickoff(decision, true);
-    return { ...f, date: decision.date, kickoff: decision.kickoff };
-  }) };
+    return { ...f, date: decision.date, kickoff: decision.kickoff,
+      wanted: f.wanted ?? prev?.wanted,
+      homeGoals: f.homeGoals ?? prev?.homeGoals,
+      awayGoals: f.awayGoals ?? prev?.awayGoals,
+      verdict: f.verdict ?? prev?.verdict };
+  }) });
+  const pubFs = arr(pub.weekend?.fixtures).filter(plain);
+  if (plain(pub.weekend) && allScored(pubFs) && !allScored(inc.weekend.fixtures) &&
+      inc.weekend.matchweek === pub.weekend.matchweek + 1) {
+    out.weekend = { ...structuredClone(pub.weekend), next: clean(inc.weekend) };
+  } else {
+    out.weekend = clean(inc.weekend);
+    if (plain(inc.weekend.next) && Array.isArray(inc.weekend.next.fixtures))
+      out.weekend.next = clean(inc.weekend.next);
+  }
   report.fieldsAccepted.push("weekend");
 } else {
   scanKickoffs("weekend", plain(inc.weekend) ? inc.weekend.fixtures : null, pubWeekendByPair, f => `${f.home}|${f.away}`);

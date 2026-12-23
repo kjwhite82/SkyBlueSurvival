@@ -5,9 +5,9 @@ import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
   cleanSourceLabel, computedVerdict, countdownState, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
-  latestBattleItems, parseDateLabel, punditDateLabel, punditOutletLabel, punditTime, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
+  latestBattleItems, matchweekPhase, parseDateLabel, punditDateLabel, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
   survivalColour, swingSignificance, type Fixture, type Pundit, type Result,
-  type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot,
+  type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type WeekendRound,
 } from "./lib";
 
 // Baked in by build.mjs (content-hashed worker URL); absent in tests/dev.
@@ -21,6 +21,7 @@ const SIM_WORKER_PATH =
 const PENDING_PCT = "––.–%";
 const pct1 = (value: number | null | undefined) =>
   value == null ? PENDING_PCT : `${value.toFixed(1)}%`;
+
 const badgeUrl = typeof window !== "undefined" && window.location.pathname.includes("/staging/")
   ? "../assets/badge.png" // staging mirror shares the live badge; see build.mjs
   : "./assets/badge.png";
@@ -901,6 +902,7 @@ function SectionTitle({
   sub,
   tight,
   oneLine,
+  oneLineDesktop,
   longOneLine,
   subClassName,
   action,
@@ -911,6 +913,8 @@ function SectionTitle({
   tight?: boolean;
   /** Keep the title on a single line, scaling down to fit the panel. */
   oneLine?: boolean;
+  /** Single line on PC (lg up, scaled to the panel); wraps on mobile. */
+  oneLineDesktop?: boolean;
   /** Single line for a long title: smaller steps so it fits at every width. */
   longOneLine?: boolean;
   subClassName?: string;
@@ -929,7 +933,9 @@ function SectionTitle({
               ? "text-balance font-[family-name:var(--font-display)] text-xl font-black uppercase leading-[1.05] tracking-tight text-white sm:text-[26px] lg:text-[22px] xl:text-[26px]"
               : oneLine
                 ? "whitespace-nowrap font-[family-name:var(--font-display)] text-[16px] font-black uppercase leading-[1.1] tracking-[-0.04em] text-white min-[400px]:text-[21px] sm:text-2xl lg:text-[21px] xl:text-2xl"
-                : "font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-3xl"
+                : oneLineDesktop
+                  ? "text-balance font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-3xl lg:whitespace-nowrap lg:text-[21px] lg:leading-[1.1] xl:text-2xl"
+                  : "font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-3xl"
           }
         >
           {children}
@@ -1574,10 +1580,16 @@ export function App() {
   }
 
   const cov = snap.table.find((t) => t.team === "Coventry City") ?? snap.table[14]!;
+  // Matchweek panel faces: rooting guide before/during the round,
+  // results verdicts after it, next round's guide from halfway there.
+  const realPhase = matchweekPhase(snap.weekend, Date.now());
+  const panelWeekend: WeekendRound | undefined =
+    realPhase === "next" ? snap.weekend?.next : snap.weekend;
+  const panelTable = snap.table;
+  const panelCov = cov;
+  const panelPhase = realPhase === "next" ? "upcoming" : realPhase;
   // Weekend/midweek/matchweek wording follows the round's fixture dates.
-  const timing = matchweekTiming(
-    snap.weekend && snap.weekend.matchweek > cov.played ? snap.weekend.fixtures : null,
-  );
+  const timing = matchweekTiming(panelWeekend?.fixtures ?? null);
   const eighteenth = snap.table.find((t) => t.pos === 18);
   const cushion = eighteenth ? cov.points - eighteenth.points : 0;
   const gamesLeft = 38 - cov.played;
@@ -2252,23 +2264,75 @@ export function App() {
         {/* What matters (weekend/midweek/matchweek) + magic number / safe by Easter */}
         <section id="weekend" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.25fr_1fr]">
           <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
-            <SectionTitle icon="calendar"
+            <SectionTitle icon="calendar" oneLineDesktop={panelPhase === "results" && !!panelWeekend}
               sub={
-                snap.weekend && snap.weekend.matchweek > cov.played
-                  ? `Matchweek ${snap.weekend.matchweek}: who we need to lose, who we need to do us a favour.`
-                  : "The next matchweek's rival fixtures will appear here after the next refresh."
+                panelPhase === "results" && panelWeekend
+                  ? `Matchweek ${panelWeekend.matchweek}: what we wanted, what we got.`
+                  : panelWeekend
+                    ? `Matchweek ${panelWeekend.matchweek}: who we need to lose, who we need to do us a favour.`
+                    : "The next matchweek's rival fixtures will appear here after the next refresh."
               }
             >
-              {timing.title}
+              {panelPhase === "results" && panelWeekend
+                ? `Matchweek ${panelWeekend.matchweek} — The Verdict`
+                : timing.title}
             </SectionTitle>
-            {snap.weekend && snap.weekend.matchweek > cov.played ? (
+            {panelPhase === "results" && panelWeekend ? (() => {
+              const impacts = panelWeekend.fixtures.map((f) => resultImpact(f));
+              const count = (k: string) => impacts.filter((i) => i === k).length;
+              return (
+                <>
+                  <p className="mb-4 text-pretty text-base font-bold leading-relaxed text-white sm:text-lg">
+                    {count("helps") > count("hurts") ? "Good round for us." : count("hurts") > count("helps") ? "Rough round for us." : "Mixed round for us."} What we wanted, what we got.
+                    <span className="mt-1 block text-sm font-semibold text-[var(--dim)]">
+                      {count("helps")} helped us · {count("neutral")} could've been worse · {count("hurts")} hurt us
+                      {panelWeekend.cushionBefore != null && panelWeekend.cushionAfter != null
+                        ? ` · cushion +${panelWeekend.cushionBefore} → +${panelWeekend.cushionAfter}`
+                        : ""}
+                      {panelWeekend.next ? ` · flips to Matchweek ${panelWeekend.next.matchweek} halfway there` : ""}
+                    </span>
+                  </p>
+                  <ul className="flex flex-1 flex-col justify-between gap-2">
+                    {panelWeekend.fixtures.map((f, fi) => {
+                      const impact = resultImpact(f) ?? "neutral";
+                      const outcomeOccurrence = impacts.slice(0, fi).filter((i) => (i ?? "neutral") === impact).length;
+                      const c = survivalColour(impact === "helps" ? 85 : impact === "hurts" ? 15 : 50);
+                      const ours = f.home === "Coventry City" || f.away === "Coventry City";
+                      const wantedLabel = ours
+                        ? "Wanted: us to win"
+                        : f.wanted === "draw" ? "Wanted: a draw"
+                        : f.wanted === "home" ? `Wanted: ${shortTeam(f.home)}`
+                        : f.wanted === "away" ? `Wanted: ${shortTeam(f.away)}`
+                        : "No dog in this fight";
+                      const gotLabel = resultOutcomeLabel(impact, outcomeOccurrence);
+                      return (
+                        <li key={`${f.home}-${f.away}`} className="flex min-h-[5.25rem] flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5" style={{ borderColor: c.border, background: c.bg }}>
+                          <span className="min-w-[min(100%,12rem)] flex-1">
+                            <span className="flex flex-wrap items-baseline gap-x-2">
+                              <span className={`${CLUB_NAME} text-white`}>
+                                {shortTeam(f.home)} {f.homeGoals}–{f.awayGoals} {shortTeam(f.away)}
+                              </span>
+                              <span className="whitespace-nowrap text-sm font-medium text-[var(--dim)]">{f.date}</span>
+                            </span>
+                            <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-bold text-white" : "font-medium text-[var(--dim)]"}`}>{f.verdict}</span>
+                          </span>
+                          <span className="inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-full px-2.5 py-1.5 text-center leading-tight sm:w-[15rem] font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.05em]" style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}>
+                            {wantedLabel} · {gotLabel}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              );
+            })() : panelWeekend && panelWeekend.fixtures.length ? (
               <ul className="flex flex-1 flex-col justify-between gap-2">
-                {snap.weekend.fixtures.map((f, fi) => {
-                  const scrap = scrapTeams(snap).filter((t) => t !== "Coventry City");
+                {panelWeekend.fixtures.map((f, fi) => {
+                  const scrap = scrapTeams({ ...snap, table: panelTable }).filter((t) => t !== "Coventry City");
                   const homeScrap = scrap.includes(f.home);
                   const awayScrap = scrap.includes(f.away);
                   const ours = f.home === "Coventry City" || f.away === "Coventry City";
-                  const rowOf = (team: string) => snap.table.find((t) => t.team === team);
+                  const rowOf = (team: string) => panelTable.find((t) => t.team === team);
                   const homeRow = rowOf(f.home);
                   const awayRow = rowOf(f.away);
                   // Rooting follows the table: keep clubs below us below us.
@@ -2284,24 +2348,24 @@ export function App() {
                     const hs = scrap.includes(g.home), as = scrap.includes(g.away);
                     const hr = rowOf(g.home), ar = rowOf(g.away);
                     if (hs && as && hr && ar)
-                      return (hr.pos > cov.pos) !== (ar.pos > cov.pos) ? "keep-below" : "draw";
+                      return (hr.pos > panelCov.pos) !== (ar.pos > panelCov.pos) ? "keep-below" : "draw";
                     if (hs || as) {
                       const rr = rowOf(hs ? g.home : g.away);
-                      return rr && rr.pos > cov.pos ? "rival-below" : "rival-above";
+                      return rr && rr.pos > panelCov.pos ? "rival-below" : "rival-above";
                     }
                     return "none";
                   };
-                  const variant = snap.weekend!.fixtures
+                  const variant = panelWeekend.fixtures
                     .slice(0, fi).filter((g) => branchOf(g) === branchOf(f)).length;
                   if (ours) {
                     root = "PUSB!!!";
-                    const posWith = (pts: number) => 1 + snap.table.filter((t) => t.team !== "Coventry City" && (t.points > pts || (t.points === pts && t.gd > cov.gd))).length;
+                    const posWith = (pts: number) => 1 + panelTable.filter((t) => t.team !== "Coventry City" && (t.points > pts || (t.points === pts && t.gd > panelCov.gd))).length;
                     const swing = (sim: typeof winSim) => (sim && noCitySim ? sim.survivalPct - noCitySim.survivalPct : null);
                     const fmt = (n: number | null) => (n == null ? "+––.–%" : `${n >= 0 ? "+" : ""}${n.toFixed(1)}%`);
-                    why = `Win and we could be ${ordinal(posWith(cov.points + 3))}. Survival up ~${fmt(swing(winSim))}. Get behind the lads.`;
+                    why = `Win and we could be ${ordinal(posWith(panelCov.points + 3))}. Survival up ~${fmt(swing(winSim))}. Get behind the lads.`;
                   } else if (homeScrap && awayScrap && homeRow && awayRow) {
-                    const homeBelow = homeRow.pos > cov.pos;
-                    const awayBelow = awayRow.pos > cov.pos;
+                    const homeBelow = homeRow.pos > panelCov.pos;
+                    const awayBelow = awayRow.pos > panelCov.pos;
                     if (homeBelow !== awayBelow) {
                       const above = homeBelow ? f.away : f.home;
                       const below = homeBelow ? f.home : f.away;
@@ -2337,8 +2401,8 @@ export function App() {
                     const rivalRow = rowOf(rival);
                     root = `Back ${shortTeam(other)}`;
                     if (rivalRow) {
-                      const gap = `${Math.abs(cov.points - rivalRow.points)} ${rivalRow.points >= cov.points ? "ahead of" : "behind"} us`;
-                      const closings = rivalRow.pos > cov.pos
+                      const gap = `${Math.abs(panelCov.points - rivalRow.points)} ${rivalRow.points >= panelCov.points ? "ahead of" : "behind"} us`;
+                      const closings = rivalRow.pos > panelCov.pos
                         ? [`${shortTeam(other)} beat them and they stay buried below us.`, `${shortTeam(rival)} lose and they stay down there. Good.`, `${shortTeam(rival)} get no points. No panic for us.`, `${shortTeam(other)} keep them staring up at us.`]
                         : [`${shortTeam(other)} beat them and they stay in reach.`, `${shortTeam(rival)} lose and we hunt them down.`, `${shortTeam(rival)} drop points. Gap shrinks. We close in.`, `${shortTeam(other)} drag them back into the scrap.`];
                       why = `${shortTeam(rival)}: ${ordinal(rivalRow.pos)}, ${rivalRow.points} pts, ${gap}. ${closings[variant % closings.length] ?? closings[0]}`;

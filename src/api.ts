@@ -79,6 +79,29 @@ export interface PunditItem {
   /** Optional context tag, e.g. "Pre-season" or "Match preview". */
   note?: string;
 }
+/** One rival-round fixture. `wanted` is captured from the pre-round
+ * table (who we were rooting for) so the post-round verdict cannot be
+ * rewritten by the new table. Scores appear once the game is played. */
+export interface WeekendFixture {
+  home: string; away: string; date: string; kickoff?: string;
+  /** ISO kick-off, for the halfway flip to the next round. */
+  kickoffAt?: string;
+  homeGoals?: number; awayGoals?: number;
+  wanted?: "home" | "draw" | "away" | "none";
+  /** Punchy post-round verdict line, written with the score. */
+  verdict?: string;
+}
+export interface WeekendRound {
+  matchweek: number;
+  fixtures: WeekendFixture[];
+  /** The following round, shown once halfway between rounds. */
+  next?: { matchweek: number; fixtures: WeekendFixture[] };
+  /** ISO instant the panel flips from results to `next`. */
+  flipsAt?: string;
+  /** Cushion (points clear of 18th) before / after the round. */
+  cushionBefore?: number;
+  cushionAfter?: number;
+}
 export interface Snapshot {
   asOf: string;
   season: string;
@@ -101,7 +124,7 @@ export interface Snapshot {
    * updates+tracker). */
   latest?: UpdateItem[];
   pundits?: PunditItem[];
-  weekend?: { matchweek: number; fixtures: { home: string; away: string; date: string; kickoff?: string }[] };
+  weekend?: WeekendRound;
   marketStrength?: Record<string, number>;
   /** Clubs whose marketStrength is a labelled estimate, team -> value. */
   marketStrengthEstimated?: Record<string, number>;

@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, countdownState, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
-  formatFixtureOdds, formatOddsNote, impliedPct, isSixPointer, latestBattleItems, marketXPts, matchweekTiming, mulberry32,
-  ordinal, parseDateLabel, punditDateLabel, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
+  formatFixtureOdds, formatOddsNote, impliedPct, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
+  ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, punditDateLabel, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
 
@@ -419,5 +419,47 @@ describe("matchweek timing wording", () => {
   test("ISO and full dates parse by weekday", () => {
     expect(matchweekTiming(fx("2026-12-29", "2026-12-30")).nav).toBe("Midweek"); // Tue/Wed
     expect(matchweekTiming(fx("26 December 2026")).nav).toBe("Weekend"); // Saturday
+  });
+});
+
+describe("matchweek results verdicts", () => {
+  const fx = (home: string, away: string, homeGoals: number, awayGoals: number, wanted: "home" | "draw" | "away" | "none") =>
+    ({ home, away, date: "Sat 26 Dec", homeGoals, awayGoals, wanted });
+  test("green got it, yellow neutral, red opposite", () => {
+    expect(resultImpact(fx("Everton", "Sunderland", 2, 0, "home"))).toBe("helps");
+    expect(resultImpact(fx("Ipswich Town", "Brentford", 1, 1, "away"))).toBe("neutral");
+    expect(resultImpact(fx("Manchester United", "Nottingham Forest", 2, 0, "away"))).toBe("hurts");
+    // Wanted a draw, someone won: one rival still dropped points.
+    expect(resultImpact(fx("Sunderland", "Manchester United", 1, 0, "draw"))).toBe("neutral");
+    expect(resultImpact(fx("Sunderland", "Manchester United", 0, 0, "draw"))).toBe("helps");
+    expect(resultImpact(fx("Arsenal", "Liverpool", 3, 0, "none"))).toBe("neutral");
+  });
+  test("Coventry win green, draw yellow, defeat red; unplayed null", () => {
+    expect(resultImpact(fx("Coventry City", "Chelsea", 2, 1, "home"))).toBe("helps");
+    expect(resultImpact(fx("Coventry City", "Chelsea", 1, 1, "home"))).toBe("neutral");
+    expect(resultImpact(fx("Chelsea", "Coventry City", 2, 0, "away"))).toBe("hurts");
+    expect(resultImpact({ home: "Everton", away: "Sunderland", date: "Sat 26 Dec" })).toBeNull();
+  });
+  test("outcome labels rotate within each result type", () => {
+    expect([0, 1, 2, 3, 4].map((i) => resultOutcomeLabel("helps", i)))
+      .toEqual(["Got it \u2713", "Lovely \u2713", "Perfect \u2713", "Job done \u2713", "Got it \u2713"]);
+    expect([0, 1, 2, 3, 4, 5].map((i) => resultOutcomeLabel("neutral", i)))
+      .toEqual(["Could've been worse", "No harm done", "Fair enough", "We'll take it", "Not fatal", "Could've been worse"]);
+    expect([0, 1, 2, 3, 4, 5].map((i) => resultOutcomeLabel("hurts", i)))
+      .toEqual(["Hurt us \u2717", "Backfired \u2717", "Annoying \u2717", "Bad news \u2717", "Ouch \u2717", "Hurt us \u2717"]);
+  });
+  test("results hold until halfway, then next round", () => {
+    const round = {
+      matchweek: 17,
+      fixtures: [{ ...fx("Everton", "Sunderland", 2, 0, "home"), kickoffAt: "2026-12-27T19:00:00Z" }],
+      next: { matchweek: 18, fixtures: [{ home: "Sunderland", away: "Manchester United", date: "Tue 29 Dec", kickoffAt: "2026-12-29T19:45:00Z" }] },
+    };
+    expect(matchweekPhase(round, Date.parse("2026-12-28T09:00:00Z"))).toBe("results");
+    expect(matchweekPhase(round, Date.parse("2026-12-29T09:00:00Z"))).toBe("next");
+    // Explicit flipsAt wins; no next round keeps results up.
+    expect(matchweekPhase({ ...round, flipsAt: "2026-12-28T00:00:00Z" }, Date.parse("2026-12-28T09:00:00Z"))).toBe("next");
+    expect(matchweekPhase({ matchweek: 17, fixtures: round.fixtures }, Date.parse("2027-01-05T09:00:00Z"))).toBe("results");
+    // Unplayed fixture: still the rooting guide.
+    expect(matchweekPhase({ matchweek: 17, fixtures: [{ home: "Everton", away: "Sunderland", date: "Sat 26 Dec" }] }, Date.now())).toBe("upcoming");
   });
 });
