@@ -50,7 +50,8 @@ describe(".github/dependabot.yml", () => {
       }
       const bun = parsed.updates.find((u) => u["package-ecosystem"] === "bun");
       expect(bun.groups.react.patterns).toContain("react-dom");
-      expect(bun.groups["minor-and-patch"]["update-types"]).toEqual(["minor", "patch"]);
+      expect(bun.groups.patch["update-types"]).toEqual(["patch"]);
+      expect(bun.groups.minor["update-types"]).toEqual(["minor"]);
     }
     // The checkout v4 -> v5 rationale must stay documented in-file.
     expect(text).toContain("actions/checkout@v4");
@@ -99,6 +100,27 @@ describe(".github/workflows/codeql.yml", () => {
     expect(text).toContain("security-events: write");
     // Note: Kevin pasted a comment-free version via UI on 22 Dec 2026;
     // do not require in-file documentation comments here.
+  });
+});
+
+describe(".github/workflows/dependabot-auto-merge.yml", () => {
+  // Kevin pastes via UI (no workflow scope here). Until then assert the
+  // paste step is documented; once present, pin the safety contract:
+  // patch-only, waits for the `test` check, never bare --auto (no
+  // required checks on main, so --auto would merge before tests run).
+  const present = existsSync(join(root, ".github/workflows/dependabot-auto-merge.yml"));
+  const text = present ? read(".github/workflows/dependabot-auto-merge.yml") : "";
+  test("absent only with documented Kevin paste step", () => {
+    if (!present) expect(read("HARDENING.md")).toContain("dependabot-auto-merge.yml");
+  });
+  test("patch-only, waits for test check, no bare --auto", () => {
+    if (!present) return;
+    expect(text).not.toContain("\t");
+    expect(text).toContain("dependabot[bot]");
+    expect(text).toContain("version-update:semver-patch");
+    expect(text).toContain('select(.name=="test")');
+    expect(text).toContain("completed success");
+    expect(text).not.toMatch(/gh pr merge --auto/);
   });
 });
 

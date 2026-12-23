@@ -4,10 +4,12 @@
 # this file. This file alone only opens version-update PRs; it does not
 # turn alerts on.
 #
-# Deliberately low-noise: weekly, grouped minor/patch, majors one-by-one
-# so a breaking React/Tailwind bump is never buried in a bundle. Nothing
-# auto-merges — every PR still needs Kevin's review and a green test run
-# (bun run test:all locally; the `tests` workflow in CI).
+# Deliberately low-noise: weekly, patch/minor in separate groups,
+# majors one-by-one so a breaking React/Tailwind bump is never buried
+# in a bundle. Patch-only PRs auto-merge once the test check is green
+# via dependabot-auto-merge.yml (Kevin, 23 Dec 2026; see HARDENING.md
+# §6b — no required checks, so the workflow waits for the check itself);
+# minor/major PRs still need Kevin's review.
 version: 2
 updates:
   # JavaScript/TypeScript dependencies. The repo uses Bun with the
@@ -32,8 +34,18 @@ updates:
           - "react"
           - "react-dom"
           - "@tanstack/react-query"
-      # Routine minor/patch bumps arrive as one reviewable PR.
-      minor-and-patch:
+      # Patch-only group so auto-merge can fire (fetch-metadata reports
+      # the highest update type in a group; mixing minor in would block it).
+      patch:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "react"
+          - "react-dom"
+          - "@tanstack/react-query"
+        update-types:
+          - "patch"
+      minor:
         patterns:
           - "*"
         exclude-patterns:
@@ -42,7 +54,6 @@ updates:
           - "@tanstack/react-query"
         update-types:
           - "minor"
-          - "patch"
     # Major bumps are NOT grouped or ignored: they arrive individually
     # (outside the groups above) and get a proper look before merging.
 
@@ -66,9 +77,13 @@ updates:
     commit-message:
       prefix: "ci"
     groups:
-      actions-minor-and-patch:
+      actions-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "patch"
+      actions-minor:
         patterns:
           - "*"
         update-types:
           - "minor"
-          - "patch"

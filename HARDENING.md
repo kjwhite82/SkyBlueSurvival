@@ -96,9 +96,10 @@ weekly on Mondays 07:00 Europe/London, one grouped PR for minor/patch
 bumps, React + react-dom + react-query grouped as a set, majors arriving
 individually, max 5 open PRs, plus a `github-actions` block for the
 workflow files. The repo uses Bun; Dependabot's `bun` ecosystem supports
-the text-based `bun.lock` in this repo. Nothing auto-merges: every
-Dependabot PR needs Kevin's review, CI green, and ideally
-`bun run test:all` locally before merging a major.
+the text-based `bun.lock` in this repo. Patch-only PRs auto-merge
+once the `test` check is green (see §6b); minor/major PRs need
+Kevin's review, CI green, and ideally `bun run test:all` locally
+before merging a major.
 
 That file does **not** turn on alerts. Kevin, one-time UI steps:
 
@@ -247,7 +248,28 @@ history* and leave *Allow force pushes* / *Allow deletions* unticked
 and *Do not allow bypassing the above settings* unticked. The ruleset
 above is the current UI and is preferred.)
 
-### 6b. Strict mode (later, only after publishing moves to PRs)
+### 6b. Dependabot patch auto-merge (23 Dec 2026)
+
+Kevin approved Dependabot auto-merge for patch updates only, and
+declined required status checks on `main` (with an admin bypass they
+would not gate Kevin/Hugo pushes anyway; the local publish gate and
+the Actions deploy gate are the real protection, and required checks
+would otherwise block the 6-hourly direct data pushes).
+
+Because there are no required checks, `gh pr merge --auto` must NOT
+be used: with nothing required, auto-merge would merge immediately,
+before tests run. Instead
+`.github/workflows/dependabot-auto-merge.yml` (Kevin pastes via UI;
+also enable Settings → General → Allow auto-merge) polls the `test`
+check on the PR head commit and squash-merges only once it completes
+successfully; a failed/timed-out check leaves the PR open. Minor/
+major Dependabot PRs never auto-merge. Dependabot groups are split
+patch/minor so patch-only PRs exist (fetch-metadata reports the
+highest update type in a group).
+Note: a merge performed via GITHUB_TOKEN may not trigger the deploy
+workflow; the next 6-hourly data publish redeploys anyway.
+
+### 6c. Strict mode (later, only after publishing moves to PRs)
 
 Do **not** enable these until the 6-hourly publisher opens PRs (with
 auto-merge on green) instead of pushing to `main`. Then edit the same
