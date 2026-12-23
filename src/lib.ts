@@ -426,6 +426,21 @@ export function punditOutletLabel(outlet: string): string {
   return outlet.split(/\s+via\s+/i)[0].trim();
 }
 
+/**
+ * Local press angle (23 Dec 2026): the outlets that cover us day to
+ * day, as opposed to national pundits and aggregators. Detection is
+ * from the stored outlet label / source URL only, so the hourly
+ * refresh tags new local items automatically with no schema change —
+ * extraction just has to prefer these outlets for Coventry stories
+ * (see LATEST-PANEL-REFRESH-PROMPT.md). Deliberately narrow:
+ * coventrycitynews.co.uk-style aggregators and national BBC Sport
+ * do not count as local.
+ */
+const LOCAL_SOURCE = /coventry telegraph|coventry ?live|bbc coventry|bbc c&w|coventrytelegraph\.net/i;
+export function isLocalSource(label: string, url = ""): boolean {
+  return LOCAL_SOURCE.test(`${label} ${url}`);
+}
+
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** One date format for every tile; ranges collapse to their sortDate. */
@@ -766,13 +781,23 @@ export function cleanSourceLabel(label: string): string {
 }
 
 export function fanVoice(text: string): string {
+  // Outlet / place names are not the team: "BBC Coventry &
+  // Warwickshire" and "Coventry Telegraph" must never fan-voice into
+  // "BBC us & Warwickshire" (Kevin screenshot, 23 Dec 2026). Park
+  // them behind placeholders, convert the team mentions, restore.
+  const parked: string[] = [];
+  const park = (m: string) => `\u0000${parked.push(m) - 1}\u0000`;
   return text
+    .replace(/\bBBC Coventry(?:\s*&\s*Warwickshire)?\b/g, park)
+    .replace(/\bCoventry (?:Telegraph|Live)\b/g, park)
+    .replace(/\bCoventryLive\b/g, park)
     .replace(/(\d+)(st|nd|rd|th)-placed Coventry(?: City)?\b/g, "us in $1$2")
     .replace(/^Coventry(?: City)?'s\b/, "Our")
     .replace(/\bCoventry(?: City)?'s\b/g, "our")
     .replace(/\bCoventry(?: City)? are\b/g, "We are")
     .replace(/\bCoventry(?: City)? have\b/g, "We have")
-    .replace(/\bCoventry(?: City)?\b/g, "us");
+    .replace(/\bCoventry(?: City)?\b/g, "us")
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => parked[Number(i)]!);
 }
 
 /**

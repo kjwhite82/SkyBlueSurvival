@@ -5,6 +5,24 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — local press angle, scroll-spy nav
+- ⌂ Local filter + pill in Latest and Doubters and believers for
+  Coventry Telegraph / CoventryLive and BBC Coventry &
+  Warwickshire (`isLocalSource`, no schema change); extraction
+  prompt prefers local outlets for Coventry stories and hunts
+  local pundit voices. Sakamoto contract tile re-sourced to
+  BBC Coventry & Warwickshire.
+- Tile ⌂ Local pills share one colour definition with the Local
+  filter buttons in both panels (Kevin: pills were sky, filter
+  was lime). E2E asserts computed colours match.
+- `fanVoice` no longer converts outlet names: "BBC Coventry &
+  Warwickshire" stays put instead of "BBC us & Warwickshire"
+  (unit + E2E regression tests).
+- Outlet/date lines stay on one line on mobile; long Latest
+  headlines step down a size instead of wrapping ragged.
+- Sticky nav scroll-spy: current section pill highlights and the
+  nav row auto-scrolls to keep it in view (E2E PC + mobile).
+
 ## 23 December 2026 — duplicate fixtures Reset, What's new titles/bullets
 - Fixtures empty state no longer shows a second "Reset filters"
   button alongside the filter-bar Reset (Kevin screenshot). One

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, countdownState, cushionBarModel, gamesLeftTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
-  formatFixtureOdds, formatOddsNote, impliedPct, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
+  formatFixtureOdds, formatOddsNote, impliedPct, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
@@ -252,6 +252,14 @@ describe("editorial rules", () => {
   test("fan voice and source label cleanup", () => {
     expect(fanVoice("Coventry City are 15th. Coventry's form is poor."))
       .toBe("We are 15th. our form is poor.");
+    // Outlet names are not the team (Kevin screenshot, 23 Dec 2026:
+    // "BBC us & Warwickshire say…").
+    expect(fanVoice("BBC Coventry & Warwickshire say Coventry are in talks."))
+      .toBe("BBC Coventry & Warwickshire say We are in talks.");
+    expect(fanVoice("Coventry Telegraph reckon Coventry City have a chance."))
+      .toBe("Coventry Telegraph reckon We have a chance.");
+    expect(fanVoice("CoventryLive: Coventry's next game."))
+      .toBe("CoventryLive: our next game.");
     expect(cleanSourceLabel("Reuters")).toBe("Reuters");
     // Standard Latest attribution: plain outlet only (23 Dec 2026 bug:
     // "EPL News reporting Sky Sports News · 22 Dec 2026" on live).
@@ -516,6 +524,18 @@ describe("matchweek results verdicts", () => {
   });
 });
 
+
+describe("local press angle", () => {
+  test("Telegraph and BBC C&W count, aggregators and national BBC do not", () => {
+    expect(isLocalSource("Coventry Telegraph")).toBe(true);
+    expect(isLocalSource("BBC Coventry & Warwickshire")).toBe(true);
+    expect(isLocalSource("CoventryLive")).toBe(true);
+    expect(isLocalSource("Sky Sports", "https://www.coventrytelegraph.net/x")).toBe(true);
+    expect(isLocalSource("BBC Sport")).toBe(false);
+    expect(isLocalSource("coventrycitynews.co.uk")).toBe(false);
+    expect(isLocalSource("Football Insider")).toBe(false);
+  });
+});
 
 describe("games left tile pace", () => {
   test("current picture: 16 pts, 22 left", () => {

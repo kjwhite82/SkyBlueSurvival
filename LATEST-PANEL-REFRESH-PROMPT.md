@@ -41,7 +41,9 @@ tracker" instructions with one feed:
 >   lines that affect the next game).
 >
 > Each item: `date` ("23 Dec 2026"), `headline` (fan voice, "us"
-> for Coventry), `detail` (1–2 short punchy sentences, tribal fan
+> for Coventry; short — aim ≤34 characters so it sits cleanly on
+> a mobile tile; outlet names like BBC Coventry & Warwickshire /
+> Coventry Telegraph are never fan-voiced), `detail` (1–2 short punchy sentences, tribal fan
 > voice, not abusive: what happened, attribution, and why it
 > matters to us — end on the survival consequence), `impact`,
 > `category`, `sourceLabel` (plain outlet name only — never "X reporting Y", "X via Y", a descriptor or a date; tiles read "Outlet · 22 Dec 2026"), `sourceUrl`
@@ -66,6 +68,18 @@ tracker" instructions with one feed:
 > contracts, fallouts, congestion, odds moves, team news. When in
 > doubt, `watch`. Rumours are labelled by the `Transfer rumour`
 > category — do not add "(rumour)" to headlines.
+>
+> Local angle: for Coventry stories prefer the local press —
+> Coventry Telegraph / CoventryLive and BBC Coventry &
+> Warwickshire — over national outlets and aggregators when they
+> report the same story (one tile per story, most local credible
+> source wins). Keep `sourceLabel` the plain outlet name
+> ("Coventry Telegraph", "BBC Coventry & Warwickshire") so the
+> site's ⌂ Local filter and pill tag it automatically. Likewise
+> hunt local pundit voices (Telegraph reporters, BBC C&W
+> presenters/pundits, ex-Sky Blues in local media) for the
+> pundits feed when they give an explicit dated survival verdict
+> — same credibility bar, no forcing a local card.
 >
 > Pundit sentiment stays a separate feed (`pundits`, panel title
 > "Doubters and believers") with its existing rules. Opinion never
