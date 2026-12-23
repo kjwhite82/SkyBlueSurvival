@@ -3,9 +3,9 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
-  computedVerdict, countdownState, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
+  computedVerdict, countdownState, cushionBarModel, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   formatFixtureOdds, formatOddsNote, impliedPct, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
-  ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, punditDateLabel, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
+  ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
 
@@ -107,6 +107,24 @@ describe("dates and ordinals", () => {
     const p = { pundit: "X", outlet: "Y", date: "2–3 Dec 2026", sortDate: "2026-12-03",
       paraphrase: "p", sentiment: "backing" as const, sourceUrl: "https://example.com" };
     expect(punditTime(p)).toBe(Date.parse("2026-12-03"));
+  });
+  test("pundit receipts keep the arc and spot flips", () => {
+    const take = (date: string, sentiment: "backing" | "worried" | "writing-off") => ({
+      pundit: "Alan Shearer", outlet: "X", date, sortDate: date,
+      paraphrase: "Take.", sentiment, kicker: "K", sourceUrl: "https://example.com",
+    });
+    const all = [take("2026-12-18", "worried"), take("2026-08-28", "writing-off"),
+      { ...take("2026-12-11", "backing"), pundit: "Someone Else" }];
+    const arc = punditArc(all, "alan shearer");
+    expect(arc.map((p) => p.sortDate)).toEqual(["2026-08-28", "2026-12-18"]);
+    expect(punditFlip(arc)).toBe("warmer");
+    expect(punditFlip([take("2026-08-28", "backing"), take("2026-12-18", "writing-off")])).toBe("colder");
+    expect(punditFlip([take("2026-08-28", "backing"), take("2026-12-18", "backing")])).toBeNull();
+    expect(punditFlip(arc.slice(0, 1))).toBeNull();
+    // Live data: Shearer's August write-off is kept behind his December take.
+    const live = punditArc(snap.pundits ?? [], "Alan Shearer");
+    expect(live.length).toBeGreaterThanOrEqual(2);
+    expect(live[0].sentiment).toBe("writing-off");
   });
   test("pundit attribution is one standard format", () => {
     expect(punditOutletLabel("Betfair via Wales Gazette")).toBe("Betfair");
@@ -471,5 +489,19 @@ describe("matchweek results verdicts", () => {
     expect(matchweekPhase({ matchweek: 17, fixtures: round.fixtures }, Date.parse("2027-01-05T09:00:00Z"))).toBe("results");
     // Unplayed fixture: still the rooting guide.
     expect(matchweekPhase({ matchweek: 17, fixtures: [{ home: "Everton", away: "Sunderland", date: "Sat 26 Dec" }] }, Date.now())).toBe("upcoming");
+  });
+  test("cushion bar zones, marker and tone switches", () => {
+    const now = cushionBarModel({ cushion: 4, pos: 15, gamesLeft: 22 });
+    expect(now.zone).toBe("clear");
+    expect(now.headline).toBe("+4 clear of the drop");
+    expect(now.verdict).toContain("Clear, not safe");
+    expect(now.markerPct).toBeCloseTo(62.5);
+    expect(cushionBarModel({ cushion: 0, pos: 17, gamesLeft: 20 }).zone).toBe("danger");
+    expect(cushionBarModel({ cushion: 2, pos: 16, gamesLeft: 20 }).zone).toBe("tight");
+    expect(cushionBarModel({ cushion: 8, pos: 14, gamesLeft: 20 }).zone).toBe("breathing");
+    expect(cushionBarModel({ cushion: -9, pos: 20, gamesLeft: 20 }).markerPct).toBe(0);
+    expect(cushionBarModel({ cushion: 14, pos: 12, gamesLeft: 20 }).markerPct).toBe(100);
+    expect(cushionBarModel({ cushion: -4, pos: 19, gamesLeft: 0 }).zone).toBe("relegated");
+    expect(cushionBarModel({ cushion: 10, pos: 14, gamesLeft: 2 }).zone).toBe("safe");
   });
 });

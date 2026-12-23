@@ -3,9 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
-  cleanSourceLabel, computedVerdict, countdownState, daysUntilFixture, fanVoice, formXPts,
+  cleanSourceLabel, computedVerdict, countdownState, cushionBarModel, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
-  latestBattleItems, matchweekPhase, parseDateLabel, punditDateLabel, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
+  latestBattleItems, matchweekPhase, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
   survivalColour, swingSignificance, type Fixture, type Pundit, type Result,
   type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type WeekendRound,
 } from "./lib";
@@ -854,7 +854,8 @@ function MoodChart({ points, selectedIndex }: { points: MoodPoint[]; selectedInd
 /**
  * One type scale for every panel:
  * - section titles: Archivo black uppercase, 24px phone / 30px up
- * - intros (SectionTitle sub): 16px medium dim, full panel width
+ * - intros (SectionTitle sub): 16px medium dim, full panel width,
+ *   flush left with panel content (never indented under the icon)
  * - punchy lines (verdicts, readouts): 16px / 18px semibold white
  * - body copy: 16px medium dim; small notes 13-14px medium
  * - club names: Archivo black uppercase, 17px everywhere
@@ -943,7 +944,7 @@ function SectionTitle({
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
-      {sub ? <p className={`mt-2.5 ${icon ? "pl-[48px] sm:pl-[52px]" : "pl-[18px]"} ${subClassName ?? BODY}`}>{sub}</p> : null}
+      {sub ? <p className={`mt-2.5 ${subClassName ?? BODY}`}>{sub}</p> : null}
     </div>
   );
 }
@@ -1527,6 +1528,8 @@ export function App() {
     typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches ? 4 : 9,
   );
   const [punditExpanded, setPunditExpanded] = useState(false);
+  // Receipts: which pundit cards have their earlier takes open.
+  const [openReceipts, setOpenReceipts] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
     const apply = () => setTilePage(mq.matches ? 4 : 9);
@@ -2560,6 +2563,36 @@ export function App() {
             <SectionTitle icon="shield" sub={`The clubs who can drag us down — and the ones we can drag with us. Relegation probability for the scrap — the bottom nine clubs (12th–20th) fighting over three places. Opta where published; site-model figures are labelled where Opta has not published a club.`}>
               Rival risk
             </SectionTitle>
+            {(() => {
+              const bar = cushionBarModel({ cushion, pos: cov.pos, gamesLeft });
+              const zoneColour = bar.zone === "danger" || bar.zone === "relegated" ? "var(--danger)"
+                : bar.zone === "tight" ? "var(--amber)"
+                : bar.zone === "clear" ? "var(--sky)" : "hsl(150 68% 70%)";
+              return (
+                <div className="mb-5 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <span className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--sky)]">The cushion</span>
+                    <span className="font-[family-name:var(--font-display)] text-xl font-black uppercase tracking-tight" style={{ color: zoneColour }}>{bar.headline}</span>
+                  </div>
+                  <div className="relative mt-3" role="img" aria-label={`Cushion bar: ${bar.headline}. ${bar.verdict} Scale minus 6 to plus 10 points clear of 18th.`}>
+                    <div className="flex h-5 overflow-hidden rounded-full" aria-hidden="true">
+                      <div style={{ width: "37.5%", background: "hsla(4, 65%, 52%, 0.55)" }} />
+                      <div style={{ width: "18.75%", background: "hsla(40, 85%, 52%, 0.55)" }} />
+                      <div style={{ width: "18.75%", background: "rgba(108,180,228,0.65)" }} />
+                      <div style={{ width: "25%", background: "hsla(150, 60%, 45%, 0.55)" }} />
+                    </div>
+                    <div aria-hidden="true" className="absolute -top-1 h-7 w-[3px] -translate-x-1/2 rounded bg-white" style={{ left: "37.5%" }} />
+                    <div aria-hidden="true" className="absolute top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white shadow-[0_0_16px_rgba(108,180,228,0.8)]" style={{ left: `${bar.markerPct}%`, background: zoneColour }} />
+                  </div>
+                  <div aria-hidden="true" className="relative mt-2 h-4 text-[12px] font-extrabold uppercase tracking-[0.1em] text-[var(--dim)]">
+                    <span className="absolute left-0">−6</span>
+                    <span className="absolute -translate-x-1/2" style={{ left: "37.5%" }}>Drop line</span>
+                    <span className="absolute right-0">+10</span>
+                  </div>
+                  <p className="mt-1 text-[15px] font-semibold text-white">{bar.verdict}</p>
+                </div>
+              );
+            })()}
             <div className="flex flex-1 flex-col justify-between gap-3">
               {scrapTeams(snap)
                 .map((team) => snap.opta.find((o) => o.team === team) ?? { team, predictedPoints: null, relegationPct: baseSim?.relegatedPctByTeam[team] ?? null, siteModelOnly: true })
@@ -2800,10 +2833,20 @@ export function App() {
                 <p className={BODY}>No one&apos;s said it yet. Give them time.</p>
               ) : (
               <>
+              {pundits.some((p) => punditArc(snap?.pundits ?? [], p.pundit).length > 1) ? (
+                <p className="mb-3 text-base font-medium leading-relaxed text-[var(--dim)]">
+                  Latest take up top. <span className="font-bold text-white">Changed tune?</span> shows what they said before.
+                </p>
+              ) : null}
               <ol className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
                 {visiblePundits.map((p) => {
                   const meta = PUNDIT_SENTIMENTS.find((s) => s.key === p.sentiment) ?? PUNDIT_SENTIMENTS[1];
                   const c = survivalColour(meta.colourPct);
+                  const arc = punditArc(snap?.pundits ?? [], p.pundit);
+                  const earlier = arc.slice(0, -1);
+                  const flip = punditFlip(arc);
+                  const receiptsKey = p.pundit.trim().toLowerCase();
+                  const receiptsOpen = openReceipts.has(receiptsKey);
                   return (
                     <li
                       key={`${p.pundit}-${p.date}-${p.sourceUrl}`}
@@ -2842,7 +2885,7 @@ export function App() {
                       <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
                         {shortTeamNamesInText(p.paraphrase)}
                       </p>
-                      <p className="mt-2">
+                      <p className="mt-2 flex flex-wrap items-center justify-between gap-x-3">
                         <a
                           href={p.sourceUrl}
                           target="_blank"
@@ -2852,7 +2895,72 @@ export function App() {
                         >
                           Source: {punditOutletLabel(p.outlet)}
                         </a>
+                        {earlier.length > 0 ? (
+                          <button
+                            type="button"
+                            aria-expanded={receiptsOpen}
+                            aria-label={`Changed tune? · ${earlier.length} earlier — ${receiptsOpen ? "hide" : "show"} earlier takes from ${p.pundit}`}
+                            onClick={() => {
+                              track(receiptsOpen ? "pundit-receipts-close" : "pundit-receipts-open");
+                              setOpenReceipts((prev) => {
+                                const next = new Set(prev);
+                                if (next.has(receiptsKey)) next.delete(receiptsKey); else next.add(receiptsKey);
+                                return next;
+                              });
+                            }}
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                            style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
+                          >
+                            Changed tune? · {earlier.length} earlier {receiptsOpen ? "▴" : "▾"}
+                          </button>
+                        ) : null}
                       </p>
+                      {earlier.length > 0 && receiptsOpen ? (
+                        <div className="mt-1 border-t border-dashed border-white/20 pt-3">
+                          <ol className="space-y-3">
+                            {earlier.map((old) => {
+                              const oldMeta = PUNDIT_SENTIMENTS.find((x) => x.key === old.sentiment) ?? PUNDIT_SENTIMENTS[1];
+                              const oc = survivalColour(oldMeta.colourPct);
+                              return (
+                                <li key={`${old.pundit}-${old.date}-${old.sourceUrl}`} className="border-l-2 border-white/20 pl-3">
+                                  <p className="flex flex-wrap items-center gap-2">
+                                    <span
+                                      className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                                      style={{ background: oc.bgStrong, color: oc.text, boxShadow: `inset 0 0 0 1px ${oc.border}` }}
+                                    >
+                                      Before: {oldMeta.label.charAt(0).toLowerCase() + oldMeta.label.slice(1)}
+                                    </span>
+                                    <span className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">
+                                      {punditOutletLabel(old.outlet)} · {punditDateLabel(old)}
+                                    </span>
+                                  </p>
+                                  <p className="mt-1.5 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
+                                    {shortTeamNamesInText(old.paraphrase)}{" "}
+                                    <a
+                                      href={old.sourceUrl}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      onClick={() => track("pundit-receipt-source-click")}
+                                      className="font-extrabold text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                                    >
+                                      Source
+                                    </a>
+                                  </p>
+                                </li>
+                              );
+                            })}
+                          </ol>
+                          {flip ? (
+                            <p className="mt-3 text-base font-bold leading-relaxed text-white">
+                              {flip === "warmer"
+                                ? "Changed tune — warming to us. Remember where they started."
+                                : "Changed tune — cooling on us. Remember where they started."}
+                            </p>
+                          ) : (
+                            <p className="mt-3 text-base font-bold leading-relaxed text-white">Same tune all along. Fair play.</p>
+                          )}
+                        </div>
+                      ) : null}
                     </li>
                   );
                 })}

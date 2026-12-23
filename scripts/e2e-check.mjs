@@ -695,7 +695,55 @@ async function main() {
       badPundits.length === 0,
       badPundits.length ? badPundits.slice(0, 3).map((t) => `"${t.meta}"`).join(" | ")
         : `${pundits.length} tiles, e.g. "${pundits[0].meta}"`);
+
+    // Changed tune?: pundit with stored history gets a toggle opening
+    // earlier takes ("Before: ...") + flip line in-card.
+    const receipts = await ev(`(async () => {
+      const snap = (await (await fetch("data.json", { cache: "no-store" })).json()).snapshot;
+      const counts = {};
+      for (const x of snap.pundits ?? []) counts[x.pundit] = (counts[x.pundit] ?? 0) + 1;
+      const withHistory = Object.entries(counts).filter(([, n]) => n > 1).map(([n]) => n);
+      const btn = [...document.querySelectorAll("#pundits button")]
+        .find(b => /^changed tune\\?/i.test(b.innerText.trim()));
+      return { withHistory, hasButton: !!btn, label: btn?.innerText.trim() ?? null };
+    })()`);
+    if (receipts.withHistory.length > 0) {
+      check("changed tune toggle on pundit with history", receipts.hasButton,
+        `${receipts.withHistory.join(", ")}: "${receipts.label}"`);
+      await click(btnIn("pundits", "^changed tune\\?"), "pundit Changed tune toggle");
+      const open = await ev(`(() => {
+        const sec = document.querySelector("#pundits");
+        const text = sec.innerText.replace(/\\s+/g, " ");
+        const btn = [...sec.querySelectorAll("button")].find(b => /^changed tune\\?/i.test(b.innerText.trim()));
+        return { expanded: btn?.getAttribute("aria-expanded"),
+          hasEarlier: /before: (backing us|worried|writing us off)/i.test(text),
+          flipLine: /changed tune|same tune/i.test(text) };
+      })()`);
+      check("changed tune opens earlier takes with flip line",
+        open.expanded === "true" && open.hasEarlier && open.flipLine,
+        JSON.stringify(open));
+      await click(btnIn("pundits", "^changed tune\\?"), "pundit Changed tune toggle (close)");
+    }
     await collapseTiles("pundits");
+
+
+    // Cushion bar atop Rival Risk + section intros flush left with
+    // panel content (no indent under the title icon, Kevin 23 Dec).
+    const align = await ev(`(() => {
+      const subs = [...document.querySelectorAll("section p")]
+        .filter(p => p.className.includes("mt-2.5"));
+      const cushion = document.querySelector('#rivals [role="img"]');
+      return { subCount: subs.length,
+        padded: subs.filter(p => getComputedStyle(p).paddingLeft !== "0px").length,
+        cushionLabel: cushion?.getAttribute("aria-label") ?? null,
+        rivalsText: document.querySelector("#rivals")?.innerText ?? "" };
+    })()`);
+    check("section intros flush left, no icon indent",
+      align.subCount >= 5 && align.padded === 0,
+      `${align.subCount} intros, ${align.padded} padded`);
+    check("cushion bar in Rival Risk with accessible label",
+      /the cushion/i.test(align.rivalsText) && /cushion bar:/i.test(align.cushionLabel ?? ""),
+      align.cushionLabel ?? "missing");
 
     // Weekend panel: rooting guide before, Verdict after, next round
     // halfway. Either face is valid; trial copy and rejected labels
