@@ -1,6 +1,6 @@
 {
   "snapshot": {
-    "asOf": "22 December 2026",
+    "asOf": "23 December 2026",
     "cumulativePoints": [
       {
         "matchweek": 1,
@@ -352,7 +352,7 @@
         }
       },
       {
-        "date": "Wed 3 Mar",
+        "date": "Wed 3 Mar · 20:00",
         "fdr": 4,
         "matchweek": 28,
         "opponent": "Chelsea",
@@ -641,7 +641,7 @@
     },
     "marketStrengthAsOf": "22 December 2026",
     "odds": {
-      "asOf": "22 December 2026",
+      "asOf": "23 December 2026",
       "coventry": "10/11",
       "ipswich": "2/5",
       "manCity": "4/6",
@@ -846,14 +846,6 @@
     ],
     "sources": [
       {
-        "label": "Relegation odds ranges and Opta chances, 21 Dec 2026",
-        "url": "https://europeangaming.eu/portal/premier-league-predictions/"
-      },
-      {
-        "label": "Premier League Matchweek 17 fixtures and odds 21 December 2026",
-        "url": "https://depositbd.com/en/blog/premier-league-matchweek-17-preview"
-      },
-      {
         "label": "Coventry v Chelsea best draw price 4.58, checked 22 Dec 2026",
         "url": "https://tipskick.com/premier-league/coventry-vs-chelsea-2026-12-27/"
       },
@@ -934,7 +926,7 @@
         "url": "https://matchdaynightly.com/desk/coventry-city-coventrys-16-points-are-almost-exactly-what-their-chances"
       },
       {
-        "label": "Relegation odds checked 22 Dec 2026",
+        "label": "Premier League relegation odds rechecked 23 December 2026 (Ipswich 2/5, Coventry 10/11, Man City 4/6)",
         "url": "https://gg.co.uk/football/premier-league-relegation-betting-odds-2026-27/"
       },
       {
@@ -964,6 +956,14 @@
       {
         "label": "Coventry v Brentford best draw price 4.16, checked 22 Dec 2026",
         "url": "https://ohmytip.com/prediction/coventry-vs-brentford-prediction-30-12-2026-1557538"
+      },
+      {
+        "label": "Opta supercomputer relegation percentages, 21 December 2026",
+        "url": "https://thefalse9.com/2026/12/man-utd-relegation-chances-opta-38-percent-fifth-21-december.html"
+      },
+      {
+        "label": "Best relegation odds for Ipswich Town, Manchester City, Coventry City and Manchester United, 21 December 2026",
+        "url": "https://www.oddschecker.com/insight/football/20261221-premier-league-relegation-odds-man-united-5-1-after-arsenal-defeat"
       }
     ],
     "table": [
@@ -1805,8 +1805,8 @@
       "matchweek": 17
     },
     "heroVerdict": {
-      "lead": "Bottom three below us, doubters above us — bring on Chelsea.",
-      "rest": "Opta gives us a 60.8% survival chance, yet the bookmakers still make us 10/11 to go down. Four points clear of Crystal Palace, we can mock the doubters if we trouble Chelsea at home."
+      "lead": "Four points clear, still fancied for the drop — perfect motivation.",
+      "rest": "Opta gives us a 60.8% survival chance, yet the bookmakers price us at 10/11 for relegation with Crystal Palace, Ipswich Town and Manchester United below us. Let them doubt us before Chelsea visit on Sunday."
     },
     "marketStrengthEstimated": {
       "AFC Bournemouth": 1.53
@@ -1951,23 +1951,48 @@
     },
     "leverageModel": {
       "available": true,
-      "asOf": "22 December 2026",
+      "asOf": "23 December 2026",
       "runs": 50000,
       "seed": 20261221,
       "baselineSurvivalPct": 55.4,
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-22T17:49:25.160Z",
+      "mergedAt": "2026-12-23T05:46:55.769Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "16-16",
-      "editorialItemsAdded": 12
+      "editorialItemsAdded": 5,
+      "kickoffWarnings": [
+        "MW17 Chelsea: incoming date \"Sun 27 Dec · 14:00\" differs from published verified \"Sun 27 Dec\" 14:00; published date and time preserved",
+        "MW18 Brentford: incoming date \"Wed 30 Dec · 19:30\" differs from published verified \"Wed 30 Dec\" 19:30; published date and time preserved",
+        "MW19 Liverpool: incoming date \"Sat 2 Jan · 15:00\" differs from published verified \"Sat 2 Jan\" 15:00; published date and time preserved",
+        "MW20 Ipswich Town: incoming date \"Wed 6 Jan · 19:30\" differs from published verified \"Wed 6 Jan\" 19:30; published date and time preserved",
+        "MW21 Everton: incoming date \"Sat 16 Jan · 12:30\" differs from published verified \"Sat 16 Jan\" 12:30; published date and time preserved",
+        "MW22 Sunderland: incoming date \"Sun 24 Jan · 14:00\" differs from published verified \"Sun 24 Jan\" 14:00; published date and time preserved",
+        "MW23 Leeds United: incoming date \"Sun 31 Jan · 14:00\" differs from published verified \"Sun 31 Jan\" 14:00; published date and time preserved",
+        "MW24 Crystal Palace: incoming date \"Sat 6 Feb · 15:00\" differs from published verified \"Sat 6 Feb\" 15:00; published date and time preserved",
+        "MW25 Liverpool: incoming date \"Wed 10 Feb · 19:30\" differs from published verified \"Wed 10 Feb\" 20:00; published date and time preserved",
+        "MW26 Brentford: incoming date \"Sat 20 Feb · 15:00\" differs from published verified \"Sat 20 Feb\" 15:00; published date and time preserved",
+        "MW27 AFC Bournemouth: incoming date \"Sat 27 Feb · 15:00\" differs from published verified \"Sat 27 Feb\" 15:00; published date and time preserved",
+        "Everton v Sunderland: incoming date \"Sat 26 Dec · 15:00\" differs from published verified \"Sat 26 Dec\" 15:00; published date and time preserved",
+        "Fulham v Brighton: incoming date \"Sat 26 Dec · 15:00\" differs from published verified \"Sat 26 Dec\" 15:00; published date and time preserved",
+        "Ipswich Town v Brentford: incoming date \"Sat 26 Dec · 15:00\" differs from published verified \"Sat 26 Dec\" 15:00; published date and time preserved",
+        "Tottenham Hotspur v AFC Bournemouth: incoming date \"Sat 26 Dec · 15:00\" differs from published verified \"Sat 26 Dec\" 15:00; published date and time preserved",
+        "Coventry City v Chelsea: incoming date \"Sun 27 Dec · 14:00\" differs from published verified \"Sun 27 Dec\" 14:00; published date and time preserved",
+        "Manchester United v Nottingham Forest: incoming date \"Sun 27 Dec · 16:30\" differs from published verified \"Sun 27 Dec\" 16:30; published date and time preserved",
+        "Crystal Palace v Arsenal: incoming date \"Sun 27 Dec · 19:00\" differs from published verified \"Sun 27 Dec\" 19:00; published date and time preserved"
+      ],
+      "optaAsOf": null,
+      "oddsAsOf": "23 December 2026",
+      "editorialNewestDate": "2026-12-22",
+      "sourcesDated": 23,
+      "sourcesUndated": 7
     }
   },
   "status": {
-    "asOf": "2026-12-22T17:32:24.442Z",
-    "attemptedAt": "2026-12-22T17:30:17.530Z",
+    "asOf": "2026-12-23T05:33:11.347Z",
+    "attemptedAt": "2026-12-23T05:30:17.533Z",
     "error": null,
     "items": {},
     "key": "league-snapshot",
