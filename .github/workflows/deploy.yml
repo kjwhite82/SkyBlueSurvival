@@ -45,7 +45,7 @@ jobs:
       - name: Stage site
         run: |
           mkdir -p _site/staging
-          cp index.html data.json robots.txt sitemap.xml site.webmanifest favicon.ico favicon.svg apple-touch-icon.png coventry-relegation-odds.html will-coventry-stay-up.html premier-league-relegation-predictor.html _site/
+          cp index.html data.json robots.txt sitemap.xml site.webmanifest favicon.ico favicon.svg apple-touch-icon.png analytics-opt-out.html coventry-relegation-odds.html will-coventry-stay-up.html premier-league-relegation-predictor.html _site/
           cp -R assets _site/assets
           cp staging/index.html staging/data.json _site/staging/
           cp -R staging/assets _site/staging/assets
