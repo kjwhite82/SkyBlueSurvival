@@ -93,9 +93,16 @@ build.mjs           bun build script
         "sentiment": "backing | worried | writing-off",
         "sourceUrl": "https://…" }
     ],
-    "weekend": {                          // next matchweek rooting guide
-      "matchweek": 17,
-      "fixtures": [{ "home": "Everton", "away": "Sunderland", "date": "Sat 26 Dec" }]
+    "weekend": {                          // matchweek panel: rooting guide, then verdict
+      "matchweek": 17,                    // > played = rooting; == played = results
+      "cushionBefore": 4, "cushionAfter": 5,
+      "flipsAt": "2026-12-28T20:22:00Z",  // halfway to next round: panel flips to `next`
+      "fixtures": [{ "home": "Everton", "away": "Sunderland", "date": "Sat 26 Dec",
+        "kickoff": "15:00", "kickoffAt": "2026-12-26T15:00:00Z",
+        "wanted": "home",                 // captured pre-round, never recomputed
+        "homeGoals": 2, "awayGoals": 0,   // added as scores land
+        "verdict": "Sunderland starved. Stay down there." }],
+      "next": { "matchweek": 18, "fixtures": [ /* next round rooting guide */ ] }
     },
     "marketStrength": { "Arsenal": 2.28 /* …all 20 clubs… */ },
     "marketStrengthEstimated": { "AFC Bournemouth": 1.53 }, // labelled estimates only

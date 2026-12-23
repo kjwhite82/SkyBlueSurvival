@@ -5,6 +5,18 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — matchweek verdict, OG hourly
+- The weekend/midweek panel now has three faces: rooting guide
+  before the round, "Matchweek N — The Verdict" once every score is
+  in (green/yellow/red tiles, wanted vs got, rotating labels —
+  Got it/Lovely/Perfect/Job done, Could've been worse/No harm
+  done/Fair enough/We'll take it/Not fatal, Hurt us/Backfired/
+  Annoying/Bad news/Ouch), then the next round's rooting guide from
+  halfway between rounds. `wanted` is captured pre-round and
+  preserved by the merge; validator accepts the results phase.
+- OG share image corrected to "updated every hour" and
+  cache-busted (`og.png?v=hourly`) so X/Facebook pull the new card.
+
 ## 23 December 2026 — share card, pundit tidy
 - "Share & stir it" button in the hero opens a survival card
   (1080×1350 PNG drawn in-browser from live data: verdict, Opta /
