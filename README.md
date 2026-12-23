@@ -265,8 +265,10 @@ and source clicks fire GoatCounter events (`pundits-filter-*`,
 `pundits-show-more`/`pundits-show-fewer`, `pundit-source-click`). Pundit
 sentiment is reading material only and never feeds the model,
 simulator or any percentage. (The merge script already union-merges
-pundits and caps at 30; the validator blocks stripping them and
-rejects more than 30.)
+pundits and caps at 100; the validator blocks stripping them and
+rejects more than 100. The grid shows the most recent take per
+pundit; earlier takes stay stored behind the "Changed tune?"
+toggle on each card.)
 
 ## Form xPts and match-leverage pipeline
 

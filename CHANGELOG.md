@@ -5,6 +5,21 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — cushion bar, Changed tune?, alignment, pundit cap 100
+- "The cushion" bar atop Rival Risk: points clear of 18th on a
+  fixed −6..+10 scale (red in/level, amber a result from trouble,
+  sky clear-not-safe, green breathing room), drop-line tick,
+  dynamic headline/verdict, safe/relegated tone switches.
+- Pundit cards with stored history get a "Changed tune?" toggle
+  showing earlier takes ("Before: writing us off") and whether
+  they warmed, cooled or sang the same tune. No credibility score.
+- Alignment audit: section intro lines now sit flush left with
+  panel content instead of indented under the title icon (the
+  offset Kevin spotted on Rival Risk / The Table); E2E guards it.
+- Stored pundit takes cap raised 30 → 100 (merge, validator,
+  visual large-state, pipeline tests) so arcs can build all season;
+  the grid still shows only the most recent take per pundit.
+
 ## 23 December 2026 — Latest source labels standardised, UI tests hardened
 - Latest tiles now use the same standard attribution as pundits:
   "Outlet · 22 Dec 2026", plain outlet only. Syndication clutter

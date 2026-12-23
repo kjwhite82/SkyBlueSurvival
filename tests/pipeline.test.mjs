@@ -56,7 +56,7 @@ describe("validate-data gate", () => {
     const stripped = tmpData((d) => { d.snapshot.pundits = []; });
     expect(run("validate-data.mjs", [stripped.path, join(root, "data.json")]).status).toBe(1);
     const over = tmpData((d) => {
-      d.snapshot.pundits = Array.from({ length: 31 }, (_, i) =>
+      d.snapshot.pundits = Array.from({ length: 101 }, (_, i) =>
         ({ ...d.snapshot.pundits[0], pundit: `Pundit ${i}` }));
     });
     expect(run("validate-data.mjs", [over.path]).status).toBe(1);
@@ -96,14 +96,14 @@ describe("merge-snapshot monotonicity", () => {
     expect(JSON.parse(r.stdout).coreAccepted).toBe(true);
     expect(readJson(out).snapshot.pundits.length).toBeGreaterThan(0);
   });
-  test("pundit cap 30 and dedupe on merge", () => {
+  test("pundit cap 100 and dedupe on merge", () => {
     const incoming = tmpData((d) => {
-      d.snapshot.pundits = Array.from({ length: 35 }, (_, i) =>
+      d.snapshot.pundits = Array.from({ length: 135 }, (_, i) =>
         ({ ...d.snapshot.pundits[0], pundit: `New Pundit ${i}`, sortDate: "2026-12-22" }));
     });
     const out = join(scratch, `merged-${seq++}.json`);
     expect(run("merge-snapshot.mjs", [incoming.path, join(root, "data.json"), out]).status).toBe(0);
-    expect(readJson(out).snapshot.pundits.length).toBe(30);
+    expect(readJson(out).snapshot.pundits.length).toBe(100);
   });
   test("editorial source labels normalised to plain outlet on merge", () => {
     const incoming = tmpData((d) => {

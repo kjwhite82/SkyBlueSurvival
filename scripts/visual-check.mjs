@@ -561,7 +561,7 @@ async function main() {
     states.stale.status = { ...states.stale.status, error: "simulated refresh failure", asOf: "2026-12-01T00:00:00Z" };
     states.empty.snapshot.pundits = []; states.empty.snapshot.updates = []; states.empty.snapshot.tracker = []; states.empty.snapshot.latest = [];
     const pundit = data.snapshot.pundits?.[0];
-    if (pundit) states.large.snapshot.pundits = Array.from({ length: 30 }, (_, i) =>
+    if (pundit) states.large.snapshot.pundits = Array.from({ length: 100 }, (_, i) =>
       ({ ...pundit, pundit: `${pundit.pundit} ${i + 1}`, sortDate: `2026-12-${String(1 + (i % 22)).padStart(2, "0")}` }));
     report.states = {};
     for (const [name, override] of Object.entries(states)) {

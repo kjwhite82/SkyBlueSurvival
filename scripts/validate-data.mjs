@@ -492,7 +492,7 @@ if (pundits == null || (Array.isArray(pundits) && pundits.length === 0)) {
 } else if (!Array.isArray(pundits)) {
   errors.push(`pundits is not an array: ${typeof pundits}`);
 } else {
-  if (pundits.length > 30) errors.push(`pundits has ${pundits.length} entries, expected at most 30`);
+  if (pundits.length > 100) errors.push(`pundits has ${pundits.length} entries, expected at most 100`);
   const seen = new Set();
   const tally = { backing: 0, worried: 0, "writing-off": 0 };
   for (const [i, p] of pundits.entries()) {

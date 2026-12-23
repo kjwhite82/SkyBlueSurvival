@@ -436,6 +436,34 @@ export function punditDateLabel(p: Pundit): string {
   return `${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
+/**
+ * Pundit receipts (23 Dec 2026): every stored take by one pundit,
+ * oldest first, so a card can show the arc behind the latest take.
+ * Stored history is never deduped away — the grid shows the most
+ * recent take, the receipts toggle shows what they said before.
+ * A flip is any sentiment change between consecutive takes; there
+ * is deliberately no credibility score, the dated arc is the point.
+ */
+export function punditArc(all: Pundit[], pundit: string): Pundit[] {
+  const key = pundit.trim().toLowerCase();
+  return all
+    .filter((p) => p.pundit.trim().toLowerCase() === key)
+    .sort((a, b) => (punditTime(a) ?? 0) - (punditTime(b) ?? 0));
+}
+
+const PUNDIT_RANK: Record<Pundit["sentiment"], number> = {
+  "writing-off": 0, worried: 1, backing: 2,
+};
+
+/** Direction of the latest move: "warmer" towards backing us,
+ *  "colder" towards writing us off, null if the tune never changed. */
+export function punditFlip(arc: Pundit[]): "warmer" | "colder" | null {
+  if (arc.length < 2) return null;
+  const last = arc[arc.length - 1], prev = arc[arc.length - 2];
+  const move = PUNDIT_RANK[last.sentiment] - PUNDIT_RANK[prev.sentiment];
+  return move > 0 ? "warmer" : move < 0 ? "colder" : null;
+}
+
 export const PUNDIT_SENTIMENTS = [
   { key: "backing", label: "Backing us", colourPct: 85 },
   { key: "worried", label: "Worried", colourPct: 50 },
@@ -1062,3 +1090,33 @@ export function shareCardModel(args: {
   };
 }
 
+/** Cushion bar (Rival Risk): points clear of 18th on a fixed
+ *  -6..+10 scale. Zones: red in/level with the drop, amber a
+ *  result from trouble, sky clear-not-safe, green breathing room.
+ *  Marker clamps to the scale; the number itself never lies. */
+export function cushionBarModel(args: { cushion: number; pos: number; gamesLeft: number }) {
+  const min = -6, max = 10;
+  const clamped = Math.min(max, Math.max(min, args.cushion));
+  const markerPct = ((clamped - min) / (max - min)) * 100;
+  const relegated = args.gamesLeft === 0 && args.pos >= 18;
+  const safe = (args.gamesLeft === 0 && args.pos < 18) || args.cushion > args.gamesLeft * 3;
+  const zone = relegated ? "relegated" as const
+    : safe ? "safe" as const
+    : args.cushion <= 0 ? "danger" as const
+    : args.cushion <= 3 ? "tight" as const
+    : args.cushion <= 6 ? "clear" as const
+    : "breathing" as const;
+  const headline = relegated ? "Down. The cushion ran out."
+    : safe ? "Safe. Cushion did its job."
+    : args.cushion < 0 ? `${Math.abs(args.cushion)} short of safety`
+    : args.cushion === 0 ? "Level with danger"
+    : `+${args.cushion} clear of the drop`;
+  const verdict = relegated ? "Down, not done. We go again."
+    : safe ? "The doubters can do one."
+    : args.cushion < 0 ? "In the drop. Start the climb."
+    : args.cushion === 0 ? "One bad weekend and we're in it."
+    : args.cushion <= 3 ? "A result from trouble. No slip-ups."
+    : args.cushion <= 6 ? "Clear, not safe. Keep them below us."
+    : "Breathing room. Don't get comfortable.";
+  return { min, max, markerPct, zone, headline, verdict };
+}

@@ -408,7 +408,7 @@ function mergeItems(pubItems, incItems, cap) {
     byKey.set(key(p), prev ? { ...prev, ...p, kicker: p.kicker ?? prev.kicker, note: p.note ?? prev.note, background: p.background ?? prev.background } : p);
   }
   const when = p => parseDate(p.sortDate) ?? parseDate(p.date) ?? 0;
-  out.pundits = [...byKey.values()].sort((a, b) => when(b) - when(a)).slice(0, 30);
+  out.pundits = [...byKey.values()].sort((a, b) => when(b) - when(a)).slice(0, 100);
   report.editorialMerged += added;
   if (arr(inc.pundits).some(valid)) report.fieldsAccepted.push("pundits");
   else report.fieldsKept.push("pundits");
