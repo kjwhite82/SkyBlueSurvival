@@ -222,9 +222,9 @@ const METRICS_JS = `(() => {
   }
   const fr = document.querySelector('#fixtures .filter-scroll');
   out.fixtureRow = fr ? { scrollW: fr.scrollWidth, clientW: fr.clientWidth } : null;
-  // Title + filter pebbles must share one row on PC (Changed/Pundits/Window)
+  // Title + filter pebbles must share one row on PC (Latest/Pundits)
   out.titleFilterRows = {};
-  for (const id of ['changed','pundits','window']) {
+  for (const id of ['latest','pundits']) {
     const sec = document.querySelector('#' + id);
     const h = sec?.querySelector('h2')?.getBoundingClientRect();
     const g = sec?.querySelector('[role=group]')?.getBoundingClientRect();
@@ -321,8 +321,7 @@ const INTERACTIONS_JS = `(async () => {
   }
   // Tile paging counts
   res.punditTiles = document.querySelectorAll('#pundits ol > li').length;
-  res.windowTiles = document.querySelectorAll('#window ol > li').length;
-  res.changedTiles = document.querySelectorAll('#changed ol > li').length;
+  res.latestTiles = document.querySelectorAll('#latest ol > li').length;
   // Estimate tab, simulator pick, wildcard switch
   const before = document.querySelector('#chance')?.innerText.match(/\\d+\\.\\d+%/)?.[0];
   [...document.querySelectorAll('#chance button')].find(b => /bookmakers/i.test(b.innerText))?.click();
@@ -539,7 +538,7 @@ async function main() {
       if (interactions.navLastReachable === false || interactions.navFirstReachable === false)
         report.serious.push(`${vp.name}: nav ends not scroll-reachable`);
       const tileCap = vp.w < 768 ? 4 : 9;
-      for (const k of ["changedTiles", "punditTiles", "windowTiles"])
+      for (const k of ["latestTiles", "punditTiles"])
         if (interactions[k] > tileCap)
           report.serious.push(`${vp.name}: ${k} ${interactions[k]} exceeds default cap ${tileCap}`);
       if (interactions.moodButtons > 0 && (interactions.moodSelectedPressed === false || interactions.moodSummaryChanged === false))
@@ -547,7 +546,7 @@ async function main() {
       for (const k of ["estimateChanged", "simulatorChanged", "wildcardToggled"])
         if (interactions[k] === false) report.serious.push(`${vp.name}: interaction ${k} had no effect`);
     }
-    console.log(`${vp.name}: pageH ${metrics.pageH}, overflow ${metrics.overflowX.length}, clipped ${metrics.clipped.length}, console ${errors.length}, a11y ${metrics.a11y.length}, Archivo ${fontLoaded}, changedTiles ${interactions?.changedTiles ?? "-"}`);
+    console.log(`${vp.name}: pageH ${metrics.pageH}, overflow ${metrics.overflowX.length}, clipped ${metrics.clipped.length}, console ${errors.length}, a11y ${metrics.a11y.length}, Archivo ${fontLoaded}, latestTiles ${interactions?.latestTiles ?? "-"}`);
   }
 
   // Data states: stale banner, empty sections, large caps (mobile)
@@ -560,7 +559,7 @@ async function main() {
     };
     states.stale.snapshot.asOf = "1 December 2026";
     states.stale.status = { ...states.stale.status, error: "simulated refresh failure", asOf: "2026-12-01T00:00:00Z" };
-    states.empty.snapshot.pundits = []; states.empty.snapshot.updates = []; states.empty.snapshot.tracker = [];
+    states.empty.snapshot.pundits = []; states.empty.snapshot.updates = []; states.empty.snapshot.tracker = []; states.empty.snapshot.latest = [];
     const pundit = data.snapshot.pundits?.[0];
     if (pundit) states.large.snapshot.pundits = Array.from({ length: 30 }, (_, i) =>
       ({ ...pundit, pundit: `${pundit.pundit} ${i + 1}`, sortDate: `2026-12-${String(1 + (i % 22)).padStart(2, "0")}` }));

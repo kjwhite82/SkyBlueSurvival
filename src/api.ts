@@ -94,6 +94,12 @@ export interface Snapshot {
   cumulativePoints: { matchweek: number; points: number }[];
   updates: UpdateItem[];
   tracker: UpdateItem[];
+  /** Merged "Latest in the relegation battle" feed (23 Dec 2026):
+   * union of updates+tracker plus the wider news types, deduped,
+   * last 14 days, capped at 100. Optional so older snapshots and
+   * the pre-merge refresh still render (UI falls back to
+   * updates+tracker). */
+  latest?: UpdateItem[];
   pundits?: PunditItem[];
   weekend?: { matchweek: number; fixtures: { home: string; away: string; date: string; kickoff?: string }[] };
   marketStrength?: Record<string, number>;

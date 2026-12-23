@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointer
 import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import {
-  MONTHS, PUNDIT_SENTIMENTS, applyImpactRules, blendedXPts, bookiesFair,
-  cleanSourceLabel, computedVerdict, dedupeUpdates, fanVoice, formXPts,
+  MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
+  cleanSourceLabel, computedVerdict, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
-  parseDateLabel, punditTime, recentUpdates, scrapTeams, simulateSteps,
+  latestBattleItems, parseDateLabel, punditTime, scrapTeams, simulateSteps,
   survivalColour, swingSignificance, type Fixture, type Pundit, type Result,
   type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot,
 } from "./lib";
@@ -405,8 +405,7 @@ function SectionTitle({
 }
 
 /**
- * Title + filter pebbles for the tile sections (Changed / Pundits /
- * Window): one shared row on PC, wrapping sensibly below that —
+ * Title + filter pebbles for the tile sections (Latest / Pundits): one shared row on PC, wrapping sensibly below that —
  * filters drop under the title, then pebbles wrap among themselves.
  */
 function FilterSectionTitle({
@@ -944,24 +943,18 @@ export function App() {
   // Fixtures arrive rated by the server from bookmakers' odds / market
   // strength (absolute scale, no forced spread) — display as served.
   const snap = rawSnap;
-  const updates = useMemo(() => (snap ? recentUpdates(snap) : []), [snap]);
-  const [updateFilter, setUpdateFilter] = useState<"all" | "helps" | "hurts" | "watch">("all");
-  const [trackerFilter, setTrackerFilter] = useState<"all" | "helps" | "hurts" | "watch">("all");
-  const [trackerExpanded, setTrackerExpanded] = useState(false);
-  const [updatesExpanded, setUpdatesExpanded] = useState(false);
+  // Merged "Latest in the relegation battle" feed (23 Dec 2026):
+  // What's Changed + January Window were duplicating each other, so
+  // there is one list now — results, rumours, injuries, managers,
+  // fan unrest, boardroom, deductions, odds moves, the lot.
+  // Pundits stay separate: opinion is not news.
+  const latestItems = useMemo(() => (snap ? latestBattleItems(snap) : []), [snap]);
+  const [latestFilter, setLatestFilter] = useState<"all" | "helps" | "hurts" | "watch">("all");
+  const [latestExpanded, setLatestExpanded] = useState(false);
   const [moodSelected, setMoodSelected] = useState<number | null>(null);
-  const trackerItems = useMemo(
-    () =>
-      applyImpactRules(dedupeUpdates([...(snap?.tracker ?? [])].sort((a, b) => (parseDateLabel(b.date) ?? 0) - (parseDateLabel(a.date) ?? 0)))).slice(0, 30),
-    [snap],
-  );
-  const filteredTracker = useMemo(
-    () => (trackerFilter === "all" ? trackerItems : trackerItems.filter((u) => u.impact === trackerFilter)),
-    [trackerItems, trackerFilter],
-  );
-  const filteredUpdates = useMemo(
-    () => (updateFilter === "all" ? updates : updates.filter((u) => u.impact === updateFilter)),
-    [updates, updateFilter],
+  const filteredLatest = useMemo(
+    () => (latestFilter === "all" ? latestItems : latestItems.filter((u) => u.impact === latestFilter)),
+    [latestItems, latestFilter],
   );
   // Pundit sentiment is reading material only: sorted newest first and
   // never fed into any estimate, simulation or projection on the page.
@@ -970,7 +963,7 @@ export function App() {
     [snap],
   );
   const [punditFilter, setPunditFilter] = useState<"all" | Pundit["sentiment"]>("all");
-  // Pundit and January-window tiles share one format and paging:
+  // Pundit and Latest tiles share one format and paging:
   // four by default on single-column mobile (nine single-column
   // tiles would bury everything below), nine on wider screens; the
   // rest sit behind Show more. Changing a filter collapses again.
@@ -991,8 +984,7 @@ export function App() {
     [pundits, punditFilter],
   );
   const visiblePundits = punditExpanded ? filteredPundits : filteredPundits.slice(0, tilePage);
-  const visibleTracker = trackerExpanded ? filteredTracker : filteredTracker.slice(0, tilePage);
-  const visibleUpdates = updatesExpanded ? filteredUpdates : filteredUpdates.slice(0, tilePage);
+  const visibleLatest = latestExpanded ? filteredLatest : filteredLatest.slice(0, tilePage);
 
   // Fixed-seed Monte Carlo, 6,000 seasons (see lib.ts), run in a Web
   // Worker (chunked main-thread fallback) so first paint never waits
@@ -1295,12 +1287,11 @@ export function App() {
             <span aria-hidden="true" className="w-2 shrink-0" />
             {[
               ["Chance", "#chance"],
-              ["Changed", "#changed"],
+              ["Latest", "#latest"],
               [timing.nav, "#weekend"],
               ["Rivals", "#rivals"],
               ["Table", "#table"],
               ["Pundits", "#pundits"],
-              ["Window", "#window"],
               ["Simulator", "#simulator"],
               ["Pace", "#pace"],
               ["Fixtures", "#fixtures"],
@@ -1553,11 +1544,16 @@ export function App() {
           </div>
         </section>
 
-        {/* What changed — last week, same tile format as pundits/window */}
-        <section id="changed" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
+        {/* Latest in the relegation battle — merged What's Changed +
+            January Window (23 Dec 2026), same tile format as pundits.
+            Old #changed/#window anchors kept as aliases so shared
+            links still land here. */}
+        <section id="latest" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
+          <span id="changed" aria-hidden="true" className="absolute -top-20" />
+          <span id="window" aria-hidden="true" className="absolute -top-20" />
           <FilterSectionTitle
             filters={
-              <div className="flex flex-wrap gap-2 lg:flex-nowrap lg:shrink-0 lg:gap-1.5" role="group" aria-label="Filter what changed">
+              <div className="flex flex-wrap gap-2 lg:flex-nowrap lg:shrink-0 lg:gap-1.5" role="group" aria-label="Filter latest in the relegation battle">
               {(
                 [
                   { key: "all", label: "All", colour: null },
@@ -1566,14 +1562,14 @@ export function App() {
                   { key: "watch", label: "● Watch", colour: survivalColour(50) },
                 ] as const
               ).map((f) => {
-                const count = f.key === "all" ? updates.length : updates.filter((u) => u.impact === f.key).length;
-                const active = updateFilter === f.key;
+                const count = f.key === "all" ? latestItems.length : latestItems.filter((u) => u.impact === f.key).length;
+                const active = latestFilter === f.key;
                 return (
                   <button
                     key={f.key}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => { setUpdateFilter(f.key); setUpdatesExpanded(false); track(`updates-filter-${f.key}`); }}
+                    onClick={() => { setLatestFilter(f.key); setLatestExpanded(false); track(`latest-filter-${f.key}`); }}
                     className="min-h-11 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition lg:px-2.5 lg:text-[11px] lg:tracking-normal xl:px-3"
                     style={
                       f.colour
@@ -1597,16 +1593,16 @@ export function App() {
               </div>
             }
           >
-            What's changed in the last week
+            Latest in the relegation battle
           </FilterSectionTitle>
-          {filteredUpdates.length === 0 ? (
+          {filteredLatest.length === 0 ? (
             <p className={BODY}>
-              Nothing here in the last week.
+              Nothing here in the last fortnight.
             </p>
           ) : (
             <>
             <ol className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
-              {visibleUpdates.map((u) => {
+              {visibleLatest.map((u) => {
                 const c = survivalColour(u.impact === "helps" ? 85 : u.impact === "hurts" ? 15 : 50);
                 const source = cleanSourceLabel(u.sourceLabel);
                 const category = u.category === "Coventry result" ? "Our result" : u.category;
@@ -1643,7 +1639,7 @@ export function App() {
                         href={u.sourceUrl}
                         target="_blank"
                         rel="noreferrer"
-                        onClick={() => track("updates-source-click")}
+                        onClick={() => track("latest-source-click")}
                         className="inline-flex min-h-11 items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                       >
                         Source: {source}
@@ -1653,21 +1649,21 @@ export function App() {
                 );
               })}
             </ol>
-            {filteredUpdates.length > tilePage ? (
+            {filteredLatest.length > tilePage ? (
               <p className="mt-4 text-center">
                 <button
                   type="button"
-                  aria-expanded={updatesExpanded}
+                  aria-expanded={latestExpanded}
                   onClick={() => {
-                    track(updatesExpanded ? "updates-show-fewer" : "updates-show-more");
-                    setUpdatesExpanded((v) => !v);
+                    track(latestExpanded ? "latest-show-fewer" : "latest-show-more");
+                    setLatestExpanded((v) => !v);
                   }}
                   className="min-h-11 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                   style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
                 >
-                  {updatesExpanded
+                  {latestExpanded
                     ? "Show fewer"
-                    : `Show ${filteredUpdates.length - tilePage} more`}
+                    : `Show ${filteredLatest.length - tilePage} more`}
                 </button>
               </p>
             ) : null}
@@ -2206,127 +2202,6 @@ export function App() {
               ) : null}
               </>
               )}
-            </>
-          )}
-        </section>
-
-        {/* January window & injury tracker */}
-        <section id="window" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <FilterSectionTitle
-            filters={
-              <div className="flex flex-wrap gap-2 lg:flex-nowrap lg:shrink-0 lg:gap-1.5" role="group" aria-label="Filter January window and injury tracker">
-            {(
-              [
-                { key: "all", label: "All", colour: null },
-                { key: "helps", label: "▲ Helps us", colour: survivalColour(85) },
-                { key: "hurts", label: "▼ Hurts us", colour: survivalColour(15) },
-                { key: "watch", label: "● Watch", colour: survivalColour(50) },
-              ] as const
-            ).map((f) => {
-              const count = f.key === "all" ? trackerItems.length : trackerItems.filter((u) => u.impact === f.key).length;
-              const active = trackerFilter === f.key;
-              return (
-                <button
-                  key={f.key}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => { setTrackerFilter(f.key); setTrackerExpanded(false); track(`window-filter-${f.key}`); }}
-                  className="min-h-11 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition lg:px-2.5 lg:text-[11px] lg:tracking-normal xl:px-3 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                  style={
-                    f.colour
-                      ? {
-                          background: active ? f.colour.bgStrong : f.colour.bg,
-                          color: f.colour.text,
-                          boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? f.colour.borderStrong : f.colour.border}`,
-                          opacity: active ? 1 : 0.88,
-                        }
-                      : {
-                          background: active ? "rgba(108,180,228,0.30)" : "rgba(108,180,228,0.12)",
-                          color: active ? "#ffffff" : "var(--dim)",
-                          boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? "var(--sky)" : "var(--border)"}`,
-                        }
-                  }
-                >
-                  {f.label} · {count}
-                </button>
-              );
-            })}
-              </div>
-            }
-          >
-            January window &amp; injury tracker
-          </FilterSectionTitle>
-          {trackerItems.length === 0 ? (
-            <p className={BODY}>Nothing tracked yet — the next refresh will start filling this in.</p>
-          ) : filteredTracker.length === 0 ? (
-            <p className={BODY}>Nothing in this filter yet.</p>
-          ) : (
-            <>
-            <ol className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
-              {visibleTracker.map((u) => {
-                const c = survivalColour(u.impact === "helps" ? 85 : u.impact === "hurts" ? 15 : 50);
-                const source = cleanSourceLabel(u.sourceLabel);
-                return (
-                  <li
-                    key={`${u.date}-${u.headline}`}
-                    className="flex h-full min-w-0 flex-col rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
-                  >
-                    <p className="flex flex-nowrap items-center gap-2">
-                      <span
-                        className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
-                        style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
-                      >
-                        {u.impact === "helps" ? "▲ Helps us" : u.impact === "hurts" ? "▼ Hurts us" : "● Watch"}
-                      </span>
-                      <span
-                        title={u.category}
-                        className="min-w-0 truncate text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
-                      >
-                        {u.category}
-                      </span>
-                    </p>
-                    <h3 className="mt-2.5 text-balance font-[family-name:var(--font-display)] text-[17px] font-black leading-tight tracking-tight text-white sm:text-lg">
-                      {u.headline}
-                    </h3>
-                    <p className="mt-1.5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
-                      {source} · {u.date}
-                    </p>
-                    <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
-                      {fanVoice(u.detail)}
-                    </p>
-                    <p className="mt-2">
-                      <a
-                        href={u.sourceUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={() => track("window-source-click")}
-                        className="inline-flex min-h-11 items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                      >
-                        Source: {source}
-                      </a>
-                    </p>
-                  </li>
-                );
-              })}
-            </ol>
-            {filteredTracker.length > tilePage ? (
-              <p className="mt-4 text-center">
-                <button
-                  type="button"
-                  aria-expanded={trackerExpanded}
-                  onClick={() => {
-                    track(trackerExpanded ? "window-show-fewer" : "window-show-more");
-                    setTrackerExpanded((v) => !v);
-                  }}
-                  className="min-h-11 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                  style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
-                >
-                  {trackerExpanded
-                    ? "Show fewer"
-                    : `Show ${filteredTracker.length - tilePage} more`}
-                </button>
-              </p>
-            ) : null}
             </>
           )}
         </section>
@@ -3089,7 +2964,7 @@ export function App() {
               </li>
               <li>
                 <strong className="text-[var(--text)]">Simplifications:</strong> non-Coventry pairings meet
-                once rather than on their real dates, injuries, transfers, the January window and pundit
+                once rather than on their real dates, injuries, transfers, the latest relegation-battle news and pundit
                 sentiment are tracked on the page but not fed into the model, and goal difference only breaks
                 ties. Treat the three
                 estimates as a range, not a verdict.

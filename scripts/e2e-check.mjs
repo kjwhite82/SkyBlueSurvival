@@ -16,8 +16,8 @@
 //
 // Flows: keyboard Tab reaches the sticky nav with a visible focus
 // ring; estimate tabs (Opta / Site model / Bookmakers) switch the
-// gauge; mood snapshot click updates selection + summary; Changed /
-// Pundits / Window filters narrow tiles to the labelled count with
+// gauge; mood snapshot click updates selection + summary; Latest /
+// Pundits filters narrow tiles to the labelled count with
 // matching badges, and Show more / Show fewer page them; simulator
 // pick moves the output and Reset restores the baseline; fixtures
 // filter + difficulty + Reset; Man City deduction toggle flips the
@@ -581,9 +581,8 @@ async function main() {
       ["keyboard", flowKeyboard],
       ["estimates", flowEstimates],
       ["mood", flowMood],
-      ["changed tiles", () => flowTiles("changed", "Changed")],
+      ["latest tiles", () => flowTiles("latest", "Latest")],
       ["pundits tiles", () => flowTiles("pundits", "Pundits")],
-      ["window tiles", () => flowTiles("window", "Window")],
       ["simulator", flowSimulator],
       ["fixtures", flowFixtures],
       ["wildcard", flowWildcard],

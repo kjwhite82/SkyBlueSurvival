@@ -1,38 +1,38 @@
 {
  "pc-1440-top.png": {
-  "sha256": "fa9f9b8a95996229",
-  "bytes": 493932
+  "sha256": "e6fa49015be3cc09",
+  "bytes": 476390
  },
  "pc-1440-fixtures.png": {
-  "sha256": "9856d04ea9b71dc3",
-  "bytes": 696911
+  "sha256": "e99bef38ded0c899",
+  "bytes": 674680
  },
  "laptop-1280-top.png": {
-  "sha256": "d4be3e91dca31294",
-  "bytes": 405790
+  "sha256": "70ebac94087c825b",
+  "bytes": 394191
  },
  "tablet-1024-top.png": {
-  "sha256": "681dc8192c6dddd7",
-  "bytes": 320614
+  "sha256": "9fab8123207c5c9d",
+  "bytes": 334287
  },
  "tablet-834-top.png": {
-  "sha256": "ced858bbfa30a836",
-  "bytes": 314958
+  "sha256": "5e8002c74c69a6e7",
+  "bytes": 323039
  },
  "tablet-834-fixtures.png": {
-  "sha256": "952c3d1fc5a28c9a",
-  "bytes": 593041
+  "sha256": "60563c14bf9a0f73",
+  "bytes": 596867
  },
  "mobile-390-top.png": {
-  "sha256": "4ed7d2887cefa20e",
-  "bytes": 169175
+  "sha256": "c10ffc8749402db6",
+  "bytes": 168020
  },
  "mobile-390-fixtures.png": {
-  "sha256": "165d17fbc819c2ac",
-  "bytes": 180448
+  "sha256": "5499440bd9faaaf5",
+  "bytes": 181231
  },
  "mobile-360-top.png": {
-  "sha256": "3ee87383dfe2b2b4",
-  "bytes": 147025
+  "sha256": "89130d841450af9d",
+  "bytes": 143673
  }
 }

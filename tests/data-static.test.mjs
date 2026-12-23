@@ -38,10 +38,11 @@ describe("data integrity", () => {
       // Stored oddsNote may be decimal; display conversion is unit-tested in lib.test.ts
     }
   });
-  test("caps: pundits 30, tracker 30, updates bounded", () => {
+  test("caps: pundits 30, tracker 30, updates bounded, latest 100", () => {
     expect((snap.pundits ?? []).length).toBeLessThanOrEqual(30);
     expect((snap.tracker ?? []).length).toBeLessThanOrEqual(30);
     expect((snap.updates ?? []).length).toBeLessThanOrEqual(50);
+    expect((snap.latest ?? []).length).toBeLessThanOrEqual(100);
     for (const p of snap.pundits ?? []) {
       expect(p.kicker?.length ?? 0).toBeLessThanOrEqual(24);
       expect(p.background?.length ?? 0).toBeLessThanOrEqual(24);
@@ -49,7 +50,7 @@ describe("data integrity", () => {
     }
   });
   test("every outbound URL is https", () => {
-    const urls = [...(snap.updates ?? []), ...(snap.tracker ?? []), ...(snap.pundits ?? [])]
+    const urls = [...(snap.latest ?? []), ...(snap.updates ?? []), ...(snap.tracker ?? []), ...(snap.pundits ?? [])]
       .map((i) => i.sourceUrl).concat((snap.sources ?? []).map((s) => s.url));
     expect(urls.length).toBeGreaterThan(20);
     for (const u of urls) expect(u).toStartWith("https://");

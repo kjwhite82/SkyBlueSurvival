@@ -209,7 +209,14 @@ export function dedupeUpdates(updates: Snapshot["updates"]): Snapshot["updates"]
 /**
  * Impact tagging rules (mirrors the server): Helps/Hurts only for results,
  * confirmed signings/sales, confirmed injuries/suspensions and points
- * deductions. Manager changes and transfer rumours are always Watch.
+ * deductions. Everything else in the merged "Latest in the relegation
+ * battle" feed — transfer rumours, manager changes/sacking rumours,
+ * fan unrest/protests, board confidence statements, takeovers, PSR
+ * charges (not yet a deduction), postponements, international
+ * call-ups/AFCON, contracts/free agents, dressing-room fallouts,
+ * fixture congestion and odds moves — is always Watch, however the
+ * extraction tagged it. Whitelist, not blacklist: a new category
+ * defaults to Watch until it is deliberately allowed Helps/Hurts.
  * Rumours are labelled exactly once: the "Transfer rumour" category
  * kicker is the label, so a trailing "(rumour)" is stripped from the
  * headline; only when the category does not say rumour is the suffix
@@ -240,6 +247,15 @@ export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["update
       (!/result/.test(category) &&
         /\b(sack|sacked|sacking|appoint|appointed|appointment|resign|resigned|departure|parts company|interim manager|new manager|managerial)\b/.test(headline));
     if (isManagerChange) return { ...u, impact: "watch" as const };
+    // Helps/Hurts whitelist (see above). "Confirmed" alone is not
+    // enough — a confirmed takeover is still Watch; it must be a
+    // confirmed signing/sale.
+    const helpsHurtsAllowed =
+      /result/.test(category) ||
+      /confirmed (signing|sale)|done deal/.test(category) ||
+      /injur|suspension|suspended/.test(category) ||
+      /points deduction|deducted/.test(category);
+    if (!helpsHurtsAllowed) return { ...u, impact: "watch" as const };
     return u;
   });
 }
@@ -254,6 +270,29 @@ export function recentUpdates(snap: Snapshot): Snapshot["updates"] {
     const when = parseDateLabel(u.date);
     return when !== null && latest - when <= 7 * DAY && when - latest <= DAY;
   })).slice(0, 50));
+}
+
+/**
+ * "Latest in the relegation battle" (23 Dec 2026): the merged feed
+ * replacing What's Changed + January Window. One list from every
+ * editorial field the snapshot may carry (latest, plus legacy
+ * updates/tracker so pre-merge snapshots render identically),
+ * deduped across fields, last 14 days relative to the snapshot
+ * date, newest first, capped at 100. Visibility defaults (4 mobile
+ * / 9 desktop) live in App.tsx and are unchanged.
+ */
+export const LATEST_CAP = 100;
+export const LATEST_DAYS = 14;
+export function latestBattleItems(snap: Snapshot): Snapshot["updates"] {
+  const all = [...(snap.latest ?? []), ...(snap.updates ?? []), ...(snap.tracker ?? [])];
+  const sorted = all.sort((a, b) => (parseDateLabel(b.date) ?? 0) - (parseDateLabel(a.date) ?? 0));
+  const latest = parseDateLabel(snap.asOf);
+  const DAY = 86_400_000;
+  const windowed = latest === null ? sorted : sorted.filter((u) => {
+    const when = parseDateLabel(u.date);
+    return when !== null && latest - when <= LATEST_DAYS * DAY && when - latest <= DAY;
+  });
+  return applyImpactRules(dedupeUpdates(windowed).slice(0, LATEST_CAP));
 }
 
 export type Pundit = PunditItem;

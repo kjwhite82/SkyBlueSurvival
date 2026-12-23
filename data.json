@@ -1976,37 +1976,317 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-23T11:44:51.615Z",
+      "mergedAt": "2026-12-23T11:54:29.643Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "16-16",
-      "editorialItemsAdded": 7,
-      "kickoffWarnings": [
-        "MW17 Chelsea: incoming date \"Sun 27 Dec · 14:00\" differs from published verified \"Sun 27 Dec\" 14:00; published date and time preserved",
-        "MW18 Brentford: incoming date \"Wed 30 Dec · 19:30\" differs from published verified \"Wed 30 Dec\" 19:30; published date and time preserved",
-        "MW19 Liverpool: incoming date \"Sat 2 Jan · 15:00\" differs from published verified \"Sat 2 Jan\" 15:00; published date and time preserved",
-        "MW20 Ipswich Town: incoming date \"Wed 6 Jan · 19:30\" differs from published verified \"Wed 6 Jan\" 19:30; published date and time preserved",
-        "MW21 Everton: incoming date \"Sat 16 Jan · 12:30\" differs from published verified \"Sat 16 Jan\" 12:30; published date and time preserved",
-        "MW22 Sunderland: incoming date \"Sun 24 Jan · 14:00\" differs from published verified \"Sun 24 Jan\" 14:00; published date and time preserved",
-        "MW23 Leeds United: incoming date \"Sun 31 Jan · 14:00\" differs from published verified \"Sun 31 Jan\" 14:00; published date and time preserved",
-        "MW24 Crystal Palace: incoming date \"Sat 6 Feb · 15:00\" differs from published verified \"Sat 6 Feb\" 15:00; published date and time preserved",
-        "MW25 Liverpool: incoming date \"Wed 10 Feb · 19:30\" differs from published verified \"Wed 10 Feb\" 20:00; published date and time preserved",
-        "MW26 Brentford: incoming date \"Sat 20 Feb · 15:00\" differs from published verified \"Sat 20 Feb\" 15:00; published date and time preserved",
-        "MW27 AFC Bournemouth: incoming date \"Sat 27 Feb · 15:00\" differs from published verified \"Sat 27 Feb\" 15:00; published date and time preserved",
-        "Everton v Sunderland: incoming date \"Sat 26 Dec · 15:00\" differs from published verified \"Sat 26 Dec\" 15:00; published date and time preserved",
-        "Fulham v Brighton: incoming date \"Sat 26 Dec · 15:00\" differs from published verified \"Sat 26 Dec\" 15:00; published date and time preserved",
-        "Ipswich Town v Brentford: incoming date \"Sat 26 Dec · 15:00\" differs from published verified \"Sat 26 Dec\" 15:00; published date and time preserved",
-        "Tottenham Hotspur v AFC Bournemouth: incoming date \"Sat 26 Dec · 15:00\" differs from published verified \"Sat 26 Dec\" 15:00; published date and time preserved",
-        "Coventry City v Chelsea: incoming date \"Sun 27 Dec · 14:00\" differs from published verified \"Sun 27 Dec\" 14:00; published date and time preserved",
-        "Manchester United v Nottingham Forest: incoming date \"Sun 27 Dec · 16:30\" differs from published verified \"Sun 27 Dec\" 16:30; published date and time preserved",
-        "Crystal Palace v Arsenal: incoming date \"Sun 27 Dec · 19:00\" differs from published verified \"Sun 27 Dec\" 19:00; published date and time preserved"
-      ],
+      "editorialItemsAdded": 0,
+      "kickoffWarnings": [],
       "optaAsOf": null,
       "oddsAsOf": "23 December 2026",
       "editorialNewestDate": "2026-12-23",
       "sourcesDated": 23,
       "sourcesUndated": 7
-    }
+    },
+    "latest": [
+      {
+        "category": "Transfer rumour",
+        "date": "23 Dec 2026",
+        "detail": "The Hard Tackle, citing Football Insider, reports we have not ruled out selling our key midfielder if a substantial January offer arrives, with Leeds interested. It is unconfirmed, but losing a player central to our survival hopes would be a major blow.",
+        "headline": "Jack Rudoni could leave us for Leeds",
+        "impact": "watch",
+        "sourceLabel": "The Hard Tackle",
+        "sourceUrl": "https://thehardtackle.com/transfer-news/2026/12/23/coventry-city-could-sell-jack-rudoni-if-they-receive-a-big-offer/"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "22 Dec 2026",
+        "detail": "Sky Sports reports the exiled Tottenham forward has been linked with a January move, and any Palace deal remains unconfirmed. We need to watch this closely because a star signing for the side four points below us would tighten the fight.",
+        "headline": "Crystal Palace explore Richarlison move",
+        "impact": "watch",
+        "sourceLabel": "Sky Sports",
+        "sourceUrl": "https://www.skysports.com/football/live-blog/12476234/transfer-centre-live-football-transfer-news-updates-and-rumours?postid=9989742"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "22 Dec 2026",
+        "detail": "Sky Sports News reports United want Fulham left-back Antonee Robinson or Lewis Hall, plus centre-back Mohamed Simakan and a striker, but this is unconfirmed. If bottom-placed United spend big, our cushion could come under pressure.",
+        "headline": "Manchester United target Robinson, Simakan and a striker",
+        "impact": "watch",
+        "sourceLabel": "EPL News reporting Sky Sports News, 22 Dec 2026",
+        "sourceUrl": "https://eplnews.com/man-united-january-list-hall-robinson-simakan-striker/"
+      },
+      {
+        "category": "Suspension",
+        "date": "22 Dec 2026",
+        "detail": "Garner picked up the booking that rules him out of Everton's Boxing Day match with Sunderland. With both clubs around us, we should watch which rival benefits most.",
+        "headline": "James Garner suspended for Everton against Sunderland",
+        "impact": "watch",
+        "sourceLabel": "The Precedent, 22 Dec 2026",
+        "sourceUrl": "https://theprecedentmedia.com/the-precedent-premier-league-2026-12-22/"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "22 Dec 2026",
+        "detail": "LiveScore reports Ivan Toney is among Manchester United's striker options and is interested in a move to Old Trafford, although other targets are ahead of him. It is unconfirmed, and we must watch whether the bottom club adds a striker to chase us.",
+        "headline": "Manchester United consider Ivan Toney move",
+        "impact": "watch",
+        "sourceLabel": "LiveScore",
+        "sourceUrl": "https://www.livescore.com/en/news/football/premier-league/we-dont-have-too-much-time-mauricio-pochettino-wants-early-man-utd-signings-in-january-with-al-ahlis-ivan-toney-among-striker-options-goal/"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "22 Dec 2026",
+        "detail": "Sky Sports News reports bottom club United want Lewis Hall or Antonee Robinson at left-back, with Simakan also targeted and summer money brought forward; this is unconfirmed. We watch whether that spending helps them close the gap below us.",
+        "headline": "Manchester United target Hall, Robinson and Simakan",
+        "impact": "watch",
+        "sourceLabel": "EPL News",
+        "sourceUrl": "https://eplnews.com/man-united-january-list-hall-robinson-simakan-striker/"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "22 Dec 2026",
+        "detail": "talkSPORT reports Sunderland are interested in re-signing Amad Diallo, with Manchester United open to offloading him to help fund signings. It is unconfirmed; his exit could weaken a side below us, but Sunderland strengthening is also worth watching.",
+        "headline": "Sunderland interested in Manchester United's Amad Diallo",
+        "impact": "watch",
+        "sourceLabel": "talkSPORT",
+        "sourceUrl": "https://talksport.com/football/4782632/transfer-news-amad-diallo-man-utd-january-window-premier-league/"
+      },
+      {
+        "category": "Injury",
+        "date": "22 Dec 2026",
+        "detail": "Official FPL feeds list James among the key absences for the Boxing Day gameweek, boosting our hopes when Chelsea visit on 27 December. That helps us, though we still have to turn a weakened opponent into points.",
+        "headline": "Reece James remains injured for Chelsea",
+        "impact": "helps",
+        "sourceLabel": "FPL Support",
+        "sourceUrl": "https://fplsupport.com/news/gw17-injury-news-and-transfers"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "22 Dec 2026",
+        "detail": "Daily Sports, citing journalist Mark Bruce of The Daily Briefing, reports Frank Lampard is keen to reunite with the Manchester United midfielder and we would prefer a loan. It is unconfirmed, but landing a star name would boost our survival bid.",
+        "headline": "Mason Mount linked with move to us",
+        "impact": "watch",
+        "sourceLabel": "Daily Sports",
+        "sourceUrl": "https://dailysports.net/news/a-major-reunion-in-the-premier-league-coventry-city-eye-manchester-united-star/"
+      },
+      {
+        "category": "Manager change",
+        "date": "22 Dec 2026",
+        "detail": "Sky Sports News' Lyall Thomas reports England assistant coach Anthony Barry is in advanced talks to take over at Ipswich. We need to watch whether he is appointed and can spark a side four points behind us.",
+        "headline": "Anthony Barry in advanced talks with Ipswich",
+        "impact": "watch",
+        "sourceLabel": "Sky Sports",
+        "sourceUrl": "https://www.skysports.com/football/live-blog/12476234/transfer-centre-live-ansu-fati-sofyan-amrabat-and-ryan-gravenberch-latest?postid=6373999"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "21 Dec 2026",
+        "detail": "LiveScore cites TEAMtalk's Graeme Bailey and talkSPORT reporting United contact with Palace and Mateta's openness to the move, but it is unconfirmed. We are watching a double-edged one: Palace losing their striker would help us, while United gaining him would not.",
+        "headline": "Jean-Philippe Mateta open to Manchester United move",
+        "impact": "watch",
+        "sourceLabel": "LiveScore",
+        "sourceUrl": "https://WWW.LIVESCORE.COM/en/news/football/premier-league/man-utd-in-club-to-club-contact-after-30m-striker-says-yes-to-old-trafford-move-teamtalk/"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "21 Dec 2026",
+        "detail": "Mike Keegan and Fabrizio Romano are reported as saying United are open to offers for Joshua Zirkzee, Lisandro Martinez and Amad Diallo, with Mason Mount also possibly sacrificed; it is unconfirmed, so we watch whether sales weaken a rival or fund their rebuild.",
+        "headline": "Six Manchester United stars available for sale",
+        "impact": "watch",
+        "sourceLabel": "LiveScore",
+        "sourceUrl": "https://WWW.LIVESCORE.COM/en/news/football/premier-league/man-utd-put-six-stars-signed-for-193m-up-for-sale-in-january-top-sources-football365/"
+      },
+      {
+        "category": "Points deduction",
+        "date": "21 Dec 2026",
+        "detail": "City are second on 31 points but priced at 8/11 for relegation while their appeal over the guilty verdict remains unresolved. A confirmed deduction could take one drop place away from us, but nothing is decided yet.",
+        "headline": "Manchester City appeal still hangs over relegation race",
+        "impact": "watch",
+        "sourceLabel": "Oddschecker relegation odds, 21 Dec 2026",
+        "sourceUrl": "https://www.oddschecker.com/insight/football/20261221-premier-league-relegation-odds-man-united-5-1-after-arsenal-defeat"
+      },
+      {
+        "category": "Weekend result",
+        "date": "20 Dec 2026",
+        "detail": "Bottom at Christmas for the first time since 1936. Only four of the previous 34 Premier League clubs in that position stayed up — history now strongly favours us over United.",
+        "headline": "Arsenal 3–2 Man Utd: United bottom at Christmas",
+        "impact": "helps",
+        "sourceLabel": "Reuters",
+        "sourceUrl": "https://www.reuters.com/sports/soccer/leaders-arsenal-hang-win-over-man-utd-leave-visitors-bottom-2026-12-20/"
+      },
+      {
+        "category": "Weekend result",
+        "date": "20 Dec 2026",
+        "detail": "Brighton's 4-0 win kept Ipswich 19th and four points behind us after a fourth successive league defeat. A heavy defeat for a direct rival helps our survival chances.",
+        "headline": "Brighton 4-0 Ipswich Town",
+        "impact": "helps",
+        "sourceLabel": "deepee.info",
+        "sourceUrl": "https://deepee.info/uk/sports/premier-league-on-tv-this-weekend-19-21-december/"
+      },
+      {
+        "category": "Manager change",
+        "date": "20 Dec 2026",
+        "detail": "Ten league games without a win, 19th on 12 points, and no successor named yet. Tagged Watch: a sacking alone tells us nothing until we see who comes in and how they play — the six-pointer at Portman Road on 6 January is the real test.",
+        "headline": "Ipswich sack Gary O'Neil after 4–0 defeat at Brighton",
+        "impact": "watch",
+        "sourceLabel": "Reuters",
+        "sourceUrl": "https://www.reuters.com/sports/soccer/ipswich-sack-manager-oneil-after-heavy-brighton-defeat-2026-12-20/"
+      },
+      {
+        "category": "Weekend result",
+        "date": "20 Dec 2026",
+        "detail": "Palace let a lead slip for the third time in four games and stay in the bottom three on 12 points. Sunderland's 94th-minute equaliser keeps them 16th, two points behind us.",
+        "headline": "Sunderland 2–2 Crystal Palace: Palace blow a 2–0 lead",
+        "impact": "helps",
+        "sourceLabel": "FOX Sports",
+        "sourceUrl": "https://www.foxsports.com.au/en-AU/news/football/man-united-bottom-of-premier-league-as-arsenal-makes-relegation-nightmare-all-too-real/1dif2pm02yxbg1s9i7h8n9q3l1"
+      },
+      {
+        "category": "Weekend result",
+        "date": "20 Dec 2026",
+        "detail": "Everton stay on 18 points, two ahead of us, while Forest also reach 18; we watch both clubs immediately above us rather than gaining ground on either.",
+        "headline": "Nottingham Forest 2-1 Everton",
+        "impact": "watch",
+        "sourceLabel": "Palmerbet Blog",
+        "sourceUrl": "https://blog.palmerbet.com/epl/sports-review/epl-matchday-16-review-2/"
+      },
+      {
+        "category": "Injury",
+        "date": "20 Dec 2026",
+        "detail": "Palace's talisman is flagged doubtful at 75% after a thigh problem against Sunderland; his absence is not confirmed, so we watch team news for Arsenal's visit.",
+        "headline": "Jean-Philippe Mateta doubtful with thigh injury",
+        "impact": "watch",
+        "sourceLabel": "FPL Cat",
+        "sourceUrl": "https://fplcat.com/fpl-injuries/news"
+      },
+      {
+        "category": "Suspension",
+        "date": "20 Dec 2026",
+        "detail": "Garner is flagged suspended until 29 Dec, weakening Everton for Sunderland's visit and helping keep a club just above us within reach.",
+        "headline": "James Garner suspended for Everton",
+        "impact": "helps",
+        "sourceLabel": "FPL Cat",
+        "sourceUrl": "https://fplcat.com/fpl-injuries/news"
+      },
+      {
+        "category": "Injury",
+        "date": "20 Dec 2026",
+        "detail": "Mateta went off late at Sunderland with what looked like a hamstring problem and no update has confirmed his absence. We should watch whether Palace lose their chief goal threat for Arsenal.",
+        "headline": "Jean-Philippe Mateta doubtful after hamstring problem",
+        "impact": "watch",
+        "sourceLabel": "Premier League News Now injury list, updated 21 Dec 2026",
+        "sourceUrl": "https://premierleaguenewsnow.com/category/premier-league-football-news-now/premier-league-injury-news/"
+      },
+      {
+        "category": "Weekend result",
+        "date": "20 Dec 2026",
+        "detail": "Palace threw away a two-goal lead as Sunderland equalised in added time, so two rivals below us both dropped two points. That helps us, with Palace still 18th and four points behind our total.",
+        "headline": "Sunderland 2-2 Crystal Palace",
+        "impact": "helps",
+        "sourceLabel": "deepee.info",
+        "sourceUrl": "https://deepee.info/uk/sports/premier-league-on-tv-this-weekend-19-21-december/"
+      },
+      {
+        "category": "Injury",
+        "date": "20 Dec 2026",
+        "detail": "Mateta is listed as returning soon from a hamstring injury, with Arsenal at home on 27 December next for Palace. We watch his fitness because a confirmed absence for their key striker would help us, but this is not confirmed yet.",
+        "headline": "Jean-Philippe Mateta hamstring doubt for Crystal Palace",
+        "impact": "watch",
+        "sourceLabel": "SoccerNews",
+        "sourceUrl": "https://www.soccernews.com/soccer-stats/english-premier-league/injuries-suspensions/"
+      },
+      {
+        "category": "Suspension",
+        "date": "20 Dec 2026",
+        "detail": "Everton lose Garner for Sunderland's visit on Boxing Day, which slightly improves Sunderland's chances of taking points we would rather they didn't.",
+        "headline": "Everton: Garner suspended against Sunderland",
+        "impact": "hurts",
+        "sourceLabel": "Last Man Standing HQ",
+        "sourceUrl": "https://www.lastmanstandinghq.com/guides/gameweek/17"
+      },
+      {
+        "category": "Suspension",
+        "date": "20 Dec 2026",
+        "detail": "Both miss Fulham's Boxing Day home game against third-placed Brighton. A confirmed absence for a rival — exactly the kind of small break we need.",
+        "headline": "Fulham: Robinson and Charles suspended for Brighton",
+        "impact": "helps",
+        "sourceLabel": "Last Man Standing HQ",
+        "sourceUrl": "https://www.lastmanstandinghq.com/guides/gameweek/17"
+      },
+      {
+        "category": "Suspension",
+        "date": "20 Dec 2026",
+        "detail": "Brentford's goalkeeper misses the trip to Ipswich after his red card, handing the side below us a small edge in a game we need them to lose.",
+        "headline": "Brentford: Kelleher suspended at Ipswich",
+        "impact": "hurts",
+        "sourceLabel": "Last Man Standing HQ",
+        "sourceUrl": "https://www.lastmanstandinghq.com/guides/gameweek/17"
+      },
+      {
+        "category": "Result",
+        "date": "19 Dec 2026",
+        "detail": "Tatsuhiro Sakamoto's 89th-minute header earned Coventry a 1-1 draw at Bournemouth. The point left Coventry four points clear of the Premier League relegation zone.",
+        "headline": "Coventry snatch late draw at Bournemouth",
+        "impact": "helps",
+        "sourceLabel": "coventrycitynews.co.uk",
+        "sourceUrl": "https://coventrycitynews.co.uk/news/coventry-city-bournemouth-draw-sakamoto-late-equaliser"
+      },
+      {
+        "category": "Weekend result",
+        "date": "19 Dec 2026",
+        "detail": "Fulham stay 17th on 13 points, three behind us, after holding out with ten men until the 77th minute at Leeds.",
+        "headline": "Leeds United 3-0 Fulham",
+        "impact": "helps",
+        "sourceLabel": "deepee.info",
+        "sourceUrl": "https://deepee.info/uk/sports/premier-league-on-tv-this-weekend-19-21-december/"
+      },
+      {
+        "category": "Suspension",
+        "date": "19 Dec 2026",
+        "detail": "Robinson and Charles are suspended until 30 December and miss Brighton at home, weakening a Fulham side three points behind us.",
+        "headline": "Fulham lose Antonee Robinson and Charles to suspension",
+        "impact": "helps",
+        "sourceLabel": "FPL Cat",
+        "sourceUrl": "https://fplcat.com/fpl-injuries/news"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "19 Dec 2026",
+        "detail": "Reported interest only, nothing agreed. Simms has six months left on his deal and has barely played; a sale could free room for a January forward — or thin our squad. Jack Rudoni interest from Leeds/Fulham is also reported, at low likelihood.",
+        "headline": "Transfer watch: Wolves interested in Ellis Simms",
+        "impact": "watch",
+        "sourceLabel": "Football League World via Yardbarker",
+        "sourceUrl": "https://www.yardbarker.com/soccer/articles/fresh_wolves_ellis_simms_development_emerges_as_coventry_city_exit_likely/s1_17896_44734220"
+      },
+      {
+        "category": "Suspension",
+        "date": "19 Dec 2026",
+        "detail": "Brentford's goalkeeper was sent off against Newcastle and misses the Boxing Day trip to Ipswich. That boosts a rival below us, so it hurts our chances of Ipswich staying cut adrift.",
+        "headline": "Caoimhín Kelleher suspended for Brentford at Ipswich",
+        "impact": "hurts",
+        "sourceLabel": "The Precedent, 22 Dec 2026",
+        "sourceUrl": "https://theprecedentmedia.com/the-precedent-premier-league-2026-12-22/"
+      },
+      {
+        "category": "Injury",
+        "date": "18 Dec 2026",
+        "detail": "Quinten Timber, Cheick Doucoure and Honest Ahanor are out with injuries and expected back in early January, thinning the squad of a rival four points behind us.",
+        "headline": "Crystal Palace lose Timber, Doucoure and Ahanor to injury",
+        "impact": "helps",
+        "sourceLabel": "SoccerNews",
+        "sourceUrl": "https://www.soccernews.com/soccer-stats/english-premier-league/injuries-suspensions/"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "18 Dec 2026",
+        "detail": "talkSPORT reports Premier League clubs are watching our key midfielder but we are unlikely to sanction a mid-season sale; it is unconfirmed and we watch for any January approach.",
+        "headline": "Jack Rudoni to Leeds United",
+        "impact": "watch",
+        "sourceLabel": "OneFootball",
+        "sourceUrl": "https://onefootball.com.br/en/news/leeds-united-are-in-the-race-to-sign-premier-league-midfielder-43983440"
+      }
+    ]
   },
   "status": {
     "asOf": "2026-12-23T11:30:20.809Z",

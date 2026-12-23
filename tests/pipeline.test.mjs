@@ -221,7 +221,7 @@ describe("provenance / stale checks", () => {
     d.snapshot.odds.asOf = fmt(now);
     d.snapshot.marketStrengthAsOf = fmt(now);
     d.snapshot.optaAsOf = fmt(now - optaAgeDays * 86400e3);
-    for (const i of [...d.snapshot.updates, ...d.snapshot.tracker])
+    for (const i of [...(d.snapshot.latest ?? []), ...d.snapshot.updates, ...d.snapshot.tracker])
       i.date = fmt(now - editorialAgeDays * 86400e3);
   };
   test("stale Opta asOf fails, --allow-stale downgrades to a warning", () => {
