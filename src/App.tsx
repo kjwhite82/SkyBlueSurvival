@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
-  cleanSourceLabel, computedVerdict, isClubVoice, isLocalPundit, isLocalSource, countdownState, cushionBarModel, gamesLeftTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
+  cleanSourceLabel, computedVerdict, isClubVoice, isLocalPundit, isLocalSource, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   latestBattleItems, matchweekPhase, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
   survivalColour, swingSignificance, type Fixture, type Pundit, type Result,
@@ -1662,6 +1662,15 @@ export function App() {
   const cushion = eighteenth ? cov.points - eighteenth.points : 0;
   const gamesLeft = 38 - cov.played;
   const gamesLeftTile = gamesLeftTileModel({ points: cov.points, gamesLeft });
+  const cushionTile = cushionTileModel({
+    cushion, pos: cov.pos, gamesLeft,
+    eighteenthTeam: eighteenth?.team, eighteenthPoints: eighteenth?.points,
+  });
+  const above = snap.table.find((t) => t.pos === cov.pos - 1);
+  const positionTile = positionTileModel({
+    pos: cov.pos, points: cov.points, form: cov.form,
+    aboveTeam: above?.team, abovePoints: above?.points,
+  });
   const optaCov = snap.opta.find((o) => o.team === "Coventry City");
   const optaSurvival = optaCov ? 100 - optaCov.relegationPct : 0;
   const fair = bookiesFair(snap);
@@ -1870,8 +1879,8 @@ export function App() {
                 kick-off bound to the date, never orphaned. */}
             <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-2.5 lg:grid-cols-4 xl:grid-cols-[0.92fr_0.92fr_0.92fr_1.24fr]" aria-label="Key stats">
               {[
-                { id: "position", value: ordinal(cov.pos), label: `Position · ${cov.points} points` },
-                { id: "cushion", value: `${cushion >= 0 ? "+" : ""}${cushion}`, label: cushion >= 0 ? "Clear of the drop" : "Points from safety", tone: survivalColour(Math.min(95, Math.max(5, 50 + cushion * 7))).text },
+                { id: "position", value: ordinal(cov.pos), label: `Position · ${cov.points} points`, positionFill: true },
+                { id: "cushion", value: `${cushion >= 0 ? "+" : ""}${cushion}`, label: cushion >= 0 ? "Clear of the drop" : "Points from safety", cushionFill: true, tone: survivalColour(Math.min(95, Math.max(5, 50 + cushion * 7))).text },
                 { id: "games-left", value: `${gamesLeft}`, label: "Games left", pace: true },
                 {
                   id: "next-fixture",
@@ -1900,6 +1909,77 @@ export function App() {
                   <p className={`mt-1.5 text-[12px] font-extrabold uppercase leading-snug tracking-[0.12em] text-[var(--hero-dim)] ${"labelClass" in stat ? stat.labelClass : ""}`}>
                     {stat.label}
                   </p>
+                  {"positionFill" in stat && stat.positionFill && (
+                    /* Mobile/tablet only: balances the cushion fill
+                       beside it so neither top tile ends in dead space. */
+                    <div className="mt-3 border-t border-white/10 pt-2.5 lg:hidden">
+                      {positionTile.form.length > 0 && (
+                        <span
+                          className="flex gap-1"
+                          role="img"
+                          aria-label={`Form, last ${positionTile.form.length}, oldest to newest: ${positionTile.form.join(", ")}`}
+                        >
+                          {positionTile.form.map((r, i) => {
+                            const c = survivalColour(r === "W" ? 82 : r === "D" ? 50 : 14);
+                            return (
+                              <span
+                                key={i}
+                                aria-hidden="true"
+                                className="flex h-6 w-6 items-center justify-center rounded-md font-[family-name:var(--font-display)] text-xs font-black"
+                                style={{ background: c.bgStrong, color: "#ffffff", boxShadow: `inset 0 0 0 1.5px ${c.borderStrong}` }}
+                              >
+                                {r}
+                              </span>
+                            );
+                          })}
+                        </span>
+                      )}
+                      <p className="mt-2 text-sm font-bold leading-snug text-white">
+                        {positionTile.headline}
+                      </p>
+                      {positionTile.sub && (
+                        <p className="mt-0.5 text-xs font-semibold leading-snug text-[var(--hero-dim)]">
+                          {positionTile.sub}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {"cushionFill" in stat && stat.cushionFill && (
+                    /* Mobile/tablet only: mini cushion bar (same scale
+                       and zones as Rival Risk) fills the dead space
+                       beside the two-line Position label. */
+                    <div className="mt-3 border-t border-white/10 pt-2.5 lg:hidden">
+                      <div
+                        className="relative"
+                        role="img"
+                        aria-label={`Cushion: ${cushionTile.headline} ${cushionTile.sub.replace("\n", ". ")}. Scale minus 6 to plus 10 points clear of 18th.`}
+                      >
+                        <div className="flex h-2 overflow-hidden rounded-full" aria-hidden="true">
+                          <div style={{ width: "37.5%", background: "hsla(4, 65%, 52%, 0.55)" }} />
+                          <div style={{ width: "18.75%", background: "hsla(40, 85%, 52%, 0.55)" }} />
+                          <div style={{ width: "18.75%", background: "rgba(108,180,228,0.65)" }} />
+                          <div style={{ width: "25%", background: "hsla(150, 60%, 45%, 0.55)" }} />
+                        </div>
+                        <div aria-hidden="true" className="absolute -top-0.5 h-3 w-[2px] -translate-x-1/2 rounded bg-white" style={{ left: "37.5%" }} />
+                        <div
+                          aria-hidden="true"
+                          className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_10px_rgba(108,180,228,0.8)]"
+                          style={{
+                            left: `${cushionTile.markerPct}%`,
+                            background: cushionTile.zone === "danger" || cushionTile.zone === "relegated" ? "var(--danger)"
+                              : cushionTile.zone === "tight" ? "var(--amber)"
+                              : cushionTile.zone === "clear" ? "var(--sky)" : "hsl(150 68% 70%)",
+                          }}
+                        />
+                      </div>
+                      <p className="mt-2 text-sm font-bold leading-snug text-white">
+                        {cushionTile.headline}
+                      </p>
+                      <p className="mt-0.5 whitespace-pre-line text-xs font-semibold leading-snug text-[var(--hero-dim)]">
+                        {cushionTile.sub}
+                      </p>
+                    </div>
+                  )}
                   {"pace" in stat && stat.pace && (
                     /* Mobile/tablet only: this tile is stretched by the
                        countdown tile beside it, so fill the dead space
@@ -2306,6 +2386,7 @@ export function App() {
                 const c = survivalColour(u.impact === "helps" ? 85 : u.impact === "hurts" ? 15 : 50);
                 const source = cleanSourceLabel(u.sourceLabel);
                 const category = u.category === "Coventry result" ? "Our result" : u.category;
+                const headline = shortTeamNamesInText(u.headline);
                 return (
                   <li
                     key={`${u.date}-${u.headline}`}
@@ -2347,9 +2428,9 @@ export function App() {
                     <h3
                       data-latest-headline
                       className="mt-2.5 text-balance font-[family-name:var(--font-display)] font-black leading-tight tracking-tight text-white"
-                      style={{ fontSize: u.headline.length > 42 ? 15 : u.headline.length > 34 ? 16 : 17 }}
+                      style={{ fontSize: headline.length > 44 ? 14.5 : headline.length > 36 ? 15 : headline.length > 28 ? 16 : 17 }}
                     >
-                      {shortTeamNamesInText(u.headline)}
+                      {headline}
                     </h3>
                     <p data-outlet-line className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-[var(--sky)] sm:text-[12px] sm:tracking-[0.08em]">
                       {source.replace("BBC Coventry & Warwickshire", "BBC C&W")} · {u.date}

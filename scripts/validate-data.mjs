@@ -232,7 +232,8 @@ if (Array.isArray(snap.latest)) {
     const allowed = !rumour && (/result/.test(category) ||
       /confirmed (signing|sale)|done deal/.test(category) ||
       /injur|suspension|suspended/.test(category) ||
-      /points deduction|deducted/.test(category));
+      /points deduction|deducted/.test(category) ||
+      /odds move/.test(category));
     if ((item.impact === "helps" || item.impact === "hurts") && !allowed)
       errors.push(`latest[${i}] impact ${item.impact} not allowed for category ${JSON.stringify(item.category)}: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
   }

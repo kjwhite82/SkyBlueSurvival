@@ -40,7 +40,8 @@ tracker" instructions with one feed:
 > - our own team news (fitness, selection, Lampard press-conference
 >   lines that affect the next game).
 >
-> Each item: `date` ("23 Dec 2026"), `headline` (fan voice, "us"
+> Each item: `date` ("23 Dec 2026"), `headline` (short — aim
+> ≤38 characters so it fits the tile cleanly on mobile; fan voice, "us"
 > for Coventry; short — aim ≤34 characters so it sits cleanly on
 > a mobile tile; outlet names like BBC Coventry & Warwickshire /
 > Coventry Telegraph are never fan-voiced), `detail` (1–2 short punchy sentences, tribal fan
@@ -61,12 +62,16 @@ tracker" instructions with one feed:
 > `Club voice`.
 >
 > Impact rules — Helps us / Hurts us ONLY for: results, confirmed
-> signings/sales, confirmed injuries/suspensions, and points
-> deductions actually imposed. Everything else is `watch`:
-> rumours of any kind, manager changes and sacking rumours, fan
-> unrest/protests, board confidence statements, takeovers, PSR
-> charges (until a deduction lands), postponements, call-ups,
-> contracts, fallouts, congestion, odds moves, team news. When in
+> signings/sales, confirmed injuries/suspensions, points
+> deductions actually imposed, and directional relegation odds
+> moves. Odds direction: our relegation odds easing/lengthening
+> or a rival's shortening = `helps`; our odds shortening or a
+> rival's easing/lengthening (market expects them to climb) =
+> `hurts`; no clear direction = `watch`. Everything else is
+> `watch`: rumours of any kind, manager changes and sacking
+> rumours, fan unrest/protests, board confidence statements,
+> takeovers, PSR charges (until a deduction lands), postponements,
+> call-ups, contracts, fallouts, congestion, team news. When in
 > doubt, `watch`. Rumours are labelled by the `Transfer rumour`
 > category — do not add "(rumour)" to headlines.
 >

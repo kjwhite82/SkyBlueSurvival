@@ -515,6 +515,31 @@ async function main() {
       Boolean(pace.label) && pace.visible === (pace.innerWidth < 1024)
         && (!pace.visible || /more to 36 pts|banked\\. Feet up|short of 36/.test(pace.text)),
       `${pace.innerWidth}px visible=${pace.visible} "${pace.text}"`);
+    // Cushion + position tile fills: mobile/tablet only, hidden desktop.
+    const heroFills = await ev(`(() => {
+      const find = (re) => [...document.querySelectorAll('[role="img"]')]
+        .find(e => re.test(e.getAttribute("aria-label") ?? ""));
+      const cushionEl = find(/^Cushion: /);
+      const formEl = find(/^Form, last /);
+      const box = (el) => el?.closest('div[class*="lg:hidden"]') ?? el?.parentElement?.parentElement;
+      const info = (el) => { const b = box(el); return {
+        label: el?.getAttribute("aria-label") ?? null,
+        visible: b ? getComputedStyle(b).display !== "none" : false,
+        text: b?.innerText.replace(/\\s+/g, " ") ?? "" }; };
+      return { cushion: info(cushionEl), form: info(formEl), innerWidth };
+    })()`);
+    check("cushion tile fill shows on mobile, hidden on desktop",
+      Boolean(heroFills.cushion.label)
+        && heroFills.cushion.visible === (heroFills.innerWidth < 1024)
+        && (!heroFills.cushion.visible
+          || /clear, not safe|result from trouble|breathing room|in the drop|level|safe|down/i.test(heroFills.cushion.text))
+        && (!heroFills.cushion.visible || /clubs? below us|nobody below us/i.test(heroFills.cushion.text)),
+      `${heroFills.innerWidth}px visible=${heroFills.cushion.visible} "${heroFills.cushion.text}"`);
+    check("position tile fill shows on mobile, hidden on desktop",
+      Boolean(heroFills.form.label)
+        && heroFills.form.visible === (heroFills.innerWidth < 1024)
+        && (!heroFills.form.visible || /pts? from last/i.test(heroFills.form.text)),
+      `${heroFills.innerWidth}px visible=${heroFills.form.visible} "${heroFills.form.text}"`);
     // Method/history titles top-align icon with multi-line title.
     const methodAlign = await ev(`(() => [...document.querySelectorAll('#method [data-section-title="align-start"]')]
       .map(t => { const icon = t.firstElementChild, h2 = t.querySelector('h2');
@@ -769,6 +794,37 @@ async function main() {
       latest.length > 0 && badLatest.length === 0,
       badLatest.length ? badLatest.slice(0, 3).map((t) => `"${t.meta}" / "${t.source}"`).join(" | ")
         : `${latest.length} tiles, e.g. "${latest[0].meta}"`);
+    // Latest headlines balance across lines (Kevin screenshot
+    // 23 Dec: titles wrapping ragged on mobile) — no orphaned
+    // short last line, never more than three lines.
+    const headlineLines = await ev(`(() => [...document.querySelectorAll("#latest [data-latest-headline]")]
+      .map(h => {
+        const range = document.createRange();
+        range.selectNodeContents(h);
+        const lines = [];
+        for (const r of range.getClientRects()) {
+          const line = lines.find(l => Math.abs(l.top - r.top) < 2);
+          if (line) line.width = Math.max(line.width, r.right - line.left);
+          else lines.push({ top: r.top, left: r.left, width: r.width });
+        }
+        return { text: h.innerText, lines: lines.map(l => Math.round(l.width)),
+          wrap: getComputedStyle(h).textWrapStyle || getComputedStyle(h).textWrap };
+      }))()`);
+    const ragged = headlineLines.filter(h => h.lines.length > 3
+      || (h.lines.length > 1
+        && h.lines[h.lines.length - 1] < 0.3 * Math.max(...h.lines)));
+    check("Latest headlines balance, no orphan line",
+      headlineLines.length > 0 && ragged.length === 0,
+      ragged.length ? ragged.slice(0, 3).map(h => `"${h.text}" ${h.lines.join("/")}`).join(" | ")
+        : `${headlineLines.length} headlines, max ${Math.max(...headlineLines.map(h => h.lines.length))} lines`);
+    // Directional odds moves are Helps/Hurts, never Watch
+    // (Kevin, 23 Dec 2026: bookies easing our odds helps us).
+    const oddsTiles = await ev(`(() => [...document.querySelectorAll("#latest ol > li")]
+      .filter(li => /odds move/i.test(li.querySelector("[data-tile-kicker]")?.innerText ?? ""))
+      .map(li => li.innerText.replace(/\\s+/g, " ").slice(0, 80)))()`);
+    check("Latest odds-move tiles are Helps/Hurts, not Watch",
+      oddsTiles.every(t => /helps us|hurts us/i.test(t) && !/watch/i.test(t)),
+      oddsTiles.join(" | ") || "no odds-move tiles in window");
     await collapseTiles("latest");
 
     // Pundits: most recent take per pundit only (Shearer appeared

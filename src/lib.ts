@@ -318,13 +318,17 @@ export function dedupeUpdates(updates: Snapshot["updates"]): Snapshot["updates"]
 
 /**
  * Impact tagging rules (mirrors the server): Helps/Hurts only for results,
- * confirmed signings/sales, confirmed injuries/suspensions and points
- * deductions. Everything else in the merged "Latest in the relegation
+ * confirmed signings/sales, confirmed injuries/suspensions, points
+ * deductions and directional relegation odds moves (Kevin, 23 Dec
+ * 2026: our odds easing / a rival's shortening Helps us; our odds
+ * shortening / a rival's easing Hurts us — extraction tags the
+ * direction, this rule only allows the category through).
+ * Everything else in the merged "Latest in the relegation
  * battle" feed — transfer rumours, manager changes/sacking rumours,
  * fan unrest/protests, board confidence statements, takeovers, PSR
  * charges (not yet a deduction), postponements, international
- * call-ups/AFCON, contracts/free agents, dressing-room fallouts,
- * fixture congestion and odds moves — is always Watch, however the
+ * call-ups/AFCON, contracts/free agents, dressing-room fallouts and
+ * fixture congestion — is always Watch, however the
  * extraction tagged it. Whitelist, not blacklist: a new category
  * defaults to Watch until it is deliberately allowed Helps/Hurts.
  * Rumours are labelled exactly once: the "Transfer rumour" category
@@ -364,7 +368,8 @@ export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["update
       /result/.test(category) ||
       /confirmed (signing|sale)|done deal/.test(category) ||
       /injur|suspension|suspended/.test(category) ||
-      /points deduction|deducted/.test(category);
+      /points deduction|deducted/.test(category) ||
+      /odds move/.test(category);
     if (!helpsHurtsAllowed) return { ...u, impact: "watch" as const };
     return u;
   });
@@ -1206,4 +1211,51 @@ export function gamesLeftTileModel(args: { points: number; gamesLeft: number }) 
     headline: `${needed} more to ${target} pts`,
     sub: `${(needed / args.gamesLeft).toFixed(2)}/game needed\n${route} gets us there`,
   };
+}
+
+/** Mobile/tablet fill for the hero cushion (+4) tile (23 Dec 2026):
+ * beside the two-line Position label the tile ended in dead space.
+ * A mini version of the Rival Risk cushion bar — same −6..+10 scale,
+ * zones and verdict as cushionBarModel, so the two can never disagree —
+ * plus who actually sits 18th and how many clubs are below us. */
+export function cushionTileModel(args: {
+  cushion: number; pos: number; gamesLeft: number;
+  eighteenthTeam?: string; eighteenthPoints?: number;
+}) {
+  const bar = cushionBarModel(args);
+  const headline = bar.zone === "relegated" ? "Down, not done."
+    : bar.zone === "safe" ? "Safe. Feet up."
+    : bar.verdict.split(". ")[0]!.replace(/\.$/, "") + ".";
+  const clubsBelow = Math.max(0, 20 - args.pos);
+  const belowLine = clubsBelow === 0 ? "Nobody below us"
+    : `${clubsBelow} club${clubsBelow === 1 ? "" : "s"} below us`;
+  const eighteenthLine = args.eighteenthTeam && args.eighteenthPoints != null
+    ? `${shortTeam(args.eighteenthTeam)} 18th on ${args.eighteenthPoints} pts`
+    : null;
+  return {
+    ...bar,
+    headline,
+    sub: [eighteenthLine, belowLine].filter(Boolean).join("\n"),
+  };
+}
+
+/** Mobile/tablet fill for the hero Position tile, balancing the
+ * cushion tile beside it (23 Dec 2026): recent form points and the
+ * gap to the club directly above us. */
+export function positionTileModel(args: {
+  pos: number; points: number; form?: string[];
+  aboveTeam?: string; abovePoints?: number;
+}) {
+  const form = args.form ?? [];
+  const formPoints = form.reduce((sum, r) => sum + (r === "W" ? 3 : r === "D" ? 1 : 0), 0);
+  const headline = form.length
+    ? `${formPoints} pt${formPoints === 1 ? "" : "s"} from last ${form.length === 5 ? "five" : form.length}`
+    : "Form unavailable";
+  const gap = args.abovePoints != null ? args.abovePoints - args.points : null;
+  const sub = args.pos <= 1 ? "Top of the pile"
+    : gap != null && args.aboveTeam
+      ? gap <= 0 ? `Level with ${shortTeam(args.aboveTeam)}`
+        : `${gap} pt${gap === 1 ? "" : "s"} behind ${shortTeam(args.aboveTeam)}`
+      : "";
+  return { form, formPoints, headline, sub };
 }
