@@ -360,6 +360,34 @@ const PUNCHY = "text-base font-semibold leading-snug text-white/95 sm:text-lg";
 const BODY = "text-base font-medium leading-relaxed text-[var(--dim)] sm:text-base";
 const MICRO = "break-words text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)] sm:tracking-[0.12em]";
 
+
+/** Consistent sky-blue section icons (23 Dec 2026 pizazz preview). */
+type SectionIconName = "gauge"|"trend"|"flame"|"calendar"|"target"|"shield"|"table"|"mic"|"sliders"|"pace"|"checklist"|"fixtures"|"wildcard"|"method"|"history";
+const SECTION_ICON_PATHS: Record<SectionIconName, ReactNode> = {
+  gauge: <><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><path d="M2 18h20"/></>,
+  trend: <><path d="M3 17l5-6 4 3 6-8"/><path d="M14 6h4v4"/></>,
+  flame: <path d="M12 3c1 3-3 5-3 8a3 3 0 0 0 6 0c0-1-.5-2-1-3 2 1 4 3.5 4 6a6 6 0 1 1-12 0c0-4 4-6 6-11z"/>,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></>,
+  target: <><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></>,
+  shield: <><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M12 8v5M12 16.5v.5"/></>,
+  table: <><path d="M4 6h16M4 12h16M4 18h16"/><path d="M9 4v16"/></>,
+  mic: <><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></>,
+  sliders: <><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></>,
+  pace: <><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></>,
+  checklist: <><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></>,
+  fixtures: <><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2zM12 3v4M20.5 9L15 9.2M17.5 19.5L13.9 12.8M6.5 19.5l3.6-6.7M3.5 9L9 9.2"/></>,
+  wildcard: <><path d="M12 3l2.2 5.3L20 9l-4.2 3.9 1.1 5.8L12 15.8l-4.9 2.9 1.1-5.8L4 9l5.8-.7z"/></>,
+  method: <><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></>,
+  history: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></>,
+};
+function SectionIcon({ name }: { name: SectionIconName }) {
+  return (
+    <span aria-hidden="true" className="flex h-9 w-9 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-[var(--sky)]/50 bg-[rgba(108,180,228,0.14)] text-[var(--sky)] shadow-[0_0_14px_rgba(108,180,228,0.25)]">
+      <svg viewBox="0 0 24 24" className="h-5 w-5 sm:h-[22px] sm:w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{SECTION_ICON_PATHS[name]}</svg>
+    </span>
+  );
+}
+
 function SectionTitle({
   children,
   sub,
@@ -368,6 +396,7 @@ function SectionTitle({
   longOneLine,
   subClassName,
   action,
+  icon,
 }: {
   children: ReactNode;
   sub?: string;
@@ -379,18 +408,19 @@ function SectionTitle({
   subClassName?: string;
   /** Control shown beside the title (e.g. the wildcard switch). */
   action?: ReactNode;
+  icon?: SectionIconName;
 }) {
   return (
     <div className={tight ? "mb-3" : "mb-5"}>
       <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-stretch gap-3">
-        <span aria-hidden="true" className="w-1.5 shrink-0 -skew-x-12 rounded-full bg-[var(--sky)] shadow-[0_0_14px_rgba(108,180,228,0.8)]" />
+        <div className="flex min-w-0 items-center gap-3">
+        {icon ? <SectionIcon name={icon} /> : <span aria-hidden="true" className="w-1.5 shrink-0 -skew-x-12 rounded-full bg-[var(--sky)] shadow-[0_0_14px_rgba(108,180,228,0.8)]" />}
         <h2
           className={
             longOneLine
               ? "text-balance font-[family-name:var(--font-display)] text-xl font-black uppercase leading-[1.05] tracking-tight text-white sm:text-[26px] lg:text-[22px] xl:text-[26px]"
               : oneLine
-                ? "whitespace-nowrap font-[family-name:var(--font-display)] text-[19px] font-black uppercase leading-[1.1] tracking-[-0.04em] text-white min-[400px]:text-[21px] sm:text-2xl lg:text-[21px] xl:text-2xl"
+                ? "whitespace-nowrap font-[family-name:var(--font-display)] text-[16px] font-black uppercase leading-[1.1] tracking-[-0.04em] text-white min-[400px]:text-[21px] sm:text-2xl lg:text-[21px] xl:text-2xl"
                 : "font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-3xl"
           }
         >
@@ -399,7 +429,7 @@ function SectionTitle({
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
-      {sub ? <p className={`mt-2.5 pl-[18px] ${subClassName ?? BODY}`}>{sub}</p> : null}
+      {sub ? <p className={`mt-2.5 ${icon ? "pl-[48px] sm:pl-[52px]" : "pl-[18px]"} ${subClassName ?? BODY}`}>{sub}</p> : null}
     </div>
   );
 }
@@ -411,14 +441,16 @@ function SectionTitle({
 function FilterSectionTitle({
   children,
   filters,
+  icon,
 }: {
   children: ReactNode;
   filters?: ReactNode;
+  icon?: SectionIconName;
 }) {
   return (
     <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 lg:flex-nowrap">
-      <div className="flex min-w-0 shrink items-stretch gap-3">
-        <span aria-hidden="true" className="w-1.5 shrink-0 -skew-x-12 rounded-full bg-[var(--sky)] shadow-[0_0_14px_rgba(108,180,228,0.8)]" />
+      <div className="flex min-w-0 shrink items-center gap-3">
+        {icon ? <SectionIcon name={icon} /> : <span aria-hidden="true" className="w-1.5 shrink-0 -skew-x-12 rounded-full bg-[var(--sky)] shadow-[0_0_14px_rgba(108,180,228,0.8)]" />}
         <h2 className="font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-3xl lg:whitespace-nowrap lg:text-[20px] xl:text-[24px]">
           {children}
         </h2>
@@ -1321,7 +1353,7 @@ export function App() {
         {/* Gauge + three estimates */}
         <section id="chance" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.1fr_1fr]">
           <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
-            <SectionTitle tight>Survival chance</SectionTitle>
+            <SectionTitle tight icon="gauge">Survival chance</SectionTitle>
             <Gauge survivalPct={estimates[estimate].survival} label={estimates[estimate].label} />
             <p className="mt-6 flex items-center justify-center gap-2 text-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
               <span aria-hidden="true" className="inline-block h-px w-6 bg-[var(--sky)]/60" />
@@ -1455,7 +1487,7 @@ export function App() {
 
           {/* Trend: last three Opta snapshots only, no scrolling */}
           <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
-            <SectionTitle tight oneLine>How the mood has swung</SectionTitle>
+            <SectionTitle tight oneLine icon="trend">How the mood has swung</SectionTitle>
             <MoodChart points={moodPoints} selectedIndex={moodSelectedIndex} />
             {moodPoint ? (
               <p className={`mt-3 text-center ${PUNCHY}`} aria-live="polite">
@@ -1551,7 +1583,7 @@ export function App() {
         <section id="latest" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
           <span id="changed" aria-hidden="true" className="absolute -top-20" />
           <span id="window" aria-hidden="true" className="absolute -top-20" />
-          <FilterSectionTitle
+          <FilterSectionTitle icon="flame"
             filters={
               <div className="flex flex-wrap gap-2 lg:flex-nowrap lg:shrink-0 lg:gap-1.5" role="group" aria-label="Filter latest in the relegation battle">
               {(
@@ -1674,7 +1706,7 @@ export function App() {
         {/* What matters (weekend/midweek/matchweek) + magic number / safe by Easter */}
         <section id="weekend" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.25fr_1fr]">
           <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
-            <SectionTitle
+            <SectionTitle icon="calendar"
               sub={
                 snap.weekend && snap.weekend.matchweek > cov.played
                   ? `Matchweek ${snap.weekend.matchweek}: every game involving us or a club in the scrap, and who to root for.`
@@ -1756,7 +1788,7 @@ export function App() {
           </div>
 
           <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
-            <SectionTitle sub="The practical safety line from Opta's projected totals, and what 'safe by Easter' would take.">
+            <SectionTitle icon="target" sub="The practical safety line from Opta's projected totals, and what 'safe by Easter' would take.">
               Magic number
             </SectionTitle>
             {(() => {
@@ -1875,7 +1907,7 @@ export function App() {
             the shared height so neither ends in dead space. */}
         <section id="rivals" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-2">
           <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
-            <SectionTitle sub={`Relegation probability for the scrap — the bottom nine clubs (12th–20th) fighting over three places. Opta where published; site-model figures are labelled where Opta has not published a club.`}>
+            <SectionTitle icon="shield" sub={`Relegation probability for the scrap — the bottom nine clubs (12th–20th) fighting over three places. Opta where published; site-model figures are labelled where Opta has not published a club.`}>
               Rival risk
             </SectionTitle>
             <div className="flex flex-1 flex-col justify-between gap-3">
@@ -1937,7 +1969,7 @@ export function App() {
           </div>
 
           <div id="table" className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full scroll-mt-20 flex-col`}>
-            <SectionTitle sub="Bottom half of the table. Red line: the drop. Form is the last five, oldest to newest — latest on the right.">
+            <SectionTitle icon="table" sub="Bottom half of the table. Red line: the drop. Form is the last five, oldest to newest — latest on the right.">
               The table
             </SectionTitle>
             <div className="flex-1 overflow-x-auto" tabIndex={0} role="region" aria-label="League table, bottom half">
@@ -2073,7 +2105,7 @@ export function App() {
 
         {/* Pundit sentiment: opinion only, never a model input */}
         <section id="pundits" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <FilterSectionTitle
+          <FilterSectionTitle icon="mic"
             filters={
               pundits.length === 0 ? null : (
                 <div className="flex flex-wrap gap-2 lg:flex-nowrap lg:shrink-0 lg:gap-1.5" role="group" aria-label="Filter pundit sentiment">
@@ -2208,7 +2240,7 @@ export function App() {
 
         {/* Scenario simulator */}
         <section id="simulator" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle sub="Pick our results in the next five league games. The site's joint Monte Carlo model re-runs the rest of the season 6,000 times with those results fixed — rivals play each other too, so points are conserved.">
+          <SectionTitle icon="sliders" sub="Pick our results in the next five league games. The site's joint Monte Carlo model re-runs the rest of the season 6,000 times with those results fixed — rivals play each other too, so points are conserved.">
             Scenario simulator: the next five
           </SectionTitle>
           <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
@@ -2334,7 +2366,7 @@ export function App() {
         {/* Pace chart + points needed */}
         <section id="pace" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.4fr_1fr]">
           <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
-            <SectionTitle
+            <SectionTitle icon="pace"
               longOneLine
               sub={`Our points against the pace needed for 36, 38 and 40. Dotted: Opta's projected path for us to ${(optaCov?.predictedPoints ?? 39).toFixed(1)}.`}
             >
@@ -2350,7 +2382,7 @@ export function App() {
           </div>
 
           <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex flex-col`}>
-            <SectionTitle sub={`${gamesLeft} games left. Current rate: ${(cov.points / cov.played).toFixed(2)} points per game.`}>
+            <SectionTitle icon="checklist" sub={`${gamesLeft} games left. Current rate: ${(cov.points / cov.played).toFixed(2)} points per game.`}>
               What we need
             </SectionTitle>
             <div className="flex flex-1 flex-col gap-2.5">
@@ -2448,7 +2480,7 @@ export function App() {
         {/* Fixtures: run-in summary first, filters, grouped by month.
             Bookmaker prices stay listed wherever we have them. */}
         <section id="fixtures" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle subClassName="text-[17px] font-medium leading-relaxed text-[var(--dim)] sm:text-lg" sub={`Difficulty 1–5 comes from blended expected points: half market, half form. Market xPts are odds-implied (match odds where priced${snap.marketStrengthAsOf ? `, otherwise market-implied strength as of ${snap.marketStrengthAsOf}` : ""}); form xPts use goals scored and conceded this season, shrunk toward the league average — not xG. Each card shows market, form and their blend; the blend is used for difficulty in this fixtures section only — the site model and simulator stay market-based. Swing is match leverage: how far our model survival chance moves between winning and losing that game, in percentage points. Each card ranks that swing against the rest of the run-in — "2nd biggest of ${snap.fixtures.length}" means only one remaining game matters more. Labels are relative to this run-in: the five biggest swings are season-defining, the next seven huge, the rest big. Bookmaker prices are shown fractional.`}>
+          <SectionTitle icon="fixtures" subClassName="text-[17px] font-medium leading-relaxed text-[var(--dim)] sm:text-lg" sub={`Difficulty 1–5 comes from blended expected points: half market, half form. Market xPts are odds-implied (match odds where priced${snap.marketStrengthAsOf ? `, otherwise market-implied strength as of ${snap.marketStrengthAsOf}` : ""}); form xPts use goals scored and conceded this season, shrunk toward the league average — not xG. Each card shows market, form and their blend; the blend is used for difficulty in this fixtures section only — the site model and simulator stay market-based. Swing is match leverage: how far our model survival chance moves between winning and losing that game, in percentage points. Each card ranks that swing against the rest of the run-in — "2nd biggest of ${snap.fixtures.length}" means only one remaining game matters more. Labels are relative to this run-in: the five biggest swings are season-defining, the next seven huge, the rest big. Bookmaker prices are shown fractional.`}>
             Remaining fixtures ({snap.fixtures.length})
           </SectionTitle>
           {(() => {
@@ -2800,7 +2832,7 @@ export function App() {
 
         {/* Man City wildcard */}
         <section id="wildcard" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle
+          <SectionTitle icon="wildcard"
             sub={`Manchester City are ${ordinal(snap.table.find((t) => t.team === "Manchester City")?.pos ?? 2)} on ${snap.table.find((t) => t.team === "Manchester City")?.points ?? "—"} points but ${snap.odds.manCity} with the bookmakers to be relegated, after September's guilty verdict on 114 of 115 charges. An appeal is still pending. This switch is a what-if for the site model only: turn it on and the model assumes City are deducted into the bottom three, so only two other clubs go down on merit. Opta and the bookmakers do not move.`}
             action={
             <div className="flex shrink-0 items-center gap-2.5">
@@ -2897,7 +2929,7 @@ export function App() {
         {/* Methodology + sources */}
         <section id="method" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-2">
           <div className={CARD}>
-            <SectionTitle tight>How the site model works (and its limits)</SectionTitle>
+            <SectionTitle tight icon="method">How the site model works (and its limits)</SectionTitle>
             <p className="mb-3 inline-block rounded-full border border-[var(--border)] bg-[var(--hero-chip)] px-3 py-1 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
               Data as of {snap.asOf}
             </p>
@@ -2982,7 +3014,7 @@ export function App() {
             </ul>
           </div>
           <div className={CARD}>
-            <SectionTitle tight>History, briefly</SectionTitle>
+            <SectionTitle tight icon="history">History, briefly</SectionTitle>
             <p className="mb-3 inline-block rounded-full border border-[var(--border)] bg-[var(--hero-chip)] px-3 py-1 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
               Odds as of {snap.odds.asOf}
             </p>
