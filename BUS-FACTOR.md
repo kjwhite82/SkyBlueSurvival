@@ -27,7 +27,7 @@ this site.
 1. **Hourly core**: table/fixtures/rooting computed deterministically
    from the Fantasy Premier League API (unofficial, no SLA), with
    retries and a never-go-backwards guard.
-2. **6-hourly editorial**: Opta, bookmaker odds, news, January window
+2. **hourly editorial**: Opta, bookmaker odds, news, January window
    and pundit sentiment extracted from search; isolated so one failing
    source cannot freeze the page. Pundits: max 30 stored, dated
    paraphrases only, opinion never feeds the model.

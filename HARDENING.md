@@ -40,14 +40,14 @@ changed. Two kinds of step remain, and they are different:
    `publish.mjs --branch staging` first; CI (`tests` workflow, triggers
    on any branch push) must go green on `staging`; only then promote
    the identical files with `--branch main`. So `main` itself never
-   carries a red commit, not just the live site. The 6-hourly data
+   carries a red commit, not just the live site. The hourly data
    publish stays direct-to-`main` (local gate + layer 2 protect it;
-   staging would double approval taps every 6 hours for data that
+   staging would double approval taps every hour for data that
    already passed the same gate locally).
 4. **Branch rulesets** (section 6) on both `main` and `staging`:
    restrict deletions + block force pushes + linear history.
    Deliberately *not* required PRs/status checks on `main`: they would
-   break the 6-hourly direct data pushes, and layers 1–3 already stop
+   break the hourly direct data pushes, and layers 1–3 already stop
    untested code reaching live or `main`. Manual work is one-time
    only: paste workflows, switch Pages source, create rulesets,
    enable security switches. Everything after that is automated
@@ -85,7 +85,7 @@ secrets in the repo. The realistic risks, in order:
 
 Explicitly out of scope / not worth it here: signed commits (would break
 the automated data pushes, which are unsigned), required deployment
-approvals on the `github-pages` environment (would block every 6-hourly
+approvals on the `github-pages` environment (would block every hourly
 data publish), and build attestations/SLSA (Pages serves the repo tree
 directly; there is no build artefact to attest).
 
@@ -207,7 +207,7 @@ proposes its next major.
 ## 6. Branch protection for `main`: exact settings
 
 The constraint that shapes everything: **the data pipeline pushes
-directly to `main` every 6 hours** (with Kevin's approval tap per push),
+directly to `main` every hour** (with Kevin's approval tap per push),
 and Kevin is the sole maintainer. Classic "require a pull request +
 approval" protection would break the pipeline and leave Kevin unable to
 approve his own PRs. So: light protection now, strict protection only
@@ -231,7 +231,7 @@ ruleset**, then set exactly:
     blocks merge-commit spaghetti; does not affect the pipeline)
 - Leave **unticked**, deliberately:
   - ❌ **Require a pull request before merging** — would block the
-    6-hourly direct data pushes.
+    hourly direct data pushes.
   - ❌ **Require status checks to pass** — with direct pushes the
     checks run *after* the push; gating only bites in a PR flow.
     CI still runs on every push and a red run still needs attention.
@@ -254,7 +254,7 @@ Kevin approved Dependabot auto-merge for patch updates only, and
 declined required status checks on `main` (with an admin bypass they
 would not gate Kevin/Hugo pushes anyway; the local publish gate and
 the Actions deploy gate are the real protection, and required checks
-would otherwise block the 6-hourly direct data pushes).
+would otherwise block the hourly direct data pushes).
 
 Because there are no required checks, `gh pr merge --auto` must NOT
 be used: with nothing required, auto-merge would merge immediately,
@@ -267,11 +267,11 @@ major Dependabot PRs never auto-merge. Dependabot groups are split
 patch/minor so patch-only PRs exist (fetch-metadata reports the
 highest update type in a group).
 Note: a merge performed via GITHUB_TOKEN may not trigger the deploy
-workflow; the next 6-hourly data publish redeploys anyway.
+workflow; the next hourly data publish redeploys anyway.
 
 ### 6c. Strict mode (later, only after publishing moves to PRs)
 
-Do **not** enable these until the 6-hourly publisher opens PRs (with
+Do **not** enable these until the hourly publisher opens PRs (with
 auto-merge on green) instead of pushing to `main`. Then edit the same
 ruleset and additionally tick:
 
@@ -393,7 +393,7 @@ publishes: `--quick` is enough):
   (`mergedAt`, `coreAccepted`, rejection reason, table state, editorial
   items added). The pipeline that fills it — hourly deterministic core
   from the Fantasy Premier League API with a never-go-backwards guard,
-  6-hourly editorial extraction, `scripts/merge-snapshot.mjs`,
+  hourly editorial extraction, `scripts/merge-snapshot.mjs`,
   fail-closed `scripts/validate-data.mjs` — is documented in
   `BUS-FACTOR.md`. If a number is challenged, the answer chain is:
   live `data.json` → its `sources`/`provenance` → the commit that

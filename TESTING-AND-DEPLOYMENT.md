@@ -22,12 +22,12 @@ they need process, which is mostly now written down.
 | Stage | How | Cadence | Failure behaviour |
 |---|---|---|---|
 | Core data (table/fixtures/rooting) | Computed in code from Fantasy Premier League API, retries, stale-feed rejection | Hourly | Never-go-backwards guard; last good core stays live |
-| Opta / odds / news / pundits | Two small search extractions + agent pundit search | 6-hourly | Isolated: one failing source does not freeze the page |
+| Opta / odds / news / pundits | Two small search extractions + agent pundit search | hourly | Isolated: one failing source does not freeze the page |
 | Merge | `scripts/merge-snapshot.mjs` monotonic merge, provenance stamped | Each publish | Regressed core rejected, editorial still publishes |
 | Derived data | `compute-form-xpts.mjs`, `compute-leverage.mjs` (50k sims, fixed seed) | Each publish | Deterministic; tested idempotent |
 | Validation | `validate-data.mjs` fail-closed | Each publish | Blocks push, alerts Kevin |
 | Publish gate | `bun run test:all` (below) | Each publish | Serious issue blocks push + alert |
-| Publish | GitHub Pages from `main`, push-files, Kevin approval tap | 6-hourly if changed | No change = silent, no push |
+| Publish | GitHub Pages from `main`, push-files, Kevin approval tap | hourly if changed | No change = silent, no push |
 | Uptime | Hourly check, silent while healthy | Hourly | One alert per outage + recovery note |
 | Analytics | GoatCounter, no cookies, custom events | Continuous | Weekly digest Mondays |
 | Security review | Monthly cron (1st) + audit step in gate | Monthly | Alert only on vulnerability/outdated major |

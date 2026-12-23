@@ -658,12 +658,30 @@ export function ordinal(n: number): string {
   return n + (s[(v - 20) % 10] ?? s[v] ?? s[0] ?? "th");
 }
 
+
+/** Days from snapshot as-of date to a fixture label like "Sun 27 Dec". */
+export function daysUntilFixture(fixtureDate?: string, asOf?: string): number | null {
+  if (!fixtureDate || !asOf) return null;
+  const asOfMs = parseDateLabel(asOf);
+  const m = fixtureDate.match(/(\d{1,2})\s+([A-Za-z]+)/);
+  if (asOfMs === null || !m) return null;
+  const month = MONTHS[(m[2] ?? "").toLowerCase()];
+  if (month === undefined) return null;
+  const year = new Date(asOfMs).getUTCFullYear();
+  let fx = Date.UTC(year, month, Number(m[1]));
+  if (fx < asOfMs - 180 * 86_400_000) fx = Date.UTC(year + 1, month, Number(m[1]));
+  return Math.round((fx - asOfMs) / 86_400_000);
+}
+
 /**
- * Fallback hero verdict, computed from the live numbers. The refresh writes
- * a fresh provocative verdict into the snapshot every six hours; this only
- * shows for snapshots stored before that existed, or if a refresh could not
- * ground one — either way it is built from current data, never stale copy.
+ * Dynamic hero verdict, generated from live data every render (hourly
+ * refresh): gap to the drop, last result, Opta survival %, bookmaker
+ * odds, next opponent and how close that game is. Style chosen by
+ * Kevin 23 Dec 2026: "Four clear, doubters rattled — Chelsea, you're
+ * next." The stored snapshot heroVerdict is no longer used, so the
+ * line can never go stale after a result.
  */
+const NUMBER_WORDS = ["No points","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"];
 export function computedVerdict(args: {
   pos: number;
   points: number;
@@ -675,39 +693,32 @@ export function computedVerdict(args: {
   nextOpponent?: string;
   nextVenue?: "H" | "A";
   nextDate?: string;
+  lastResult?: string;
+  daysToNext?: number | null;
 }): { lead: string; rest: string } {
-  const { pos, cushion, gamesLeft, optaSurvival, bookiesSurvival, bookiesOdds } = args;
-  const next = args.nextOpponent
-    ? ` ${args.nextOpponent} ${args.nextVenue === "H" ? "at home" : "away"} next — prove them wrong.`
-    : "";
+  const { pos, cushion, gamesLeft, optaSurvival, bookiesOdds } = args;
   const opta = `${optaSurvival.toFixed(1)}%`;
-  if (pos >= 18) {
-    return {
-      lead: `${ordinal(pos)}, in the drop — written off already. Good.`,
-      rest: `Opta gives us ${opta} to climb out; the bookies make it ${bookiesOdds} we go down. ${Math.abs(cushion)} point${Math.abs(cushion) === 1 ? "" : "s"} from safety, ${gamesLeft} games left. Nobody fancies us — exactly when we're dangerous.${next}`,
-    };
-  }
-  if (cushion >= 7) {
-    return {
-      lead: `${ordinal(pos)}, ${cushion} points clear — and still getting doubted.`,
-      rest: `Opta has us at ${opta} to stay up; the bookies still want ${bookiesOdds} on us going down. Let them keep waiting for the collapse.${next}`,
-    };
-  }
-  if (optaSurvival >= 55 && bookiesSurvival < 52) {
-    return {
-      lead: `${ordinal(pos)}, ${cushion} point${cushion === 1 ? "" : "s"} clear — and still nobody believes in us.`,
-      rest: `Opta makes us ${opta} to stay up; the bookies price us at ${bookiesOdds} to go down. ${20 - pos} clubs below us, still written off. Fine — let them doubt us.`,
-    };
-  }
-  if (optaSurvival < 45 && bookiesSurvival < 45) {
-    return {
-      lead: `${ordinal(pos)} and nobody gives us a prayer. Perfect.`,
-      rest: `Opta says ${opta}, the bookies ${bookiesOdds} to go down, ${gamesLeft} games to survive. Underdogs is where we live — now fight like it.${next}`,
-    };
-  }
+  const nextName = args.nextOpponent;
+  const gapWord = NUMBER_WORDS[Math.abs(cushion)] ?? `${Math.abs(cushion)}`;
+  const lead =
+    pos >= 18
+      ? `In the drop, doubters circling${nextName ? ` — ${nextName}, you're next` : ""}.`
+      : cushion === 0
+        ? `Level with the drop, doubters rattled${nextName ? ` — ${nextName}, you're next` : ""}.`
+        : `${gapWord} clear, doubters rattled${nextName ? ` — ${nextName}, you're next` : ""}.`;
+  const last =
+    args.lastResult === "W" ? "Last time out: a win. "
+    : args.lastResult === "D" ? "Last time out: a point banked. "
+    : args.lastResult === "L" ? "Last time out hurt. Response needed. "
+    : "";
+  const dayName = args.nextDate?.match(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/)?.[1];
+  const dayFull = dayName ? {Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday",Sat:"Saturday",Sun:"Sunday"}[dayName] : undefined;
+  const when = args.daysToNext === 0 ? "today" : args.daysToNext === 1 ? "tomorrow" : dayFull;
+  const approach = !nextName ? ""
+    : ` ${nextName} ${args.nextVenue === "H" ? "at home" : "away"}${when ? ` ${when}` : ""}. Beat them, and watch them panic below us.`;
   return {
-    lead: `${ordinal(pos)}, ${cushion} point${cushion === 1 ? "" : "s"} clear — safe? Not yet.`,
-    rest: `Opta puts us at ${opta} to stay up, the bookies at ${bookiesOdds} to go down. Above the line, in the fight, enjoying every doubter.${next}`,
+    lead,
+    rest: `${last}${ordinal(pos)} on ${args.points} points, ${gamesLeft} games left. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.${approach}`,
   };
 }
 

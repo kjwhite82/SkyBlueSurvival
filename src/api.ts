@@ -1,5 +1,5 @@
 // Static data layer: the whole tracker is driven by data.json at the
-// site root. Muse refreshes that file every 6 hours and pushes it to
+// site root. Muse refreshes that file every hour and pushes it to
 // the repo; GitHub Pages serves it as-is. No server, no API keys.
 
 export interface TeamRow {

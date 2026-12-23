@@ -1,9 +1,19 @@
 # Changelog
 
 All notable changes to the Coventry City Survival Tracker. Data refreshes
-(every 6 hours) are not listed; this is for features, fixes and methodology.
+(hourly) are not listed; this is for features, fixes and methodology.
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
+
+## 23 December 2026 — dynamic hero verdict, hourly copy
+- Hero verdict generated from live data on every render (gap, next
+  opponent/venue/day, last result): "Four clear, doubters rattled —
+  Chelsea, you're next… Chelsea at home Sunday. Beat them, and watch
+  them panic below us." Stored verdict ignored, so it can never go
+  stale; updates hourly and straight after a result.
+- All "every 6 hours" copy corrected to hourly (hero, stale banner,
+  method/footer, meta/OG/Twitter/FAQ schema, SEO pages, docs).
+- Section icons (sky-blue line icons in rounded chips per section).
 
 ## 23 December 2026 — Latest in the relegation battle
 - What's Changed + January Window merged into one panel, "Latest in
@@ -185,7 +195,7 @@ here and a release-highlights pack (see README, "Release highlights").
   Pundits show 4 tiles on mobile, 9 on wider screens.
 - Sticky nav overflow fixed: both ends scroll-reachable, scrollbar hidden.
 - Pundit sentiment section launched: named pundits, dated paraphrases,
-  sentiment filters, background tags, refreshed every 6 hours, opinion
+  sentiment filters, background tags, refreshed hourly, opinion
   only — never feeds the model. Up to 30 stored, newest first.
 - Match leverage: every remaining fixture ranked by survival swing
   (50,000 simulated seasons, common random numbers), Season-defining /
