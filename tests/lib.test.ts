@@ -5,7 +5,7 @@ import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, decimalToFractional, dedupeUpdates, fanVoice,
   formatFixtureOdds, formatOddsNote, impliedPct, isSixPointer, latestBattleItems, marketXPts, matchweekTiming, mulberry32,
-  ordinal, parseDateLabel, punditTime, recentUpdates, scrapTeams,
+  ordinal, parseDateLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
 
@@ -14,6 +14,33 @@ const item = (over: Partial<Snapshot["updates"][number]> = {}): Snapshot["update
   date: "21 Dec 2026", headline: "Coventry City beat Chelsea", detail: "Detail.",
   impact: "helps", category: "Coventry result",
   sourceLabel: "BBC", sourceUrl: "https://example.com/x", ...over,
+});
+
+describe("short team names", () => {
+  test("approved fan names, formal only table/SEO", () => {
+    expect(shortTeam("AFC Bournemouth")).toBe("Bournemouth");
+    expect(shortTeam("Tottenham Hotspur")).toBe("Spurs");
+    expect(shortTeam("Aston Villa")).toBe("Villa");
+    expect(shortTeam("Crystal Palace")).toBe("Palace");
+    expect(shortTeam("Hull City")).toBe("Hull");
+    expect(shortTeam("Ipswich Town")).toBe("Ipswich");
+    expect(shortTeam("Leeds United")).toBe("Leeds");
+    expect(shortTeam("Manchester City")).toBe("Man City");
+    expect(shortTeam("Manchester United")).toBe("Man Utd");
+    expect(shortTeam("Newcastle United")).toBe("Newcastle");
+    expect(shortTeam("Nottingham Forest")).toBe("Forest");
+    expect(shortTeam("Coventry City")).toBe("Coventry");
+    expect(shortTeam("Arsenal")).toBe("Arsenal");
+    expect(shortTeam("Unknown FC")).toBe("Unknown FC");
+  });
+  test("prose shortening keeps possessives", () => {
+    expect(shortTeamNamesInText("Manchester United target Hall; Tottenham Hotspur v AFC Bournemouth"))
+      .toBe("Man Utd target Hall; Spurs v Bournemouth");
+    expect(shortTeamNamesInText("Sunderland interested in Manchester United's Amad Diallo"))
+      .toBe("Sunderland interested in Man Utd's Amad Diallo");
+    expect(shortTeamNamesInText("the exiled Tottenham forward")).toBe("the exiled Spurs forward");
+    expect(formatOddsNote("Bookies: us 4.82, Manchester United 1.75")).toBe("Bookies: Us 15/4, Man Utd 3/4");
+  });
 });
 
 describe("odds conversion", () => {

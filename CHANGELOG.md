@@ -5,6 +5,25 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — sharper voice, short names, typography, analytics opt-out
+- Copy sharpened site-wide: weekend rooting guide (rotating lines,
+  backed team named as the actor), survival chance, mood, Latest and
+  pundit tiles, simulator, pace, fixtures lead, Man City wildcard
+  ("The Premier League's lawyers could save us before Lampard does"),
+  method. Pundits panel retitled "Doubters and believers". Data,
+  odds maths and attribution untouched; refresh prompts updated so
+  new hourly tiles keep the sharper tone.
+- Short team names site-wide (Bournemouth, Spurs, Villa, Palace,
+  Hull, Ipswich, Leeds, Man City, Man Utd, Newcastle, Forest,
+  Coventry); formal names kept in the desktop league table and SEO.
+- Typography system enforced: Archivo 900 for all display type,
+  one club-name style across Weekend/Rival Risk/Simulator/Fixtures,
+  nested labels reset to body sans, font import trimmed to 800;900.
+- Analytics opt-out page (`analytics-opt-out.html`, footer-linked):
+  idempotent GoatCounter `skipgc` flag respected by pageviews,
+  custom events and `js-error-*`, so Kevin/Hugo visits and
+  automation no longer pollute the stats.
+
 ## 23 December 2026 — dynamic hero verdict, hourly copy
 - Hero verdict generated from live data on every render (gap, next
   opponent/venue/day, last result): "Four clear, doubters rattled —

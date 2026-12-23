@@ -7,6 +7,53 @@ export type { Fixture, Snapshot, TeamRow };
 export type Result = "W" | "D" | "L";
 
 /**
+ * Short fan names used site-wide (Kevin, 23 Dec 2026): nobody says
+ * "AFC Bournemouth" or "Tottenham Hotspur" in conversation. Formal
+ * names stay only in the league table (desktop) and SEO pages, where
+ * they aid clarity/search. Data keys stay formal everywhere — this is
+ * display-only, so lookups, odds rivals and model inputs never change.
+ * Coventry City displays as "Coventry" (or "Us" where the panel
+ * already speaks in first person).
+ */
+export const SHORT_TEAM_NAMES: Record<string, string> = {
+  "Arsenal": "Arsenal",
+  "Aston Villa": "Villa",
+  "AFC Bournemouth": "Bournemouth",
+  "Brentford": "Brentford",
+  "Brighton": "Brighton",
+  "Chelsea": "Chelsea",
+  "Crystal Palace": "Palace",
+  "Everton": "Everton",
+  "Fulham": "Fulham",
+  "Hull City": "Hull",
+  "Ipswich Town": "Ipswich",
+  "Leeds United": "Leeds",
+  "Liverpool": "Liverpool",
+  "Manchester City": "Man City",
+  "Manchester United": "Man Utd",
+  "Newcastle United": "Newcastle",
+  "Nottingham Forest": "Forest",
+  "Sunderland": "Sunderland",
+  "Tottenham Hotspur": "Spurs",
+  "Coventry City": "Coventry",
+};
+export function shortTeam(name: string): string {
+  return SHORT_TEAM_NAMES[name] ?? name;
+}
+/** Shorten formal club names inside prose (headlines, tile copy,
+ * odds notes). Longest names first so "Manchester United" wins over
+ * any shorter overlap; possessives survive ("Man Utd's"). */
+export function shortTeamNamesInText(text: string): string {
+  let out = text;
+  for (const formal of Object.keys(SHORT_TEAM_NAMES).sort((a, b) => b.length - a.length)) {
+    const short = SHORT_TEAM_NAMES[formal]!;
+    if (short !== formal) out = out.replaceAll(formal, short);
+  }
+  // Prose often drops the suffix: "the exiled Tottenham forward".
+  return out.replace(/\bTottenham\b/g, "Spurs");
+}
+
+/**
  * One definition of "the scrap" everywhere — simulator, rooting guide,
  * six-pointers and rival risk: the bottom nine clubs (12th–20th) in the
  * current table. Derived from the live table, never a frozen name list,
@@ -67,7 +114,7 @@ export function decimalToFractional(decimal: number): string {
   return `${best[0]}/${best[1]}`;
 }
 export function formatOddsNote(note: string): string {
-  return note
+  return shortTeamNamesInText(note)
     .replace(/\b\d+\.\d+\b/g, (token) => decimalToFractional(Number(token)))
     .replace(/\bus\b/gi, "Us")
     .replace(/\bdraw\b/gi, "Draw");
@@ -698,7 +745,7 @@ export function computedVerdict(args: {
 }): { lead: string; rest: string } {
   const { pos, cushion, gamesLeft, optaSurvival, bookiesOdds } = args;
   const opta = `${optaSurvival.toFixed(1)}%`;
-  const nextName = args.nextOpponent;
+  const nextName = args.nextOpponent ? shortTeam(args.nextOpponent) : undefined;
   const gapWord = NUMBER_WORDS[Math.abs(cushion)] ?? `${Math.abs(cushion)}`;
   const lead =
     pos >= 18

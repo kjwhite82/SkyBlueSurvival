@@ -67,9 +67,15 @@ tracker" instructions with one feed:
 > doubt, `watch`. Rumours are labelled by the `Transfer rumour`
 > category — do not add "(rumour)" to headlines.
 >
-> Pundit sentiment stays a separate feed (`pundits`) with its
-> existing rules. Opinion never goes in `latest`, and `latest`
-> never feeds the model, simulator or any percentage.
+> Pundit sentiment stays a separate feed (`pundits`, panel title
+> "Doubters and believers") with its existing rules. Opinion never
+> goes in `latest`, and `latest` never feeds the model, simulator
+> or any percentage. Paraphrase tone: punchy and tribal, short
+> sentences, lead with the verdict ("Shearer backs us to stay up.
+> Just."), then why it matters to us. Sharpen the wording, never
+> the claim: no invented quotes, no stronger verdict than the
+> source gave, attribution (pundit, outlet, date, source link)
+> always intact.
 
 ## Pipeline contract (already implemented locally)
 

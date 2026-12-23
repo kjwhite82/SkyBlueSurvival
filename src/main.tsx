@@ -17,8 +17,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <main style={{ fontFamily: "system-ui, sans-serif", color: "#fff", background: "#05182b", padding: "2rem", textAlign: "center" }}>
-        <h1>Coventry City Survival Tracker</h1>
+      <main style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", fontWeight: 500, color: "#fff", background: "#05182b", padding: "2rem", textAlign: "center" }}>
+        <h1 style={{ fontFamily: "Archivo, 'Arial Narrow', system-ui, sans-serif", fontWeight: 900, textTransform: "uppercase", letterSpacing: "-0.02em" }}>Coventry City Survival Tracker</h1>
         <p>Something went wrong loading the tracker. Please refresh — the last good data is still on the server.</p>
       </main>
     );

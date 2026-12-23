@@ -206,7 +206,12 @@ Every 6-hour editorial refresh also searches for new dated pundit
 takes on Coventry's survival (named pundits/journalists, credible
 outlets — no content-farm rewrites or unattributed quote pieces).
 Add only genuinely new, sourced takes as one-line paraphrases in our
-words (never lifted quotes), each with pundit, a punchy but factual
+words (never lifted quotes). Tone: punchy and tribal, short
+sentences, lead with the verdict, then why it matters to us —
+sharpen the wording, never the claim (no invented quotes, no
+stronger verdict than the source gave; pundit/outlet/date/source
+attribution always intact; panel title "Doubters and believers").
+Each with pundit, a punchy but factual
 `background` tag (e.g. "PL record scorer",
 "Ex-pro Times journo" — hype the wording, never invent a
 claim; max 24 characters so it sits beside the name on one line), outlet, date,
@@ -307,5 +312,13 @@ and the validator warns instead of blocking publication.
   cache-busting and the prerendered hero in `index.html`).
 - JS errors report as sanitised GoatCounter `js-error-*` events
   (`src/error-monitor.ts`); no cookies, no personal data, staging excluded.
+- Analytics opt-out: https://skybluesurvival.co.uk/analytics-opt-out.html
+  sets GoatCounter's `skipgc` local-storage flag (idempotent, no
+  analytics on that page, footer-linked). Visit once per browser/device,
+  including in-app browsers; clearing site data removes it. Custom
+  events and `js-error-*` respect it too. Hugo automation never counts:
+  visual/E2E/a11y block `gc.zgo.at`, previews/staging strip the script,
+  smoke/uptime are plain fetches with no JS. Optional extra: GoatCounter
+  Settings → Tracking → Ignore IPs (excludes the whole household IP).
 - `BUS-FACTOR.md` is the handover/runbook doc: accounts, pipeline,
   manual publish, rollback. CI re-runs the test suite on push/PR.

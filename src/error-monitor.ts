@@ -29,6 +29,9 @@ export function reportError(raw: unknown): void {
   try {
     if (typeof window === "undefined") return;
     if (window.location.pathname.includes("/staging/")) return;
+    // Analytics opt-out (skipgc) also silences error events from
+    // Kevin/Hugo browsers; real visitors are unaffected.
+    if (window.localStorage.getItem("skipgc") === "t") return;
     const slug = errorSlug(raw);
     if (sent.has(slug) || sent.size >= 5) return;
     const gc = (window as unknown as { goatcounter?: GoatCounter }).goatcounter;

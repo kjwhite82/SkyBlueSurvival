@@ -68,6 +68,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ordinal = (n) => `${n}${[11, 12, 13].includes(n % 100) ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 
+const SHORT_TEAM_NAMES = { "Aston Villa": "Villa", "AFC Bournemouth": "Bournemouth", "Crystal Palace": "Palace", "Hull City": "Hull", "Ipswich Town": "Ipswich", "Leeds United": "Leeds", "Manchester City": "Man City", "Manchester United": "Man Utd", "Newcastle United": "Newcastle", "Nottingham Forest": "Forest", "Tottenham Hotspur": "Spurs", "Coventry City": "Coventry" };
+const shortTeam = (name) => SHORT_TEAM_NAMES[name] ?? name;
 function prerenderHero() {
   try {
     const snap = JSON.parse(readFileSync("./data.json", "utf8")).snapshot;
@@ -76,13 +78,13 @@ function prerenderHero() {
     const next = snap.fixtures?.[0];
     const survival = opta ? (100 - opta.relegationPct).toFixed(1) : null;
     const bits = [
-      `<h1>Coventry City Survival Tracker — will we stay up?</h1>`,
+      `<h1 style="font-family: Archivo,'Arial Narrow',system-ui,sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em;">Coventry City Survival Tracker — will we stay up?</h1>`,
       cov ? `<p>Coventry City are ${ordinal(cov.pos)} in the ${esc(snap.season)} on ${cov.points} points from ${cov.played} games (as of ${esc(snap.asOf)}).</p>` : "",
       survival ? `<p>Opta gives us a ${survival}% survival chance${snap.odds?.coventry ? `; the bookmakers price us at ${esc(snap.odds.coventry)} to go down` : ""}.</p>` : "",
-      cov && next ? `<p>${esc(["No points","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"][Math.max(0, cov.points - (snap.table.find((x) => x.pos === 18)?.points ?? cov.points))] ?? Math.max(0, cov.points - (snap.table.find((x) => x.pos === 18)?.points ?? cov.points)))} clear, doubters rattled — ${esc(next.opponent)}, you're next.</p>` : "",
-      next ? `<p>Next up: ${esc(next.opponent)} (${next.venue === "H" ? "home" : "away"}), ${esc(next.date)}${next.kickoff ? `, kick-off ${esc(next.kickoff)}` : ""}.</p>` : "",
+      cov && next ? `<p>${esc(["No points","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"][Math.max(0, cov.points - (snap.table.find((x) => x.pos === 18)?.points ?? cov.points))] ?? Math.max(0, cov.points - (snap.table.find((x) => x.pos === 18)?.points ?? cov.points)))} clear, doubters rattled — ${esc(shortTeam(next.opponent))}, you're next.</p>` : "",
+      next ? `<p>Next up: ${esc(shortTeam(next.opponent))} (${next.venue === "H" ? "home" : "away"}), ${esc(next.date)}${next.kickoff ? `, kick-off ${esc(next.kickoff)}` : ""}.</p>` : "",
     ].filter(Boolean).join("\n        ");
-    return `<!-- prerender:start -->\n      <main data-prerendered-hero style="font-family: system-ui, sans-serif; color: #fff; background: #05182b; padding: 2rem 1rem; text-align: center;">\n        ${bits}\n      </main>\n      <!-- prerender:end -->`;
+    return `<!-- prerender:start -->\n      <main data-prerendered-hero style="font-family: system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-weight: 500; color: #fff; background: #05182b; padding: 2rem 1rem; text-align: center;">\n        ${bits}\n      </main>\n      <!-- prerender:end -->`;
   } catch {
     return "<!-- prerender:start --><!-- prerender:end -->";
   }
@@ -114,6 +116,7 @@ const stagingIndex = index
   .replaceAll('href="./apple-touch-icon.png"', 'href="../apple-touch-icon.png"')
   .replaceAll('href="./site.webmanifest"', 'href="../site.webmanifest"')
   .replaceAll('href="./assets/favicon-', 'href="../assets/favicon-')
+  .replaceAll('href="./analytics-opt-out.html"', 'href="../analytics-opt-out.html"')
   .replaceAll('href="./coventry-relegation-odds.html"', 'href="../coventry-relegation-odds.html"')
   .replaceAll('href="./will-coventry-stay-up.html"', 'href="../will-coventry-stay-up.html"')
   .replaceAll('href="./premier-league-relegation-predictor.html"', 'href="../premier-league-relegation-predictor.html"');
