@@ -724,31 +724,29 @@
     "pundits": [
       {
         "pundit": "Alan Shearer",
-        "background": "PL record scorer",
-        "outlet": "Betfair via Wales Gazette",
+        "background": "260 PL goals. The king",
+        "outlet": "Betfair",
         "date": "18 Dec 2026",
         "sortDate": "2026-12-18",
         "paraphrase": "Backed Bournemouth to beat us, but reckons we're competitive and about where expected. No panic yet after Villa.",
         "sentiment": "worried",
         "kicker": "No panic yet",
-        "sourceUrl": "https://www.walesgazette.com/breaking-news/alan-shearer-premier-league-predictions/",
-        "note": "Match preview, not a season verdict"
+        "sourceUrl": "https://www.walesgazette.com/breaking-news/alan-shearer-premier-league-predictions/"
       },
       {
         "pundit": "Pete O'Rourke",
-        "background": "Transfer insider",
-        "outlet": "Football Insider via Gunners",
+        "background": "Knows every transfer",
+        "outlet": "Football Insider",
         "date": "18 Dec 2026",
         "sortDate": "2026-12-18",
         "paraphrase": "No pressure on Lampard, job praised, club want him to lead us to survival. Away form must improve.",
         "sentiment": "backing",
         "kicker": "No immediate pressure",
-        "sourceUrl": "https://www.gunners.com/news/journalist-coventry-city-make-frank-lampard-decision",
-        "note": "Backing, away form the test"
+        "sourceUrl": "https://www.gunners.com/news/journalist-coventry-city-make-frank-lampard-decision"
       },
       {
         "pundit": "Mick Brown",
-        "background": "Ex-Coventry assistant",
+        "background": "Once in our dugout",
         "outlet": "Football Insider",
         "date": "17 Dec 2026",
         "sortDate": "2026-12-17",
@@ -759,7 +757,7 @@
       },
       {
         "pundit": "Tony Cascarino",
-        "background": "Ex-pro talkSPORT voice",
+        "background": "Chelsea/Ireland ex-pro",
         "outlet": "The Times",
         "date": "11 Dec 2026",
         "sortDate": "2026-12-11",
@@ -770,7 +768,7 @@
       },
       {
         "pundit": "Kit Shepard",
-        "background": "Times football writer",
+        "background": "The Times' tipster",
         "outlet": "The Times",
         "date": "11 Dec 2026",
         "sortDate": "2026-12-11",
@@ -781,7 +779,7 @@
       },
       {
         "pundit": "Martin Hardy",
-        "background": "Times football writer",
+        "background": "Times man up north",
         "outlet": "The Times",
         "date": "11 Dec 2026",
         "sortDate": "2026-12-11",
@@ -792,7 +790,7 @@
       },
       {
         "pundit": "Gregor Robertson",
-        "background": "Ex-pro Times journo",
+        "background": "Played it, writes it",
         "outlet": "The Times",
         "date": "11 Dec 2026",
         "sortDate": "2026-12-11",
@@ -803,7 +801,7 @@
       },
       {
         "pundit": "Richard Keys",
-        "background": "Veteran broadcaster",
+        "background": "Original Sky frontman",
         "outlet": "Keys & Gray Unleashed",
         "date": "8 Dec 2026",
         "sortDate": "2026-12-08",
@@ -814,9 +812,9 @@
       },
       {
         "pundit": "Stuart Pearce",
-        "background": "England 'Psycho'",
+        "background": "England's 'Psycho'",
         "outlet": "Coventry Telegraph",
-        "date": "2–3 Dec 2026",
+        "date": "3 Dec 2026",
         "sortDate": "2026-12-03",
         "paraphrase": "Backs us to stay up. Lampard steadied us after a poor start, Leeds the build-year-on-year model.",
         "sentiment": "backing",
@@ -825,27 +823,25 @@
       },
       {
         "pundit": "Micah Richards",
-        "background": "Ex-Man City defender",
+        "background": "Title-winning City man",
         "outlet": "The Rest Is Football",
         "date": "28 Aug 2026",
         "sortDate": "2026-08-28",
         "paraphrase": "Pre-season: backed Lampard to guide us to safety.",
         "sentiment": "backing",
         "kicker": "Pre-season backing",
-        "sourceUrl": "https://metapodcast.ai/podcasts/the-rest-is-football/all-20-pl-clubs-predicted-2627-949c93",
-        "note": "Pre-season"
+        "sourceUrl": "https://metapodcast.ai/podcasts/the-rest-is-football/all-20-pl-clubs-predicted-2627-949c93"
       },
       {
         "pundit": "Alan Shearer",
-        "background": "PL record scorer",
+        "background": "260 PL goals. The king",
         "outlet": "The Rest Is Football",
         "date": "28 Aug 2026",
         "sortDate": "2026-08-28",
         "paraphrase": "Pre-season: named us among his three to go down. Remember that.",
         "sentiment": "writing-off",
         "kicker": "Pre-season write-off",
-        "sourceUrl": "https://metapodcast.ai/podcasts/the-rest-is-football/all-20-pl-clubs-predicted-2627-949c93",
-        "note": "Pre-season"
+        "sourceUrl": "https://metapodcast.ai/podcasts/the-rest-is-football/all-20-pl-clubs-predicted-2627-949c93"
       }
     ],
     "sources": [

@@ -5,6 +5,18 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — share card, pundit tidy
+- "Share & stir it" button in the hero opens a survival card
+  (1080×1350 PNG drawn in-browser from live data: verdict, Opta /
+  model / bookies, position, cushion, next fixture) with phone
+  share-sheet and download; wording adapts if safe, in the drop,
+  or relegated. Share link carries UTM tags.
+- "Doubters and believers" tiles use one standard attribution —
+  "Outlet · 18 Dec 2026" — no "via …" clutter or trailing note,
+  enforced in the UI; background tags sharpened, still factual
+  ("260 PL goals. The king", "Once in our dugout"). Only each
+  pundit's most recent take shows.
+
 ## 23 December 2026 — next-match countdown
 - Hero next-fixture tile gains a live countdown: four scoreboard-style
   D/H/M/S boxes ticking every second to kick-off (Europe/London),

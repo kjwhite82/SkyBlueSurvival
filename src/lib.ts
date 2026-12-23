@@ -353,6 +353,26 @@ export function punditTime(p: Pundit): number | null {
   return parseDateLabel(p.date);
 }
 
+/**
+ * Standard pundit attribution (23 Dec 2026): every tile reads
+ * "Outlet · 18 Dec 2026" — plain outlet only, no "via …" syndication
+ * clutter and no trailing note, whatever extraction stored. The source
+ * link itself carries the exact page.
+ */
+export function punditOutletLabel(outlet: string): string {
+  return outlet.split(/\s+via\s+/i)[0].trim();
+}
+
+const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** One date format for every tile; ranges collapse to their sortDate. */
+export function punditDateLabel(p: Pundit): string {
+  const t = punditTime(p);
+  if (t === null) return p.date;
+  const d = new Date(t);
+  return `${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
 export const PUNDIT_SENTIMENTS = [
   { key: "backing", label: "Backing us", colourPct: 85 },
   { key: "worried", label: "Worried", colourPct: 50 },
@@ -843,6 +863,127 @@ export function computedVerdict(args: {
   return {
     lead,
     rest: `${last}${ordinal(pos)} on ${args.points} points, ${gamesLeft} games left. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.${approach}`,
+  };
+}
+
+/**
+ * Share card: the live numbers packaged as one portrait image fans can
+ * drop into WhatsApp / X / Reddit. Pure model here (unit-tested); the
+ * canvas drawing lives in App.tsx. Everything derives from the same
+ * snapshot figures as the hero, so the card can never disagree with
+ * the page. The share URL carries UTM tags (Kevin's standing rule for
+ * outbound links); the channel is unknown at share-sheet time, so the
+ * source is the card itself.
+ */
+export type ShareCardModel = {
+  state: "relegated" | "safe" | "in-drop" | "scrap";
+  buttonLabel: string;
+  modalTitle: string;
+  season: string;
+  lead: string;
+  /** Punchy closing line under the lead, dynamic on cushion/next game. */
+  strap: string;
+  /** Metrics-panel heading, dynamic on which way Opta lean. */
+  chanceHeading: string;
+  optaPct: string;
+  optaValue: number;
+  modelPct: string;
+  bookiesPct: string;
+  bookiesOdds: string;
+  position: string;
+  positionLabel: string;
+  cushion: string;
+  cushionLabel: string;
+  nextValue: string;
+  nextLabel: string;
+  asOf: string;
+  shareTitle: string;
+  shareText: string;
+  shareUrl: string;
+  filename: string;
+};
+
+export function shareCardModel(args: {
+  season: string;
+  lead: string;
+  optaSurvival: number;
+  modelSurvival: number | null;
+  bookiesSurvival: number;
+  bookiesOdds: string;
+  pos: number;
+  points: number;
+  cushion: number;
+  gamesLeft: number;
+  nextOpponent?: string;
+  nextVenue?: "H" | "A";
+  nextDate?: string;
+  nextKickoff?: string;
+  asOf: string;
+}): ShareCardModel {
+  const optaPct = `${args.optaSurvival.toFixed(1)}%`;
+  const asOfMs = parseDateLabel(args.asOf);
+  const dateSlug = asOfMs === null
+    ? "latest"
+    : new Date(asOfMs).toISOString().slice(0, 10);
+  const nextName = args.nextOpponent ? shortTeam(args.nextOpponent) : "—";
+  const nextWhen = [args.nextDate, args.nextKickoff].filter(Boolean).join(" · ");
+  // The lead already names the next opponent, so the strap uses the
+  // pronoun — no repetition. In the drop, "panic below us" would be
+  // nonsense, so the line flips to the climb instead.
+  const relegated = args.gamesLeft === 0 && args.pos >= 18;
+  const safe = (args.gamesLeft === 0 && args.pos < 18) || args.cushion > args.gamesLeft * 3;
+  const state = relegated ? "relegated" as const : safe ? "safe" as const : args.pos >= 18 ? "in-drop" as const : "scrap" as const;
+  const strap = relegated
+    ? "Down, not done. We go again."
+    : safe
+      ? "Safe. The doubters can do one."
+      : !args.nextOpponent
+    ? "Every point is a punch."
+    : args.cushion > 0
+      ? "Beat them, and watch them panic below us."
+      : args.cushion === 0
+        ? "Beat them, and put daylight between us and danger."
+        : "Beat them. Start the climb.";
+  return {
+    season: args.season,
+    lead: args.lead,
+    strap,
+    state,
+    buttonLabel: relegated ? "Share the card" : safe ? "Share & wind them up" : "Share & stir it",
+    modalTitle: relegated ? "Down, not done" : "Ready to share the survival card?",
+    chanceHeading: relegated
+      ? "The numbers told the story"
+      : safe
+        ? "Safe — Opta called it"
+        : args.optaSurvival >= 50
+          ? "Opta back us to stay up"
+          : "Opta say we're in trouble",
+    optaPct,
+    optaValue: args.optaSurvival,
+    modelPct: args.modelSurvival == null ? "––.–%" : `${args.modelSurvival.toFixed(1)}%`,
+    bookiesPct: `${args.bookiesSurvival.toFixed(1)}%`,
+    bookiesOdds: args.bookiesOdds,
+    position: ordinal(args.pos),
+    positionLabel: `${args.points} pts banked`,
+    cushion: `${args.cushion >= 0 ? "+" : ""}${args.cushion}`,
+    cushionLabel: relegated ? "Relegated" : safe ? "Safe" : args.cushion > 0
+      ? "Clear of the drop"
+      : args.cushion === 0
+        ? "Level with danger"
+        : "Short of safety",
+    nextValue: nextName,
+    nextLabel: args.nextOpponent
+      ? `Next up · ${args.nextVenue === "H" ? "home" : "away"}${nextWhen ? ` · ${nextWhen}` : ""}`
+      : `${args.gamesLeft} games to save us`,
+    asOf: args.asOf,
+    shareTitle: "Coventry City Survival Tracker — PUSB!!!",
+    shareText: relegated
+      ? `${args.lead} ${strap} PUSB!!!`
+      : safe
+        ? `${args.lead} ${strap} Opta gave us ${optaPct} to stay up. PUSB!!!`
+        : `${args.lead} ${strap} Opta give us ${optaPct} to stay up; the bookies still price us at ${args.bookiesOdds} to go down. PUSB!!!`,
+    shareUrl: "https://skybluesurvival.co.uk/?utm_source=share-card&utm_medium=share&utm_campaign=survival-card",
+    filename: `sky-blue-survival-${dateSlug}.png`,
   };
 }
 
