@@ -86,12 +86,12 @@ build.mjs           bun build script
     "tracker": [ /* legacy feed, still published capped 30 for rollback */ ],
     "pundits": [                          // What they're saying: opinion only
       { "pundit": "Tony Cascarino",
-        "background": "Ex-pro talkSPORT voice", // punchy, factual, max 24 chars
+        "background": "Chelsea/Ireland ex-pro", // punchy, factual, max 24 chars
         "outlet": "The Times",
         "date": "11 Dec 2026", "sortDate": "2026-12-11",
         "paraphrase": "One line in our words — never a lifted quote.",
         "sentiment": "backing | worried | writing-off",
-        "sourceUrl": "https://…", "note": "Pre-season" }  // note optional
+        "sourceUrl": "https://…" }
     ],
     "weekend": {                          // next matchweek rooting guide
       "matchweek": 17,
@@ -212,8 +212,8 @@ sharpen the wording, never the claim (no invented quotes, no
 stronger verdict than the source gave; pundit/outlet/date/source
 attribution always intact; panel title "Doubters and believers").
 Each with pundit, a punchy but factual
-`background` tag (e.g. "PL record scorer",
-"Ex-pro Times journo" — hype the wording, never invent a
+`background` tag (e.g. "260 PL goals. The king",
+"Once in our dugout" — hype the wording, never invent a
 claim; max 24 characters so it sits beside the name on one line), outlet, date,
 `sortDate`, sentiment (`backing` / `worried` / `writing-off`), a
 short `kicker` headline for the tile (e.g. "Backing, with a
@@ -221,9 +221,9 @@ warning", "No panic yet"; max 24 characters so it sits beside
 the sentiment pill on one line), an
 https source link. Keep `outlet` to the plain outlet name (e.g.
 "Betfair", "Football Insider" — no "via …" syndication clutter; the
-link itself carries the exact source). Add an honest `note` only
-where it adds context the kicker and paraphrase don't already give
-(e.g. "Pre-season").
+link itself carries the exact source). Attribution always renders in
+one standard format — "Outlet · 18 Dec 2026" — with no trailing note;
+fold any context (e.g. pre-season) into the kicker or paraphrase.
 Dedupe on pundit + date + source, order newest first, retrieve/store
 up to the newest 30. If nothing credible and new has appeared, add nothing —
 never force a card, and never drop or quietly re-tag an older take;

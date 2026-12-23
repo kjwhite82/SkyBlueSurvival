@@ -5,9 +5,9 @@ import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
   cleanSourceLabel, computedVerdict, countdownState, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
-  latestBattleItems, parseDateLabel, punditTime, scrapTeams, shortTeam, shortTeamNamesInText, simulateSteps,
+  latestBattleItems, parseDateLabel, punditDateLabel, punditOutletLabel, punditTime, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
   survivalColour, swingSignificance, type Fixture, type Pundit, type Result,
-  type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot,
+  type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot,
 } from "./lib";
 
 // Baked in by build.mjs (content-hashed worker URL); absent in tests/dev.
@@ -261,6 +261,448 @@ function HeroMetrics({
         })}
       </div>
     </div>
+  );
+}
+
+
+/**
+ * Share card: one tap turns the live hero numbers into a portrait PNG
+ * (1080×1350, feeds well on WhatsApp / X / Reddit) drawn on a canvas
+ * from the same snapshot figures as the page — no server, no stale
+ * image. The modal previews the exact image; Share uses the phone
+ * share sheet with the file attached where supported, Download is the
+ * desktop/fallback route. Deep link: #share opens it straight away.
+ */
+async function drawShareCard(card: ShareCardModel): Promise<Blob> {
+  const W = 1080;
+  const H = 1350;
+  const PAD = 72;
+  try {
+    await Promise.all([
+      document.fonts.load('900 64px Archivo'),
+      document.fonts.load('800 28px Archivo'),
+    ]);
+  } catch { /* fallback fonts still draw a clean card */ }
+  const badge = await new Promise<HTMLImageElement | null>((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = badgeUrl;
+  });
+
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("canvas unavailable");
+  const display = (px: number) => `900 ${px}px Archivo, "Arial Narrow", system-ui, sans-serif`;
+  const sans = (px: number, weight = 600) => `${weight} ${px}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  const spaced = (px: string) => {
+    (ctx as unknown as { letterSpacing?: string }).letterSpacing = px;
+  };
+  const roundRect = (x: number, y: number, w: number, h: number, r: number) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
+  const wrap = (text: string, maxWidth: number): string[] => {
+    const lines: string[] = [];
+    let line = "";
+    for (const word of text.split(" ")) {
+      const trial = line ? `${line} ${word}` : word;
+      if (ctx.measureText(trial).width > maxWidth && line) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = trial;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  };
+
+  // Background: navy gradient, sky glow, diagonal energy lines, frame.
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#0d3054");
+  bg.addColorStop(1, "#05182b");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W - 60, -40, 40, W - 60, -40, 640);
+  glow.addColorStop(0, "rgba(108,180,228,0.42)");
+  glow.addColorStop(1, "rgba(108,180,228,0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.strokeStyle = "rgba(108,180,228,0.07)";
+  ctx.lineWidth = 3;
+  for (let x = -H; x < W; x += 38) {
+    ctx.beginPath();
+    ctx.moveTo(x, H);
+    ctx.lineTo(x + H * 0.45, 0);
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.strokeStyle = "rgba(108,180,228,0.4)";
+  ctx.lineWidth = 2;
+  roundRect(28, 28, W - 56, H - 56, 36);
+  ctx.stroke();
+
+  // Header: badge + season eyebrow + two-line title.
+  if (badge) ctx.drawImage(badge, PAD, 62, 131, 168);
+  const titleX = badge ? PAD + 164 : PAD;
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#6cb4e4";
+  ctx.font = sans(27, 800);
+  spaced("4px");
+  ctx.fillText(`${card.season} · the scrap`.toUpperCase(), titleX, 108);
+  spaced("0px");
+  ctx.font = display(63);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText("COVENTRY CITY", titleX, 178);
+  ctx.fillStyle = "#6cb4e4";
+  ctx.shadowColor = "rgba(108,180,228,0.5)";
+  ctx.shadowBlur = 26;
+  ctx.fillText("SURVIVAL TRACKER", titleX, 246);
+  ctx.shadowBlur = 0;
+
+  // Verdict lead, wrapped; shrink a step if it runs past three lines.
+  ctx.fillStyle = "#ffffff";
+  let verdictPx = 58;
+  ctx.font = display(verdictPx);
+  let verdictLines = wrap(card.lead, W - PAD * 2);
+  if (verdictLines.length > 3) {
+    verdictPx = 48;
+    ctx.font = display(verdictPx);
+    verdictLines = wrap(card.lead, W - PAD * 2);
+  }
+  verdictLines.slice(0, 3).forEach((line, i) => {
+    ctx.fillText(line, PAD, 348 + i * (verdictPx + 12));
+  });
+  // Punchy strap in sky under the lead, clear of the metrics panel
+  // (panelY 540) whether the lead runs to one, two or three lines.
+  const strapY = Math.min(
+    348 + Math.min(verdictLines.length, 3) * (verdictPx + 12) + 4,
+    512,
+  );
+  ctx.fillStyle = "#6cb4e4";
+  ctx.font = sans(36, 800);
+  if (ctx.measureText(card.strap).width > W - PAD * 2) ctx.font = sans(31, 800);
+  ctx.fillText(card.strap, PAD, strapY);
+
+  // Metrics panel: Opta headline with bar, model + bookies beneath.
+  const panelY = 540;
+  const panelH = 396;
+  ctx.fillStyle = "rgba(108,180,228,0.13)";
+  roundRect(PAD, panelY, W - PAD * 2, panelH, 28);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.14)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  const innerX = PAD + 40;
+  const innerW = W - PAD * 2 - 80;
+  ctx.fillStyle = "#c4def2";
+  ctx.font = sans(27, 800);
+  spaced("4px");
+  ctx.fillText(card.chanceHeading.toUpperCase(), innerX, panelY + 58);
+  spaced("0px");
+  const optaColour = survivalColour(card.optaValue);
+  // No "Opta's call" label: the heading above already says Opta back
+  // us (or say we're in trouble), so it just duplicated. Headline
+  // moved up to close the gap the label left.
+  ctx.font = display(148);
+  ctx.fillStyle = optaColour.text;
+  ctx.shadowColor = optaColour.glow;
+  ctx.shadowBlur = 38;
+  ctx.fillText(card.optaPct, innerX - 4, panelY + 232);
+  ctx.shadowBlur = 0;
+  // Survival bar under the headline figure.
+  const barY = panelY + 272;
+  ctx.fillStyle = "rgba(255,255,255,0.16)";
+  roundRect(innerX, barY, innerW, 16, 8);
+  ctx.fill();
+  ctx.fillStyle = optaColour.text;
+  roundRect(innerX, barY, Math.max(16, (innerW * Math.min(100, Math.max(0, card.optaValue))) / 100), 16, 8);
+  ctx.fill();
+  // Model / bookmakers row.
+  const rowY = panelY + panelH - 28;
+  const halves: [string, string][] = [
+    ["OUR MODEL", card.modelPct],
+    ["THE BOOKIES", card.bookiesPct],
+  ];
+  halves.forEach(([name, value], i) => {
+    const x = innerX + i * (innerW / 2);
+    ctx.fillStyle = "#c4def2";
+    ctx.font = sans(24, 800);
+    spaced("3px");
+    ctx.fillText(name, x, rowY - 52);
+    spaced("0px");
+    ctx.font = display(52);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(value, x, rowY);
+  });
+  ctx.fillStyle = "#c4def2";
+  ctx.font = sans(25, 600);
+  const oddsNote = `still ${card.bookiesOdds} to drop`;
+  ctx.fillText(oddsNote, innerX + innerW - ctx.measureText(oddsNote).width, rowY);
+
+  // Stat boxes: position, cushion, next fixture.
+  const stats: [string, string][] = [
+    [card.position, card.positionLabel],
+    [card.cushion, card.cushionLabel],
+    [card.nextValue, card.nextLabel],
+  ];
+  const boxY = panelY + panelH + 28;
+  const boxH = 158;
+  const gap = 20;
+  const boxW = (W - PAD * 2 - gap * 2) / 3;
+  stats.forEach(([value, label], i) => {
+    const x = PAD + i * (boxW + gap);
+    ctx.fillStyle = "rgba(108,180,228,0.13)";
+    roundRect(x, boxY, boxW, boxH, 24);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    ctx.stroke();
+    ctx.fillStyle = "#6cb4e4";
+    // Shrink to fit the tile: CHELSEA at 66px Archivo black is wider
+    // than the box and spilled past its right edge.
+    let valuePx = value.length > 7 ? 46 : 66;
+    ctx.font = display(valuePx);
+    while (ctx.measureText(value.toUpperCase()).width > boxW - 48 && valuePx > 30) {
+      valuePx -= 4;
+      ctx.font = display(valuePx);
+    }
+    ctx.fillText(value.toUpperCase(), x + 26, boxY + 76);
+    ctx.fillStyle = "#c4def2";
+    spaced("2px");
+    // Never orphan a single word ("CLEAR OF THE / DROP"): shrink a
+    // step until the label fits one line or wraps with company.
+    let labelPx = 23;
+    ctx.font = sans(labelPx, 800);
+    let labelLines = wrap(label.toUpperCase(), boxW - 48);
+    while (labelLines.length > 1 && labelLines[1].split(" ").length === 1 && labelPx > 18) {
+      labelPx -= 1;
+      ctx.font = sans(labelPx, 800);
+      labelLines = wrap(label.toUpperCase(), boxW - 48);
+    }
+    labelLines.slice(0, 2).forEach((line, j) => {
+      ctx.fillText(line, x + 26, boxY + 116 + j * 30);
+    });
+    spaced("0px");
+  });
+
+  // Footer: centred stack under a divider. The old left-URL /
+  // right-small-print split looked staggered at PC size — the date
+  // floated above the URL with empty space top-left. Centring the
+  // address over one small-print line aligns at every display size.
+  ctx.strokeStyle = "rgba(108,180,228,0.3)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(PAD, H - 182);
+  ctx.lineTo(W - PAD, H - 182);
+  ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#6cb4e4";
+  ctx.font = display(48);
+  ctx.fillText("skybluesurvival.co.uk", W / 2, H - 114);
+  ctx.fillStyle = "#c4def2";
+  const small = `Updated hourly · ${card.asOf} · Unofficial fan site · PUSB!!!`;
+  let smallPx = 25;
+  ctx.font = sans(smallPx, 600);
+  while (ctx.measureText(small).width > W - PAD * 2 && smallPx > 19) {
+    smallPx -= 1;
+    ctx.font = sans(smallPx, 600);
+  }
+  ctx.fillText(small, W / 2, H - 68);
+  ctx.textAlign = "left";
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error("image generation failed"))),
+      "image/png",
+    );
+  });
+}
+
+function ShareCardButton({ card }: { card: ShareCardModel }) {
+  const [open, setOpen] = useState(false);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [status, setStatus] = useState("");
+  const [failed, setFailed] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  // #share deep link opens the card straight away (promotion links).
+  useEffect(() => {
+    if (window.location.hash === "#share") setOpen(true);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    track("share-card-open");
+    setStatus("");
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
+
+  // Regenerate when the figures land, not just on open: a #share deep
+  // link opens before the model simulation finishes, and freezing the
+  // card then would bake in the ––.–% placeholder.
+  const cardKey = [card.lead, card.optaPct, card.modelPct, card.bookiesPct, card.position, card.cushion, card.nextValue].join("|");
+  useEffect(() => {
+    if (!open) {
+      setImageUrl(null);
+      setFile(null);
+      return;
+    }
+    setFailed(false);
+    let cancelled = false;
+    drawShareCard(card)
+      .then((blob) => {
+        if (cancelled) return;
+        const url = URL.createObjectURL(blob);
+        setImageUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return url;
+        });
+        setFile(new File([blob], card.filename, { type: "image/png" }));
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // cardKey covers every figure drawn; card identity changes per render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, cardKey]);
+
+  const download = () => {
+    if (!imageUrl) return;
+    const a = document.createElement("a");
+    a.href = imageUrl;
+    a.download = card.filename;
+    a.click();
+    track("share-card-download");
+    setStatus("Saved. Now drop it in the group chat.");
+  };
+
+  const share = async () => {
+    const nav = navigator as Navigator & {
+      canShare?: (data: { files?: File[] }) => boolean;
+      share?: (data: { title?: string; text?: string; url?: string; files?: File[] }) => Promise<void>;
+    };
+    try {
+      if (file && nav.canShare?.({ files: [file] }) && nav.share) {
+        await nav.share({ files: [file], title: card.shareTitle, text: card.shareText, url: card.shareUrl });
+      } else if (nav.share) {
+        await nav.share({ title: card.shareTitle, text: card.shareText, url: card.shareUrl });
+      } else {
+        download();
+        return;
+      }
+      track("share-card-shared");
+      setStatus("Shared. Let them squirm. PUSB!!!");
+    } catch (err) {
+      // User dismissed the share sheet: not an error, say nothing.
+      if ((err as Error)?.name === "AbortError") return;
+      download();
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--sky)] px-5 py-2.5 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.08em] text-[var(--on-accent)] shadow-[0_0_22px_rgba(108,180,228,0.45)]"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3v12" />
+          <path d="m7 8 5-5 5 5" />
+          <path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
+        </svg>
+        {card.buttonLabel}
+      </button>
+      {open && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center"
+          onClick={() => setOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Share the survival card"
+            className="max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center">
+              <span aria-hidden="true" />
+              <h2 className="text-center font-[family-name:var(--font-display)] text-xl font-black uppercase leading-tight tracking-tight text-white">
+                {card.modalTitle}
+              </h2>
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close share card"
+                className="flex h-11 w-11 shrink-0 items-center justify-center justify-self-end rounded-full border border-white/15 text-white"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
+            <div className="mt-3 flex min-h-64 items-center justify-center">
+              {imageUrl ? (
+                <img
+                  src={imageUrl}
+                  alt={`Share card: ${card.lead} ${card.strap} Opta survival chance ${card.optaPct}, ${card.positionLabel.toLowerCase()}, ${card.cushionLabel.toLowerCase()}, ${card.nextLabel.toLowerCase()}.`}
+                  className="max-h-[58dvh] w-auto max-w-full rounded-2xl border border-white/10"
+                />
+              ) : (
+                <p className="py-16 text-center font-medium text-[var(--dim)]" role="status">
+                  {failed ? "Couldn't draw the card here — try another browser." : "Cooking up the card…"}
+                </p>
+              )}
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={share}
+                disabled={!imageUrl && !failed}
+                className="min-h-12 rounded-full bg-[var(--sky)] px-4 py-3 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.08em] text-[var(--on-accent)] disabled:opacity-50"
+              >
+                Share it
+              </button>
+              <button
+                type="button"
+                onClick={download}
+                disabled={!imageUrl}
+                className="min-h-12 rounded-full border border-[var(--sky)]/60 px-4 py-3 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.08em] text-[var(--sky)] disabled:opacity-50"
+              >
+                Save it
+              </button>
+            </div>
+            <p aria-live="polite" className="mt-2 min-h-5 text-center text-sm font-medium text-[var(--dim)]">
+              {status}
+            </p>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -1057,7 +1499,16 @@ export function App() {
   // Pundit sentiment is reading material only: sorted newest first and
   // never fed into any estimate, simulation or projection on the page.
   const pundits = useMemo(
-    () => [...(snap?.pundits ?? [])].sort((a, b) => (punditTime(b) ?? 0) - (punditTime(a) ?? 0)),
+    () => {
+      const sorted = [...(snap?.pundits ?? [])].sort((a, b) => (punditTime(b) ?? 0) - (punditTime(a) ?? 0));
+      const seen = new Set<string>();
+      return sorted.filter((p) => {
+        const key = p.pundit.trim().toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    },
     [snap],
   );
   const [punditFilter, setPunditFilter] = useState<"all" | Pundit["sentiment"]>("all");
@@ -1181,6 +1632,24 @@ export function App() {
       lastResult: cov.form?.[cov.form.length - 1],
       daysToNext: daysUntilFixture(snap.fixtures[0]?.date, snap.asOf),
     });
+
+  const shareCard = shareCardModel({
+    season: snap.season,
+    lead: verdict.lead,
+    optaSurvival,
+    modelSurvival: baseSim?.survivalPct ?? null,
+    bookiesSurvival,
+    bookiesOdds: snap.odds.coventry,
+    pos: cov.pos,
+    points: cov.points,
+    cushion,
+    gamesLeft,
+    nextOpponent: snap.fixtures[0]?.opponent,
+    nextVenue: snap.fixtures[0]?.venue,
+    nextDate: snap.fixtures[0]?.date,
+    nextKickoff: snap.fixtures[0]?.kickoff,
+    asOf: snap.asOf,
+  });
 
   const nextFixture = snap.fixtures[0];
   // Split "Sun 27 Dec" so the kick-off can bind to "27 Dec" with
@@ -1355,6 +1824,13 @@ export function App() {
                   )}
                 </div>
               ))}
+            </div>
+
+            <div className="mt-4 flex flex-col items-center gap-1.5">
+              <ShareCardButton card={shareCard} />
+              <p className="text-center text-[12px] font-medium text-[var(--hero-dim)]">
+                One tap — drop it in the group chat, watch them squirm.
+              </p>
             </div>
 
             <div className="mt-5 border-t border-white/10 pt-4 text-center text-[12px] font-medium leading-relaxed text-[var(--hero-dim)] sm:text-xs">
@@ -2297,7 +2773,7 @@ export function App() {
                         ) : null}
                       </h3>
                       <p className="mt-1.5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
-                        {p.outlet} · {p.date}{p.note ? ` · ${p.note}` : ""}
+                        {punditOutletLabel(p.outlet)} · {punditDateLabel(p)}
                       </p>
                       <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
                         {shortTeamNamesInText(p.paraphrase)}
@@ -2310,7 +2786,7 @@ export function App() {
                           onClick={() => track("pundit-source-click")}
                           className="inline-flex min-h-11 items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                         >
-                          Source: {p.outlet}
+                          Source: {punditOutletLabel(p.outlet)}
                         </a>
                       </p>
                     </li>

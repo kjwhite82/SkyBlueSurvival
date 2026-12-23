@@ -5,8 +5,8 @@ import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, countdownState, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   formatFixtureOdds, formatOddsNote, impliedPct, isSixPointer, latestBattleItems, marketXPts, matchweekTiming, mulberry32,
-  ordinal, parseDateLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
-  simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
+  ordinal, parseDateLabel, punditDateLabel, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
+  shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
 
 const snap = (JSON.parse(readFileSync(new URL("../data.json", import.meta.url), "utf8")) as { snapshot: Snapshot }).snapshot;
@@ -107,6 +107,15 @@ describe("dates and ordinals", () => {
     const p = { pundit: "X", outlet: "Y", date: "2–3 Dec 2026", sortDate: "2026-12-03",
       paraphrase: "p", sentiment: "backing" as const, sourceUrl: "https://example.com" };
     expect(punditTime(p)).toBe(Date.parse("2026-12-03"));
+  });
+  test("pundit attribution is one standard format", () => {
+    expect(punditOutletLabel("Betfair via Wales Gazette")).toBe("Betfair");
+    expect(punditOutletLabel("Football Insider via Gunners")).toBe("Football Insider");
+    expect(punditOutletLabel("Football Insider")).toBe("Football Insider");
+    const p = { pundit: "X", outlet: "Y via Z", date: "2–3 Dec 2026", sortDate: "2026-12-03",
+      paraphrase: "p", sentiment: "backing" as const, sourceUrl: "https://example.com" };
+    expect(punditDateLabel(p)).toBe("3 Dec 2026");
+    expect(punditDateLabel({ ...p, date: "18 December 2026", sortDate: "2026-12-18" })).toBe("18 Dec 2026");
   });
 });
 
@@ -313,6 +322,52 @@ describe("model sanity", () => {
     expect(computedVerdict({ ...base, pos: 15, cushion: 4, nextOpponent: "Chelsea", nextVenue: "H", nextDate: "Sun 27 Dec", daysToNext: 4 }).rest).toContain("Chelsea at home Sunday. Beat them, and watch them panic below us.");
     expect(computedVerdict({ ...base, pos: 15, cushion: 7, nextOpponent: "Brentford", daysToNext: 1, lastResult: "W" }).rest).toContain("tomorrow. Beat them, and watch them panic below us.");
     expect(computedVerdict({ ...base, pos: 15, cushion: 7, nextOpponent: "Brentford", daysToNext: 0 }).rest).toContain("today. Beat them");
+  });
+  test("share card model carries live figures and UTM share link", () => {
+    const card = shareCardModel({
+      season: "2026/27 Premier League",
+      lead: "Four clear, doubters rattled — Chelsea, you're next.",
+      optaSurvival: 60.8, modelSurvival: 53.4, bookiesSurvival: 50.6,
+      bookiesOdds: "10/11", pos: 15, points: 16, cushion: 4, gamesLeft: 22,
+      nextOpponent: "Chelsea", nextVenue: "H", nextDate: "Sun 27 Dec",
+      nextKickoff: "14:00", asOf: "23 December 2026",
+    });
+    expect(card.optaPct).toBe("60.8%");
+    expect(card.modelPct).toBe("53.4%");
+    expect(card.position).toBe("15th");
+    expect(card.cushion).toBe("+4");
+    expect(card.nextLabel).toBe("Next up · home · Sun 27 Dec · 14:00");
+    expect(card.strap).toBe("Beat them, and watch them panic below us.");
+    expect(card.chanceHeading).toBe("Opta back us to stay up");
+    expect(card.positionLabel).toBe("16 pts banked");
+    expect(card.cushionLabel).toBe("Clear of the drop");
+    expect(card.shareText).toContain("bookies still price us at 10/11 to go down. PUSB!!!");
+    expect(card.shareText).toContain("60.8% to stay up");
+    expect(card.shareUrl).toContain("utm_source=share-card");
+    expect(card.filename).toBe("sky-blue-survival-2026-12-23.png");
+    // Pending model + formal opponent name still produce an honest card.
+    const pending = shareCardModel({
+      season: "2026/27 Premier League", lead: "In the drop, doubters circling.",
+      optaSurvival: 40, modelSurvival: null, bookiesSurvival: 38,
+      bookiesOdds: "4/6", pos: 19, points: 12, cushion: -2, gamesLeft: 20,
+      nextOpponent: "Tottenham Hotspur", nextVenue: "A", asOf: "23 December 2026",
+    });
+    expect(pending.modelPct).toBe("––.–%");
+    expect(pending.nextValue).toBe("Spurs");
+    expect(pending.cushionLabel).toBe("Short of safety");
+    expect(pending.strap).toBe("Beat them. Start the climb.");
+    expect(pending.chanceHeading).toBe("Opta say we're in trouble");
+    expect(pending.state).toBe("in-drop");
+    expect(card.buttonLabel).toBe("Share & stir it");
+    expect(card.modalTitle).toBe("Ready to share the survival card?");
+    const base = { season: "2026/27 Premier League", lead: "x", optaSurvival: 0, modelSurvival: 0, bookiesSurvival: 0, bookiesOdds: "1/100", points: 30, asOf: "24 May 2027" };
+    const down = shareCardModel({ ...base, pos: 19, cushion: -4, gamesLeft: 0 });
+    expect(down.state).toBe("relegated");
+    expect(down.strap).toContain("Down, not done");
+    expect(down.shareText).not.toContain("to go down");
+    const safe = shareCardModel({ ...base, optaSurvival: 100, pos: 14, cushion: 10, gamesLeft: 2 });
+    expect(safe.state).toBe("safe");
+    expect(safe.modalTitle).toBe("Ready to share the survival card?");
   });
   test("next-fixture countdown phases", () => {
     // Chelsea at home, Sun 27 Dec 2026, 14:00 UK (GMT in December).
