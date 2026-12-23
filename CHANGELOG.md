@@ -1,7 +1,7 @@
 # Changelog
 
 All notable changes to the Coventry City Survival Tracker. Data refreshes
-(every 6 hours) are not listed; this is for features, fixes and methodology.
+(hourly) are not listed; this is for features, fixes and methodology.
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
@@ -185,7 +185,7 @@ here and a release-highlights pack (see README, "Release highlights").
   Pundits show 4 tiles on mobile, 9 on wider screens.
 - Sticky nav overflow fixed: both ends scroll-reachable, scrollbar hidden.
 - Pundit sentiment section launched: named pundits, dated paraphrases,
-  sentiment filters, background tags, refreshed every 6 hours, opinion
+  sentiment filters, background tags, refreshed hourly, opinion
   only — never feeds the model. Up to 30 stored, newest first.
 - Match leverage: every remaining fixture ranked by survival swing
   (50,000 simulated seasons, common random numbers), Season-defining /
