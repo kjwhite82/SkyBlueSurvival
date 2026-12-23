@@ -9,9 +9,10 @@
 // Runs the full publish gate (bun run test:all) FIRST. If any step
 // fails, exits 1 and pushes nothing — there is no --force flag, by
 // design (Kevin, 22 Dec 2026: "shouldn't replace live unless tests
-// pass"). On green it pushes exactly the listed text files via
-// push-files (Kevin's approval tap still applies). Binary files are
-// refused: push-files corrupts them; upload via GitHub web UI.
+// pass"). On green it pushes exactly the listed text files via the
+// GitHub API using Kevin's fine-grained PAT (custom.github-publisher,
+// single-repo Contents write, 23 Dec 2026) — no approval tap. Binary
+// files are refused here; upload via GitHub web UI.
 // Workflow files are refused: the integration has no workflow scope;
 // Kevin pastes those via the UI (see HARDENING.md).
 // Even after a push, the Actions deploy gate re-runs tests in GitHub
@@ -59,9 +60,9 @@ const cache = join(root, "..", ".cache");
 mkdirSync(cache, { recursive: true });
 const bin = join(cache, "skyblue-publish-paths.bin");
 writeFileSync(bin, paths.join("\0") + "\0");
-const push = spawnSync("/opt/hatch/bin/github",
-  ["push-files", "--owner", "kjwhite82", "--repo", "SkyBlueSurvival",
-   "--branch", branch, "--message", message,
+const helper = join(process.env.HOME, "workspace/custom-connectors/custom.github-publisher/bin/github_publish.py");
+const push = spawnSync("python3",
+  [helper, "push", "--branch", branch, "--message", message,
    "--source-dir", root, "--paths-file", bin],
   { stdio: "inherit", env: process.env });
 if (push.status !== 0) { console.error(`Push failed (exit ${push.status}).`); process.exit(push.status ?? 1); }
