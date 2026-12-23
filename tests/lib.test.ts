@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, countdownState, cushionBarModel, gamesLeftTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
-  formatFixtureOdds, formatOddsNote, impliedPct, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
+  formatFixtureOdds, formatOddsNote, impliedPct, isClubVoice, isLocalPundit, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
@@ -534,6 +534,26 @@ describe("local press angle", () => {
     expect(isLocalSource("BBC Sport")).toBe(false);
     expect(isLocalSource("coventrycitynews.co.uk")).toBe(false);
     expect(isLocalSource("Football Insider")).toBe(false);
+    expect(isLocalSource("CovFeed")).toBe(true);
+  });
+  test("named local voices count even in national outlets (Kevin's list)", () => {
+    for (const name of ["Steve Ogrizovic", "Rob Gurney", "Clive Eakin",
+      "Dave Bennett", "Danny Fox", "Geoff Foster", "Andy Turner",
+      "Jim Brown", "Bobby Gould", "Micky Quinn", "Dion Dublin",
+      "Clinton Morrison", "John Hartson", "Gary McAllister",
+      "Gordon Strachan", "Kevin Kilbane"])
+      expect(isLocalPundit(name, "Daily Mail")).toBe(true);
+    expect(isLocalPundit("Stuart Pearce", "Coventry Telegraph")).toBe(true);
+    expect(isLocalPundit("Alan Shearer", "Betfair")).toBe(false);
+    // Club staff are not pundits, however local.
+    expect(isLocalPundit("Frank Lampard", "Coventry Telegraph")).toBe(true); // outlet only
+    expect(isLocalPundit("Frank Lampard", "Sky Sports")).toBe(false);
+  });
+  test("club voices are a Latest category, not a pundit tag", () => {
+    expect(isClubVoice("Club voice")).toBe(true);
+    expect(isClubVoice("club voice")).toBe(true);
+    expect(isClubVoice("Team news")).toBe(false);
+    expect(isClubVoice("Manager rumour")).toBe(false);
   });
 });
 

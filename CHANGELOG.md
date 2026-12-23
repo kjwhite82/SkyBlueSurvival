@@ -5,6 +5,30 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — local voices, club voices in Latest
+- Local voices published: Andy Turner (CovFeed), Steve Ogrizovic
+  (Daily Mail) and Rob Gurney (BBC C&W) join Doubters and
+  believers; ⌂ Local now 5. Named local voices count as local
+  even in national outlets (`isLocalPundit`) — Kevin's list:
+  Ogrizovic, Gurney, Eakin, Bennett, Fox, Foster, Turner, Jim
+  Brown, Gould, Quinn, Dublin, Morrison, Hartson, McAllister,
+  Strachan, plus Kilbane. List hunt added Clinton Morrison
+  (Sky Sports, writing us off), Gary McAllister (backing) and
+  Gordon Strachan (DAZN, worried); no credible explicit verdict
+  found for Bennett, Fox, Foster, Jim Brown, Gould, Quinn,
+  Dublin or Hartson, so none invented. 29 stored takes.
+- Club voices in Latest only (never pundits): ⚽ Club filter +
+  pill, category `Club voice` (`isClubVoice`), seeded with
+  Lampard (Villa, Bournemouth, Rudoni/Chelsea) and Bobby Thomas.
+  No in-window Doug King or Dean Austin quote found; refresh
+  prompt now hunts them by name. Sakamoto tile back to BBC
+  Coventry & Warwickshire after hourly merge re-sourced it.
+- Fixes with regression tests: pundit/Latest tile kickers no
+  longer truncate beside the Local pill (header row wraps; E2E
+  measures every kicker), What's new card titles shrunk further
+  after overrunning in real Archivo on Kevin's phone (static
+  divisor test + existing E2E overflow check).
+
 ## 23 December 2026 — local press angle, scroll-spy nav
 - ⌂ Local filter + pill in Latest and Doubters and believers for
   Coventry Telegraph / CoventryLive and BBC Coventry &

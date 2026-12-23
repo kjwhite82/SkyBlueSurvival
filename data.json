@@ -866,6 +866,17 @@
         "sourceUrl": "https://www.pressreader.com/uk/coventry-telegraph/20261125/282041924201767"
       },
       {
+        "pundit": "Andy Turner",
+        "background": "28 years covering City",
+        "kicker": "Fourth bottom will do",
+        "outlet": "CovFeed",
+        "date": "19 Nov 2026",
+        "sortDate": "2026-11-19",
+        "sentiment": "worried",
+        "paraphrase": "Staying up is the priority, even fourth from bottom. Recruitment is time-will-tell: some good signings, but young and new to this league.",
+        "sourceUrl": "https://www.covfeed.co.uk/sport/well-live-and-die-in-the-premier-league-how-coventry-city-will-maintain-their-spot-in-the-top-tier"
+      },
+      {
         "pundit": "Troy Deeney",
         "background": "Ex-Watford striker",
         "outlet": "The Sun",
@@ -886,6 +897,17 @@
         "sentiment": "writing-off",
         "kicker": "Bottom on wages",
         "sourceUrl": "https://talksport.com/football/4579205/coventry-derby-points-record-frank-lampards-exposed/"
+      },
+      {
+        "pundit": "Gordon Strachan",
+        "background": "Last PL Sky Blues boss",
+        "outlet": "DAZN News",
+        "date": "11 Sep 2026",
+        "sortDate": "2026-09-11",
+        "paraphrase": "Fears a real struggle for us. No points and no goals from three is a huge mental problem, we'll be in the relegation battle, and it's fingers crossed we hang in there till Christmas.",
+        "sentiment": "worried",
+        "kicker": "Real struggle ahead",
+        "sourceUrl": "https://www.dazn.com/en-US/news/soccer/coventry-premier-league-frank-lampard-relegation/zool7syeapn31n7cl4cqk5r2q"
       },
       {
         "pundit": "Micah Richards",
@@ -954,6 +976,17 @@
         "sourceUrl": "https://www.threads.com/@wearetheoverlap/post/DcQZCnxCeNN"
       },
       {
+        "pundit": "Gary McAllister",
+        "background": "Ex-Sky Blues captain",
+        "outlet": "BOYLE Sports",
+        "date": "20 Aug 2026",
+        "sortDate": "2026-08-20",
+        "paraphrase": "Macca reckons we've got enough to stay up. Coming up as champions gives us belief, Frank's raised the levels, and we should aim higher than just hanging on.",
+        "sentiment": "backing",
+        "kicker": "Enough to stay up",
+        "sourceUrl": "https://www.instagram.com/reel/DcQ0koqqhhU/"
+      },
+      {
         "pundit": "Gabby Agbonlahor",
         "background": "Ex-Villa striker",
         "outlet": "Radio Times",
@@ -965,6 +998,28 @@
         "sourceUrl": "https://www.radiotimes.com/tv/sport/premier-league-season-england-pundits-predictions-newsfeature/"
       },
       {
+        "pundit": "Steve Ogrizovic",
+        "background": "601 games. Oggy",
+        "kicker": "Lampard's a god here",
+        "outlet": "Daily Mail",
+        "date": "17 Aug 2026",
+        "sortDate": "2026-08-17",
+        "sentiment": "backing",
+        "paraphrase": "Lampard has done incredible things and is a god in Coventry right now. That momentum carried us back to the Premier League.",
+        "sourceUrl": "https://www.threads.com/@dailymailsport/post/DcJbaZFFD-Z"
+      },
+      {
+        "pundit": "Clinton Morrison",
+        "background": "Ex-Coventry striker",
+        "outlet": "Sky Sports",
+        "date": "17 Aug 2026",
+        "sortDate": "2026-08-17",
+        "paraphrase": "Put us 18th in his predicted table, Ipswich and Hull below us — all three promoted sides straight back down. No faith in us before a ball was kicked.",
+        "sentiment": "writing-off",
+        "kicker": "Has us 18th",
+        "sourceUrl": "https://www.skysports.com/watch/video/sports/13574161/clinton-morrisons-premier-league-predictions-where-will-every-team-finish"
+      },
+      {
         "pundit": "Jeff Stelling",
         "background": "Soccer Saturday icon",
         "outlet": "talkSPORT",
@@ -974,6 +1029,17 @@
         "sentiment": "backing",
         "kicker": "15th and safe",
         "sourceUrl": "https://talksport.com/football/4507681/jeff-stelling-predicts-premier-league-table-fulham-coventry/"
+      },
+      {
+        "pundit": "Rob Gurney",
+        "background": "BBC CWR voice",
+        "kicker": "Need know-how",
+        "outlet": "BBC Coventry & Warwickshire",
+        "date": "15 Jul 2026",
+        "sortDate": "2026-07-15",
+        "sentiment": "worried",
+        "paraphrase": "Talent and potential are not enough. To make a reasonable fist of staying up we need course-and-distance players who have done it at this level.",
+        "sourceUrl": "https://bbclatestnews.pages.dev/sport/football/articles/cy5v5rdgv2do"
       }
     ],
     "sources": [
@@ -2187,11 +2253,20 @@
       {
         "category": "Contract",
         "date": "23 Dec 2026",
-        "detail": "Sky Sports' Dave Reed says vital Sakamoto, three goals in nine starts, is in contract talks with us. Tie down our Bournemouth hero and survival fight keeps its spark.",
+        "detail": "BBC Coventry & Warwickshire say conversations are going on over Sakamoto, our Bournemouth hero. Tie him down and the survival fight keeps its spark.",
         "headline": "Sakamoto in talks over new deal with us",
         "impact": "watch",
-        "sourceLabel": "Sky Sports",
-        "sourceUrl": "https://www.skysports.com/football/live-blog/12476234/transfer-centre-live-football-transfer-news-updates-and-rumours?postid=9953862"
+        "sourceLabel": "BBC Coventry & Warwickshire",
+        "sourceUrl": "https://www.facebook.com/bbccwr/posts/pfbid026KeReRN6sVn6jGV3DTJt9HPcWfSfvdyzKegEeemQAKSFisdJTw9n5X58hKLnosSxl"
+      },
+      {
+        "category": "Club voice",
+        "date": "23 Dec 2026",
+        "headline": "Lampard sweating on Rudoni for Chelsea",
+        "detail": "Lampard says Rudoni is being monitored after a blow to his operated shoulder, Wright stepping up but not in full training yet. Both matter hugely to our threat over Christmas.",
+        "impact": "watch",
+        "sourceLabel": "Hayters",
+        "sourceUrl": "https://hayters.com/lampard-on-rudoni-injury-worry-and-wrights-return/"
       },
       {
         "category": "Transfer rumour",
@@ -2500,6 +2575,15 @@
         "sourceUrl": "https://uk.soccerway.com/news/football-premier-league-bournemouth-coventry-match-report/zw3HbaoC/"
       },
       {
+        "category": "Club voice",
+        "date": "19 Dec 2026",
+        "headline": "Lampard: character delivered at Bournemouth",
+        "detail": "Lampard told Sky Sports we stayed in it through work ethic and delivered our response after the Villa rout. First away point, four clear — grit survival is built on.",
+        "impact": "watch",
+        "sourceLabel": "Sky Sports",
+        "sourceUrl": "https://www.skysports.com/football/bmouth-vs-coventry/report/559595"
+      },
+      {
         "category": "Injury",
         "date": "18 Dec 2026",
         "detail": "Timber, Doucoure, Ahanor out until January. Palace squad thinned, four behind us.",
@@ -2525,6 +2609,24 @@
         "impact": "watch",
         "sourceLabel": "ESPN",
         "sourceUrl": "https://www.espn.ph/football/story/_/id/50819852/thomas-frank-crystal-palace-fixture-congestion"
+      },
+      {
+        "category": "Club voice",
+        "date": "14 Dec 2026",
+        "headline": "Thomas draws a line after Villa hammering",
+        "detail": "Stand-in captain Bobby Thomas told club media the 6-0 Villa defeat was not good enough and cannot happen again. That dressing-room standard stops heavy defeats becoming a habit.",
+        "impact": "watch",
+        "sourceLabel": "Coventry Telegraph",
+        "sourceUrl": "https://www.coventrytelegraph.net/sport/football/football-news/coventry-city-bobby-thomas-villa-35052049"
+      },
+      {
+        "category": "Club voice",
+        "date": "13 Dec 2026",
+        "headline": "Lampard: Villa rout must not define us",
+        "detail": "Lampard told Sky Sports he hated the final 20 minutes against Villa, when we went under, but one heavy defeat does not define us. The response is the survival test.",
+        "impact": "watch",
+        "sourceLabel": "Sky Sports",
+        "sourceUrl": "https://www.skysports.com/football/coventry-city-vs-aston-villa/559586"
       },
       {
         "category": "Transfer rumour",

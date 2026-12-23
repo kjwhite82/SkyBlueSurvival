@@ -57,7 +57,8 @@ tracker" instructions with one feed:
 > `Transfer rumour`, `Manager change`, `Manager rumour`,
 > `Fan unrest`, `Boardroom`, `Takeover`, `PSR charge`,
 > `Postponement`, `International call-up`, `Contract`,
-> `Dressing room`, `Fixture congestion`, `Odds move`, `Team news`.
+> `Dressing room`, `Fixture congestion`, `Odds move`, `Team news`,
+> `Club voice`.
 >
 > Impact rules — Helps us / Hurts us ONLY for: results, confirmed
 > signings/sales, confirmed injuries/suspensions, and points
@@ -76,10 +77,23 @@ tracker" instructions with one feed:
 > source wins). Keep `sourceLabel` the plain outlet name
 > ("Coventry Telegraph", "BBC Coventry & Warwickshire") so the
 > site's ⌂ Local filter and pill tag it automatically. Likewise
-> hunt local pundit voices (Telegraph reporters, BBC C&W
-> presenters/pundits, ex-Sky Blues in local media) for the
-> pundits feed when they give an explicit dated survival verdict
-> — same credibility bar, no forcing a local card.
+> hunt local pundit voices by name for the pundits feed when they
+> give an explicit dated survival verdict — Steve Ogrizovic, Rob
+> Gurney, Clive Eakin, Dave Bennett, Danny Fox, Geoff Foster,
+> Andy Turner, Jim Brown, Bobby Gould, Micky Quinn, Dion Dublin,
+> Clinton Morrison, John Hartson, Gary McAllister, Gordon
+> Strachan, Kevin Kilbane, plus other Telegraph reporters, BBC
+> C&W presenters/pundits and ex-Sky Blues in local media. Same
+> credibility bar, no forcing a local card.
+>
+> Club voices go in `latest`, never in `pundits` (Kevin, 23 Dec
+> 2026): when Frank Lampard, Doug King, Dean Austin or a Coventry
+> player speaks out on the survival fight, January, ambition or
+> the run-in, add it as category `Club voice`, impact `watch`,
+> paraphrased with attribution (no invented quotes). The site
+> tags it with the ⚽ Club filter/pill from the category alone, so
+> use that exact category — a rumour merely mentioning Lampard is
+> not a club voice.
 >
 > Pundit sentiment stays a separate feed (`pundits`, panel title
 > "Doubters and believers") with its existing rules. Opinion never
