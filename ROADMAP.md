@@ -2,7 +2,8 @@
 Updated 23 Dec 2026. Principles: rock solid, £0 unless proven, tribal fan voice, no echo chamber, live code only when tests pass.
 
 ## Now (Christmas–January window)
-- [ ] Pizazz v1: section icons, sharper verdict language, matchday countdown
+- [x] Pizazz v1: section icons, sharper verdict + site-wide language, short team names, typography system (23 Dec 2026)
+- [ ] Matchday countdown
 - [ ] X draft-and-tap: draft on material change (result, ≥2pp survival move, odds move, big window item), Kevin posts, UTM tracked
 - [ ] Rivals paper talk: trial as Rivals filter in Window, January only, drop if content-farm filler
 - [ ] Chelsea matchweek promotion: r/ccfc update, Sky Blues Talk, X post
