@@ -350,8 +350,20 @@ function mergeItems(pubItems, incItems, cap) {
     typeof u.category === "string" && /rumour|rumor/i.test(u.category) && typeof u.headline === "string"
       ? { ...u, headline: u.headline.replace(/\s*\(rumours?\)\s*$/i, "").replace(/\s*\(rumors?\)\s*$/i, "") }
       : u);
-  const u = mergeItems(stripRumourSuffix(pub.updates), stripRumourSuffix(inc.updates), 25);
-  const t = mergeItems(stripRumourSuffix(pub.tracker), stripRumourSuffix(inc.tracker), 30);
+  // Standard Latest attribution: plain outlet only, whatever extraction
+  // stored ("EPL News reporting Sky Sports News, 22 Dec 2026" -> "EPL
+  // News"). Keep in sync with cleanSourceLabel in src/lib.ts.
+  const cleanSourceLabel = label => typeof label === "string"
+    ? label
+        .replace(/,\s*(?:updated\s+)?\d{1,2}\s+\w{3,9}\s+\d{4}$/i, "")
+        .split(/\s+(?:reporting|citing|via)\s+/i)[0]
+        .replace(/\s+(?:transfer rumours?|relegation odds|injury list)$/i, "")
+        .trim()
+    : label;
+  const normaliseEditorial = items => stripRumourSuffix(items).map(u =>
+    typeof u.sourceLabel === "string" ? { ...u, sourceLabel: cleanSourceLabel(u.sourceLabel) } : u);
+  const u = mergeItems(normaliseEditorial(pub.updates), normaliseEditorial(inc.updates), 25);
+  const t = mergeItems(normaliseEditorial(pub.tracker), normaliseEditorial(inc.tracker), 30);
   out.updates = u.items; out.tracker = t.items;
   // "Latest in the relegation battle" (23 Dec 2026): one merged feed
   // replacing What's Changed + January Window. Union of every
@@ -362,7 +374,7 @@ function mergeItems(pubItems, incItems, cap) {
   // and older clients; the panel reads latest.
   const pubLatest = [...arr(pub.latest), ...arr(pub.updates), ...arr(pub.tracker)];
   const incLatest = [...arr(inc.latest), ...arr(inc.updates), ...arr(inc.tracker)];
-  const mergedLatest = mergeItems(stripRumourSuffix(pubLatest), stripRumourSuffix(incLatest), 100);
+  const mergedLatest = mergeItems(normaliseEditorial(pubLatest), normaliseEditorial(incLatest), 100);
   const refMs = Math.max(parseDate(inc.asOf) ?? 0, parseDate(pub.asOf) ?? 0,
     ...mergedLatest.items.map(i => parseDate(i.date) ?? 0));
   out.latest = refMs > 0

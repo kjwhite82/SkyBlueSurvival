@@ -5,6 +5,23 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — Latest source labels standardised, UI tests hardened
+- Latest tiles now use the same standard attribution as pundits:
+  "Outlet · 22 Dec 2026", plain outlet only. Syndication clutter
+  ("EPL News reporting Sky Sports News"), descriptors and duplicate
+  dates are stripped in the UI and normalised in the merge, so
+  hourly extraction cannot reintroduce them.
+- E2E gate now covers today's UI in a real browser at PC + mobile:
+  countdown boxes ticking (aria-hidden, no overflow), Latest/Pundit
+  attribution on every expanded tile, pundit dedupe, rooting-guide/
+  Verdict panel labels (no trial/meh/opposite copy), short team
+  names, Archivo-black club typography, section icons, hourly
+  copy, share-card modal drawing a real 1080×1350 PNG with Save/
+  Escape and skipgc suppressing its analytics event, and the
+  analytics opt-out page setting skipgc idempotently. Simulator
+  E2E now waits for a numeric Monte Carlo result instead of
+  passing on the ––.–% placeholder.
+
 ## 23 December 2026 — matchweek verdict, OG hourly
 - The weekend/midweek panel now has three faces: rooting guide
   before the round, "Matchweek N — The Verdict" once every score is
