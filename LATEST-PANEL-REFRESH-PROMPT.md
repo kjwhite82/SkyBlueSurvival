@@ -41,9 +41,14 @@ tracker" instructions with one feed:
 >   lines that affect the next game).
 >
 > Each item: `date` ("23 Dec 2026"), `headline` (fan voice, "us"
-> for Coventry), `detail` (1–2 sentences: what happened and why it
-> matters to our survival), `impact`, `category`, `sourceLabel`
-> (plain outlet name), `sourceUrl` (https).
+> for Coventry), `detail` (1–2 short punchy sentences, tribal fan
+> voice, not abusive: what happened, attribution, and why it
+> matters to us — end on the survival consequence), `impact`,
+> `category`, `sourceLabel` (plain outlet name), `sourceUrl`
+> (https). Rumours: say unconfirmed in detail, category labels it.
+> Example detail: "Leeds want Rudoni. Football Insider reckon
+> we'd sell for silly money. Unconfirmed — lose him and survival
+> gets a lot harder."
 >
 > Categories — use exactly one of: `Result`, `Confirmed signing`,
 > `Confirmed sale`, `Injury`, `Suspension`, `Points deduction`,
