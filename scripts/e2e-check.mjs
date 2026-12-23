@@ -110,6 +110,16 @@ class Cdp {
       this.ws.send(JSON.stringify({ id: i, method, params }));
     });
   }
+  async call(functionDeclaration, args = []) {
+    const g = await this.send("Runtime.evaluate", { expression: "globalThis", returnByValue: false });
+    const r = await this.send("Runtime.callFunctionOn", {
+      objectId: g.result?.result?.objectId, functionDeclaration,
+      arguments: args.map((value) => ({ value })), returnByValue: true, awaitPromise: true,
+    });
+    if (r.result?.exceptionDetails)
+      throw new Error(r.result.exceptionDetails.exception?.description ?? r.result.exceptionDetails.text ?? "call failed");
+    return r.result?.result?.value;
+  }
   async eval(expression) {
     const r = await this.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
     if (r.result?.exceptionDetails)
@@ -177,41 +187,45 @@ async function main() {
 
   // ----- page helpers -----
   const ev = (expr) => cdp.eval(expr);
-  async function waitFor(expr, label, timeoutMs = 4000) {
+  async function waitFor(fnDecl, label, timeoutMs = 4000, args = []) {
     const deadline = Date.now() + timeoutMs;
     while (Date.now() < deadline) {
-      if (await ev(`Boolean(${expr})`).catch(() => false)) return true;
+      if (await cdp.call(fnDecl, args).catch(() => false)) return true;
       await sleep(100);
     }
     throw new Error(`timed out waiting for ${label}`);
   }
-  // Real mouse click at the centre of the element matching `spec`.
-  // Structured spec only ({selector, textRe, ariaRe, ariaEquals, index}),
-  // JSON-encoded into the page — never raw expression interpolation
-  // (CodeQL js/code-injection, 23 Dec 2026).
-  const findEl = (spec) => `(() => { const spec = ${JSON.stringify(spec)};
+  async function click(spec, label) {
+    const locate = () => cdp.call(`function(spec) {
     let els = [...document.querySelectorAll(spec.selector)];
     if (spec.textRe) els = els.filter(b => new RegExp(spec.textRe, "i").test(b.innerText.trim()));
     if (spec.ariaRe) els = els.filter(b => new RegExp(spec.ariaRe).test(b.getAttribute("aria-label") ?? ""));
     if (spec.ariaEquals) els = els.filter(b => b.getAttribute("aria-label") === spec.ariaEquals);
-    return spec.index != null && spec.index < 0 ? els.at(spec.index) : els[spec.index ?? 0]; })()`;
-  async function click(spec, label) {
-    const locate = `(() => { const el = ${findEl(spec)}; if (!el) return null;
+    const el = spec.index != null && spec.index < 0 ? els.at(spec.index) : els[spec.index ?? 0];
+      if (!el) return null;
       el.scrollIntoView({ block: "center", inline: "center" });
       const r = el.getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height,
-        text: (el.innerText || el.getAttribute("aria-label") || "").trim().replace(/\\s+/g, " ").slice(0, 80) }; })()`;
-    let pt = await ev(locate);
+        text: (el.innerText || el.getAttribute("aria-label") || "").trim().replace(/\\s+/g, " ").slice(0, 80) };
+    }`, [spec]);
+    let pt = await locate();
     if (!pt) throw new Error(`click target not found: ${label}`);
-    await sleep(150); // let any scroll settle before hit-testing
-    pt = await ev(locate);
+    await sleep(150);
+    pt = await locate();
     if (!pt || !pt.w || !pt.h || !Number.isFinite(pt.x) || !Number.isFinite(pt.y))
       throw new Error(`click target has no size: ${label}`);
-    const hit = await ev(`(() => { const el = ${findEl(spec)}; if (!el) return "gone";
-      const hit = document.elementFromPoint(${JSON.stringify(pt.x)}, ${JSON.stringify(pt.y)});
+    const hit = await cdp.call(`function(spec, x, y) {
+    let els = [...document.querySelectorAll(spec.selector)];
+    if (spec.textRe) els = els.filter(b => new RegExp(spec.textRe, "i").test(b.innerText.trim()));
+    if (spec.ariaRe) els = els.filter(b => new RegExp(spec.ariaRe).test(b.getAttribute("aria-label") ?? ""));
+    if (spec.ariaEquals) els = els.filter(b => b.getAttribute("aria-label") === spec.ariaEquals);
+    const el = spec.index != null && spec.index < 0 ? els.at(spec.index) : els[spec.index ?? 0];
+      if (!el) return "gone";
+      const hit = document.elementFromPoint(x, y);
       if (!hit) return "nothing at point";
       return (hit === el || el.contains(hit)) ? "ok"
-        : hit.tagName.toLowerCase() + " " + (hit.innerText || "").trim().slice(0, 40); })()`);
+        : hit.tagName.toLowerCase() + " " + (hit.innerText || "").trim().slice(0, 40);
+    }`, [spec, pt.x, pt.y]);
     if (hit !== "ok") throw new Error(`click on ${label} would land on ${hit} (overlay?)`);
     await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: pt.x, y: pt.y });
     await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: pt.x, y: pt.y, button: "left", clickCount: 1 });
@@ -230,8 +244,7 @@ async function main() {
     });
     cdp.events.length = 0;
     await cdp.send("Page.navigate", { url: baseUrl });
-    await waitFor(
-      `/survival chance/i.test(document.body.innerText) && document.querySelector('#chance [aria-label="Choose survival estimate"]')`,
+    await waitFor(`function() { return /survival chance/i.test(document.body.innerText) && !!document.querySelector('#chance [aria-label="Choose survival estimate"]'); }`,
       "page load (survival chance + estimate tabs)", 15000);
     await ev(`document.fonts.ready.then(() => true)`).catch(() => {});
     await sleep(250);
@@ -266,8 +279,8 @@ async function main() {
     }));
     return { btns, gauge: document.querySelector('#chance svg[aria-label*="survival chance"]')?.getAttribute("aria-label") ?? null };
   })()`);
-  const tileState = (id) => ev(`(() => {
-    const sec = document.querySelector('#${id}');
+  const tileState = (id) => cdp.call(`function(id) {
+    const sec = document.querySelector('#' + id);
     const group = sec.querySelector('[role="group"]');
     const filters = group ? [...group.querySelectorAll('button')].map(b => ({
       text: b.innerText.trim().replace(/\\s+/g, " "),
@@ -280,7 +293,7 @@ async function main() {
       showText: show?.innerText.trim() ?? null,
       showExpanded: show?.getAttribute("aria-expanded") ?? null,
       innerWidth };
-  })()`);
+  }`, [id]);
   const countOf = (text) => parseInt(text.match(/·\s*(\d+)\s*$/)?.[1], 10);
 
   // ----- flows -----
@@ -319,9 +332,9 @@ async function main() {
   async function flowEstimates() {
     for (const name of ["Site model", "Bookmakers", "Opta"]) {
       await click(btnIn("chance", name), `estimate tab ${name}`);
-      await waitFor(`[...document.querySelectorAll('#chance [aria-label="Choose survival estimate"] button')]
-        .some(b => /${name}/i.test(b.innerText) && b.getAttribute("aria-pressed") === "true")`,
-        `${name} tab pressed`);
+      await waitFor(`function(name) { return [...document.querySelectorAll('#chance [aria-label="Choose survival estimate"] button')]
+        .some(b => new RegExp(name, "i").test(b.innerText) && b.getAttribute("aria-pressed") === "true"); }`,
+        `${name} tab pressed`, 4000, [name]);
       const s = await estimateState();
       const pressed = s.btns.filter((b) => b.pressed);
       const mine = s.btns.find((b) => new RegExp(name, "i").test(b.text));
@@ -348,7 +361,7 @@ async function main() {
     // Oldest snapshot is last in the DOM (newest first); it is not the
     // default selection, so clicking it must move selection + summary.
     await click({ selector: "#chance ul button", index: -1 }, "oldest mood snapshot");
-    await waitFor(`[...document.querySelectorAll('#chance ul button')].at(-1).getAttribute("aria-pressed") === "true"`,
+    await waitFor(`function() { return [...document.querySelectorAll('#chance ul button')].at(-1).getAttribute("aria-pressed") === "true"; }`,
       "mood snapshot pressed");
     const after = await moodState();
     check("mood snapshot click selects it", after.pressedIdx === after.count - 1,
@@ -356,7 +369,7 @@ async function main() {
     check("mood summary updates", after.summary && after.summary !== before.summary,
       `"${before.summary}" → "${after.summary}"`);
     await click({ selector: "#chance ul button", index: 0 }, "latest mood snapshot");
-    await waitFor(`[...document.querySelectorAll('#chance ul button')][0].getAttribute("aria-pressed") === "true"`,
+    await waitFor(`function() { return [...document.querySelectorAll('#chance ul button')][0].getAttribute("aria-pressed") === "true"; }`,
       "latest mood snapshot pressed");
     const restored = await moodState();
     check("mood latest snapshot restores summary", restored.summary === before.summary,
@@ -381,9 +394,9 @@ async function main() {
       const targetCount = countOf(target.text);
       const badge = target.text.replace(/\s*·\s*\d+\s*$/, "");
       await click(btnIn(id, `^${badge.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`), `${label} filter ${badge}`);
-      await waitFor(`[...document.querySelectorAll('#${id} [role="group"] button')]
-        .some(b => b.innerText.includes(${JSON.stringify(badge)}) && b.getAttribute("aria-pressed") === "true")`,
-        `${label} filter ${badge} pressed`);
+      await waitFor(`function(id, badge) { return [...document.querySelectorAll('#' + id + ' [role="group"] button')]
+        .some(b => b.innerText.includes(badge) && b.getAttribute("aria-pressed") === "true"); }`,
+        `${label} filter ${badge} pressed`, 4000, [id, badge]);
       const filtered = await tileState(id);
       check(`${label}: filter "${badge}" narrows tiles`,
         filtered.tileCount === Math.min(targetCount, tilePage),
@@ -400,24 +413,24 @@ async function main() {
     }
     // Back to All, then Show more / Show fewer paging.
     await click(btnIn(id, "^all\\b"), `${label} filter All`);
-    await waitFor(`[...document.querySelectorAll('#${id} [role="group"] button')]
-      .some(b => /^all\\b/i.test(b.innerText.trim()) && b.getAttribute("aria-pressed") === "true")`,
-      `${label} All pressed`);
+    await waitFor(`function(id) { return [...document.querySelectorAll('#' + id + ' [role="group"] button')]
+      .some(b => /^all\\b/i.test(b.innerText.trim()) && b.getAttribute("aria-pressed") === "true"); }`,
+      `${label} All pressed`, 4000, [id]);
     const reset = await tileState(id);
     if (reset.showText && /more$/i.test(reset.showText)) {
       const moreCount = parseInt(reset.showText.match(/Show (\d+) more/i)?.[1], 10);
       check(`${label}: Show more count is honest`, reset.tileCount + moreCount === allCount,
         `"${reset.showText}" with ${reset.tileCount} shown, All · ${allCount}`);
       await click(btnIn(id, "^show \\d+ more$"), `${label} Show more`);
-      await waitFor(`document.querySelectorAll('#${id} ol > li').length === ${allCount}`,
-        `${label} all tiles after Show more`);
+      await waitFor(`function(id, n) { return document.querySelectorAll('#' + id + ' ol > li').length === n; }`,
+        `${label} all tiles after Show more`, 4000, [id, allCount]);
       const expanded = await tileState(id);
       check(`${label}: Show more expands all`, expanded.tileCount === allCount
         && /^show fewer$/i.test(expanded.showText ?? "") && expanded.showExpanded === "true",
         `${expanded.tileCount} tile(s), button "${expanded.showText}", aria-expanded=${expanded.showExpanded}`);
       await click(btnIn(id, "^show fewer$"), `${label} Show fewer`);
-      await waitFor(`document.querySelectorAll('#${id} ol > li').length === ${Math.min(allCount, tilePage)}`,
-        `${label} first page after Show fewer`);
+      await waitFor(`function(id, n) { return document.querySelectorAll('#' + id + ' ol > li').length === n; }`,
+        `${label} first page after Show fewer`, 4000, [id, Math.min(allCount, tilePage)]);
       const collapsed = await tileState(id);
       check(`${label}: Show fewer collapses`, collapsed.tileCount === Math.min(allCount, tilePage)
         && collapsed.showExpanded === "false",
@@ -448,8 +461,8 @@ async function main() {
     const pick = await click(
       { selector: '#simulator button[aria-label*="against"]', ariaRe: "^W — Win against" },
       "simulator Win pick (first game)");
-    await waitFor(`[...document.querySelectorAll('#simulator button[aria-label*="against"]')]
-      .some(b => b.getAttribute("aria-pressed") === "true")`, "simulator pick pressed");
+    await waitFor(`function() { return [...document.querySelectorAll('#simulator button[aria-label*="against"]')]
+      .some(b => b.getAttribute("aria-pressed") === "true"); }`, "simulator pick pressed");
     await sleep(300); // Monte Carlo re-run
     const after = await simState();
     check("simulator pick changes output",
@@ -457,8 +470,8 @@ async function main() {
         && Boolean(after.delta) && after.pct !== before.pct,
       `${pick}: ${before.pct}% → ${after.pct}% (${after.delta})`);
     await click(btnIn("simulator", "^reset$"), "simulator Reset");
-    await waitFor(`[...document.querySelectorAll('#simulator button[aria-label*="against"]')]
-      .every(b => b.getAttribute("aria-pressed") !== "true")`, "simulator picks cleared");
+    await waitFor(`function() { return [...document.querySelectorAll('#simulator button[aria-label*="against"]')]
+      .every(b => b.getAttribute("aria-pressed") !== "true"); }`, "simulator picks cleared");
     await sleep(300);
     const restored = await simState();
     check("simulator Reset restores baseline", restored.pct === before.pct && !restored.delta,
@@ -485,8 +498,8 @@ async function main() {
     const home = before.btns.find((b) => /^home\b/i.test(b.text));
     const homeCount = countOf(home.text);
     await click(btnIn("fixtures", "^home\\b"), "fixtures Home filter");
-    await waitFor(`document.querySelector('#fixtures').textContent.includes("Showing ${homeCount} of")`,
-      "fixtures Home count");
+    await waitFor(`function(n) { return document.querySelector('#fixtures').textContent.includes("Showing " + n + " of"); }`,
+      "fixtures Home count", 4000, [homeCount]);
     let s = await fixState();
     check("fixtures Home filter narrows + Reset appears",
       s.showing === homeCount && s.cards === homeCount && s.hasReset
@@ -512,8 +525,8 @@ async function main() {
       check("fixtures difficulty facet stocked", false, "every difficulty count is 0");
     }
     await click({ selector: "#fixtures button", ariaRe: "^Reset — clear" }, "fixtures Reset");
-    await waitFor(`document.querySelector('#fixtures').textContent.includes("Showing ${before.total} of ${before.total}")`,
-      "fixtures reset count");
+    await waitFor(`function(n) { return document.querySelector('#fixtures').textContent.includes("Showing " + n + " of " + n); }`,
+      "fixtures reset count", 4000, [before.total]);
     s = await fixState();
     check("fixtures Reset restores all",
       s.showing === before.total && s.cards === before.total && !s.hasReset
@@ -536,7 +549,7 @@ async function main() {
     check("Man City toggle starts off", before.checked === "false" && /wildcard off/i.test(before.readout ?? ""),
       `aria-checked=${before.checked}, Site model ${before.modelPct}%`);
     await click({ selector: '#wildcard [role="switch"]' }, "Man City deduction toggle on");
-    await waitFor(`document.querySelector('#wildcard [role="switch"]').getAttribute("aria-checked") === "true"`,
+    await waitFor(`function() { return document.querySelector('#wildcard [role="switch"]').getAttribute("aria-checked") === "true"; }`,
       "wildcard switch on");
     await sleep(300); // model re-run
     const on = await wildState();
@@ -544,7 +557,7 @@ async function main() {
       on.checked === "true" && /wildcard on/i.test(on.readout ?? "") && on.modelPct >= before.modelPct,
       `Site model ${before.modelPct}% → ${on.modelPct}%`);
     await click({ selector: '#wildcard [role="switch"]' }, "Man City deduction toggle off");
-    await waitFor(`document.querySelector('#wildcard [role="switch"]').getAttribute("aria-checked") === "false"`,
+    await waitFor(`function() { return document.querySelector('#wildcard [role="switch"]').getAttribute("aria-checked") === "false"; }`,
       "wildcard switch off");
     await sleep(300);
     const off = await wildState();
