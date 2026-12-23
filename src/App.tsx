@@ -5,7 +5,7 @@ import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
   cleanSourceLabel, computedVerdict, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
-  latestBattleItems, parseDateLabel, punditTime, scrapTeams, simulateSteps,
+  latestBattleItems, parseDateLabel, punditTime, scrapTeams, shortTeam, shortTeamNamesInText, simulateSteps,
   survivalColour, swingSignificance, type Fixture, type Pundit, type Result,
   type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot,
 } from "./lib";
@@ -35,6 +35,10 @@ const RefreshStatusLine = ({ status }: { status: unknown; text?: unknown }) => {
 // Guarded so the site works if analytics is blocked/absent.
 function track(event: string) {
   try {
+    // Respect the analytics opt-out (analytics-opt-out.html sets
+    // GoatCounter's skipgc flag) for custom events too, not just
+    // pageviews — Kevin/Hugo testing must never pollute the stats.
+    if (window.localStorage.getItem("skipgc") === "t") return;
     const gc = (window as unknown as { goatcounter?: { count?: (o: { path: string; event: boolean }) => void } }).goatcounter;
     gc?.count?.({ path: event, event: true });
   } catch { /* analytics must never break the page */ }
@@ -102,8 +106,8 @@ function Gauge({ survivalPct, label }: { survivalPct: number | null; label: stri
           </>
         )}
         <circle cx={cx} cy={cy} r="9" fill={pending ? "var(--dim)" : colour.text} />
-        <text x="34" y="178" fontSize="13" fill="var(--dim)">0%</text>
-        <text x="262" y="178" fontSize="13" fill="var(--dim)">100%</text>
+        <text x="34" y="178" fontSize="13" fontWeight="800" fill="var(--dim)">0%</text>
+        <text x="262" y="178" fontSize="13" fontWeight="800" fill="var(--dim)">100%</text>
       </svg>
       <div className="-mt-10 text-center">
         <div
@@ -350,15 +354,20 @@ function MoodChart({ points, selectedIndex }: { points: MoodPoint[]; selectedInd
 /**
  * One type scale for every panel:
  * - section titles: Archivo black uppercase, 24px phone / 30px up
- * - intros (SectionTitle sub): 15px / 16px, full panel width
+ * - intros (SectionTitle sub): 16px medium dim, full panel width
  * - punchy lines (verdicts, readouts): 16px / 18px semibold white
- * - body copy: 15px / 16px medium dim
- * - micro-labels: 11px extrabold uppercase, wide tracking
- * - big numerals: Archivo black, colour-coded where they carry meaning
+ * - body copy: 16px medium dim; small notes 13-14px medium
+ * - club names: Archivo black uppercase, 17px everywhere
+ * - card titles (Latest/Pundits): Archivo black, 17px / 18px
+ * - micro-labels: 12px system-sans extrabold uppercase, wide tracking
+ * - numerals: Archivo black, colour-coded where they carry meaning
+ * - nested meta inside display type resets to system sans (font-sans),
+ *   never inherits Archivo at a lighter weight
  */
 const PUNCHY = "text-base font-semibold leading-snug text-white/95 sm:text-lg";
 const BODY = "text-base font-medium leading-relaxed text-[var(--dim)] sm:text-base";
 const MICRO = "break-words text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)] sm:tracking-[0.12em]";
+const CLUB_NAME = "font-[family-name:var(--font-display)] text-[17px] font-black uppercase leading-tight tracking-tight";
 
 
 /** Consistent sky-blue section icons (23 Dec 2026 pizazz preview). */
@@ -1034,7 +1043,7 @@ export function App() {
 
   if (query.isPending) {
     return (
-      <div className="min-h-screen bg-[var(--bg)] px-4 py-16 text-center text-[var(--dim)]">
+      <div className="min-h-screen bg-[var(--bg)] px-4 py-16 text-center font-medium text-[var(--dim)]">
         <SafeAreaTopScrim backgroundColor="var(--bg)" />
         Loading the survival numbers…
       </div>
@@ -1044,11 +1053,11 @@ export function App() {
     return (
       <div className="min-h-screen bg-[var(--bg)] px-4 py-16 text-center">
         <SafeAreaTopScrim backgroundColor="var(--bg)" />
-        <p className="text-[var(--text)]">Couldn&apos;t load the tracker data.</p>
+        <p className="font-medium text-[var(--text)]">Couldn&apos;t load the tracker data.</p>
         <button
           type="button"
           onClick={() => query.refetch()}
-          className="mt-4 rounded-full bg-[var(--accent)] px-5 py-2 font-semibold text-[var(--on-accent)]"
+          className="mt-4 min-h-11 rounded-full bg-[var(--accent)] px-5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide text-[var(--on-accent)]"
         >
           Try again
         </button>
@@ -1259,7 +1268,7 @@ export function App() {
                 { id: "games-left", value: `${gamesLeft}`, label: "Games left" },
                 {
                   id: "next-fixture",
-                  value: nextFixture?.opponent ?? "—",
+                  value: nextFixture ? shortTeam(nextFixture.opponent) : "—",
                   label: (
                     <>
                       Next · {nextFixture?.venue === "H" ? "home" : "away"}
@@ -1428,7 +1437,7 @@ export function App() {
                     </strong>
                     . That&apos;s a {optaCov?.relegationPct.toFixed(1)}% chance of going down —{" "}
                     {optaSurvival >= 60
-                      ? "favourites to stay up, not safe yet."
+                      ? "favourites to stay up. Not safe. Not yet."
                       : optaSurvival >= 40
                         ? "basically a coin flip."
                         : "we need a turnaround, fast."}
@@ -1478,10 +1487,10 @@ export function App() {
               ))}
             </div>
             <p className="mt-3 border-t border-white/10 pt-3 text-center text-[13px] font-medium leading-relaxed text-[var(--dim)]">
-              Why the gap? The bookies rate our rivals stronger than the table does. A possible Man City
-              deduction actually helps us in their prices — it would take a relegation place and make our
-              price longer — so on merit alone they are gloomier still. Opta trusts the underlying numbers
-              more, and the site model trusts our form most. The truth is probably in the range.
+              Why the gap? Bookies still price the badge, not the table. A possible Man City deduction
+              actually helps us in their prices — it would take a relegation place and make our price longer —
+              so on merit alone they are gloomier still. Opta trust the numbers. We trust the lads.
+              Truth&apos;s somewhere in there.
             </p>
           </div>
 
@@ -1508,9 +1517,9 @@ export function App() {
                     : `${moodPoint.survival > moodPointPrevious.survival ? "Up" : "Down"} ${Math.abs(moodPoint.survival - moodPointPrevious.survival).toFixed(1)} points on the previous snapshot (${moodPointPrevious.label}) — `
                   : "Earliest of the three snapshots — "}
                 {moodPoint.survival >= 60
-                  ? "favourites to stay up, not safe yet."
+                  ? "favourites to stay up. Not safe. Not yet."
                   : moodPoint.survival >= 40
-                    ? "coin-flip territory. Every point counts."
+                    ? "coin-flip territory. Every point is a punch."
                     : "backs to the wall. We need wins, fast."}
                 {moodLow && moodLow.label !== moodPoint.label
                   ? ` Lowest of the three: ${moodLow.survival.toFixed(1)}% (${moodLow.label}).`
@@ -1543,7 +1552,7 @@ export function App() {
                       <span className="block truncate font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-wide text-white">
                         {p.label}
                         {isLatest ? (
-                          <span className="ml-2 align-middle text-[12px] font-extrabold tracking-[0.12em] text-[var(--sky)]">
+                          <span className="ml-2 align-middle font-sans text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
                             Latest
                           </span>
                         ) : null}
@@ -1629,7 +1638,7 @@ export function App() {
           </FilterSectionTitle>
           {filteredLatest.length === 0 ? (
             <p className={BODY}>
-              Nothing here in the last fortnight.
+              Quiet fortnight down there. Too quiet.
             </p>
           ) : (
             <>
@@ -1658,13 +1667,13 @@ export function App() {
                       </span>
                     </p>
                     <h3 className="mt-2.5 text-balance font-[family-name:var(--font-display)] text-[17px] font-black leading-tight tracking-tight text-white sm:text-lg">
-                      {u.headline}
+                      {shortTeamNamesInText(u.headline)}
                     </h3>
                     <p className="mt-1.5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
                       {source} · {u.date}
                     </p>
                     <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
-                      {fanVoice(u.detail)}
+                      {shortTeamNamesInText(fanVoice(u.detail))}
                     </p>
                     <p className="mt-2">
                       <a
@@ -1709,7 +1718,7 @@ export function App() {
             <SectionTitle icon="calendar"
               sub={
                 snap.weekend && snap.weekend.matchweek > cov.played
-                  ? `Matchweek ${snap.weekend.matchweek}: every game involving us or a club in the scrap, and who to root for.`
+                  ? `Matchweek ${snap.weekend.matchweek}: who we need to lose, who we need to do us a favour.`
                   : "The next matchweek's rival fixtures will appear here after the next refresh."
               }
             >
@@ -1717,7 +1726,7 @@ export function App() {
             </SectionTitle>
             {snap.weekend && snap.weekend.matchweek > cov.played ? (
               <ul className="flex flex-1 flex-col justify-between gap-2">
-                {snap.weekend.fixtures.map((f) => {
+                {snap.weekend.fixtures.map((f, fi) => {
                   const scrap = scrapTeams(snap).filter((t) => t !== "Coventry City");
                   const homeScrap = scrap.includes(f.home);
                   const awayScrap = scrap.includes(f.away);
@@ -1729,13 +1738,30 @@ export function App() {
                   // Scrap v scrap: back the side above us against the side
                   // below us; a draw only when both are on the same side.
                   let root = "No dog in this fight";
-                  let why = "Neither club is in the scrap.";
+                  let why = "Neither club is in the scrap. Watch and shrug.";
+                  // Rotation index within each wording branch, not the raw
+                  // fixture index: branch members can land 5 apart (fi % 5
+                  // repeats), so count prior fixtures in the same branch.
+                  const branchOf = (g: typeof f) => {
+                    if (g.home === "Coventry City" || g.away === "Coventry City") return "ours";
+                    const hs = scrap.includes(g.home), as = scrap.includes(g.away);
+                    const hr = rowOf(g.home), ar = rowOf(g.away);
+                    if (hs && as && hr && ar)
+                      return (hr.pos > cov.pos) !== (ar.pos > cov.pos) ? "keep-below" : "draw";
+                    if (hs || as) {
+                      const rr = rowOf(hs ? g.home : g.away);
+                      return rr && rr.pos > cov.pos ? "rival-below" : "rival-above";
+                    }
+                    return "none";
+                  };
+                  const variant = snap.weekend!.fixtures
+                    .slice(0, fi).filter((g) => branchOf(g) === branchOf(f)).length;
                   if (ours) {
                     root = "PUSB!!!";
                     const posWith = (pts: number) => 1 + snap.table.filter((t) => t.team !== "Coventry City" && (t.points > pts || (t.points === pts && t.gd > cov.gd))).length;
                     const swing = (sim: typeof winSim) => (sim && noCitySim ? sim.survivalPct - noCitySim.survivalPct : null);
                     const fmt = (n: number | null) => (n == null ? "+––.–%" : `${n >= 0 ? "+" : ""}${n.toFixed(1)}%`);
-                    why = `Win and we could be ${ordinal(posWith(cov.points + 3))} · Survival up ~${fmt(swing(winSim))} — get behind the lads, PUSB!`;
+                    why = `Win and we could be ${ordinal(posWith(cov.points + 3))}. Survival up ~${fmt(swing(winSim))}. Get behind the lads.`;
                   } else if (homeScrap && awayScrap && homeRow && awayRow) {
                     const homeBelow = homeRow.pos > cov.pos;
                     const awayBelow = awayRow.pos > cov.pos;
@@ -1743,34 +1769,57 @@ export function App() {
                       const above = homeBelow ? f.away : f.home;
                       const below = homeBelow ? f.home : f.away;
                       const belowRow = homeBelow ? homeRow : awayRow;
-                      root = `Root for ${above}`;
-                      why = `${below} are ${ordinal(belowRow.pos)} on ${belowRow.points} pts, below us — a win for ${above} keeps them there. A draw only helps ${below}.`;
+                      root = `Back ${shortTeam(above)}`;
+                      // Rotate the wording so consecutive cards don't repeat.
+                      const keepBelow = [
+                        `${shortTeam(below)} stay below us where they belong. ${ordinal(belowRow.pos)}, ${belowRow.points} pts. No draw, no lifeline.`,
+                        `${shortTeam(above)} keep ${shortTeam(below)} down there. ${ordinal(belowRow.pos)}, ${belowRow.points} pts. Starve them of points.`,
+                        `${shortTeam(below)} below us. As it should be. ${ordinal(belowRow.pos)}, ${belowRow.points} pts. ${shortTeam(above)} keep it that way.`,
+                        `${shortTeam(below)} beneath us, ${ordinal(belowRow.pos)} on ${belowRow.points} pts. They stay down. We breathe.`,
+                        `No lifeline for ${shortTeam(below)}. ${ordinal(belowRow.pos)}, ${belowRow.points} pts, below us and staying there.`,
+                      ];
+                      why = keepBelow[variant % keepBelow.length] ?? keepBelow[0]!;
                     } else {
-                      root = "Root for a draw";
-                      why = homeBelow
-                        ? "Both below us: a draw means both drop two points."
-                        : "Both above us: a draw keeps both within reach.";
+                      root = "Back a draw";
+                      const drawBelow = [
+                        "Both below us. A draw, both drop two. Lovely.",
+                        "Both beneath us. Stall the pair of them.",
+                        "Two rivals, one point each. Perfect.",
+                      ];
+                      const drawAbove = [
+                        "Both above us. A draw keeps both in reach.",
+                        "Both ahead of us. Keep them catchable.",
+                        "Let them cancel each other out.",
+                      ];
+                      const drawLines = homeBelow ? drawBelow : drawAbove;
+                      why = drawLines[variant % drawLines.length] ?? drawLines[0]!;
                     }
                   } else if (homeScrap || awayScrap) {
                     const rival = homeScrap ? f.home : f.away;
                     const other = homeScrap ? f.away : f.home;
                     const rivalRow = rowOf(rival);
-                    root = `Root for ${other}`;
-                    why = rivalRow
-                      ? `${rival} are ${ordinal(rivalRow.pos)} on ${rivalRow.points} pts, ${Math.abs(cov.points - rivalRow.points)} ${rivalRow.points >= cov.points ? "ahead of" : "behind"} us. A defeat keeps them ${rivalRow.pos > cov.pos ? "below us" : "within reach"}.`
-                      : "Keeps a rival in check.";
+                    root = `Back ${shortTeam(other)}`;
+                    if (rivalRow) {
+                      const gap = `${Math.abs(cov.points - rivalRow.points)} ${rivalRow.points >= cov.points ? "ahead of" : "behind"} us`;
+                      const closings = rivalRow.pos > cov.pos
+                        ? [`${shortTeam(other)} beat them and they stay buried below us.`, `${shortTeam(rival)} lose and they stay down there. Good.`, `${shortTeam(rival)} get no points. No panic for us.`, `${shortTeam(other)} keep them staring up at us.`]
+                        : [`${shortTeam(other)} beat them and they stay in reach.`, `${shortTeam(rival)} lose and we hunt them down.`, `${shortTeam(rival)} drop points. Gap shrinks. We close in.`, `${shortTeam(other)} drag them back into the scrap.`];
+                      why = `${shortTeam(rival)}: ${ordinal(rivalRow.pos)}, ${rivalRow.points} pts, ${gap}. ${closings[variant % closings.length] ?? closings[0]}`;
+                    } else {
+                      why = "Keep a rival in check. No favours.";
+                    }
                   }
-                  const c = survivalColour(ours ? 72 : root === "Root for a draw" ? 55 : 82);
+                  const c = survivalColour(ours ? 72 : root === "Back a draw" ? 55 : 82);
                   return (
                     <li key={`${f.home}-${f.away}`} className={`flex min-h-[5.25rem] flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5 ${ours ? "border-[var(--sky)]/70 bg-[rgba(108,180,228,0.16)] shadow-[0_0_18px_rgba(108,180,228,0.25)]" : "border-white/12 bg-white/[0.04]"}`}>
                       <span className="min-w-[min(100%,12rem)] flex-1">
                         <span className="flex flex-wrap items-baseline gap-x-2">
-                          <span className="font-[family-name:var(--font-display)] text-[17px] font-black uppercase leading-tight tracking-tight text-white sm:text-base">
-                            {f.home} v {f.away}
+                          <span className={`${CLUB_NAME} text-white`}>
+                            {shortTeam(f.home)} v {shortTeam(f.away)}
                           </span>
                           <span className="whitespace-nowrap text-sm font-medium text-[var(--dim)]">{f.date}{f.kickoff ? ` · ${f.kickoff}` : ""}</span>
                         </span>
-                        <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-black text-white" : "font-medium text-[var(--dim)]"}`}>{why}</span>
+                        <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-bold text-white" : "font-medium text-[var(--dim)]"}`}>{why}</span>
                       </span>
                       <span
                         className="inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-full px-2.5 py-1.5 text-center leading-tight sm:w-[15rem] font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.05em]"
@@ -1783,7 +1832,7 @@ export function App() {
                 })}
               </ul>
             ) : (
-              <p className={BODY}>No verified rival fixtures stored yet — the 6-hour refresh will fill this in.</p>
+              <p className={BODY}>No rival fixtures yet. The hourly refresh will fill this in.</p>
             )}
           </div>
 
@@ -1907,7 +1956,7 @@ export function App() {
             the shared height so neither ends in dead space. */}
         <section id="rivals" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-2">
           <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
-            <SectionTitle icon="shield" sub={`Relegation probability for the scrap — the bottom nine clubs (12th–20th) fighting over three places. Opta where published; site-model figures are labelled where Opta has not published a club.`}>
+            <SectionTitle icon="shield" sub={`The clubs who can drag us down — and the ones we can drag with us. Relegation probability for the scrap — the bottom nine clubs (12th–20th) fighting over three places. Opta where published; site-model figures are labelled where Opta has not published a club.`}>
               Rival risk
             </SectionTitle>
             <div className="flex flex-1 flex-col justify-between gap-3">
@@ -1925,11 +1974,13 @@ export function App() {
                   return (
                     <div key={o.team}>
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className={`font-[family-name:var(--font-display)] uppercase tracking-tight ${isCov ? "text-lg font-black text-white" : "text-base font-extrabold text-white/90"}`}>
-                          {isCov ? "Us" : o.team}
-                          {row ? <span className="ml-2 font-normal text-[var(--dim)]">{ordinal(row.pos)} · {row.points} pts</span> : null}
+                        <span className="flex flex-wrap items-baseline gap-x-2">
+                          <span className={`${CLUB_NAME} ${isCov ? "text-[var(--sky)]" : "text-white"}`}>
+                            {isCov ? "Us" : shortTeam(o.team)}
+                          </span>
+                          {row ? <span className="whitespace-nowrap font-sans text-sm font-medium normal-case tracking-normal text-[var(--dim)]">{ordinal(row.pos)} · {row.points} pts</span> : null}
                         </span>
-                        <span className="font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" style={{ color: o.relegationPct == null ? "var(--dim)" : c.text }}>{pct1(o.relegationPct)}<span className="ml-1 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--dim)]">down</span></span>
+                        <span className="font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" style={{ color: o.relegationPct == null ? "var(--dim)" : c.text }}>{pct1(o.relegationPct)}<span className="ml-1 font-sans text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">down</span></span>
                       </div>
                       <div className="mt-1.5 h-4 overflow-hidden rounded-full bg-white/10" role="img" aria-label={o.relegationPct == null ? `${o.team} relegation probability calculating` : `${o.team} relegation probability ${o.relegationPct.toFixed(1)} percent`}>
                         <div
@@ -1959,7 +2010,7 @@ export function App() {
               if (!odd?.row) return null;
               return (
                 <p className={`mt-4 ${BODY}`}>
-                  The oddity: {odd.o.team} are {ordinal(odd.row.pos)} on {odd.row.points} points yet Opta rates
+                  The oddity: {shortTeam(odd.o.team)} are {ordinal(odd.row.pos)} on {odd.row.points} points yet Opta rates
                   them safer than us ({odd.o.relegationPct.toFixed(1)}% down vs our {(optaCov?.relegationPct ?? 0).toFixed(1)}%),
                   because the model credits their squad and underlying numbers. If they don&apos;t start winning
                   soon, that assumption is the first thing that breaks — in our favour.
@@ -1973,30 +2024,21 @@ export function App() {
               The table
             </SectionTitle>
             <div className="flex-1 overflow-x-auto" tabIndex={0} role="region" aria-label="League table, bottom half">
-              <table className="h-full w-full text-sm sm:text-[15px]">
+              <table className="h-full w-full text-sm font-medium sm:text-[15px]">
                 <thead>
                   <tr className="border-b-2 border-[var(--sky)]/50 text-left text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
-                    <th className="py-2.5 pl-2.5 pr-2 font-semibold sm:pl-3.5 sm:pr-2.5">#</th>
-                    <th className="py-2.5 pr-2 font-semibold sm:pr-2.5">Team</th>
-                    <th className="py-2.5 pr-2 text-right font-semibold sm:pr-2.5">P</th>
-                    <th className="py-2.5 pr-2 text-right font-semibold sm:pr-2.5">GD</th>
-                    <th className="py-2.5 pr-2.5 text-right font-semibold sm:pr-3.5">Pts</th>
-                    <th className="py-2.5 pr-2.5 text-right font-semibold sm:pr-3.5">Form</th>
+                    <th className="py-2.5 pl-2.5 pr-2 sm:pl-3.5 sm:pr-2.5">#</th>
+                    <th className="py-2.5 pr-2 sm:pr-2.5">Team</th>
+                    <th className="py-2.5 pr-2 text-right sm:pr-2.5">P</th>
+                    <th className="py-2.5 pr-2 text-right sm:pr-2.5">GD</th>
+                    <th className="py-2.5 pr-2.5 text-right sm:pr-3.5">Pts</th>
+                    <th className="py-2.5 pr-2.5 text-right sm:pr-3.5">Form</th>
                   </tr>
                 </thead>
                 <tbody>
                   {snap.table.slice(10).map((t) => {
                     const isCov = t.team === "Coventry City";
-                    const shortName =
-                      t.team === "Nottingham Forest"
-                        ? "Nottm Forest"
-                        : t.team === "Manchester United"
-                          ? "Man Utd"
-                          : t.team === "Crystal Palace"
-                            ? "C Palace"
-                            : t.team === "Tottenham Hotspur"
-                              ? "Tottenham"
-                              : t.team;
+                    const shortName = shortTeam(t.team);
                     return (
                     <tr
                       key={t.team}
@@ -2066,7 +2108,7 @@ export function App() {
                     {
                       label: above ? `Behind ${ordinal(above.pos)}` : "Top of the table",
                       value: above ? `${above.points - cov.points}` : "—",
-                      note: above ? `${above.team} are next above us` : "",
+                      note: above ? `${shortTeam(above.team)} are next above us` : "",
                       colour: survivalColour(above ? 62 - (above.points - cov.points) * 6 : 80),
                     },
                     {
@@ -2092,7 +2134,7 @@ export function App() {
                   const maxPlayed = Math.max(...snap.table.map((t) => t.played));
                   const inHand = snap.table.filter((t) => t.pos > 10 && t.played < maxPlayed);
                   return inHand.length > 0
-                    ? `${inHand.map((t) => `${t.team} have a game in hand (${t.played} played)`).join("; ")} — the table flatters nobody until that is played. `
+                    ? `${inHand.map((t) => `${shortTeam(t.team)} have a game in hand (${t.played} played)`).join("; ")} — the table flatters nobody until that is played. `
                     : "";
                 })()}
                 {cov.gd <= Math.min(...snap.table.map((t) => t.gd))
@@ -2147,14 +2189,14 @@ export function App() {
               )
             }
           >
-            What they&apos;re saying
+            Doubters and believers
           </FilterSectionTitle>
           {pundits.length === 0 ? (
             <p className={BODY}>No pundit takes tracked yet — the next editorial refresh will start filling this in.</p>
           ) : (
             <>
               {filteredPundits.length === 0 ? (
-                <p className={BODY}>Nothing in this filter yet.</p>
+                <p className={BODY}>No one&apos;s said it yet. Give them time.</p>
               ) : (
               <>
               <ol className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
@@ -2182,7 +2224,7 @@ export function App() {
                           </span>
                         ) : null}
                       </p>
-                      <h3 className="mt-2.5 flex flex-nowrap items-center gap-x-2 font-[family-name:var(--font-display)] text-[16px] font-black leading-tight tracking-tight text-white xl:text-lg">
+                      <h3 className="mt-2.5 flex flex-nowrap items-center gap-x-2 font-[family-name:var(--font-display)] text-[17px] font-black leading-tight tracking-tight text-white sm:text-lg">
                         <span className="shrink-0 whitespace-nowrap">{p.pundit}</span>
                         {p.background ? (
                           <span
@@ -2197,7 +2239,7 @@ export function App() {
                         {p.outlet} · {p.date}{p.note ? ` · ${p.note}` : ""}
                       </p>
                       <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
-                        {p.paraphrase}
+                        {shortTeamNamesInText(p.paraphrase)}
                       </p>
                       <p className="mt-2">
                         <a
@@ -2240,7 +2282,7 @@ export function App() {
 
         {/* Scenario simulator */}
         <section id="simulator" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle icon="sliders" sub="Pick our results in the next five league games. The site's joint Monte Carlo model re-runs the rest of the season 6,000 times with those results fixed — rivals play each other too, so points are conserved.">
+          <SectionTitle icon="sliders" sub="Pick the next five. Dream it, dread it — then see what it does to us. The site's joint Monte Carlo model re-runs the rest of the season 6,000 times with those results fixed — rivals play each other too, so points are conserved.">
             Scenario simulator: the next five
           </SectionTitle>
           <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
@@ -2251,21 +2293,21 @@ export function App() {
                   className="grid min-h-[8.25rem] grid-cols-1 items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-3 sm:min-h-[5rem] sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-3"
                 >
                   <div className="min-h-[3.5rem] min-w-0 sm:min-h-0">
-                    <span className="block text-pretty font-[family-name:var(--font-display)] text-[15px] font-black uppercase leading-tight tracking-tight text-white sm:text-base">
-                      {f.opponent} <span className="whitespace-nowrap text-[var(--sky)]">({f.venue === "H" ? "home" : "away"})</span>
+                    <span className={`block text-pretty ${CLUB_NAME} text-white`}>
+                      {shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-bold normal-case tracking-normal text-[var(--sky)]">({f.venue === "H" ? "home" : "away"})</span>
                     </span>
                     <span className="mt-1 block text-pretty text-[13px] font-medium leading-snug text-[var(--dim)] sm:text-sm">
                       {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}
                       {isSixPointer(snap, f.opponent) ? " · six-pointer" : ""}
                     </span>
                   </div>
-                  <div className="flex shrink-0 gap-1 justify-self-end sm:justify-self-auto" role="group" aria-label={`Result against ${f.opponent}`}>
+                  <div className="flex shrink-0 gap-1 justify-self-end sm:justify-self-auto" role="group" aria-label={`Result against ${shortTeam(f.opponent)}`}>
                     {(["W", "D", "L"] as Result[]).map((r) => (
                       <button
                         key={r}
                         type="button"
                         aria-pressed={scenario[f.matchweek] === r}
-                        aria-label={`${r} — ${r === "W" ? "Win" : r === "D" ? "Draw" : "Lose"} against ${f.opponent}`}
+                        aria-label={`${r} — ${r === "W" ? "Win" : r === "D" ? "Draw" : "Lose"} against ${shortTeam(f.opponent)}`}
                         onClick={() => {
                           track(`simulator-pick-${r.toLowerCase()}`);
                           setScenario((prev) => {
@@ -2355,8 +2397,8 @@ export function App() {
                 {(() => {
                   const six = nextFive.filter((f) => isSixPointer(snap, f.opponent));
                   return six.length > 0
-                    ? ` The six-pointer${six.length === 1 ? "" : "s"} in this run (${six.map((f) => `${f.opponent} ${f.venue === "H" ? "home" : "away"}`).join(", ")}) move${six.length === 1 ? "s" : ""} the number most.`
-                    : " No six-pointers in this run — it is about banking points, not taking them off rivals.";
+                    ? ` The six-pointer${six.length === 1 ? "" : "s"} in this run (${six.map((f) => `${shortTeam(f.opponent)} ${f.venue === "H" ? "home" : "away"}`).join(", ")}) move${six.length === 1 ? "s" : ""} the number most.`
+                    : " No six-pointers here. Just bank the points and move on.";
                 })()}
               </p>
             </div>
@@ -2399,14 +2441,14 @@ export function App() {
                   needed === 0
                     ? "Already there. Feet up."
                     : target === 36
-                      ? "the cheapest route to the usual safety total."
+                      ? "the quickest way to usual safety."
                       : target === 38
-                        ? "the route to a comfortable cushion."
-                        : "the route to the old safety mark.";
+                        ? "the route to breathing room."
+                        : "the route to the old 40-point myth.";
                 return (
                   <div key={target} className={`${INNER} flex flex-1 flex-col justify-center`} style={{ borderColor: c.border, background: c.bg }}>
                     <div className="flex items-baseline justify-between">
-                      <span className="font-[family-name:var(--font-display)] text-4xl font-black leading-none tracking-tight sm:text-5xl" style={{ color: c.text }}>{target}<span className="ml-2 text-sm font-extrabold uppercase tracking-[0.14em] text-[var(--dim)]">points</span></span>
+                      <span className="font-[family-name:var(--font-display)] text-4xl font-black leading-none tracking-tight sm:text-5xl" style={{ color: c.text }}>{target}<span className="ml-2 font-sans text-sm font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">points</span></span>
                       <span className="whitespace-nowrap text-sm font-bold text-white/90 sm:text-base">
                         {needed} more · {ppg.toFixed(2)}/game
                       </span>
@@ -2439,7 +2481,7 @@ export function App() {
                       {target === 36
                         ? "18th has averaged 35.2 in the 20-team era — usually enough."
                         : target === 38
-                          ? "A comfortable cushion in most seasons."
+                          ? "Breathing room in most seasons."
                           : "The old safety mark: down on 40+ only three times, none since 2002/03."}
                     </p>
                   </div>
@@ -2480,7 +2522,7 @@ export function App() {
         {/* Fixtures: run-in summary first, filters, grouped by month.
             Bookmaker prices stay listed wherever we have them. */}
         <section id="fixtures" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle icon="fixtures" subClassName="text-[17px] font-medium leading-relaxed text-[var(--dim)] sm:text-lg" sub={`Difficulty 1–5 comes from blended expected points: half market, half form. Market xPts are odds-implied (match odds where priced${snap.marketStrengthAsOf ? `, otherwise market-implied strength as of ${snap.marketStrengthAsOf}` : ""}); form xPts use goals scored and conceded this season, shrunk toward the league average — not xG. Each card shows market, form and their blend; the blend is used for difficulty in this fixtures section only — the site model and simulator stay market-based. Swing is match leverage: how far our model survival chance moves between winning and losing that game, in percentage points. Each card ranks that swing against the rest of the run-in — "2nd biggest of ${snap.fixtures.length}" means only one remaining game matters more. Labels are relative to this run-in: the five biggest swings are season-defining, the next seven huge, the rest big. Bookmaker prices are shown fractional.`}>
+          <SectionTitle icon="fixtures" subClassName="text-[17px] font-medium leading-relaxed text-[var(--dim)] sm:text-lg" sub={`${snap.fixtures.length} games left. Five will define us. Difficulty 1–5 comes from blended expected points: half market, half form. Market xPts are odds-implied (match odds where priced${snap.marketStrengthAsOf ? `, otherwise market-implied strength as of ${snap.marketStrengthAsOf}` : ""}); form xPts use goals scored and conceded this season, shrunk toward the league average — not xG. Each card shows market, form and their blend; the blend is used for difficulty in this fixtures section only — the site model and simulator stay market-based. Swing is match leverage: how far our model survival chance moves between winning and losing that game, in percentage points. Each card ranks that swing against the rest of the run-in — "2nd biggest of ${snap.fixtures.length}" means only one remaining game matters more. Labels are relative to this run-in: the five biggest swings are season-defining, the next seven huge, the rest big. Bookmaker prices are shown fractional.`}>
             Remaining fixtures ({snap.fixtures.length})
           </SectionTitle>
           {(() => {
@@ -2519,14 +2561,14 @@ export function App() {
               {
                 label: "Six-pointers left",
                 value: `${sixPointers.length}`,
-                note: sixPointers.map((f) => f.opponent.replace(" Town", "").replace("Crystal ", "")).join(" · ") || "none",
+                note: sixPointers.map((f) => shortTeam(f.opponent)).join(" · ") || "none",
                 colour: survivalColour(68),
               },
               ...(hardest
                 ? [{
                     label: `Hardest ${windowSize}-game stretch`,
                     value: `${hardest.avg.toFixed(2)}/game`,
-                    note: `MW${hardest.from.matchweek}–${hardest.to.matchweek}: ${hardest.from.opponent} (${hardest.from.venue}) to ${hardest.to.opponent} (${hardest.to.venue})`,
+                    note: `MW${hardest.from.matchweek}–${hardest.to.matchweek}: ${shortTeam(hardest.from.opponent)} (${hardest.from.venue}) to ${shortTeam(hardest.to.opponent)} (${hardest.to.venue})`,
                     colour: survivalColour(18),
                   }]
                 : []),
@@ -2534,7 +2576,7 @@ export function App() {
                 ? [{
                     label: `Kindest ${windowSize}-game stretch`,
                     value: `${easiest.avg.toFixed(2)}/game`,
-                    note: `MW${easiest.from.matchweek}–${easiest.to.matchweek}: ${easiest.from.opponent} (${easiest.from.venue}) to ${easiest.to.opponent} (${easiest.to.venue})`,
+                    note: `MW${easiest.from.matchweek}–${easiest.to.matchweek}: ${shortTeam(easiest.from.opponent)} (${easiest.from.venue}) to ${shortTeam(easiest.to.opponent)} (${easiest.to.venue})`,
                     colour: survivalColour(80),
                   }]
                 : []),
@@ -2559,9 +2601,9 @@ export function App() {
                   at home and ≈{awayXPts.toFixed(1)} away — our home form has to carry us.
                   {biggestSwing?.leverage && smallestSwing?.leverage ? (
                     <>
-                      {" "}Biggest swing of the {snap.fixtures.length} games left: {biggestSwing.opponent} ({biggestSwing.venue}) moves our survival
+                      {" "}Biggest swing of the {snap.fixtures.length} games left: {shortTeam(biggestSwing.opponent)} ({biggestSwing.venue}) moves our survival
                       chance by ≈{biggestSwing.leverage.swingPp.toFixed(1)} points between a win and a loss;
-                      even the smallest swing, {smallestSwing.opponent} ({smallestSwing.venue}), is
+                      even the smallest swing, {shortTeam(smallestSwing.opponent)} ({smallestSwing.venue}), is
                       ≈{smallestSwing.leverage.swingPp.toFixed(1)} points. That narrow range is why the
                       card labels are relative — top five season-defining, next seven huge, the rest
                       big. Every game matters; the six-pointers matter most, because the rival&apos;s
@@ -2733,28 +2775,28 @@ export function App() {
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="font-[family-name:var(--font-display)] text-[17px] font-extrabold uppercase leading-tight tracking-tight text-white [text-wrap:balance] sm:text-lg">
-                              {f.opponent} <span className="font-bold text-[var(--sky)]">({f.venue})</span>
+                            <p className={`${CLUB_NAME} text-white [text-wrap:balance]`}>
+                              {shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-bold normal-case tracking-normal text-[var(--sky)]">({f.venue})</span>
                             </p>
                             <p data-fixture-date className="mt-1.5 text-[15px] font-semibold leading-snug text-[#eaf5fd] sm:text-base">
                               {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}
-                              {sixPointer ? <>{" "}<span data-fixture-six-pointer className="whitespace-nowrap font-bold text-[#8fd0ff]">★ Six-pointer ★</span></> : null}
+                              {sixPointer ? <>{" "}<span data-fixture-six-pointer className="whitespace-nowrap font-extrabold text-[#8fd0ff]">★ Six-pointer ★</span></> : null}
                             </p>
                           </div>
                           <span className="flex shrink-0 flex-col items-center gap-1">
                             <span
-                              className="rounded-md px-2.5 py-1 font-[family-name:var(--font-display)] text-lg font-extrabold leading-none"
+                              className="rounded-md px-2.5 py-1 font-[family-name:var(--font-display)] text-lg font-black leading-none"
                               style={(() => { const c = survivalColour(85 - (f.fdr - 1) * 17.5); return { background: c.bg, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }; })()}
                               aria-label={`Difficulty ${f.fdr} of 5`}
                             >
                               {f.fdr}
                             </span>
-                            <span className="whitespace-nowrap text-sm font-bold uppercase tracking-wide text-white/90">
+                            <span className="whitespace-nowrap font-[family-name:var(--font-display)] text-[13px] font-black uppercase tracking-wide text-white/90">
                               {["", "Banker", "Winnable", "Scrap", "Underdogs", "Free hit"][f.fdr] ?? ""}
                             </span>
                           </span>
                         </div>
-                        <div className="mt-2.5 space-y-1.5 text-[15px] font-medium leading-snug text-white/95 sm:text-base lg:text-sm lg:font-semibold lg:tracking-[-0.015em] xl:text-[15px]">
+                        <div className="mt-2.5 space-y-1.5 text-[15px] font-medium leading-snug text-white/95 sm:text-base lg:text-sm xl:text-[15px]">
                           {formatFixtureOdds(f) ? <p data-fixture-odds>{formatFixtureOdds(f)}</p> : null}
                           {f.leverage ? (
                             <p
@@ -2784,8 +2826,8 @@ export function App() {
                             ["Blend", `≈${blendedXPts(f).toFixed(2)}`, true],
                           ] as const).map(([label, value, strong]) => (
                             <span key={label} className="flex flex-col">
-                              <span data-fixture-xpts-label className="text-sm font-bold uppercase tracking-[0.06em] text-[#d9edfb]">{label}</span>
-                              <span data-fixture-xpts-value className={`text-lg tabular-nums leading-snug ${strong ? "font-extrabold text-white" : "font-semibold text-white/95"}`}>{value}</span>
+                              <span data-fixture-xpts-label className="text-sm font-extrabold uppercase tracking-[0.08em] text-[#d9edfb]">{label}</span>
+                              <span data-fixture-xpts-value className={`font-[family-name:var(--font-display)] text-lg font-black tabular-nums leading-snug tracking-tight ${strong ? "text-white" : "text-white/90"}`}>{value}</span>
                             </span>
                           ))}
                         </div>
@@ -2815,7 +2857,7 @@ export function App() {
                   ) : null}
                   {fives.length > 0 ? (
                     <>
-                      The only 5s are {fives.map((f) => `${f.opponent} (${f.venue})`).join(", ")}.{" "}
+                      The only 5s are {fives.map((f) => `${shortTeam(f.opponent)} (${f.venue})`).join(", ")}.{" "}
                     </>
                   ) : null}
                   Add them up and the market alone has us taking about {marketTotalXPts.toFixed(1)} more points
@@ -2833,7 +2875,7 @@ export function App() {
         {/* Man City wildcard */}
         <section id="wildcard" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
           <SectionTitle icon="wildcard"
-            sub={`Manchester City are ${ordinal(snap.table.find((t) => t.team === "Manchester City")?.pos ?? 2)} on ${snap.table.find((t) => t.team === "Manchester City")?.points ?? "—"} points but ${snap.odds.manCity} with the bookmakers to be relegated, after September's guilty verdict on 114 of 115 charges. An appeal is still pending. This switch is a what-if for the site model only: turn it on and the model assumes City are deducted into the bottom three, so only two other clubs go down on merit. Opta and the bookmakers do not move.`}
+            sub={`The Premier League's lawyers could save us before Lampard does. Man City are ${ordinal(snap.table.find((t) => t.team === "Manchester City")?.pos ?? 2)} on ${snap.table.find((t) => t.team === "Manchester City")?.points ?? "—"} points but ${snap.odds.manCity} with the bookmakers to be relegated, after September's guilty verdict on 114 of 115 charges. An appeal is still pending. This switch is a what-if for the site model only: turn it on and the model assumes City are deducted into the bottom three, so only two other clubs go down on merit. Opta and the bookmakers do not move.`}
             action={
             <div className="flex shrink-0 items-center gap-2.5">
               <span className={`font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.14em] ${cityDeducted ? "text-[var(--sky)]" : "text-[var(--dim)]"}`} aria-hidden="true">
@@ -2843,7 +2885,7 @@ export function App() {
                 type="button"
                 role="switch"
                 aria-checked={cityDeducted}
-                aria-label="Assume Manchester City are deducted into the relegation places"
+                aria-label="Assume Man City are deducted into the relegation places"
                 onClick={() => { setCityDeducted((v) => !v); track("city-deduction-toggle"); }}
                 className={`relative h-11 w-[4.5rem] shrink-0 rounded-full border border-white/20 transition ${cityDeducted ? "bg-[var(--sky)] shadow-[0_0_16px_rgba(108,180,228,0.6)]" : "bg-white/12"}`}
               >
@@ -2905,7 +2947,7 @@ export function App() {
                 >
                   <p className={MICRO}>
                     {card.title}
-                    {card.active ? <span className="ml-2 font-black text-[var(--sky)]">· in use</span> : null}
+                    {card.active ? <span className="ml-2 font-extrabold text-[var(--sky)]">· in use</span> : null}
                   </p>
                   <p className="mt-1.5 font-[family-name:var(--font-display)] text-5xl font-black tracking-tighter" style={{ color: card.pct == null ? "var(--dim)" : c.text, textShadow: card.active && card.pct != null ? `0 0 26px ${c.glow}` : undefined }}>
                     {pct1(card.pct)}
@@ -2998,8 +3040,7 @@ export function App() {
                 <strong className="text-[var(--text)]">Simplifications:</strong> non-Coventry pairings meet
                 once rather than on their real dates, injuries, transfers, the latest relegation-battle news and pundit
                 sentiment are tracked on the page but not fed into the model, and goal difference only breaks
-                ties. Treat the three
-                estimates as a range, not a verdict.
+                ties. Three estimates, one truth: nobody knows. Treat it as a range.
               </li>
               <li>
                 <strong className="text-[var(--text)]">Bookmakers&apos; margin:</strong> a single book&apos;s
@@ -3027,8 +3068,8 @@ export function App() {
               <li>Recent seasons have been kinder still: the 18th-placed club averaged about 32 points over the last eight completed seasons.</li>
               <li>Promoted clubs historically survive their first season a little over 60% of the time.</li>
             </ul>
-            <h3 className="mb-2.5 mt-6 font-[family-name:var(--font-display)] text-lg font-black uppercase tracking-tight text-white">Sources <span className="text-sm font-bold normal-case tracking-normal text-[var(--dim)]">(snapshot as of {snap.asOf})</span></h3>
-            <ul className="space-y-2 text-[15px] sm:text-base">
+            <h3 className="mb-2.5 mt-6 font-[family-name:var(--font-display)] text-lg font-black uppercase tracking-tight text-white">Sources <span className="font-sans text-sm font-bold normal-case tracking-normal text-[var(--dim)]">(snapshot as of {snap.asOf})</span></h3>
+            <ul className="space-y-2 text-[15px] font-medium sm:text-base">
               {snap.sources.map((s) => (
                 <li key={s.url}>
                   <a href={s.url} target="_blank" rel="noreferrer" className="flex min-h-11 items-center font-bold text-[var(--sky)] underline decoration-dotted underline-offset-4">
