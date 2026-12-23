@@ -51,7 +51,7 @@ jobs:
           cp -R staging/assets _site/staging/assets
           test -f _site/assets/sim-worker.js
           test -f _site/staging/assets/sim-worker.js
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
