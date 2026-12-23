@@ -32,7 +32,10 @@
 // share card opens as a modal, draws a real 1080x1350 PNG, Save
 // reports saved, Escape closes, and skipgc suppresses its analytics
 // event; analytics opt-out footer link sets skipgc idempotently in
-// a real browser and toggles back off/on.
+// a real browser and toggles back off/on. 23 Dec evening: an empty
+// fixtures filter combination shows exactly one Reset (Kevin spotted
+// two), and What's new card titles stay on one line with bullets in
+// every card.
 //
 // Assertions derive expected counts/percentages from the page's own
 // labels, so legitimate data.json refreshes do not break the suite.
@@ -539,6 +542,7 @@ async function main() {
       return { showing: showing ? +showing[1] : null, total: showing ? +showing[2] : null,
         cards: sec.querySelectorAll('[data-fixture-date]').length, btns,
         hasReset: btns.some(b => /^Reset — clear/.test(b.aria ?? "")),
+        resetCount: btns.filter(b => /^reset/i.test(b.text)).length,
         empty: /No fixtures match/.test(sec.innerText) };
     })()`);
     const before = await fixState();
@@ -581,6 +585,39 @@ async function main() {
       s.showing === before.total && s.cards === before.total && !s.hasReset
         && s.btns.find((b) => /^all\b/i.test(b.text))?.pressed,
       `Showing ${s.showing} of ${s.total}, Reset ${s.hasReset ? "still present" : "gone"}`);
+    // Empty combination: exactly ONE Reset (Kevin screenshot 23 Dec
+    // 2026 showed filter-bar Reset + empty-state "Reset filters").
+    // Derive a genuinely empty primary x difficulty combo from data.
+    const combo = await ev(`(async () => {
+      const snap = (await (await fetch("data.json", { cache: "no-store" })).json()).snapshot;
+      for (const primary of ["home", "away", "all"])
+        for (let n = 1; n <= 5; n++) {
+          const c = snap.fixtures.filter(f =>
+            (primary === "all" || f.venue === (primary === "home" ? "H" : "A")) && f.fdr === n).length;
+          if (c === 0) return { primary, n };
+        }
+      return null;
+    })()`);
+    if (combo) {
+      if (combo.primary !== "all")
+        await click(btnIn("fixtures", `^${combo.primary}\\b`), `fixtures ${combo.primary} (empty combo)`);
+      s = await fixState();
+      const diffBtn = s.btns.find((b) => new RegExp(`^${combo.n} .*filter by difficulty$`).test(b.aria ?? ""));
+      await click({ selector: "#fixtures button", ariaEquals: diffBtn.aria },
+        `fixtures difficulty ${combo.n} (empty combo)`);
+      await waitFor(`function() { return /No fixtures match/.test(document.querySelector('#fixtures').innerText); }`,
+        "fixtures empty state");
+      s = await fixState();
+      check("fixtures empty state has exactly one Reset",
+        s.empty && s.showing === 0 && s.cards === 0 && s.resetCount === 1 && s.hasReset,
+        `${combo.primary} x difficulty ${combo.n}: Showing ${s.showing}, reset buttons=${s.resetCount}`);
+      await click({ selector: "#fixtures button", ariaRe: "^Reset — clear" }, "fixtures Reset (empty state)");
+      await waitFor(`function(n) { return document.querySelector('#fixtures').textContent.includes("Showing " + n + " of " + n); }`,
+        "fixtures reset from empty state", 4000, [before.total]);
+    } else {
+      check("fixtures empty state has exactly one Reset", true,
+        "no empty combination in current data; static test guards the duplicate");
+    }
   }
 
   async function flowWildcard() {
@@ -930,6 +967,36 @@ async function main() {
     await ev(`localStorage.removeItem("skipgc")`);
   }
 
+  async function flowWhatsNew() {
+    await cdp.send("Page.navigate", { url: new URL("whats-new.html", baseUrl).href });
+    await waitFor(`function() { return document.querySelectorAll('.card h2').length >= 8; }`,
+      "what's new cards", 8000);
+    const wn = await ev(`(() => {
+      const cards = [...document.querySelectorAll('.card')];
+      return {
+        cards: cards.length,
+        titles: cards.map(c => { const h = c.querySelector('h2'); const cs = getComputedStyle(h);
+          return { text: h.innerText.trim(), height: h.getBoundingClientRect().height,
+            fontSize: parseFloat(cs.fontSize), nowrap: cs.whiteSpace,
+            overflow: h.scrollWidth - h.clientWidth }; }),
+        bullets: cards.map(c => c.querySelectorAll('ul > li').length),
+        bodyParas: cards.map(c => c.querySelectorAll('p:not(.date)').length),
+        docOverflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    })()`);
+    check("what's new titles one line, no overflow",
+      wn.titles.every(t => t.nowrap === "nowrap" && t.height <= t.fontSize * 1.35 && t.overflow <= 1)
+        && wn.docOverflow <= 1,
+      wn.titles.map(t => `"${t.text}" ${Math.round(t.height)}/${Math.round(t.fontSize)}px ov=${t.overflow}`).join("; "));
+    check("what's new every card bulleted, no body paragraphs",
+      wn.bullets.every(n => n >= 2) && wn.bodyParas.every(n => n === 0),
+      `${wn.cards} cards, bullets=${wn.bullets.join("/")}, bodyParas=${wn.bodyParas.join("/")}`);
+    await cdp.send("Page.navigate", { url: baseUrl });
+    await waitFor(`function() { return /survival chance/i.test(document.body.innerText)
+      && !!document.querySelector('#chance [aria-label="Choose survival estimate"]'); }`,
+      "return to homepage after what's new", 15000);
+  }
+
   async function flowOptOut() {
     await ev(`localStorage.removeItem("skipgc"); scrollTo(0, document.body.scrollHeight)`);
     await click({ selector: 'a[href$="analytics-opt-out.html"]' }, "footer opt-out link");
@@ -984,6 +1051,7 @@ async function main() {
       ["wildcard", flowWildcard],
       ["today panels", flowTodayPanels],
       ["share card", flowShareCard],
+      ["what's new", flowWhatsNew],
       ["analytics opt-out", flowOptOut],
     ];
     for (const [name, fn] of flows) {

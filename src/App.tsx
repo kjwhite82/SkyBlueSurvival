@@ -3488,19 +3488,10 @@ export function App() {
               else groups.push({ month, items: [f] });
             }
             if (visible.length === 0)
-              return (
-                <div>
-                  <p className={BODY}>No fixtures match that combination.</p>
-                  <button
-                    type="button"
-                    onClick={() => { setFixtureFilter("all"); setDifficultyFilter(null); track("fixtures-filter-reset"); }}
-                    className="mt-2 min-h-11 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                    style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
-                  >
-                    Reset filters
-                  </button>
-                </div>
-              );
+              // No second Reset here: the filter bar above already shows
+              // its Reset whenever a filter is active (Kevin spotted both
+              // at once, 23 Dec 2026). One reset, in one place.
+              return <p className={BODY}>No fixtures match that combination.</p>;
             return groups.map((group) => (
               <div key={group.month} className="mb-4 last:mb-0">
                 <h3 className="mb-2.5 font-[family-name:var(--font-display)] text-[17px] font-black uppercase tracking-[0.12em] text-[#8fd0ff]">

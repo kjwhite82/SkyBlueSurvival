@@ -34,3 +34,28 @@ describe("what's new page", () => {
     expect(read("sitemap.xml")).toContain("https://skybluesurvival.co.uk/whats-new.html");
   });
 });
+
+describe("what's new cards (Kevin, 23 Dec 2026)", () => {
+  test("every card uses bullets, no body paragraphs", () => {
+    const html = read("whats-new.html");
+    const cards = html.split('<div class="card">').slice(1)
+      .map((c) => c.split("</div>")[0]);
+    expect(cards.length).toBeGreaterThanOrEqual(8);
+    for (const card of cards) {
+      expect(card).toContain("<ul>");
+      expect(card).toContain("<li>");
+      // Only paragraph allowed in a card is the date line.
+      const body = card.replace(/<p class="date">[^<]*<\/p>/, "");
+      expect(body).not.toContain("<p>");
+      expect(body).not.toContain("<p ");
+    }
+  });
+
+  test("card titles stay on one line on mobile", () => {
+    const html = read("whats-new.html");
+    const h2 = [...html.matchAll(/(?:^|[\s,])h2 \{[^}]*\}/g)].map((m) => m[0]).join(" ");
+    expect(h2).toContain("white-space: nowrap");
+    // Font scales with viewport so the longest title fits the card.
+    expect(h2).toContain("100vw");
+  });
+});
