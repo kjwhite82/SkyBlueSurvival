@@ -234,8 +234,18 @@ describe("editorial rules", () => {
   test("fan voice and source label cleanup", () => {
     expect(fanVoice("Coventry City are 15th. Coventry's form is poor."))
       .toBe("We are 15th. our form is poor.");
-    expect(cleanSourceLabel("ESPN transfer rumours, 22 Dec 2026")).toBe("ESPN transfer rumours");
     expect(cleanSourceLabel("Reuters")).toBe("Reuters");
+    // Standard Latest attribution: plain outlet only (23 Dec 2026 bug:
+    // "EPL News reporting Sky Sports News · 22 Dec 2026" on live).
+    expect(cleanSourceLabel("EPL News reporting Sky Sports News, 22 Dec 2026")).toBe("EPL News");
+    expect(cleanSourceLabel("Football League World via Yardbarker")).toBe("Football League World");
+    expect(cleanSourceLabel("The Hard Tackle citing Football Insider")).toBe("The Hard Tackle");
+    expect(cleanSourceLabel("Oddschecker relegation odds, 21 Dec 2026")).toBe("Oddschecker");
+    expect(cleanSourceLabel("Premier League News Now injury list, updated 21 Dec 2026"))
+      .toBe("Premier League News Now");
+    expect(cleanSourceLabel("ESPN transfer rumours, 22 Dec 2026")).toBe("ESPN");
+    expect(cleanSourceLabel("The Precedent, 22 Dec 2026")).toBe("The Precedent");
+    expect(cleanSourceLabel("Last Man Standing HQ")).toBe("Last Man Standing HQ");
   });
 });
 

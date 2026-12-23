@@ -22,6 +22,17 @@
 // pick moves the output and Reset restores the baseline; fixtures
 // filter + difficulty + Reset; Man City deduction toggle flips the
 // wildcard readout and the Site model figure, and flips back.
+// 23 Dec 2026 UI hardening: hero countdown boxes tick (aria-hidden,
+// no overflow); Latest/Pundits attribution is plain "Outlet · date"
+// on every expanded tile with no syndication clutter, pundits are
+// deduped to the most recent take each; weekend panel is rooting
+// guide or Matchweek Verdict with Kevin's rotating outcome labels
+// (never trial/fictional copy, never "meh"/"opposite"); short team
+// names and Archivo-black club typography hold outside the table;
+// share card opens as a modal, draws a real 1080x1350 PNG, Save
+// reports saved, Escape closes, and skipgc suppresses its analytics
+// event; analytics opt-out footer link sets skipgc idempotently in
+// a real browser and toggles back off/on.
 //
 // Assertions derive expected counts/percentages from the page's own
 // labels, so legitimate data.json refreshes do not break the suite.
@@ -463,11 +474,21 @@ async function main() {
       "simulator Win pick (first game)");
     await waitFor(`function() { return [...document.querySelectorAll('#simulator button[aria-label*="against"]')]
       .some(b => b.getAttribute("aria-pressed") === "true"); }`, "simulator pick pressed");
-    await sleep(300); // Monte Carlo re-run
+    // Monte Carlo re-run is async (worker): wait for a numeric result
+    // that actually moved, not the ––.–% placeholder (which parsed to
+    // NaN and passed "changed" trivially before 23 Dec 2026).
+    await waitFor(`function(beforePct) {
+      const sec = document.querySelector('#simulator');
+      if (!sec) return false;
+      return [...sec.querySelectorAll('*')]
+        .map(e => e.innerText?.trim())
+        .filter(t => /^\\d+\\.\\d+%$/.test(t ?? ""))
+        .some(t => parseFloat(t) !== beforePct);
+    }`, "simulator numeric result after pick", 4000, [before.pct]);
     const after = await simState();
     check("simulator pick changes output",
       after.pressed.length === 1 && /with 3 pts from the next five/i.test(after.label ?? "")
-        && Boolean(after.delta) && after.pct !== before.pct,
+        && Boolean(after.delta) && Number.isFinite(after.pct) && after.pct !== before.pct,
       `${pick}: ${before.pct}% → ${after.pct}% (${after.delta})`);
     await click(btnIn("simulator", "^reset$"), "simulator Reset");
     await waitFor(`function() { return [...document.querySelectorAll('#simulator button[aria-label*="against"]')]
@@ -566,6 +587,263 @@ async function main() {
       `Site model back to ${off.modelPct}%`);
   }
 
+  // ----- 23 Dec 2026 UI hardening flows -----
+  async function expandTiles(id) {
+    const before = await tileState(id);
+    if (before.showText && /more$/i.test(before.showText)) {
+      await click(btnIn(id, "^show \\d+ more$"), `${id} Show more (attribution check)`);
+      await waitFor(`function(id, n) { return document.querySelectorAll('#' + id + ' ol > li').length > n; }`,
+        `${id} expanded tiles`, 4000, [id, before.tileCount]);
+    }
+  }
+  async function collapseTiles(id) {
+    const s = await tileState(id);
+    if (s.showText && /fewer$/i.test(s.showText))
+      await click(btnIn(id, "^show fewer$"), `${id} Show fewer (restore)`);
+  }
+  const tileMetas = (id) => cdp.call(`function(id) {
+    return [...document.querySelectorAll('#' + id + ' ol > li')].map(li => {
+      const ps = [...li.querySelectorAll('p')].map(p => p.innerText.trim().replace(/\\s+/g, " "));
+      const meta = ps.find(t => /·\\s*\\d{1,2}\\s+\\w{3,9}\\s+\\d{4}$/.test(t)) ?? null;
+      const source = ps.find(t => /^source:/i.test(t)) ?? null;
+      const name = li.querySelector('h3 span')?.innerText.trim() ?? li.querySelector('h3')?.innerText.trim() ?? null;
+      return { meta, source, name };
+    });
+  }`, [id]);
+
+  async function flowTodayPanels() {
+    await ev(`localStorage.removeItem("skipgc")`);
+    // Countdown: present iff the next fixture has a confirmed kick-off
+    // (data.json is the expectation, so March date-only fixtures and
+    // live/pending phases do not false-fail), aria-hidden, ticking.
+    const cd = await ev(`(async () => {
+      const snap = (await (await fetch("data.json", { cache: "no-store" })).json()).snapshot;
+      const next = snap.fixtures?.[0] ?? null;
+      const el = document.querySelector('[data-countdown-phase]');
+      const boxes = el ? [...el.querySelectorAll(':scope > div > div')] : [];
+      return { nextKickoff: next?.kickoff ?? null, nextOpponent: next?.opponent ?? null,
+        phase: el?.getAttribute("data-countdown-phase") ?? null,
+        ariaHidden: el?.getAttribute("aria-hidden") ?? null,
+        text: el?.innerText.trim().replace(/\\s+/g, " ") ?? null,
+        labels: boxes.map(b => b.innerText.trim().split(/\\s+/).at(-1)),
+        overflow: el ? el.scrollWidth - el.clientWidth : null,
+        docOverflow: document.documentElement.scrollWidth - innerWidth };
+    })()`);
+    if (cd.nextKickoff) {
+      check("countdown present for confirmed kick-off",
+        ["countdown", "matchday", "live", "pending"].includes(cd.phase) && cd.ariaHidden === "true",
+        `${cd.nextOpponent} ${cd.nextKickoff}: phase=${cd.phase}, aria-hidden=${cd.ariaHidden}, "${cd.text}"`);
+      if (cd.phase === "countdown" || cd.phase === "matchday") {
+        check("countdown scoreboard boxes D/H/M/S, no overflow",
+          cd.labels.join("/") === "D/H/M/S" && cd.overflow <= 1 && cd.docOverflow <= 1,
+          `labels ${cd.labels.join("/")}, overflow ${cd.overflow}px, doc ${cd.docOverflow}px`);
+        await sleep(1250);
+        const ticked = await ev(`document.querySelector('[data-countdown-phase]')?.innerText.trim().replace(/\\s+/g, " ") ?? null`);
+        check("countdown ticks every second", ticked && ticked !== cd.text,
+          `"${cd.text}" -> "${ticked}"`);
+      } else {
+        check("countdown live/pending pill text",
+          cd.phase === "live" ? /live now/i.test(cd.text ?? "") : /result pending/i.test(cd.text ?? ""),
+          `"${cd.text}"`);
+      }
+    } else {
+      check("no countdown guessed for date-only fixture", cd.phase === null,
+        `next=${cd.nextOpponent}, kickoff=${cd.nextKickoff}, phase=${cd.phase}`);
+    }
+
+    // Hourly copy + opt-out link (23 Dec: footer said 6 hours, OG too).
+    const copy = await ev(`(() => ({
+      body: document.body.innerText,
+      optOut: document.querySelector('a[href$="analytics-opt-out.html"]')?.innerText.trim() ?? null,
+      og: document.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? null,
+    }))()`);
+    check("hourly copy, no stale 6-hour claim",
+      /refreshes every hour/i.test(copy.body) && !/every 6 hours/i.test(copy.body),
+      `og:image=${copy.og}`);
+    check("analytics opt-out footer link present", /opt out of analytics/i.test(copy.optOut ?? ""),
+      `"${copy.optOut}"`);
+
+    // Latest attribution on EVERY tile, not just the first page:
+    // plain "Outlet · 22 Dec 2026", Source line agrees, no
+    // "X reporting/citing/via Y", no duplicate date in the outlet.
+    await expandTiles("latest");
+    const latest = await tileMetas("latest");
+    const badLatest = latest.filter((t) => !t.meta
+      || /\b(reporting|citing|via)\b/i.test(t.meta)
+      || (t.meta.match(/\d{4}/g) ?? []).length !== 1
+      || !t.source
+      || t.source.replace(/^source:\s*/i, "").toLowerCase()
+        !== t.meta.replace(/\s*·\s*\d{1,2}\s+\w{3,9}\s+\d{4}$/, "").toLowerCase());
+    check("Latest attribution plain Outlet · date on all tiles",
+      latest.length > 0 && badLatest.length === 0,
+      badLatest.length ? badLatest.slice(0, 3).map((t) => `"${t.meta}" / "${t.source}"`).join(" | ")
+        : `${latest.length} tiles, e.g. "${latest[0].meta}"`);
+    await collapseTiles("latest");
+
+    // Pundits: most recent take per pundit only (Shearer appeared
+    // twice on 23 Dec), same standard attribution.
+    await expandTiles("pundits");
+    const pundits = await tileMetas("pundits");
+    const names = pundits.map((t) => t.name);
+    const badPundits = pundits.filter((t) => !t.meta
+      || /\b(reporting|citing|via)\b/i.test(t.meta)
+      || (t.meta.match(/\d{4}/g) ?? []).length !== 1);
+    check("pundits deduped to most recent take each",
+      names.length > 0 && new Set(names).size === names.length,
+      names.join(", "));
+    check("pundit attribution plain Outlet · date on all tiles",
+      badPundits.length === 0,
+      badPundits.length ? badPundits.slice(0, 3).map((t) => `"${t.meta}"`).join(" | ")
+        : `${pundits.length} tiles, e.g. "${pundits[0].meta}"`);
+    await collapseTiles("pundits");
+
+    // Weekend panel: rooting guide before, Verdict after, next round
+    // halfway. Either face is valid; trial copy and rejected labels
+    // ("meh", "opposite") must never render live.
+    const wk = await ev(`(() => {
+      const sec = document.querySelector('#weekend');
+      const h2 = sec.querySelector('h2');
+      const cs = h2 ? getComputedStyle(h2) : null;
+      const tiles = [...sec.querySelectorAll('li')];
+      const club = tiles[0] ? [...tiles[0].querySelectorAll('span')].find(s => s.children.length === 0 && /\\sV\\s|\\d–\\d/.test(s.innerText)) : null;
+      const clubCs = club ? getComputedStyle(club) : null;
+      return { title: h2?.innerText.trim().replace(/\\s+/g, " ") ?? null,
+        titleH: h2 ? Math.round(h2.getBoundingClientRect().height) : null,
+        titleLineH: cs ? parseFloat(cs.lineHeight) : null,
+        text: sec.innerText, tileCount: tiles.length,
+        pills: tiles.map(li => li.lastElementChild?.innerText.trim().replace(/\\s+/g, " ") ?? ""),
+        clubWeight: clubCs?.fontWeight ?? null, clubFont: clubCs?.fontFamily ?? null,
+        innerWidth };
+    })()`);
+    const isVerdict = /— The Verdict$/i.test(wk.title ?? "");
+    check("weekend panel title is rooting guide or Verdict",
+      isVerdict || /^What matters (this weekend|in midweek|this matchweek)$/i.test(wk.title ?? ""),
+      `"${wk.title}", ${wk.tileCount} tile(s)`);
+    check("weekend panel has no trial/meh/opposite copy",
+      !/trial|fictional|\bmeh\b|\bopposite\b/i.test(wk.text),
+      wk.pills.slice(0, 3).join(" | "));
+    if (isVerdict) {
+      const labels = /^(Got it|Lovely|Perfect|Job done) ✓$|^(Could've been worse|No harm done|Fair enough|We'll take it|Not fatal)$|^(Hurt us|Backfired|Annoying|Bad news|Ouch) ✗$/;
+      const outcomes = wk.pills.map((p) => p.split(" · ").at(-1));
+      check("verdict pills use Kevin's rotating outcome labels",
+        wk.pills.length > 0 && wk.pills.every((p) => /^Wanted:/i.test(p))
+          && outcomes.every((o) => labels.test(o)),
+        wk.pills.join(" | "));
+      if (wk.innerWidth >= 1024)
+        check("verdict title one line on PC", wk.titleH <= wk.titleLineH * 1.4,
+          `"${wk.title}" height ${wk.titleH}px, line-height ${wk.titleLineH}px`);
+    } else {
+      check("rooting pills back a side / draw / PUSB",
+        wk.pills.length > 0 && wk.pills.every((p) => /^(Back .+|PUSB!!!|No dog in this fight)$/i.test(p)),
+        wk.pills.join(" | "));
+    }
+    check("club names Archivo black (typography system)",
+      wk.clubWeight === "900" && /Archivo/i.test(wk.clubFont ?? ""),
+      `weight=${wk.clubWeight}, font=${wk.clubFont}`);
+
+    // Short team names outside the formal desktop table / SEO pages.
+    const formal = await ev(`(() => {
+      const banned = ["Tottenham Hotspur", "AFC Bournemouth", "Crystal Palace",
+        "Manchester United", "Manchester City", "Newcastle United",
+        "Nottingham Forest", "Aston Villa", "Brighton & Hove Albion",
+        "West Ham United", "Leeds United", "Wolverhampton Wanderers"];
+      const hits = [];
+      for (const id of ["latest", "weekend", "pundits", "simulator", "fixtures"]) {
+        const text = document.querySelector('#' + id)?.innerText ?? "";
+        for (const name of banned) if (text.includes(name)) hits.push(id + ": " + name);
+      }
+      return hits;
+    })()`);
+    check("short team names in fan panels", formal.length === 0,
+      formal.join(" | ") || "Spurs/Bournemouth/Palace/Man Utd… only");
+
+    // Section icons: aria-hidden chips, present across panels.
+    const icons = await ev(`document.querySelectorAll('section span[aria-hidden="true"] > svg').length`);
+    check("section icons present and aria-hidden", icons >= 8, `${icons} icon(s)`);
+  }
+
+  async function flowShareCard() {
+    await ev(`localStorage.removeItem("skipgc"); window.__gcEvents.length = 0`);
+    await click({ selector: "button", textRe: "^share (&|the card)" }, "share card button");
+    await waitFor(`function() { return !!document.querySelector('[role="dialog"][aria-modal="true"]'); }`,
+      "share card dialog");
+    const title = await ev(`document.querySelector('[role="dialog"] h2')?.innerText.trim() ?? null`);
+    check("share modal title clear", /^(Ready to share the survival card\?|Down, not done)$/i.test(title ?? ""),
+      `"${title}"`);
+    await waitFor(`function() { const img = document.querySelector('[role="dialog"] img');
+      return img && img.src.startsWith("blob:") && img.naturalWidth === 1080 && img.naturalHeight === 1350; }`,
+      "share card PNG 1080x1350", 8000);
+    const card = await ev(`(() => { const img = document.querySelector('[role="dialog"] img');
+      const btns = [...document.querySelectorAll('[role="dialog"] button')]
+        .map(b => ({ text: b.innerText.trim(), disabled: b.disabled }));
+      return { alt: img?.alt ?? null, btns, events: [...window.__gcEvents] }; })()`);
+    check("share card image drawn with alt text",
+      /^Share card:/.test(card.alt ?? "") && /Opta survival chance/.test(card.alt ?? ""),
+      card.alt);
+    check("share/save buttons enabled once drawn",
+      card.btns.some((b) => /^share it$/i.test(b.text) && !b.disabled)
+        && card.btns.some((b) => /^save it$/i.test(b.text) && !b.disabled),
+      card.btns.map((b) => `${b.text}${b.disabled ? " (disabled)" : ""}`).join(", "));
+    check("share-card-open analytics event fired", card.events.includes("share-card-open"),
+      card.events.join(", ") || "none");
+    await click({ selector: '[role="dialog"] button', textRe: "^save it$" }, "share card Save it");
+    await waitFor(`function() { return /Saved\\. Now drop it in the group chat\\./.test(document.querySelector('[role="dialog"]')?.innerText ?? ""); }`,
+      "share card saved status");
+    const afterSave = await ev(`[...window.__gcEvents]`);
+    check("share card download reports saved + event",
+      afterSave.includes("share-card-download"), afterSave.join(", "));
+    await cdp.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
+    await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
+    await waitFor(`function() { return !document.querySelector('[role="dialog"]'); }`,
+      "share dialog closes on Escape");
+    check("share dialog closes on Escape", true, "dialog gone");
+    // skipgc must suppress custom events, not just pageviews.
+    await ev(`localStorage.setItem("skipgc", "t"); window.__gcEvents.length = 0`);
+    await click({ selector: "button", textRe: "^share (&|the card)" }, "share card button (opted out)");
+    await waitFor(`function() { return !!document.querySelector('[role="dialog"]'); }`,
+      "share dialog reopened while opted out");
+    await sleep(300);
+    const suppressed = await ev(`[...window.__gcEvents]`);
+    check("skipgc suppresses share-card analytics", suppressed.length === 0,
+      suppressed.join(", ") || "no events");
+    await click({ selector: '[role="dialog"] button', ariaEquals: "Close share card" }, "close share card");
+    await waitFor(`function() { return !document.querySelector('[role="dialog"]'); }`,
+      "share dialog closed via button");
+    await ev(`localStorage.removeItem("skipgc")`);
+  }
+
+  async function flowOptOut() {
+    await ev(`localStorage.removeItem("skipgc"); scrollTo(0, document.body.scrollHeight)`);
+    await click({ selector: 'a[href$="analytics-opt-out.html"]' }, "footer opt-out link");
+    await waitFor(`function() { return location.pathname.endsWith("analytics-opt-out.html")
+      && /this browser is excluded/i.test(document.body.innerText); }`,
+      "opt-out page excluded status", 8000);
+    let state = await ev(`({ flag: localStorage.getItem("skipgc"),
+      status: document.querySelector('#status')?.innerText ?? null,
+      toggle: document.querySelector('#toggle')?.innerText ?? null })`);
+    check("opt-out page sets skipgc in real browser",
+      state.flag === "t" && /excluded/i.test(state.status ?? ""),
+      `flag=${state.flag}, "${state.status}", toggle "${state.toggle}"`);
+    await click({ selector: "#toggle" }, "opt-out toggle back on");
+    await waitFor(`function() { return localStorage.getItem("skipgc") === null
+      && /currently counted/i.test(document.body.innerText); }`, "opt-out toggled off");
+    check("opt-out toggle turns counting back on", true, "flag cleared");
+    await click({ selector: "#toggle" }, "opt-out toggle exclude again");
+    await waitFor(`function() { return localStorage.getItem("skipgc") === "t"; }`,
+      "opt-out toggled on again");
+    // Idempotent: revisiting must NOT flip it back off (the whole
+    // point vs GoatCounter's #toggle-goatcounter link).
+    await cdp.send("Page.navigate", { url: new URL("analytics-opt-out.html", baseUrl).href });
+    await waitFor(`function() { return /this browser is excluded/i.test(document.body.innerText)
+      && localStorage.getItem("skipgc") === "t"; }`, "opt-out idempotent on revisit", 8000);
+    check("opt-out idempotent on revisit", true, "still excluded after reload");
+    await ev(`localStorage.removeItem("skipgc")`);
+    await cdp.send("Page.navigate", { url: baseUrl });
+    await waitFor(`function() { return /survival chance/i.test(document.body.innerText)
+      && !!document.querySelector('#chance [aria-label="Choose survival estimate"]'); }`,
+      "return to homepage after opt-out", 15000);
+  }
+
   for (const vp of viewports) {
     currentViewport = vp.name;
     const started = Date.now();
@@ -586,6 +864,9 @@ async function main() {
       ["simulator", flowSimulator],
       ["fixtures", flowFixtures],
       ["wildcard", flowWildcard],
+      ["today panels", flowTodayPanels],
+      ["share card", flowShareCard],
+      ["analytics opt-out", flowOptOut],
     ];
     for (const [name, fn] of flows) {
       try { await fn(); }

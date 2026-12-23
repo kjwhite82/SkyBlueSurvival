@@ -44,7 +44,7 @@ tracker" instructions with one feed:
 > for Coventry), `detail` (1–2 short punchy sentences, tribal fan
 > voice, not abusive: what happened, attribution, and why it
 > matters to us — end on the survival consequence), `impact`,
-> `category`, `sourceLabel` (plain outlet name), `sourceUrl`
+> `category`, `sourceLabel` (plain outlet name only — never "X reporting Y", "X via Y", a descriptor or a date; tiles read "Outlet · 22 Dec 2026"), `sourceUrl`
 > (https). Rumours: say unconfirmed in detail, category labels it.
 > Example detail: "Leeds want Rudoni. Football Insider reckon
 > we'd sell for silly money. Unconfirmed — lose him and survival

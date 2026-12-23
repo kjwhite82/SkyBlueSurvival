@@ -105,6 +105,23 @@ describe("merge-snapshot monotonicity", () => {
     expect(run("merge-snapshot.mjs", [incoming.path, join(root, "data.json"), out]).status).toBe(0);
     expect(readJson(out).snapshot.pundits.length).toBe(30);
   });
+  test("editorial source labels normalised to plain outlet on merge", () => {
+    const incoming = tmpData((d) => {
+      d.snapshot.latest = [{ date: "22 Dec 2026", headline: "Source label merge test story",
+        detail: "x", impact: "watch", category: "Transfer rumour",
+        sourceLabel: "EPL News reporting Sky Sports News, 22 Dec 2026",
+        sourceUrl: "https://example.com/source-label" }, ...d.snapshot.latest];
+    });
+    const out = join(scratch, `merged-${seq++}.json`);
+    expect(run("merge-snapshot.mjs", [incoming.path, join(root, "data.json"), out]).status).toBe(0);
+    const merged = readJson(out);
+    const item = merged.snapshot.latest.find((u) => u.headline.includes("Source label merge"));
+    expect(item.sourceLabel).toBe("EPL News");
+    // No stored label anywhere keeps syndication clutter or a date.
+    for (const field of ["latest", "updates", "tracker"])
+      for (const u of merged.snapshot[field])
+        expect(u.sourceLabel).not.toMatch(/\b(reporting|citing|via)\b|,\s*\d{1,2}\s+\w{3,9}\s+\d{4}$/i);
+  });
   test("kick-offs preserved when incoming omits them", () => {
     const incoming = tmpData((d) => { for (const f of d.snapshot.fixtures) delete f.kickoff; });
     const out = join(scratch, `merged-${seq++}.json`);

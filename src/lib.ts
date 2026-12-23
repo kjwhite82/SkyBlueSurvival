@@ -719,10 +719,22 @@ export function* simulateSteps(
  * freshly extracted copy that names Coventry in prose reads as us/we/our.
  * Headlines keep the club name where a scoreline needs identifying.
  */
-/** Tracker source labels often carry their own date; the tile meta
- * line already shows the item date, so strip the duplicate. */
+/**
+ * Standard Latest attribution (23 Dec 2026, same rule as pundits):
+ * every tile reads "Outlet · 22 Dec 2026" — plain outlet only.
+ * Extraction sometimes stores "EPL News reporting Sky Sports News,
+ * 22 Dec 2026", "Football League World via Yardbarker" or a
+ * descriptor ("Oddschecker relegation odds"); strip the syndication
+ * clutter, descriptor and duplicate date (the tile meta line already
+ * shows the item date). Keep in sync with merge-snapshot.mjs, which
+ * normalises stored labels the same way on publish.
+ */
 export function cleanSourceLabel(label: string): string {
-  return label.replace(/,\s*(?:updated\s+)?\d{1,2}\s+\w{3,9}\s+\d{4}$/i, "").trim();
+  return label
+    .replace(/,\s*(?:updated\s+)?\d{1,2}\s+\w{3,9}\s+\d{4}$/i, "")
+    .split(/\s+(?:reporting|citing|via)\s+/i)[0]!
+    .replace(/\s+(?:transfer rumours?|relegation odds|injury list)$/i, "")
+    .trim();
 }
 
 export function fanVoice(text: string): string {
