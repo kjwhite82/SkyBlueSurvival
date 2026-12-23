@@ -436,9 +436,35 @@ export function punditOutletLabel(outlet: string): string {
  * coventrycitynews.co.uk-style aggregators and national BBC Sport
  * do not count as local.
  */
-const LOCAL_SOURCE = /coventry telegraph|coventry ?live|bbc coventry|bbc c&w|coventrytelegraph\.net/i;
+const LOCAL_SOURCE = /coventry telegraph|coventry ?live|bbc coventry|bbc c&w|coventrytelegraph\.net|covfeed/i;
 export function isLocalSource(label: string, url = ""): boolean {
   return LOCAL_SOURCE.test(`${label} ${url}`);
+}
+
+/**
+ * Named local voices (Kevin, 23 Dec 2026): the people who cover us
+ * day to day — and the ex-Sky Blues who still talk about us like
+ * locals — count as local in Doubters and believers even when the
+ * outlet is national. Oggy in the Daily Mail is still Oggy; Dion
+ * Dublin on national TV is still one of ours. Latest stays
+ * source-based (isLocalSource); this list is pundits only. Club
+ * staff/players (Lampard, Doug King, Dean Austin, the squad) are
+ * NOT pundits — they belong in Latest as club voices, below.
+ */
+const LOCAL_PUNDITS = /^(steve ogrizovic|rob gurney|clive eakin|dave bennett|danny fox|geoff foster|andy turner|jim brown|bobby gould|micky quinn|dion dublin|clinton morrison|john hartson|gary mcallister|gordon strachan|kevin kilbane)$/i;
+export function isLocalPundit(pundit: string, outlet: string, url = ""): boolean {
+  return LOCAL_PUNDITS.test(pundit.trim()) || isLocalSource(outlet, url);
+}
+
+/**
+ * Club voices (Kevin, 23 Dec 2026): Lampard, Doug King, Dean Austin
+ * and players speaking out go in Latest, never in Doubters and
+ * believers — they are the club, not pundits. Tagged by the exact
+ * `Club voice` category the refresh prompt emits, so a rumour that
+ * merely mentions Lampard does not count.
+ */
+export function isClubVoice(category: string): boolean {
+  return category.trim().toLowerCase() === "club voice";
 }
 
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

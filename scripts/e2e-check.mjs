@@ -890,6 +890,46 @@ async function main() {
       await click(btnIn(id, "^all\\b"), `${id} filter All (restore)`);
     }
 
+    // Club voices (Latest only): ⚽ Club filter narrows to Club-voice
+    // tiles carrying the Club pill; pundits never get a Club filter
+    // (Lampard/King/Austin/players are the club, not pundits).
+    await click(btnIn("latest", "^⚽ club\\b"), "latest Club filter");
+    const club = await ev(`(() => {
+      const sec = document.querySelector("#latest");
+      const tiles = [...sec.querySelectorAll("ol > li")];
+      return { tiles: tiles.length,
+        pill: tiles.filter(li => li.querySelector("[data-club-pill]")).length,
+        empty: /no word from the club/i.test(sec.innerText),
+        punditClubBtn: [...document.querySelectorAll("#pundits button")]
+          .some(b => /club/i.test(b.innerText)) };
+    })()`);
+    check("latest: Club filter shows only club-voice tiles, no Club filter in pundits",
+      ((club.tiles > 0 && club.pill === club.tiles) || (club.tiles === 0 && club.empty))
+        && !club.punditClubBtn,
+      JSON.stringify(club));
+    await click(btnIn("latest", "^all\\b"), "latest filter All (restore club)");
+
+    // Tile kickers/categories never truncate (Kevin screenshot:
+    // "FOURTH BOTTOM WILL ..." beside the Local pill) — the header
+    // row wraps instead.
+    const kickers = await ev(`(() => {
+      const els = [...document.querySelectorAll("[data-tile-kicker]")];
+      return { count: els.length,
+        // No truncate class any more: failure mode is spilling
+        // outside the tile or an ellipsis in the text itself.
+        // (scrollWidth>clientWidth fires on every letter-spaced
+        // kicker, so measure against the tile box instead.)
+        truncated: els.filter(el => {
+            const tile = el.closest("li");
+            return /…|\\.\\.\\.$/.test(el.innerText.trim())
+              || (tile && el.getBoundingClientRect().right
+                > tile.getBoundingClientRect().right - 8);
+          }).map(el => el.innerText.trim()) };
+    })()`);
+    check("tile kickers not truncated",
+      kickers.count > 0 && kickers.truncated.length === 0,
+      JSON.stringify(kickers));
+
     // Outlet/date lines stay on one line (longest: BBC Coventry &
     // Warwickshire · date wrapped on mobile, Kevin 23 Dec 2026) and
     // outlet names never fan-voice into "BBC us".

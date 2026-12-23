@@ -257,6 +257,13 @@ for Coventry Telegraph / CoventryLive and BBC Coventry &
 Warwickshire items (`isLocalSource` in src/lib.ts, detected from
 outlet label / source URL, no schema change); extraction prefers
 those outlets for Coventry stories and hunts local pundit voices.
+Named local voices (Ogrizovic, Gurney, Eakin, Bennett, Fox,
+Foster, Turner, Jim Brown, Gould, Quinn, Dublin, Morrison,
+Hartson, McAllister, Strachan, Kilbane) count as local in
+Doubters and believers even in national outlets (`isLocalPundit`).
+Club voices — Lampard, Doug King, Dean Austin, players — go in
+Latest only, category `Club voice`, with a ⚽ Club filter/pill
+(`isClubVoice`); they are never pundits.
 Fixture filters sit on one scrollable line: All / Six-pointers /
 Home / Away combinable with difficulty 1 Banker · 2 Winnable ·
 3 Scrap · 4 Underdogs · 5 Free hit, faceted counts, toggle the

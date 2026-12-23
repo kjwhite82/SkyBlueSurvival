@@ -57,5 +57,9 @@ describe("what's new cards (Kevin, 23 Dec 2026)", () => {
     expect(h2).toContain("white-space: nowrap");
     // Font scales with viewport so the longest title fits the card.
     expect(h2).toContain("100vw");
+    // Regression (Kevin screenshot, 23 Dec): /19 overran the card in
+    // real Archivo on his phone even though local checks passed.
+    const divisor = Number(h2.match(/100vw[^/]*\/\s*([\d.]+)/)?.[1]);
+    expect(divisor).toBeGreaterThanOrEqual(21);
   });
 });

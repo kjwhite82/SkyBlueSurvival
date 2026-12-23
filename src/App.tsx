@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
-  cleanSourceLabel, computedVerdict, isLocalSource, countdownState, cushionBarModel, gamesLeftTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
+  cleanSourceLabel, computedVerdict, isClubVoice, isLocalPundit, isLocalSource, countdownState, cushionBarModel, gamesLeftTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   latestBattleItems, matchweekPhase, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
   survivalColour, swingSignificance, type Fixture, type Pundit, type Result,
@@ -983,6 +983,14 @@ function FilterSectionTitle({
 // buttons and the ⌂ Local tile pills in Latest + Pundits, so they
 // can never drift apart (Kevin, 23 Dec 2026).
 const LOCAL_COLOUR = survivalColour(65);
+// Club voices (Latest only): sky-blue, one definition shared by the
+// Club filter button and the Club tile pill, same anti-drift rule
+// as LOCAL_COLOUR above.
+const CLUB_COLOUR = {
+  text: "#8fd0f5", border: "rgba(108,180,228,0.55)",
+  borderStrong: "#6cb4e4", bg: "rgba(108,180,228,0.13)",
+  bgStrong: "rgba(108,180,228,0.26)", glow: "rgba(108,180,228,0.45)",
+};
 const CARD = "relative overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[linear-gradient(155deg,#0e365c_0%,#0b2a4a_52%,#08223d_100%)] p-4 shadow-[0_18px_44px_rgba(0,0,0,0.38)] sm:p-6";
 /** The one inner-panel treatment used inside cards. */
 const INNER = "rounded-xl border border-white/10 bg-[var(--hero-chip)] p-4";
@@ -1503,12 +1511,13 @@ export function App() {
   // fan unrest, boardroom, deductions, odds moves, the lot.
   // Pundits stay separate: opinion is not news.
   const latestItems = useMemo(() => (snap ? latestBattleItems(snap) : []), [snap]);
-  const [latestFilter, setLatestFilter] = useState<"all" | "helps" | "hurts" | "watch" | "local">("all");
+  const [latestFilter, setLatestFilter] = useState<"all" | "helps" | "hurts" | "watch" | "local" | "club">("all");
   const [latestExpanded, setLatestExpanded] = useState(false);
   const [moodSelected, setMoodSelected] = useState<number | null>(null);
   const filteredLatest = useMemo(
     () => (latestFilter === "all" ? latestItems
       : latestFilter === "local" ? latestItems.filter((u) => isLocalSource(u.sourceLabel, u.sourceUrl))
+      : latestFilter === "club" ? latestItems.filter((u) => isClubVoice(u.category))
       : latestItems.filter((u) => u.impact === latestFilter)),
     [latestItems, latestFilter],
   );
@@ -1593,7 +1602,7 @@ export function App() {
   }, []);
   const filteredPundits = useMemo(
     () => (punditFilter === "all" ? pundits
-      : punditFilter === "local" ? pundits.filter((p) => isLocalSource(p.outlet, p.sourceUrl))
+      : punditFilter === "local" ? pundits.filter((p) => isLocalPundit(p.pundit, p.outlet, p.sourceUrl))
       : pundits.filter((p) => p.sentiment === punditFilter)),
     [pundits, punditFilter],
   );
@@ -2243,10 +2252,12 @@ export function App() {
                   { key: "hurts", label: "▼ Hurts us", colour: survivalColour(15) },
                   { key: "watch", label: "● Watch", colour: survivalColour(50) },
                   { key: "local", label: "⌂ Local", colour: LOCAL_COLOUR },
+                  { key: "club", label: "⚽ Club", colour: CLUB_COLOUR },
                 ] as const
               ).map((f) => {
                 const count = f.key === "all" ? latestItems.length
                   : f.key === "local" ? latestItems.filter((u) => isLocalSource(u.sourceLabel, u.sourceUrl)).length
+                  : f.key === "club" ? latestItems.filter((u) => isClubVoice(u.category)).length
                   : latestItems.filter((u) => u.impact === f.key).length;
                 const active = latestFilter === f.key;
                 return (
@@ -2284,7 +2295,9 @@ export function App() {
             <p className={BODY}>
               {latestFilter === "local"
                 ? "No local angle in the last fortnight. The Telegraph and BBC C&W will fill this."
-                : "Quiet fortnight down there. Too quiet."}
+                : latestFilter === "club"
+                  ? "No word from the club in the last fortnight. Lampard will have plenty to say soon enough."
+                  : "Quiet fortnight down there. Too quiet."}
             </p>
           ) : (
             <>
@@ -2298,13 +2311,22 @@ export function App() {
                     key={`${u.date}-${u.headline}`}
                     className="flex h-full min-w-0 flex-col rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
                   >
-                    <p className="flex flex-nowrap items-center gap-2">
+                    <p className="flex flex-wrap items-center gap-2">
                       <span
                         className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
                         style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
                       >
                         {u.impact === "helps" ? "▲ Helps us" : u.impact === "hurts" ? "▼ Hurts us" : "● Watch"}
                       </span>
+                      {isClubVoice(u.category) ? (
+                        <span
+                          data-club-pill
+                          className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                          style={{ background: CLUB_COLOUR.bg, color: CLUB_COLOUR.text, boxShadow: `inset 0 0 0 1px ${CLUB_COLOUR.border}` }}
+                        >
+                          ⚽ Club
+                        </span>
+                      ) : null}
                       {isLocalSource(u.sourceLabel, u.sourceUrl) ? (
                         <span
                           data-local-pill
@@ -2316,7 +2338,8 @@ export function App() {
                       ) : null}
                       <span
                         title={category}
-                        className="min-w-0 truncate text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
+                        data-tile-kicker
+                        className="shrink-0 whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
                       >
                         {category}
                       </span>
@@ -2901,7 +2924,7 @@ export function App() {
                   ] as const
                 ).map((f) => {
                   const count = f.key === "all" ? pundits.length
-                    : f.key === "local" ? pundits.filter((p) => isLocalSource(p.outlet, p.sourceUrl)).length
+                    : f.key === "local" ? pundits.filter((p) => isLocalPundit(p.pundit, p.outlet, p.sourceUrl)).length
                     : pundits.filter((p) => p.sentiment === f.key).length;
                   const active = punditFilter === f.key;
                   return (
@@ -2958,14 +2981,14 @@ export function App() {
                       key={`${p.pundit}-${p.date}-${p.sourceUrl}`}
                       className="flex h-full min-w-0 flex-col rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
                     >
-                      <p className="flex flex-nowrap items-center gap-2">
+                      <p className="flex flex-wrap items-center gap-2">
                         <span
                           className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
                           style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
                         >
                           {meta.label}
                         </span>
-                        {isLocalSource(p.outlet, p.sourceUrl) ? (
+                        {isLocalPundit(p.pundit, p.outlet, p.sourceUrl) ? (
                           <span
                             data-local-pill
                             className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
@@ -2977,18 +3000,19 @@ export function App() {
                         {p.kicker ? (
                           <span
                             title={p.kicker}
-                            className="min-w-0 truncate text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
+                            data-tile-kicker
+                            className="shrink-0 whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
                           >
                             {p.kicker}
                           </span>
                         ) : null}
                       </p>
-                      <h3 className="mt-2.5 flex flex-nowrap items-center gap-x-2 font-[family-name:var(--font-display)] text-[17px] font-black leading-tight tracking-tight text-white sm:text-lg">
+                      <h3 className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-[family-name:var(--font-display)] text-[17px] font-black leading-tight tracking-tight text-white sm:text-lg">
                         <span className="shrink-0 whitespace-nowrap">{p.pundit}</span>
                         {p.background ? (
                           <span
                             title={p.background}
-                            className="min-w-0 truncate rounded-full border border-white/15 bg-white/[0.06] px-1.5 py-1 font-sans text-[12px] font-bold leading-tight tracking-normal text-[var(--dim)]"
+                            className="min-w-0 rounded-full border border-white/15 bg-white/[0.06] px-1.5 py-1 font-sans text-[12px] font-bold leading-tight tracking-normal text-[var(--dim)]"
                           >
                             {p.background}
                           </span>
