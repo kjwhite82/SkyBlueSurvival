@@ -248,12 +248,17 @@ the stored set capped at 100 / last 14 days), with GoatCounter
 events (`latest-filter-*`, `latest-show-more`/`latest-show-fewer`,
 `latest-source-click`). Helps/Hurts is a whitelist — results,
 confirmed signings/sales, injuries/suspensions, imposed points
-deductions and directional relegation odds moves only (our odds
-easing / a rival's shortening Helps; the reverse Hurts; no clear
-direction is Watch); rumours, managers, fan unrest, boardroom,
-takeovers, PSR charges, postponements, call-ups, contracts,
-fallouts and congestion are always Watch. Extraction
-prompt: LATEST-PANEL-REFRESH-PROMPT.md. Local press angle: both
+deductions, directional relegation odds moves (our odds easing /
+a rival's shortening Helps; the reverse Hurts) and directional
+fixture congestion (a rival's congestion Helps; ours Hurts) only;
+no clear direction is Watch. Rumours, managers, fan unrest,
+boardroom, takeovers, PSR charges, postponements, call-ups,
+contracts and fallouts are always Watch. One story, one tile: entity+event fuzzy dedupe (same player
+banned/injured, same result, same transfer target — Garner x3,
+Kelleher x2, Mateta x3 on 23 Dec 2026) runs at display
+(`isSameStory`), in merge-snapshot (storage, newest wins) and in
+the validator, which fails closed on stored duplicates.
+Extraction prompt: LATEST-PANEL-REFRESH-PROMPT.md. Local press angle: both
 Latest and Doubters and believers carry a ⌂ Local filter and pill
 for Coventry Telegraph / CoventryLive and BBC Coventry &
 Warwickshire items (`isLocalSource` in src/lib.ts, detected from

@@ -183,12 +183,12 @@ describe("editorial rules", () => {
     const [r] = applyImpactRules([item({ category: "Confirmed signing", headline: "Coventry sign striker", impact: "helps" })]);
     expect(r!.impact).toBe("helps");
   });
-  test("dedupe keeps the longer detail of the same story", () => {
-    const a = item({ detail: "Short." });
-    const b = item({ detail: "A much longer detail of the same story." });
+  test("dedupe keeps the newest telling of the same story", () => {
+    const a = item({ detail: "Newest telling." });
+    const b = item({ detail: "A much longer older detail of the same story." });
     const kept = dedupeUpdates([a, b]);
     expect(kept).toHaveLength(1);
-    expect(kept[0]!.detail).toContain("longer");
+    expect(kept[0]!.detail).toContain("Newest");
   });
   test("recentUpdates windows to last week and caps", () => {
     const s = structuredClone(snap);
@@ -223,7 +223,7 @@ describe("editorial rules", () => {
     many.updates = []; many.tracker = [];
     expect(latestBattleItems(many)).toHaveLength(100);
   });
-  test("Helps/Hurts whitelist: only results, confirmed deals, injuries, suspensions, deductions, odds moves", () => {
+  test("Helps/Hurts whitelist: only results, confirmed deals, injuries, suspensions, deductions, odds moves, congestion", () => {
     const cases: [string, string, string][] = [
       ["Result", "Leeds beat Fulham", "helps"],
       ["Confirmed signing", "Coventry sign striker", "helps"],
@@ -239,7 +239,7 @@ describe("editorial rules", () => {
       ["International call-up", "Sunderland lose two to AFCON", "watch"],
       ["Contract", "Hull striker out of contract in June", "watch"],
       ["Dressing room", "United fallout after training bust-up", "watch"],
-      ["Fixture congestion", "Palace face four games in ten days", "watch"],
+      ["Fixture congestion", "Palace face 14 games in 45 days", "helps"],
       ["Odds move", "Bookies ease our relegation odds", "helps"],
       ["Manager rumour", "Ipswich manager facing the sack", "watch"],
       ["Team news", "Rudoni fit for Chelsea", "watch"],
@@ -258,6 +258,59 @@ describe("editorial rules", () => {
     expect(rival!.impact).toBe("hurts");
     const [flat] = applyImpactRules([item({ category: "Odds move", headline: "Relegation odds round-up", impact: "watch" })]);
     expect(flat!.impact).toBe("watch");
+  });
+  test("fixture congestion keeps its tagged direction (Kevin, 23 Dec 2026)", () => {
+    // A rival's congestion helps us; ours hurts; no direction = Watch.
+    const [rival] = applyImpactRules([item({ category: "Fixture congestion", headline: "Palace face 14 games in 45 days", impact: "helps" })]);
+    expect(rival!.impact).toBe("helps");
+    const [ours] = applyImpactRules([item({ category: "Fixture congestion", headline: "We face four games in ten days", impact: "hurts" })]);
+    expect(ours!.impact).toBe("hurts");
+    const [flat] = applyImpactRules([item({ category: "Fixture congestion", headline: "Festive fixture pile-up looms", impact: "watch" })]);
+    expect(flat!.impact).toBe("watch");
+  });
+  test("same suspension told twice dedupes (Kelleher, Kevin 23 Dec 2026)", () => {
+    const a = item({ category: "Suspension", date: "20 Dec 2026", headline: "Kelleher banned at Ipswich",
+      detail: "Kelleher banned at Ipswich. Edge to side below us in game we need them to lose.", impact: "hurts" });
+    const b = item({ category: "Suspension", date: "19 Dec 2026", headline: "Kelleher suspended for Brentford",
+      detail: "Kelleher sent off, misses Ipswich trip. Boosts rival below us — hurts us.", impact: "hurts" });
+    expect(dedupeUpdates([a, b])).toHaveLength(1);
+    // A different player's ban in the same game is a different story.
+    const c = item({ category: "Suspension", date: "20 Dec 2026", headline: "Garner suspended v Sunderland",
+      detail: "Garner out v Sunderland Boxing Day.", impact: "hurts" });
+    expect(dedupeUpdates([a, c])).toHaveLength(2);
+    // Garner x3 / Mateta x3 (Kevin, 23 Dec 2026): one story each,
+    // whatever the headline, date or impact tagging.
+    const garner = [
+      item({ category: "Suspension", date: "22 Dec 2026", headline: "Garner suspended v Sunderland", detail: "Garner misses Everton v Sunderland on Boxing Day.", impact: "watch" }),
+      item({ category: "Suspension", date: "20 Dec 2026", headline: "James Garner suspended for Everton", detail: "Garner banned until 29 Dec, misses Sunderland.", impact: "helps" }),
+      item({ category: "Suspension", date: "20 Dec 2026", headline: "Everton lose Garner to ban", detail: "Garner out v Sunderland Boxing Day.", impact: "hurts" }),
+    ];
+    expect(dedupeUpdates(garner)).toHaveLength(1);
+    const mateta = [
+      item({ category: "Injury", date: "20 Dec 2026", headline: "Mateta doubtful for Palace", detail: "Mateta doubtful, thigh problem.", impact: "watch" }),
+      item({ category: "Injury", date: "20 Dec 2026", headline: "Mateta hamstring doubt", detail: "Mateta limped off at Sunderland, hamstring. Palace losing their talisman helps us.", impact: "watch" }),
+      item({ category: "Injury", date: "20 Dec 2026", headline: "Palace sweat on Mateta", detail: "Mateta racing to face Arsenal Sunday.", impact: "watch" }),
+    ];
+    expect(dedupeUpdates(mateta)).toHaveLength(1);
+    // Same match, two result headlines; same transfer target, two
+    // headlines from one source page.
+    expect(dedupeUpdates([
+      item({ category: "Result", date: "20 Dec 2026", headline: "Palace blow 2-0 lead at Sunderland", detail: "Palace let a lead slip at Sunderland.", impact: "helps" }),
+      item({ category: "Weekend result", date: "20 Dec 2026", headline: "Sunderland 2-2 Crystal Palace", detail: "Sunderland nick a point off Palace.", impact: "helps" }),
+    ])).toHaveLength(1);
+    expect(dedupeUpdates([
+      item({ category: "Transfer rumour", date: "22 Dec 2026", headline: "United target Robinson, Simakan", detail: "United want Robinson or Hall, Simakan and a striker.", impact: "watch" }),
+      item({ category: "Transfer rumour", date: "22 Dec 2026", headline: "United target Hall and Robinson", detail: "United want Hall or Robinson plus Simakan.", impact: "watch" }),
+    ])).toHaveLength(1);
+    // Odds arc is not a duplicate: cut one day, ease the next.
+    expect(dedupeUpdates([
+      item({ category: "Odds move", date: "21 Dec 2026", headline: "Bookies ease our relegation odds", detail: "Our price drifted from 8/15 to 8/11.", impact: "helps" }),
+      item({ category: "Odds move", date: "20 Dec 2026", headline: "Bookies cut our relegation odds", detail: "Our price cut from 4/5 to 8/15.", impact: "hurts" }),
+    ])).toHaveLength(2);
+    // The same player banned again weeks later is a new story.
+    const d = item({ category: "Suspension", date: "20 Jan 2027", headline: "Kelleher suspended for Brentford",
+      detail: "Kelleher sent off again, misses Ipswich trip.", impact: "hurts" });
+    expect(dedupeUpdates([a, d])).toHaveLength(2);
   });
   test("fan voice and source label cleanup", () => {
     expect(fanVoice("Coventry City are 15th. Coventry's form is poor."))

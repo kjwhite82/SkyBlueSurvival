@@ -19,7 +19,18 @@ tracker" instructions with one feed:
 > item must be dated, sourced (https), and genuinely relevant to
 > survival. No filler, no content-farm rewrites, no unattributed
 > quote pieces, no duplicates of the same story from several
-> outlets (pick the most credible source).
+> outlets (pick the most credible source). DUPLICATES — keep an
+> eye on them as part of data gathering (Kevin, 23 Dec 2026:
+> Garner suspension arrived 3x with three different impacts,
+> Kelleher ban 2x, Mateta injury 3x). One story = one tile, one
+> category, one impact: before emitting, check the feed for the
+> same entity + event (same player banned/injured, same match
+> result, same transfer target, same odds move) under different
+> headlines, dates or outlets, and emit only the newest/best
+> telling. An update that changes the facts (ban extended,
+> injury confirmed out) replaces the old tile, never sits beside
+> it. The merge dedupes entity+event and the validator fails on
+> stored duplicates, but extraction should not rely on that.
 >
 > Include, where reported by credible outlets:
 > - rival and Coventry results;
@@ -73,15 +84,19 @@ tracker" instructions with one feed:
 >
 > Impact rules — Helps us / Hurts us ONLY for: results, confirmed
 > signings/sales, confirmed injuries/suspensions, points
-> deductions actually imposed, and directional relegation odds
-> moves. Odds direction: our relegation odds easing/lengthening
-> or a rival's shortening = `helps`; our odds shortening or a
-> rival's easing/lengthening (market expects them to climb) =
-> `hurts`; no clear direction = `watch`. Everything else is
+> deductions actually imposed, directional relegation odds
+> moves, and directional fixture congestion. Odds direction:
+> our relegation odds easing/lengthening or a rival's shortening
+> = `helps`; our odds shortening or a rival's easing/lengthening
+> (market expects them to climb) = `hurts`; no clear direction =
+> `watch`. Congestion direction (Kevin, 23 Dec 2026: Palace's
+> 14 games in 45 days favours us): a rival's fixture congestion
+> = `helps`; our own congestion = `hurts`; congestion with no
+> clear owner/direction = `watch`. Everything else is
 > `watch`: rumours of any kind, manager changes and sacking
 > rumours, fan unrest/protests, board confidence statements,
 > takeovers, PSR charges (until a deduction lands), postponements,
-> call-ups, contracts, fallouts, congestion, team news. When in
+> call-ups, contracts, fallouts, team news. When in
 > doubt, `watch`. Rumours are labelled by the `Transfer rumour`
 > category — do not add "(rumour)" to headlines.
 >
