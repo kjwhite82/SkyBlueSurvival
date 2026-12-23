@@ -1,10 +1,10 @@
 {
   "dependencies": {
     "@tanstack/react-query": "5.108.9",
-    "react": "19.2.9",
-    "react-dom": "19.2.9"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
-  "description": "Coventry City Survival Tracker \u2014 unofficial fan site, static front end driven by data.json",
+  "description": "Coventry City Survival Tracker — unofficial fan site, static front end driven by data.json",
   "devDependencies": {
     "axe-core": "4.14.1",
     "bun-plugin-tailwind": "0.1.2",
