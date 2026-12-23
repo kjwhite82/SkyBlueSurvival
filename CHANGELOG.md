@@ -5,6 +5,25 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — hero tile fills, odds moves Helps/Hurts
+- Hero Position and +4 cushion tiles filled on mobile/tablet
+  (desktop unchanged): form chips, points from last five and gap
+  to the club above; mini cushion bar (same −6..+10 scale/zones
+  as Rival Risk), who sits 18th and clubs below us
+  (`positionTileModel` / `cushionTileModel` in src/lib.ts).
+- Directional relegation odds moves now Helps/Hurts (Kevin:
+  bookies easing our odds helps us) — whitelist updated in
+  `applyImpactRules`, validator, refresh prompt and README;
+  our odds easing / a rival's shortening Helps, the reverse
+  Hurts, no clear direction stays Watch. Existing tiles
+  reclassified: "Bookies ease our relegation odds" Helps us,
+  "Bottom United only 5/1 to go down" Hurts us.
+- Latest headlines sized on the displayed (short-named) length
+  with finer steps so titles balance cleanly on mobile;
+  extraction prompt now aims for ≤38-character headlines.
+- Tests: odds-direction unit cases, tile-model cases, E2E
+  headline-balance (no orphan line) and odds-pill checks.
+
 ## 23 December 2026 — local voices, club voices in Latest
 - Local voices published: Andy Turner (CovFeed), Steve Ogrizovic
   (Daily Mail) and Rob Gurney (BBC C&W) join Doubters and

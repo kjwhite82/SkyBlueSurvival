@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
-  computedVerdict, countdownState, cushionBarModel, gamesLeftTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
+  computedVerdict, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   formatFixtureOdds, formatOddsNote, impliedPct, isClubVoice, isLocalPundit, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
@@ -223,7 +223,7 @@ describe("editorial rules", () => {
     many.updates = []; many.tracker = [];
     expect(latestBattleItems(many)).toHaveLength(100);
   });
-  test("Helps/Hurts whitelist: only results, confirmed deals, injuries, suspensions, deductions", () => {
+  test("Helps/Hurts whitelist: only results, confirmed deals, injuries, suspensions, deductions, odds moves", () => {
     const cases: [string, string, string][] = [
       ["Result", "Leeds beat Fulham", "helps"],
       ["Confirmed signing", "Coventry sign striker", "helps"],
@@ -240,7 +240,7 @@ describe("editorial rules", () => {
       ["Contract", "Hull striker out of contract in June", "watch"],
       ["Dressing room", "United fallout after training bust-up", "watch"],
       ["Fixture congestion", "Palace face four games in ten days", "watch"],
-      ["Odds move", "Bookies shorten Coventry relegation odds", "watch"],
+      ["Odds move", "Bookies ease our relegation odds", "helps"],
       ["Manager rumour", "Ipswich manager facing the sack", "watch"],
       ["Team news", "Rudoni fit for Chelsea", "watch"],
     ];
@@ -248,6 +248,16 @@ describe("editorial rules", () => {
       const [r] = applyImpactRules([item({ category, headline, impact: "helps" })]);
       expect(r!.impact).toBe(expected);
     }
+  });
+  test("odds moves keep their tagged direction (Kevin, 23 Dec 2026)", () => {
+    // Our odds easing helps; a rival's odds easing (market expects
+    // them to climb, dragging us in) hurts; no direction = Watch.
+    const [ease] = applyImpactRules([item({ category: "Odds move", headline: "Bookies ease our relegation odds", impact: "helps" })]);
+    expect(ease!.impact).toBe("helps");
+    const [rival] = applyImpactRules([item({ category: "Odds move", headline: "Bottom United only 5/1 to go down", impact: "hurts" })]);
+    expect(rival!.impact).toBe("hurts");
+    const [flat] = applyImpactRules([item({ category: "Odds move", headline: "Relegation odds round-up", impact: "watch" })]);
+    expect(flat!.impact).toBe("watch");
   });
   test("fan voice and source label cleanup", () => {
     expect(fanVoice("Coventry City are 15th. Coventry's form is poor."))
@@ -570,5 +580,36 @@ describe("games left tile pace", () => {
     expect(gamesLeftTileModel({ points: 36, gamesLeft: 3 }).headline).toBe("36 banked. Feet up.");
     expect(gamesLeftTileModel({ points: 40, gamesLeft: 0 }).progressPct).toBe(100);
     expect(gamesLeftTileModel({ points: 30, gamesLeft: 0 }).sub).toBe("Season done");
+  });
+});
+
+describe("hero cushion + position tile fills", () => {
+  test("current picture: +4, Palace 18th, five below", () => {
+    const m = cushionTileModel({ cushion: 4, pos: 15, gamesLeft: 22,
+      eighteenthTeam: "Crystal Palace", eighteenthPoints: 12 });
+    expect(m.zone).toBe("clear");
+    expect(m.headline).toBe("Clear, not safe.");
+    expect(m.sub).toBe("Palace 18th on 12 pts\n5 clubs below us");
+    expect(m.markerPct).toBeCloseTo(62.5);
+  });
+  test("danger, safe and relegated tone switches", () => {
+    expect(cushionTileModel({ cushion: -2, pos: 19, gamesLeft: 10 }).headline).toBe("In the drop.");
+    expect(cushionTileModel({ cushion: -2, pos: 19, gamesLeft: 10 }).sub).toBe("1 club below us");
+    expect(cushionTileModel({ cushion: 0, pos: 17, gamesLeft: 10 }).headline)
+      .toBe("One bad weekend and we're in it.");
+    expect(cushionTileModel({ cushion: 10, pos: 14, gamesLeft: 2 }).headline).toBe("Safe. Feet up.");
+    expect(cushionTileModel({ cushion: -4, pos: 19, gamesLeft: 0 }).headline).toBe("Down, not done.");
+    expect(cushionTileModel({ cushion: 2, pos: 20, gamesLeft: 10 }).sub).toBe("Nobody below us");
+  });
+  test("position fill: form points and gap above", () => {
+    const m = positionTileModel({ pos: 15, points: 16, form: ["L", "W", "L", "L", "D"],
+      aboveTeam: "Everton", abovePoints: 18 });
+    expect(m.formPoints).toBe(4);
+    expect(m.headline).toBe("4 pts from last five");
+    expect(m.sub).toBe("2 pts behind Everton");
+    expect(positionTileModel({ pos: 1, points: 40, form: ["W"] }).sub).toBe("Top of the pile");
+    expect(positionTileModel({ pos: 16, points: 16, form: [],
+      aboveTeam: "Coventry City", abovePoints: 16 }).sub).toBe("Level with Coventry");
+    expect(positionTileModel({ pos: 16, points: 16 }).headline).toBe("Form unavailable");
   });
 });

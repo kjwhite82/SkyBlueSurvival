@@ -248,9 +248,11 @@ the stored set capped at 100 / last 14 days), with GoatCounter
 events (`latest-filter-*`, `latest-show-more`/`latest-show-fewer`,
 `latest-source-click`). Helps/Hurts is a whitelist — results,
 confirmed signings/sales, injuries/suspensions, imposed points
-deductions only; rumours, managers, fan unrest, boardroom,
+deductions and directional relegation odds moves only (our odds
+easing / a rival's shortening Helps; the reverse Hurts; no clear
+direction is Watch); rumours, managers, fan unrest, boardroom,
 takeovers, PSR charges, postponements, call-ups, contracts,
-fallouts, congestion and odds moves are always Watch. Extraction
+fallouts and congestion are always Watch. Extraction
 prompt: LATEST-PANEL-REFRESH-PROMPT.md. Local press angle: both
 Latest and Doubters and believers carry a ⌂ Local filter and pill
 for Coventry Telegraph / CoventryLive and BBC Coventry &
