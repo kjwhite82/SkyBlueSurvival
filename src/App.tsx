@@ -2417,13 +2417,17 @@ export function App() {
                           ⌂ Local
                         </span>
                       ) : null}
-                      <span
-                        title={category}
-                        data-tile-kicker
-                        className="shrink-0 whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
-                      >
-                        {category}
-                      </span>
+                    </p>
+                    {/* Kicker always on its own line under the pills
+                        (Kevin, 23 Dec): beside Club/Local pills it
+                        slid to the next line only sometimes, so
+                        tiles looked inconsistent. Same in Pundits. */}
+                    <p
+                      title={category}
+                      data-tile-kicker
+                      className="mt-2 whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
+                    >
+                      {category}
                     </p>
                     <h3
                       data-latest-headline
@@ -3078,16 +3082,21 @@ export function App() {
                             ⌂ Local
                           </span>
                         ) : null}
-                        {p.kicker ? (
-                          <span
-                            title={p.kicker}
-                            data-tile-kicker
-                            className="shrink-0 whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
-                          >
-                            {p.kicker}
-                          </span>
-                        ) : null}
                       </p>
+                      {/* Kicker always on its own line under the
+                          pills (Kevin, 23 Dec): with the ⌂ Local pill
+                          it slid to the next line, without it sat
+                          beside the sentiment pill — inconsistent
+                          tile to tile, mobile and PC. */}
+                      {p.kicker ? (
+                        <p
+                          title={p.kicker}
+                          data-tile-kicker
+                          className="mt-2 whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
+                        >
+                          {p.kicker}
+                        </p>
+                      ) : null}
                       <h3 className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-[family-name:var(--font-display)] text-[17px] font-black leading-tight tracking-tight text-white sm:text-lg">
                         <span className="shrink-0 whitespace-nowrap">{p.pundit}</span>
                         {p.background ? (

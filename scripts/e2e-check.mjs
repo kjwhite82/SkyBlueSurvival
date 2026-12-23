@@ -812,7 +812,7 @@ async function main() {
       }))()`);
     const ragged = headlineLines.filter(h => h.lines.length > 3
       || (h.lines.length > 1
-        && h.lines[h.lines.length - 1] < 0.3 * Math.max(...h.lines)));
+        && h.lines[h.lines.length - 1] < 0.4 * Math.max(...h.lines)));
     check("Latest headlines balance, no orphan line",
       headlineLines.length > 0 && ragged.length === 0,
       ragged.length ? ragged.slice(0, 3).map(h => `"${h.text}" ${h.lines.join("/")}`).join(" | ")
@@ -985,6 +985,27 @@ async function main() {
     check("tile kickers not truncated",
       kickers.count > 0 && kickers.truncated.length === 0,
       JSON.stringify(kickers));
+    // Kicker always on its own line under the pills (Kevin,
+    // 23 Dec): with a Local/Club pill it slid to the next line,
+    // without one it sat beside the sentiment pill. Every
+    // kicker's top must clear its tile's pill row, at any width.
+    const kickerRows = await ev(`(() => {
+      const bad = [];
+      for (const el of document.querySelectorAll("[data-tile-kicker]")) {
+        const tile = el.closest("li");
+        const pills = tile ? [...tile.querySelectorAll("span")].filter(x =>
+          /rounded-full/.test(x.className) && x.getBoundingClientRect().top
+            < el.getBoundingClientRect().top + 4
+          && x.getBoundingClientRect().bottom > tile.getBoundingClientRect().top) : [];
+        const pillBottom = Math.max(0, ...pills.map(x => x.getBoundingClientRect().bottom));
+        if (el.getBoundingClientRect().top < pillBottom - 1)
+          bad.push(el.innerText.trim());
+      }
+      return { count: document.querySelectorAll("[data-tile-kicker]").length, bad };
+    })()`);
+    check("tile kickers always own line under pills",
+      kickerRows.count > 0 && kickerRows.bad.length === 0,
+      JSON.stringify(kickerRows));
 
     // Outlet/date lines stay on one line (longest: BBC Coventry &
     // Warwickshire · date wrapped on mobile, Kevin 23 Dec 2026) and
