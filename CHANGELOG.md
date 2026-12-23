@@ -5,6 +5,19 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — What's new page, pundit backfill, rival bar fix
+- "What's new" footer link now opens an on-site page
+  (`whats-new.html`, fan-facing feature list) instead of the GitHub
+  changelog. Deploy workflow staging list must include it (Kevin
+  pastes workflow; prepared file in your_files).
+- Pundit backfill published: 12 credible older takes (Aug-Dec)
+  merged into live data — 23 stored takes, 21 pundits shown;
+  Changed tune? arcs for Shearer and Mick Brown.
+- Rival Risk bars: small probabilities (Spurs 2.5% down) rendered
+  as a near-invisible dot; non-zero fills now have a 28px minimum
+  visible width (`rivalBarFill`), width % unchanged. Unit + E2E
+  regression tests added (Kevin: every bug fix gets a test).
+
 ## 23 December 2026 — cushion bar, Changed tune?, alignment, pundit cap 100
 - "The cushion" bar atop Rival Risk: points clear of 18th on a
   fixed −6..+10 scale (red in/level, amber a result from trouble,

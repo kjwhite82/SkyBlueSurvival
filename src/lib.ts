@@ -1120,3 +1120,12 @@ export function cushionBarModel(args: { cushion: number; pos: number; gamesLeft:
     : "Breathing room. Don't get comfortable.";
   return { min, max, markerPct, zone, headline, verdict };
 }
+
+/** Rival Risk bar fill. A small-but-real probability (Spurs 2.5% down,
+ *  23 Dec 2026) rendered as a near-invisible dot on the 0-100 scale,
+ *  which read as a bug. Keep the width honest in percent, but give any
+ *  non-zero fill a minimum visible width so it reads as a bar. */
+export function rivalBarFill(pct: number | null | undefined): { widthPct: number; minWidthPx: number } {
+  if (pct == null || !Number.isFinite(pct) || pct <= 0) return { widthPct: 0, minWidthPx: 0 };
+  return { widthPct: Math.min(100, pct), minWidthPx: 28 };
+}

@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
-  computedVerdict, countdownState, cushionBarModel, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
+  computedVerdict, countdownState, cushionBarModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   formatFixtureOdds, formatOddsNote, impliedPct, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
@@ -503,5 +503,15 @@ describe("matchweek results verdicts", () => {
     expect(cushionBarModel({ cushion: 14, pos: 12, gamesLeft: 20 }).markerPct).toBe(100);
     expect(cushionBarModel({ cushion: -4, pos: 19, gamesLeft: 0 }).zone).toBe("relegated");
     expect(cushionBarModel({ cushion: 10, pos: 14, gamesLeft: 2 }).zone).toBe("safe");
+  });
+  test("rival bar fill: small probabilities stay visible (Spurs 2.5% dot bug)", () => {
+    // Regression, 23 Dec 2026: Spurs 2.5% down rendered as a dot.
+    expect(rivalBarFill(2.5)).toEqual({ widthPct: 2.5, minWidthPx: 28 });
+    expect(rivalBarFill(0.1).minWidthPx).toBe(28);
+    expect(rivalBarFill(39.2)).toEqual({ widthPct: 39.2, minWidthPx: 28 });
+    expect(rivalBarFill(0)).toEqual({ widthPct: 0, minWidthPx: 0 });
+    expect(rivalBarFill(null)).toEqual({ widthPct: 0, minWidthPx: 0 });
+    expect(rivalBarFill(undefined)).toEqual({ widthPct: 0, minWidthPx: 0 });
+    expect(rivalBarFill(140).widthPct).toBe(100);
   });
 });

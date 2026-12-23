@@ -43,13 +43,13 @@ tests, 1,094 assertions, ~4s, all passing.**
 | Unit logic | Odds conversion edge cases, implied/bookies-fair, dates/timezone, ordinals, impact rules (rumour/manager → Watch), dedupe, recent-window, fan voice, source labels, scrap/six-pointers, xPts accessors, verdict branches, survival colour | `tests/lib.test.ts` on `src/lib.ts` (pure logic extracted from App) |
 | Model sanity | Fixed seed 20261221, 6,000 seasons; determinism, win-all > base > lose-all, City deduction never hurts, scenario window, median/p10/p90 ordering | lib tests; headline 54.4%, median 38 pts |
 | Pipeline | Validator pass/fail (regression, spread, stripped kick-off, non-https URL, pundit cap/strip, bad JSON); merge monotonic/editorial/pundit cap/kick-off preservation; form xPts idempotent + fallback; leverage deterministic/monotonic/rank permutation; SEO bake idempotent, no partial writes, `$`-injection safe, BST sitemap date | `tests/pipeline.test.mjs` black-box CLI tests |
-| Data integrity | 20 teams, arithmetic (played=W+D+L, GD=GF−GA), fixture count = 38−played, caps (pundits/tracker 30), https-only URLs, freshness fields parse | `tests/data-static.test.mjs` |
+| Data integrity | 20 teams, arithmetic (played=W+D+L, GD=GF−GA), fixture count = 38−played, caps (pundits 100, tracker 30), https-only URLs, freshness fields parse | `tests/data-static.test.mjs` |
 | SEO/meta/schema | lang/title/description/canonical/OG/robots/theme on 4 pages, JSON-LD parses (WebSite+FAQ), sitemap = 4 pages, robots, baked figures match data.json, internal links resolve | static tests |
 | Security | No dangerouslySetInnerHTML/innerHTML/eval/document.write; no secrets-shaped strings; external scripts https-only (GoatCounter); target=_blank rel=noreferrer; validator rejects javascript:/data: URLs | static + pipeline tests |
 | Performance | Static budgets: app.js <160KB gz (~96KB), app.css <25KB gz (~8KB), data.json <40KB gz (~11KB), badge/OG caps; single font import | static tests |
 | Visual/UI | Headless Chromium PC 1440, laptop 1280, tablet 1024/834, mobile 390/360: overflow, clipped text, tap targets, contrast samples, a11y basics, console errors, raw-JS leak, cookies, keyboard Tab focus; interactions (fixture counts stable + Reset visible, nav ends, estimate tabs, simulator, wildcard, analytics events); stale/empty/large states; screenshots + contact sheet; baseline hashes (drift warns) | `scripts/visual-check.mjs`, full run 0 serious / 0 warnings, ~38s |
 | Freshness/stale | Stale banner state tested visually; validator age checks; uptime + core-age alerts | visual + validator |
-| Empty/large | Empty pundits/updates/tracker and 30-pundit cap rendered at mobile width, no overflow | visual states |
+| Empty/large | Empty pundits/updates/tracker and 100-pundit cap rendered at mobile width, no overflow | visual states |
 | Print/reduced motion | Print CSS (nav hidden, sections unbroken); reduced-motion emulated in visual check | theme.css |
 | 404 | Deliberately no 404.html (GitHub Pages default; a SPA fallback would mask missing assets) — asserted in tests | static test |
 

@@ -117,6 +117,7 @@ const stagingIndex = index
   .replaceAll('href="./site.webmanifest"', 'href="../site.webmanifest"')
   .replaceAll('href="./assets/favicon-', 'href="../assets/favicon-')
   .replaceAll('href="./analytics-opt-out.html"', 'href="../analytics-opt-out.html"')
+  .replaceAll('href="./whats-new.html"', 'href="../whats-new.html"')
   .replaceAll('href="./coventry-relegation-odds.html"', 'href="../coventry-relegation-odds.html"')
   .replaceAll('href="./will-coventry-stay-up.html"', 'href="../will-coventry-stay-up.html"')
   .replaceAll('href="./premier-league-relegation-predictor.html"', 'href="../premier-league-relegation-predictor.html"');

@@ -741,6 +741,13 @@ async function main() {
     check("section intros flush left, no icon indent",
       align.subCount >= 5 && align.padded === 0,
       `${align.subCount} intros, ${align.padded} padded`);
+    const rivalBars = await ev(`(() => [...document.querySelectorAll('#rivals [role="img"][aria-label*="relegation probability"]')]
+      .map(el => { const fill = el.firstElementChild; const pct = parseFloat((el.getAttribute("aria-label").match(/([0-9.]+) percent/) ?? [])[1]);
+        return { label: el.getAttribute("aria-label"), pct, fillW: fill ? Math.round(fill.getBoundingClientRect().width) : 0,
+          trackW: Math.round(el.getBoundingClientRect().width) }; }))()`);
+    check("rival bars: non-zero probabilities render a visible bar, not a dot",
+      rivalBars.length >= 5 && rivalBars.every(b => !(b.pct > 0) || b.fillW >= 27),
+      JSON.stringify(rivalBars.filter(b => b.pct > 0 && b.fillW < 27)));
     check("cushion bar in Rival Risk with accessible label",
       /the cushion/i.test(align.rivalsText) && /cushion bar:/i.test(align.cushionLabel ?? ""),
       align.cushionLabel ?? "missing");

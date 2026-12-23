@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
-  cleanSourceLabel, computedVerdict, countdownState, cushionBarModel, daysUntilFixture, fanVoice, formXPts,
+  cleanSourceLabel, computedVerdict, countdownState, cushionBarModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   latestBattleItems, matchweekPhase, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
   survivalColour, swingSignificance, type Fixture, type Pundit, type Result,
@@ -2620,7 +2620,8 @@ export function App() {
                         <div
                           className="h-full rounded-full"
                           style={{
-                            width: `${o.relegationPct ?? 0}%`,
+                            width: `${rivalBarFill(o.relegationPct).widthPct}%`,
+                            minWidth: rivalBarFill(o.relegationPct).minWidthPx || undefined,
                             background: c.text,
                             boxShadow: isCov ? `0 0 0 1.5px #ffffff, 0 0 14px ${c.glow}` : `0 0 10px ${c.glow}`,
                           }}
