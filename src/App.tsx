@@ -2834,11 +2834,6 @@ export function App() {
                 <p className={BODY}>No one&apos;s said it yet. Give them time.</p>
               ) : (
               <>
-              {pundits.some((p) => punditArc(snap?.pundits ?? [], p.pundit).length > 1) ? (
-                <p className="mb-3 text-base font-medium leading-relaxed text-[var(--dim)]">
-                  Latest take up top. <span className="font-bold text-white">Changed tune?</span> shows what they said before.
-                </p>
-              ) : null}
               <ol className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
                 {visiblePundits.map((p) => {
                   const meta = PUNDIT_SENTIMENTS.find((s) => s.key === p.sentiment) ?? PUNDIT_SENTIMENTS[1];
@@ -2886,13 +2881,17 @@ export function App() {
                       <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
                         {shortTeamNamesInText(p.paraphrase)}
                       </p>
-                      <p className="mt-2 flex flex-wrap items-center justify-between gap-x-3">
+                      {/* Footer stacked (source, then toggle) with the
+                          toggle row reserved on multi-column layouts, so
+                          source lines align across a row whether or not a
+                          card has earlier takes (Kevin, 23 Dec). */}
+                      <div className="mt-2">
                         <a
                           href={p.sourceUrl}
                           target="_blank"
                           rel="noreferrer"
                           onClick={() => track("pundit-source-click")}
-                          className="inline-flex min-h-11 items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                          className="flex min-h-11 w-fit items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                         >
                           Source: {punditOutletLabel(p.outlet)}
                         </a>
@@ -2914,8 +2913,10 @@ export function App() {
                           >
                             Changed tune? · {earlier.length} earlier {receiptsOpen ? "▴" : "▾"}
                           </button>
-                        ) : null}
-                      </p>
+                        ) : (
+                          <div aria-hidden="true" className="hidden min-h-11 md:block" />
+                        )}
+                      </div>
                       {earlier.length > 0 && receiptsOpen ? (
                         <div className="mt-1 border-t border-dashed border-white/20 pt-3">
                           <ol className="space-y-3">
@@ -2936,17 +2937,20 @@ export function App() {
                                     </span>
                                   </p>
                                   <p className="mt-1.5 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
-                                    {shortTeamNamesInText(old.paraphrase)}{" "}
-                                    <a
-                                      href={old.sourceUrl}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      onClick={() => track("pundit-receipt-source-click")}
-                                      className="font-extrabold text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                                    >
-                                      Source
-                                    </a>
+                                    {shortTeamNamesInText(old.paraphrase)}
                                   </p>
+                                  {/* Same "Source: Outlet" style as the
+                                      main take, not a bare inline "Source"
+                                      (Kevin, 23 Dec). */}
+                                  <a
+                                    href={old.sourceUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={() => track("pundit-receipt-source-click")}
+                                    className="flex min-h-11 w-fit items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                                  >
+                                    Source: {punditOutletLabel(old.outlet)}
+                                  </a>
                                 </li>
                               );
                             })}
