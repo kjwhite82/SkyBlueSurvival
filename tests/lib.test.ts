@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
-  computedVerdict, countdownState, cushionBarModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
+  computedVerdict, countdownState, cushionBarModel, gamesLeftTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   formatFixtureOdds, formatOddsNote, impliedPct, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
@@ -513,5 +513,22 @@ describe("matchweek results verdicts", () => {
     expect(rivalBarFill(null)).toEqual({ widthPct: 0, minWidthPx: 0 });
     expect(rivalBarFill(undefined)).toEqual({ widthPct: 0, minWidthPx: 0 });
     expect(rivalBarFill(140).widthPct).toBe(100);
+  });
+});
+
+
+describe("games left tile pace", () => {
+  test("current picture: 16 pts, 22 left", () => {
+    const m = gamesLeftTileModel({ points: 16, gamesLeft: 22 });
+    expect(m.needed).toBe(20);
+    expect(m.headline).toBe("20 more to 36 pts");
+    expect(m.sub).toBe("0.91/game needed\n6W · 2D gets us there");
+    expect(m.progressPct).toBeCloseTo(44.44, 1);
+  });
+  test("exact wins, already there, season done", () => {
+    expect(gamesLeftTileModel({ points: 15, gamesLeft: 10 }).sub).toContain("7W gets us there");
+    expect(gamesLeftTileModel({ points: 36, gamesLeft: 3 }).headline).toBe("36 banked. Feet up.");
+    expect(gamesLeftTileModel({ points: 40, gamesLeft: 0 }).progressPct).toBe(100);
+    expect(gamesLeftTileModel({ points: 30, gamesLeft: 0 }).sub).toBe("Season done");
   });
 });

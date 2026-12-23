@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
-  cleanSourceLabel, computedVerdict, countdownState, cushionBarModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
+  cleanSourceLabel, computedVerdict, countdownState, cushionBarModel, gamesLeftTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   latestBattleItems, matchweekPhase, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
   survivalColour, swingSignificance, type Fixture, type Pundit, type Result,
@@ -908,10 +908,13 @@ function SectionTitle({
   subClassName,
   action,
   icon,
+  alignStart,
 }: {
   children: ReactNode;
   sub?: string;
   tight?: boolean;
+  /** Top-align icon with a multi-line title (method/history pair). */
+  alignStart?: boolean;
   /** Keep the title on a single line, scaling down to fit the panel. */
   oneLine?: boolean;
   /** Single line on PC (lg up, scaled to the panel); wraps on mobile. */
@@ -926,7 +929,7 @@ function SectionTitle({
   return (
     <div className={tight ? "mb-3" : "mb-5"}>
       <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
+        <div className={`flex min-w-0 gap-3 ${alignStart ? "items-start" : "items-center"}`} data-section-title={alignStart ? "align-start" : undefined}>
         {icon ? <SectionIcon name={icon} /> : <span aria-hidden="true" className="w-1.5 shrink-0 -skew-x-12 rounded-full bg-[var(--sky)] shadow-[0_0_14px_rgba(108,180,228,0.8)]" />}
         <h2
           className={
@@ -1596,6 +1599,7 @@ export function App() {
   const eighteenth = snap.table.find((t) => t.pos === 18);
   const cushion = eighteenth ? cov.points - eighteenth.points : 0;
   const gamesLeft = 38 - cov.played;
+  const gamesLeftTile = gamesLeftTileModel({ points: cov.points, gamesLeft });
   const optaCov = snap.opta.find((o) => o.team === "Coventry City");
   const optaSurvival = optaCov ? 100 - optaCov.relegationPct : 0;
   const fair = bookiesFair(snap);
@@ -1806,7 +1810,7 @@ export function App() {
               {[
                 { id: "position", value: ordinal(cov.pos), label: `Position · ${cov.points} points` },
                 { id: "cushion", value: `${cushion >= 0 ? "+" : ""}${cushion}`, label: cushion >= 0 ? "Clear of the drop" : "Points from safety", tone: survivalColour(Math.min(95, Math.max(5, 50 + cushion * 7))).text },
-                { id: "games-left", value: `${gamesLeft}`, label: "Games left" },
+                { id: "games-left", value: `${gamesLeft}`, label: "Games left", pace: true },
                 {
                   id: "next-fixture",
                   value: nextFixture ? shortTeam(nextFixture.opponent) : "—",
@@ -1834,6 +1838,29 @@ export function App() {
                   <p className={`mt-1.5 text-[12px] font-extrabold uppercase leading-snug tracking-[0.12em] text-[var(--hero-dim)] ${"labelClass" in stat ? stat.labelClass : ""}`}>
                     {stat.label}
                   </p>
+                  {"pace" in stat && stat.pace && (
+                    /* Mobile/tablet only: this tile is stretched by the
+                       countdown tile beside it, so fill the dead space
+                       with points pace to 36. Desktop row is unchanged. */
+                    <div className="mt-3 border-t border-white/10 pt-2.5 lg:hidden">
+                      <div
+                        className="h-2 overflow-hidden rounded-full bg-white/12"
+                        role="img"
+                        aria-label={`${cov.points} of ${gamesLeftTile.target} points banked, ${gamesLeftTile.needed} still needed`}
+                      >
+                        <div
+                          className="h-full rounded-full bg-[var(--sky)] shadow-[0_0_10px_rgba(108,180,228,0.65)]"
+                          style={{ width: `${gamesLeftTile.progressPct}%` }}
+                        />
+                      </div>
+                      <p className="mt-2 text-sm font-bold leading-snug text-white">
+                        {gamesLeftTile.headline}
+                      </p>
+                      <p className="mt-0.5 whitespace-pre-line text-xs font-semibold leading-snug text-[var(--hero-dim)]">
+                        {gamesLeftTile.sub}
+                      </p>
+                    </div>
+                  )}
                   {"countdown" in stat && stat.countdown && (
                     <NextFixtureCountdown date={nextFixture?.date} kickoff={nextFixture?.kickoff} />
                   )}
@@ -3004,9 +3031,13 @@ export function App() {
               {nextFive.map((f) => (
                 <div
                   key={f.matchweek}
-                  className="grid min-h-[8.25rem] grid-cols-1 items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-3 sm:min-h-[5rem] sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-3"
+                  data-simulator-row
+                  /* Compact on mobile too (Kevin 23 Dec: dead space):
+                     club/date left, W/D/L right on one row at every
+                     width instead of stacked tall cards on phones. */
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 sm:min-h-[5rem] sm:gap-3 sm:py-3"
                 >
-                  <div className="min-h-[3.5rem] min-w-0 sm:min-h-0">
+                  <div className="min-w-0">
                     <span className={`block text-pretty ${CLUB_NAME} text-white`}>
                       {shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-bold normal-case tracking-normal text-[var(--sky)]">({f.venue === "H" ? "home" : "away"})</span>
                     </span>
@@ -3015,7 +3046,7 @@ export function App() {
                       {isSixPointer(snap, f.opponent) ? " · six-pointer" : ""}
                     </span>
                   </div>
-                  <div className="flex shrink-0 gap-1 justify-self-end sm:justify-self-auto" role="group" aria-label={`Result against ${shortTeam(f.opponent)}`}>
+                  <div className="flex shrink-0 gap-1" role="group" aria-label={`Result against ${shortTeam(f.opponent)}`}>
                     {(["W", "D", "L"] as Result[]).map((r) => (
                       <button
                         key={r}
@@ -3685,7 +3716,7 @@ export function App() {
         {/* Methodology + sources */}
         <section id="method" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-2">
           <div className={CARD}>
-            <SectionTitle tight icon="method">How the site model works (and its limits)</SectionTitle>
+            <SectionTitle tight alignStart icon="method">How the site model works (and its limits)</SectionTitle>
             <p className="mb-3 inline-block rounded-full border border-[var(--border)] bg-[var(--hero-chip)] px-3 py-1 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
               Data as of {snap.asOf}
             </p>
@@ -3769,7 +3800,7 @@ export function App() {
             </ul>
           </div>
           <div className={CARD}>
-            <SectionTitle tight icon="history">History, briefly</SectionTitle>
+            <SectionTitle tight alignStart icon="history">History, briefly</SectionTitle>
             <p className="mb-3 inline-block rounded-full border border-[var(--border)] bg-[var(--hero-chip)] px-3 py-1 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
               Odds as of {snap.odds.asOf}
             </p>
