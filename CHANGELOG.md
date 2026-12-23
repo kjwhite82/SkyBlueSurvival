@@ -5,6 +5,14 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — next-match countdown
+- Hero next-fixture tile gains a live countdown: four scoreboard-style
+  D/H/M/S boxes ticking every second to kick-off (Europe/London),
+  "Matchday" label with a pulsing dot on the day, "Live now" pill
+  during the game, "Result pending" until the hourly refresh rolls
+  to the next fixture. Date-only fixtures show no countdown rather
+  than guessing a kick-off.
+
 ## 23 December 2026 — sharper voice, short names, typography, analytics opt-out
 - Copy sharpened site-wide: weekend rooting guide (rotating lines,
   backed team named as the actor), survival chance, mood, Latest and
