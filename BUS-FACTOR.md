@@ -29,7 +29,7 @@ this site.
    retries and a never-go-backwards guard.
 2. **hourly editorial**: Opta, bookmaker odds, news, January window
    and pundit sentiment extracted from search; isolated so one failing
-   source cannot freeze the page. Pundits: max 30 stored, dated
+   source cannot freeze the page. Pundits: max 100 stored, dated
    paraphrases only, opinion never feeds the model.
 3. **Merge**: `scripts/merge-snapshot.mjs` — regressed core is rejected,
    editorial still publishes; kick-offs/priced fields preserved.

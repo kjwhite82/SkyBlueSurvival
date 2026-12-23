@@ -86,7 +86,8 @@ describe("static HTML, SEO and schema", () => {
   test("sitemap lists exactly the public pages; robots points at it", () => {
     const sm = read("sitemap.xml");
     for (const page of pages.slice(1)) expect(sm).toContain(page);
-    expect(sm.match(/<url>/g)).toHaveLength(4);
+    expect(sm.match(/<url>/g)).toHaveLength(5);
+    expect(sm).toContain("whats-new.html");
     expect(read("robots.txt")).toContain("Sitemap: https://skybluesurvival.co.uk/sitemap.xml");
   });
   test("baked SEO figures match data.json (no stale snippets)", () => {
