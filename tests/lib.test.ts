@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
-  computedVerdict, decimalToFractional, dedupeUpdates, fanVoice,
+  computedVerdict, countdownState, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   formatFixtureOdds, formatOddsNote, impliedPct, isSixPointer, latestBattleItems, marketXPts, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
@@ -313,6 +313,33 @@ describe("model sanity", () => {
     expect(computedVerdict({ ...base, pos: 15, cushion: 4, nextOpponent: "Chelsea", nextVenue: "H", nextDate: "Sun 27 Dec", daysToNext: 4 }).rest).toContain("Chelsea at home Sunday. Beat them, and watch them panic below us.");
     expect(computedVerdict({ ...base, pos: 15, cushion: 7, nextOpponent: "Brentford", daysToNext: 1, lastResult: "W" }).rest).toContain("tomorrow. Beat them, and watch them panic below us.");
     expect(computedVerdict({ ...base, pos: 15, cushion: 7, nextOpponent: "Brentford", daysToNext: 0 }).rest).toContain("today. Beat them");
+  });
+  test("next-fixture countdown phases", () => {
+    // Chelsea at home, Sun 27 Dec 2026, 14:00 UK (GMT in December).
+    const ko = Date.UTC(2026, 11, 27, 14, 0);
+    expect(kickoffMs("Sun 27 Dec", "14:00", Date.UTC(2026, 11, 23, 13, 30))).toBe(ko);
+    // BST kick-off converts from Europe/London, not UTC.
+    expect(kickoffMs("Sat 15 Aug", "15:00", Date.UTC(2026, 7, 10))).toBe(Date.UTC(2026, 7, 15, 14, 0));
+    // Dec→Jan year roll.
+    expect(kickoffMs("Sat 2 Jan", "15:00", Date.UTC(2026, 11, 23))).toBe(Date.UTC(2027, 0, 2, 15, 0));
+    expect(countdownState("Sun 27 Dec", "14:00", ko - (3 * 86_400 + 32 * 60 + 10) * 1000))
+      .toEqual({
+        phase: "countdown",
+        text: "3d 00h 32m 10s",
+        units: [
+          { value: "3", label: "D" },
+          { value: "00", label: "H" },
+          { value: "32", label: "M" },
+          { value: "10", label: "S" },
+        ],
+      });
+    const matchday = countdownState("Sun 27 Dec", "14:00", ko - 5 * 3_600_000);
+    expect(matchday?.phase).toBe("matchday");
+    expect(matchday?.units?.map((u) => u.label)).toEqual(["D", "H", "M", "S"]);
+    expect(countdownState("Sun 27 Dec", "14:00", ko + 60_000)?.phase).toBe("live");
+    expect(countdownState("Sun 27 Dec", "14:00", ko + 3 * 3_600_000)?.phase).toBe("pending");
+    // Date-only fixture (no confirmed kick-off): no countdown.
+    expect(countdownState("Sat 6 Mar", undefined, ko)).toBeNull();
   });
 });
 

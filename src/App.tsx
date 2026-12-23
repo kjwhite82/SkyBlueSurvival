@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
-  cleanSourceLabel, computedVerdict, daysUntilFixture, fanVoice, formXPts,
+  cleanSourceLabel, computedVerdict, countdownState, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   latestBattleItems, parseDateLabel, punditTime, scrapTeams, shortTeam, shortTeamNamesInText, simulateSteps,
   survivalColour, swingSignificance, type Fixture, type Pundit, type Result,
@@ -117,6 +117,63 @@ function Gauge({ survivalPct, label }: { survivalPct: number | null; label: stri
           {pending ? PENDING_PCT : `${clamped.toFixed(1)}%`}
         </div>
         <div className="mt-1.5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">{pending ? `${label} — calculating` : label}</div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Live countdown in the hero next-fixture tile: ticks every second to
+ * kick-off, flips to matchday on the day, "Live now" after kick-off,
+ * then result-pending until the hourly refresh rolls to the next game.
+ * Ticking text is aria-hidden (a screen reader announcing every second
+ * helps nobody); the fixture label above it carries the facts.
+ */
+function NextFixtureCountdown({ date, kickoff }: { date?: string; kickoff?: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const state = countdownState(date, kickoff, now);
+  if (!state) return null;
+  if (!state.units) {
+    return (
+      <p
+        aria-hidden="true"
+        data-countdown-phase={state.phase}
+        className={`mt-2.5 rounded-lg border px-2 py-2 text-center font-[family-name:var(--font-display)] text-base font-black leading-snug tracking-tight sm:text-lg ${
+          state.phase === "live"
+            ? "border-[#7ee2a8]/60 bg-[rgba(126,226,168,0.12)] text-[#7ee2a8]"
+            : "border-[var(--sky)]/60 bg-[rgba(108,180,228,0.12)] text-[var(--sky)]"
+        }`}
+      >
+        {state.text}
+      </p>
+    );
+  }
+  return (
+    <div aria-hidden="true" data-countdown-phase={state.phase} className="mt-2.5 border-t border-white/10 pt-2.5">
+      {state.phase === "matchday" && (
+        <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--sky)]">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--sky)] shadow-[0_0_10px_rgba(108,180,228,0.9)] motion-safe:animate-pulse" />
+          Matchday
+        </p>
+      )}
+      <div className="grid grid-cols-4 gap-0.5 sm:gap-1.5">
+        {state.units.map((unit) => (
+          <div
+            key={unit.label}
+            className="min-w-0 overflow-hidden rounded-xl border border-[var(--sky)]/70 bg-[linear-gradient(180deg,rgba(108,180,228,0.16),rgba(3,18,36,0.55)_55%)] px-0 py-1.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_0_12px_rgba(108,180,228,0.22)] sm:px-0.5"
+          >
+            <p className="font-[family-name:var(--font-display)] text-lg font-black leading-none tracking-tighter tabular-nums text-white [text-shadow:0_0_14px_rgba(108,180,228,0.65)] sm:text-2xl">
+              {unit.value}
+            </p>
+            <p className="mt-1 border-t border-white/10 pt-1 text-[11px] font-extrabold uppercase leading-none tracking-[0.14em] text-[var(--hero-dim)]">
+              {unit.label}
+            </p>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -1280,6 +1337,7 @@ export function App() {
                     </>
                   ),
                   labelClass: "xl:whitespace-nowrap xl:tracking-[0.06em]",
+                  countdown: true,
                 },
               ].map((stat) => (
                 <div
@@ -1292,6 +1350,9 @@ export function App() {
                   <p className={`mt-1.5 text-[12px] font-extrabold uppercase leading-snug tracking-[0.12em] text-[var(--hero-dim)] ${"labelClass" in stat ? stat.labelClass : ""}`}>
                     {stat.label}
                   </p>
+                  {"countdown" in stat && stat.countdown && (
+                    <NextFixtureCountdown date={nextFixture?.date} kickoff={nextFixture?.kickoff} />
+                  )}
                 </div>
               ))}
             </div>

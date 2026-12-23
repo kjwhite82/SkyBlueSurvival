@@ -721,6 +721,83 @@ export function daysUntilFixture(fixtureDate?: string, asOf?: string): number | 
 }
 
 /**
+ * Live countdown to the next fixture, for the hero next-fixture tile.
+ * Kick-off times in the snapshot are UK local times, so they are
+ * converted from Europe/London explicitly — a fan abroad still counts
+ * down to the real kick-off, not their own 14:00. Fixtures with no
+ * confirmed kick-off (date-only, e.g. March onwards before TV picks)
+ * return null and the tile simply shows no countdown.
+ */
+function londonOffsetMs(ms: number): number {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/London", hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+  }).formatToParts(new Date(ms));
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
+  return asUtc - Math.floor(ms / 1000) * 1000;
+}
+
+export function kickoffMs(fixtureDate?: string, kickoff?: string, nowMs = Date.now()): number | null {
+  if (!fixtureDate || !kickoff) return null;
+  const date = fixtureDate.match(/(\d{1,2})\s+([A-Za-z]+)/);
+  const time = kickoff.match(/^(\d{1,2}):(\d{2})$/);
+  if (!date || !time) return null;
+  const month = MONTHS[(date[2] ?? "").toLowerCase()];
+  if (month === undefined) return null;
+  // Fixture labels carry no year; anchor on now, rolling Dec→Jan.
+  let year = new Date(nowMs).getUTCFullYear();
+  let guess = Date.UTC(year, month, Number(date[1]), Number(time[1]), Number(time[2]));
+  if (guess < nowMs - 180 * 86_400_000) {
+    year += 1;
+    guess = Date.UTC(year, month, Number(date[1]), Number(time[1]), Number(time[2]));
+  }
+  return guess - londonOffsetMs(guess);
+}
+
+export type CountdownPhase = "countdown" | "matchday" | "live" | "pending";
+export type CountdownUnit = { value: string; label: "D" | "H" | "M" | "S" };
+export function countdownState(
+  fixtureDate: string | undefined,
+  kickoff: string | undefined,
+  nowMs = Date.now(),
+): { phase: CountdownPhase; text: string; units?: CountdownUnit[] } | null {
+  const ko = kickoffMs(fixtureDate, kickoff, nowMs);
+  if (ko === null) return null;
+  const diff = ko - nowMs;
+  if (diff > 0) {
+    const totalSeconds = Math.floor(diff / 1000);
+    const d = Math.floor(totalSeconds / 86_400);
+    const h = Math.floor((totalSeconds % 86_400) / 3_600);
+    const m = Math.floor((totalSeconds % 3_600) / 60);
+    const s = totalSeconds % 60;
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const clock = d > 0
+      ? `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`
+      : h > 0
+        ? `${h}h ${pad(m)}m ${pad(s)}s`
+        : `${m}m ${pad(s)}s`;
+    const sameLondonDay =
+      new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", dateStyle: "short" }).format(nowMs) ===
+      new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", dateStyle: "short" }).format(ko);
+    const units: CountdownUnit[] = [
+      { value: String(d), label: "D" },
+      { value: pad(h), label: "H" },
+      { value: pad(m), label: "M" },
+      { value: pad(s), label: "S" },
+    ];
+    return sameLondonDay
+      ? { phase: "matchday", text: `Matchday · ${clock}`, units }
+      : { phase: "countdown", text: clock, units };
+  }
+  // Kicked off: "live" for a normal match duration, then honest
+  // "result pending" until the hourly refresh rolls fixtures[0] on.
+  if (diff > -2.25 * 3_600_000) return { phase: "live", text: "Live now — come on, City" };
+  return { phase: "pending", text: "Result pending · refreshes every hour" };
+}
+
+/**
  * Dynamic hero verdict, generated from live data every render (hourly
  * refresh): gap to the drop, last result, Opta survival %, bookmaker
  * odds, next opponent and how close that game is. Style chosen by
