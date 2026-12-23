@@ -185,9 +185,18 @@ async function main() {
     }
     throw new Error(`timed out waiting for ${label}`);
   }
-  // Real mouse click at the centre of the element `expr` evaluates to.
-  async function click(expr, label) {
-    const locate = `(() => { const el = (${expr}); if (!el) return null;
+  // Real mouse click at the centre of the element matching `spec`.
+  // Structured spec only ({selector, textRe, ariaRe, ariaEquals, index}),
+  // JSON-encoded into the page — never raw expression interpolation
+  // (CodeQL js/code-injection, 23 Dec 2026).
+  const findEl = (spec) => `(() => { const spec = ${JSON.stringify(spec)};
+    let els = [...document.querySelectorAll(spec.selector)];
+    if (spec.textRe) els = els.filter(b => new RegExp(spec.textRe, "i").test(b.innerText.trim()));
+    if (spec.ariaRe) els = els.filter(b => new RegExp(spec.ariaRe).test(b.getAttribute("aria-label") ?? ""));
+    if (spec.ariaEquals) els = els.filter(b => b.getAttribute("aria-label") === spec.ariaEquals);
+    return spec.index != null && spec.index < 0 ? els.at(spec.index) : els[spec.index ?? 0]; })()`;
+  async function click(spec, label) {
+    const locate = `(() => { const el = ${findEl(spec)}; if (!el) return null;
       el.scrollIntoView({ block: "center", inline: "center" });
       const r = el.getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height,
@@ -196,12 +205,13 @@ async function main() {
     if (!pt) throw new Error(`click target not found: ${label}`);
     await sleep(150); // let any scroll settle before hit-testing
     pt = await ev(locate);
-    if (!pt || !pt.w || !pt.h) throw new Error(`click target has no size: ${label}`);
-    const hit = await ev(`(() => { const el = (${expr}); if (!el) return "gone";
-      const hit = document.elementFromPoint(${pt.x}, ${pt.y});
+    if (!pt || !pt.w || !pt.h || !Number.isFinite(pt.x) || !Number.isFinite(pt.y))
+      throw new Error(`click target has no size: ${label}`);
+    const hit = await ev(`(() => { const el = ${findEl(spec)}; if (!el) return "gone";
+      const hit = document.elementFromPoint(${JSON.stringify(pt.x)}, ${JSON.stringify(pt.y)});
       if (!hit) return "nothing at point";
       return (hit === el || el.contains(hit)) ? "ok"
-        : hit.tagName.toLowerCase() + " \\"" + (hit.innerText || "").trim().slice(0, 40) + "\\""; })()`);
+        : hit.tagName.toLowerCase() + " " + (hit.innerText || "").trim().slice(0, 40); })()`);
     if (hit !== "ok") throw new Error(`click on ${label} would land on ${hit} (overlay?)`);
     await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: pt.x, y: pt.y });
     await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: pt.x, y: pt.y, button: "left", clickCount: 1 });
@@ -209,8 +219,10 @@ async function main() {
     await sleep(200);
     return pt.text;
   }
-  const btnIn = (section, reSource) =>
-    `[...document.querySelectorAll('#${section} button')].find(b => new RegExp(${JSON.stringify(reSource)}, "i").test(b.innerText.trim()))`;
+  const btnIn = (section, reSource) => {
+    if (!/^[a-z][a-z-]*$/.test(section)) throw new Error(`bad section id: ${section}`);
+    return { selector: `#${section} button`, textRe: reSource };
+  };
 
   async function load(vp) {
     await cdp.send("Emulation.setDeviceMetricsOverride", {
@@ -335,7 +347,7 @@ async function main() {
     if (!check("mood snapshots present", before.count >= 2, `${before.count} snapshot button(s)`)) return;
     // Oldest snapshot is last in the DOM (newest first); it is not the
     // default selection, so clicking it must move selection + summary.
-    await click(`[...document.querySelectorAll('#chance ul button')].at(-1)`, "oldest mood snapshot");
+    await click({ selector: "#chance ul button", index: -1 }, "oldest mood snapshot");
     await waitFor(`[...document.querySelectorAll('#chance ul button')].at(-1).getAttribute("aria-pressed") === "true"`,
       "mood snapshot pressed");
     const after = await moodState();
@@ -343,7 +355,7 @@ async function main() {
       `pressed index ${after.pressedIdx} of ${after.count} (${after.labels[after.pressedIdx]})`);
     check("mood summary updates", after.summary && after.summary !== before.summary,
       `"${before.summary}" → "${after.summary}"`);
-    await click(`[...document.querySelectorAll('#chance ul button')][0]`, "latest mood snapshot");
+    await click({ selector: "#chance ul button", index: 0 }, "latest mood snapshot");
     await waitFor(`[...document.querySelectorAll('#chance ul button')][0].getAttribute("aria-pressed") === "true"`,
       "latest mood snapshot pressed");
     const restored = await moodState();
@@ -434,8 +446,7 @@ async function main() {
     check("simulator baseline present", Number.isFinite(before.pct) && before.pressed.length === 0 && /no results fixed/i.test(before.label ?? ""),
       `${before.pct}% — ${before.label}`);
     const pick = await click(
-      `[...document.querySelectorAll('#simulator button[aria-label*="against"]')]
-        .find(b => /^W — Win against/.test(b.getAttribute("aria-label")))`,
+      { selector: '#simulator button[aria-label*="against"]', ariaRe: "^W — Win against" },
       "simulator Win pick (first game)");
     await waitFor(`[...document.querySelectorAll('#simulator button[aria-label*="against"]')]
       .some(b => b.getAttribute("aria-pressed") === "true")`, "simulator pick pressed");
@@ -488,8 +499,7 @@ async function main() {
       .filter((b) => b.count > 0);
     const difficulty = difficulties.find((b) => /scrap/i.test(b.text)) ?? difficulties[0];
     if (difficulty) {
-      await click(`[...document.querySelectorAll('#fixtures button')]
-        .find(b => b.getAttribute("aria-label") === ${JSON.stringify(difficulty.aria)})`,
+      await click({ selector: "#fixtures button", ariaEquals: difficulty.aria },
         `fixtures difficulty ${difficulty.text}`);
       await sleep(250);
       s = await fixState();
@@ -501,8 +511,7 @@ async function main() {
     } else {
       check("fixtures difficulty facet stocked", false, "every difficulty count is 0");
     }
-    await click(`[...document.querySelectorAll('#fixtures button')]
-      .find(b => /^Reset — clear/.test(b.getAttribute("aria-label") ?? ""))`, "fixtures Reset");
+    await click({ selector: "#fixtures button", ariaRe: "^Reset — clear" }, "fixtures Reset");
     await waitFor(`document.querySelector('#fixtures').textContent.includes("Showing ${before.total} of ${before.total}")`,
       "fixtures reset count");
     s = await fixState();
@@ -526,7 +535,7 @@ async function main() {
     const before = await wildState();
     check("Man City toggle starts off", before.checked === "false" && /wildcard off/i.test(before.readout ?? ""),
       `aria-checked=${before.checked}, Site model ${before.modelPct}%`);
-    await click(`document.querySelector('#wildcard [role="switch"]')`, "Man City deduction toggle on");
+    await click({ selector: '#wildcard [role="switch"]' }, "Man City deduction toggle on");
     await waitFor(`document.querySelector('#wildcard [role="switch"]').getAttribute("aria-checked") === "true"`,
       "wildcard switch on");
     await sleep(300); // model re-run
@@ -534,7 +543,7 @@ async function main() {
     check("Man City toggle on flips readout + Site model",
       on.checked === "true" && /wildcard on/i.test(on.readout ?? "") && on.modelPct >= before.modelPct,
       `Site model ${before.modelPct}% → ${on.modelPct}%`);
-    await click(`document.querySelector('#wildcard [role="switch"]')`, "Man City deduction toggle off");
+    await click({ selector: '#wildcard [role="switch"]' }, "Man City deduction toggle off");
     await waitFor(`document.querySelector('#wildcard [role="switch"]').getAttribute("aria-checked") === "false"`,
       "wildcard switch off");
     await sleep(300);
