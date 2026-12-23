@@ -5,6 +5,14 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 23 December 2026 — pundit card alignment and source style
+- Doubters and believers: removed the "Latest take up top…" intro
+  line; card footers stack source then Changed tune? toggle with the
+  toggle row reserved, so source lines align across a row.
+- Earlier takes now use the same "Source: Outlet" link style as the
+  main take instead of a bare inline "Source". E2E regression checks
+  for intro absence, footer alignment and source format.
+
 ## 23 December 2026 — What's new page, pundit backfill, rival bar fix
 - "What's new" footer link now opens an on-site page
   (`whats-new.html`, fan-facing feature list) instead of the GitHub

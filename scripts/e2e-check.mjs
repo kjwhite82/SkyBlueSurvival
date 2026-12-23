@@ -696,6 +696,31 @@ async function main() {
       badPundits.length ? badPundits.slice(0, 3).map((t) => `"${t.meta}"`).join(" | ")
         : `${pundits.length} tiles, e.g. "${pundits[0].meta}"`);
 
+    // No "Latest take up top…" intro line (Kevin, 23 Dec), and card
+    // footers align: source links in the first row share a baseline
+    // whether or not the card has a Changed tune? toggle.
+    const punditLayout = await ev(`(() => {
+      const sec = document.querySelector("#pundits");
+      const cards = [...sec.querySelectorAll("ol > li")];
+      const firstRowTop = cards.length ? cards[0].getBoundingClientRect().top : 0;
+      const row = cards.filter(c => Math.abs(c.getBoundingClientRect().top - firstRowTop) < 2);
+      const sourceTops = row.map(c => {
+        const a = [...c.querySelectorAll("a")].find(x => /^source:/i.test(x.innerText.trim()));
+        return a ? Math.round(a.getBoundingClientRect().top) : null;
+      });
+      return { intro: /latest take up top/i.test(sec.innerText),
+        width: innerWidth, rowCards: row.length, sourceTops };
+    })()`);
+    check("pundits: no Latest-take intro line", !punditLayout.intro,
+      JSON.stringify(punditLayout));
+    if (punditLayout.width >= 768 && punditLayout.rowCards > 1) {
+      const tops = punditLayout.sourceTops.filter(t => t !== null);
+      check("pundit card source lines align across the row",
+        tops.length === punditLayout.rowCards
+          && Math.max(...tops) - Math.min(...tops) <= 2,
+        `tops=${tops.join(",")}`);
+    }
+
     // Changed tune?: pundit with stored history gets a toggle opening
     // earlier takes ("Before: ...") + flip line in-card.
     const receipts = await ev(`(async () => {
@@ -715,13 +740,23 @@ async function main() {
         const sec = document.querySelector("#pundits");
         const text = sec.innerText.replace(/\\s+/g, " ");
         const btn = [...sec.querySelectorAll("button")].find(b => /^changed tune\\?/i.test(b.innerText.trim()));
+        const sourceLinks = [...sec.querySelectorAll("a")]
+          .map(a => a.innerText.trim()).filter(t => /^source/i.test(t));
         return { expanded: btn?.getAttribute("aria-expanded"),
           hasEarlier: /before: (backing us|worried|writing us off)/i.test(text),
-          flipLine: /changed tune|same tune/i.test(text) };
+          flipLine: /changed tune|same tune/i.test(text),
+          // Earlier-take sources use the same "Source: Outlet" style
+          // as the main take, never a bare inline "Source".
+          sourceLinks,
+          bareSource: sourceLinks.some(t => /^source$/i.test(t)) };
       })()`);
       check("changed tune opens earlier takes with flip line",
         open.expanded === "true" && open.hasEarlier && open.flipLine,
         JSON.stringify(open));
+      check("earlier-take source links match main Source: Outlet style",
+        open.sourceLinks.length > 0 && !open.bareSource
+          && open.sourceLinks.every(t => /^source:\s+\S/i.test(t)),
+        open.sourceLinks.slice(0, 4).join(" | "));
       await click(btnIn("pundits", "^changed tune\\?"), "pundit Changed tune toggle (close)");
     }
     await collapseTiles("pundits");
