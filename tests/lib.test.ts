@@ -416,10 +416,10 @@ describe("model sanity", () => {
     const base = { points: 16, gamesLeft: 22, optaSurvival: 60.8, bookiesSurvival: 49, bookiesOdds: "10/11" };
     expect(computedVerdict({ ...base, pos: 19, cushion: -2 }).lead).toContain("In the drop");
     expect(computedVerdict({ ...base, pos: 15, cushion: 4, nextOpponent: "Chelsea", nextVenue: "H", nextDate: "Sun 27 Dec", lastResult: "D", daysToNext: 4 }).lead)
-      .toBe("Four clear, doubters rattled — Chelsea, you're next.");
+      .toBe("Four clear, doubters rattled — Chelsea,\u00a0you're\u00a0next.");
     expect(computedVerdict({ ...base, pos: 15, cushion: 4 }).rest).toContain("60.8%");
-    expect(computedVerdict({ ...base, pos: 15, cushion: 4, nextOpponent: "Chelsea", nextVenue: "H", nextDate: "Sun 27 Dec", daysToNext: 4 }).rest).toContain("Chelsea at home Sunday. Beat them, and watch them panic below us.");
-    expect(computedVerdict({ ...base, pos: 15, cushion: 7, nextOpponent: "Brentford", daysToNext: 1, lastResult: "W" }).rest).toContain("tomorrow. Beat them, and watch them panic below us.");
+    expect(computedVerdict({ ...base, pos: 15, cushion: 4, nextOpponent: "Chelsea", nextVenue: "H", nextDate: "Sun 27 Dec", daysToNext: 4 }).rest).toContain("Chelsea at home Sunday. Beat them, and watch them panic\u00a0below\u00a0us.");
+    expect(computedVerdict({ ...base, pos: 15, cushion: 7, nextOpponent: "Brentford", daysToNext: 1, lastResult: "W" }).rest).toContain("tomorrow. Beat them, and watch them panic\u00a0below\u00a0us.");
     expect(computedVerdict({ ...base, pos: 15, cushion: 7, nextOpponent: "Brentford", daysToNext: 0 }).rest).toContain("today. Beat them");
   });
   test("share card model carries live figures and UTM share link", () => {

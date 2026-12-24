@@ -190,9 +190,9 @@ const METRICS_JS = `(() => {
   for (const img of document.querySelectorAll('img'))
     if (!img.hasAttribute('alt')) out.a11y.push('img without alt: ' + (img.src || '').slice(-40));
   for (const b of document.querySelectorAll('button'))
-    if (!(b.innerText || '').trim() && !b.getAttribute('aria-label')) out.a11y.push('button without label');
+    if (!((b.textContent || '').trim()) && !b.getAttribute('aria-label')) out.a11y.push('button without label');
   for (const a of document.querySelectorAll('a[href]')) {
-    if (!(a.innerText || '').trim() && !a.getAttribute('aria-label')) out.a11y.push('link without text');
+    if (!((a.textContent || '').trim()) && !a.getAttribute('aria-label') && !a.getAttribute('aria-labelledby')) out.a11y.push('link without text: ' + (a.getAttribute('href')||'').slice(0,80));
     if (/^\\s*(javascript|data):/i.test(a.getAttribute('href'))) out.a11y.push('unsafe href scheme: ' + a.getAttribute('href').slice(0, 30));
     if (a.target === '_blank' && !/noreferrer|noopener/.test(a.rel)) out.a11y.push('target=_blank without rel: ' + a.href.slice(0, 60));
   }

@@ -725,10 +725,10 @@ const SECTION_ICON_PATHS: Record<SectionIconName, ReactNode> = {
   method: <><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></>,
   history: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></>,
 };
-function SectionIcon({ name }: { name: SectionIconName }) {
+function SectionIcon({ name, small }: { name: SectionIconName; small?: boolean }) {
   return (
-    <span aria-hidden="true" className="flex h-9 w-9 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-[var(--sky)]/50 bg-[var(--sky-16)] text-[var(--sky)]">
-      <svg viewBox="0 0 24 24" className="h-5 w-5 sm:h-[22px] sm:w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{SECTION_ICON_PATHS[name]}</svg>
+    <span aria-hidden="true" data-section-icon={small ? "small" : "standard"} className={`flex shrink-0 items-center justify-center rounded-xl border border-[var(--sky)]/50 bg-[var(--sky-16)] text-[var(--sky)] ${small ? "h-7 w-7 sm:h-8 sm:w-8" : "h-9 w-9 sm:h-10 sm:w-10"}`}>
+      <svg viewBox="0 0 24 24" className={small ? "h-4 w-4" : "h-5 w-5 sm:h-[22px] sm:w-[22px]"} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{SECTION_ICON_PATHS[name]}</svg>
     </span>
   );
 }
@@ -800,11 +800,14 @@ function FilterSectionTitle({
   filters?: ReactNode;
   icon?: SectionIconName;
 }) {
+  // Feed de-emphasis (v1.4.1): Latest/Pundits are entertainment
+  // after the analytical core, so their titles/icons step down a
+  // size from core panels — hierarchy, not equal weight.
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-3" data-filter-title-row>
-      <div className="flex min-w-0 items-center gap-3">
-        {icon ? <SectionIcon name={icon} /> : <span aria-hidden="true" className="w-1.5 shrink-0 -skew-x-12 pill bg-[var(--sky)]" />}
-        <h2 className="font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-3xl lg:text-base">
+    <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-3" data-filter-title-row data-feed-title>
+      <div className="flex min-w-0 items-center gap-2.5">
+        {icon ? <SectionIcon name={icon} small /> : <span aria-hidden="true" className="w-1.5 shrink-0 -skew-x-12 pill bg-[var(--sky)]" />}
+        <h2 className="font-[family-name:var(--font-display)] text-xl font-black uppercase leading-[0.95] tracking-[-0.02em] text-white/90 sm:text-2xl lg:text-base">
           {children}
         </h2>
       </div>
@@ -1740,6 +1743,18 @@ export function App() {
                   <p className={`mt-1.5 text-xs font-semibold uppercase leading-snug tracking-[0.12em] text-[var(--hero-dim)] ${"labelClass" in stat ? stat.labelClass : ""}`}>
                     {stat.label}
                   </p>
+                  {/* Compact mobile one-liner (v1.4.1): kills dead
+                      navy in tiles stretched by neighbours without
+                      re-lengthening the hero; full fills stay lg+. */}
+                  {"positionFill" in stat && stat.positionFill && (
+                    <p data-hero-oneliner className="mt-2 border-t border-[var(--border)] pt-2 text-sm font-semibold leading-snug text-white lg:hidden">{positionTile.headline}</p>
+                  )}
+                  {"cushionFill" in stat && stat.cushionFill && (
+                    <p data-hero-oneliner className="mt-2 border-t border-[var(--border)] pt-2 text-sm font-semibold leading-snug text-white lg:hidden">{cushionTile.headline}</p>
+                  )}
+                  {"pace" in stat && stat.pace && (
+                    <p data-hero-oneliner className="mt-2 border-t border-[var(--border)] pt-2 text-sm font-semibold leading-snug text-white lg:hidden">{gamesLeftTile.headline}</p>
+                  )}
                   {"positionFill" in stat && stat.positionFill && (
                     /* Balances the cushion fill
                        beside it so neither top tile ends in dead space. */
@@ -3671,7 +3686,7 @@ export function App() {
             <ul className="space-y-2 text-base font-medium sm:text-base">
               {snap.sources.map((s) => (
                 <li key={s.url}>
-                  <a href={s.url} target="_blank" rel="noreferrer" className="flex min-h-11 items-center font-semibold text-[var(--sky)] underline decoration-dotted underline-offset-4">
+                  <a href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} className="flex min-h-11 items-center font-semibold text-[var(--sky)] underline decoration-dotted underline-offset-4">
                     {s.label}
                   </a>
                 </li>
