@@ -1585,7 +1585,7 @@ export function App() {
   const hasSnap = Boolean(snap);
   useEffect(() => {
     if (!hasSnap) return;
-    const ids = ["chance", "latest", "weekend", "rivals", "table", "pundits", "simulator", "pace", "fixtures", "wildcard", "method"];
+    const ids = ["chance", "weekend", "rivals", "table", "pace", "fixtures", "simulator", "latest", "pundits", "wildcard", "method"];
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -2085,14 +2085,14 @@ export function App() {
             <span aria-hidden="true" className="w-2 shrink-0" />
             {[
               ["Chance", "#chance"],
-              ["Latest", "#latest"],
               [timing.nav, "#weekend"],
               ["Rivals", "#rivals"],
               ["Table", "#table"],
-              ["Pundits", "#pundits"],
-              ["Simulator", "#simulator"],
               ["Pace", "#pace"],
               ["Fixtures", "#fixtures"],
+              ["Simulator", "#simulator"],
+              ["Latest", "#latest"],
+              ["Pundits", "#pundits"],
               ["Wildcard", "#wildcard"],
               ["Method", "#method"],
             ].map(([label, href]) => {
@@ -2348,170 +2348,6 @@ export function App() {
               })}
             </ul>
           </div>
-        </section>
-
-        {/* Latest in the relegation battle — merged What's Changed +
-            January Window (23 Dec 2026), same tile format as pundits.
-            Old #changed/#window anchors kept as aliases so shared
-            links still land here. */}
-        <section id="latest" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <span id="changed" aria-hidden="true" className="absolute -top-20" />
-          <span id="window" aria-hidden="true" className="absolute -top-20" />
-          <FilterSectionTitle icon="flame"
-            filters={
-              <div className="flex flex-wrap gap-2 lg:gap-1" role="group" aria-label="Filter latest in the relegation battle">
-              {(
-                [
-                  { key: "all", label: "All", icon: null, colour: null },
-                  { key: "helps", label: "Helps us", icon: "up" as const, colour: survivalColour(85) },
-                  { key: "hurts", label: "Hurts us", icon: "down" as const, colour: survivalColour(15) },
-                  { key: "watch", label: "Watch", icon: "dot" as const, colour: survivalColour(50) },
-                  { key: "local", label: "Local", icon: "home" as const, colour: LOCAL_COLOUR },
-                  { key: "club", label: "Club", icon: "ball" as const, colour: CLUB_COLOUR },
-                ] as const
-              ).map((f) => {
-                const count = f.key === "all" ? latestItems.length
-                  : f.key === "local" ? latestItems.filter((u) => isLocalSource(u.sourceLabel, u.sourceUrl)).length
-                  : f.key === "club" ? latestItems.filter((u) => isClubVoice(u.category)).length
-                  : latestItems.filter((u) => u.impact === f.key).length;
-                const active = latestFilter === f.key;
-                return (
-                  <button
-                    key={f.key}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => { setLatestFilter(f.key); setLatestExpanded(false); track(`latest-filter-${f.key}`); }}
-                    className="min-h-11 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition lg:px-1.5 lg:text-[11px] lg:tracking-normal xl:px-2.5"
-                    style={
-                      f.colour
-                        ? {
-                            background: active ? f.colour.bgStrong : f.colour.bg,
-                            color: f.colour.text,
-                            boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? f.colour.borderStrong : f.colour.border}`,
-                            opacity: active ? 1 : 0.88,
-                          }
-                        : {
-                            background: active ? "rgba(108,180,228,0.30)" : "rgba(108,180,228,0.12)",
-                            color: active ? "#ffffff" : "var(--dim)",
-                            boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? "var(--sky)" : "var(--border)"}`,
-                          }
-                    }
-                  >
-                    <span className="inline-flex items-center gap-1.5">{f.icon ? <InlineIcon name={f.icon} /> : null}{f.label} · {count}</span>
-                  </button>
-                );
-              })}
-              </div>
-            }
-          >
-            Latest in the relegation battle
-          </FilterSectionTitle>
-          {filteredLatest.length === 0 ? (
-            <p className={BODY}>
-              {latestFilter === "local"
-                ? "No local angle in the last fortnight. The Telegraph and BBC C&W will fill this."
-                : latestFilter === "club"
-                  ? "No word from the club in the last fortnight. Lampard will have plenty to say soon enough."
-                  : "Quiet fortnight down there. Too quiet."}
-            </p>
-          ) : (
-            <>
-            <ol className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
-              {visibleLatest.map((u) => {
-                const c = survivalColour(u.impact === "helps" ? 85 : u.impact === "hurts" ? 15 : 50);
-                const source = cleanSourceLabel(u.sourceLabel);
-                const category = u.category === "Coventry result" ? "Our result" : u.category;
-                const headline = shortTeamNamesInText(u.headline);
-                return (
-                  <li
-                    key={`${u.date}-${u.headline}`}
-                    className="flex h-full min-w-0 flex-col rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
-                  >
-                    <p className="flex flex-wrap items-center gap-2">
-                      <span
-                        className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
-                        style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
-                      >
-                        <span className="inline-flex items-center gap-1.5"><InlineIcon name={u.impact === "helps" ? "up" : u.impact === "hurts" ? "down" : "dot"} />{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
-                      </span>
-                      {isClubVoice(u.category) ? (
-                        <span
-                          data-club-pill
-                          className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
-                          style={{ background: CLUB_COLOUR.bg, color: CLUB_COLOUR.text, boxShadow: `inset 0 0 0 1px ${CLUB_COLOUR.border}` }}
-                        >
-                          <span className="inline-flex items-center gap-1.5"><InlineIcon name="ball" />Club</span>
-                        </span>
-                      ) : null}
-                      {isLocalSource(u.sourceLabel, u.sourceUrl) ? (
-                        <span
-                          data-local-pill
-                          className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
-                          style={{ background: LOCAL_COLOUR.bg, color: LOCAL_COLOUR.text, boxShadow: `inset 0 0 0 1px ${LOCAL_COLOUR.border}` }}
-                        >
-                          <span className="inline-flex items-center gap-1.5"><InlineIcon name="home" />Local</span>
-                        </span>
-                      ) : null}
-                    </p>
-                    {/* Kicker always on its own line under the pills
-                        (Kevin, 23 Dec): beside Club/Local pills it
-                        slid to the next line only sometimes, so
-                        tiles looked inconsistent. Same in Pundits. */}
-                    <p
-                      title={category}
-                      data-tile-kicker
-                      className="mt-2 whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
-                    >
-                      {category}
-                    </p>
-                    <h3
-                      data-latest-headline
-                      className="mt-2.5 text-balance font-[family-name:var(--font-display)] font-black leading-tight tracking-tight text-white"
-                      style={{ fontSize: headline.length > 44 ? 14.5 : headline.length > 36 ? 15 : headline.length > 28 ? 16 : 17 }}
-                    >
-                      {headline}
-                    </h3>
-                    <p data-outlet-line className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-[var(--sky)] sm:text-[12px] sm:tracking-[0.08em]">
-                      {source.replace("BBC Coventry & Warwickshire", "BBC C&W")} · {u.date}
-                    </p>
-                    <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
-                      {shortTeamNamesInText(fanVoice(u.detail))}
-                    </p>
-                    <p className="mt-2">
-                      <a
-                        href={u.sourceUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={() => track("latest-source-click")}
-                        className="inline-flex min-h-11 items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                      >
-                        Source: {source}
-                      </a>
-                    </p>
-                  </li>
-                );
-              })}
-            </ol>
-            {filteredLatest.length > tilePage ? (
-              <p className="mt-4 text-center">
-                <button
-                  type="button"
-                  aria-expanded={latestExpanded}
-                  onClick={() => {
-                    track(latestExpanded ? "latest-show-fewer" : "latest-show-more");
-                    setLatestExpanded((v) => !v);
-                  }}
-                  className="min-h-11 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                  style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
-                >
-                  {latestExpanded
-                    ? "Show fewer"
-                    : `Show ${filteredLatest.length - tilePage} more`}
-                </button>
-              </p>
-            ) : null}
-            </>
-          )}
         </section>
 
         {/* What matters (weekend/midweek/matchweek) + magic number / safe by Easter */}
@@ -3030,367 +2866,6 @@ export function App() {
           </div>
         </section>
 
-        {/* Pundit sentiment: opinion only, never a model input */}
-        <section id="pundits" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <FilterSectionTitle icon="mic"
-            filters={
-              pundits.length === 0 ? null : (
-                <div className="flex flex-wrap gap-2 lg:gap-1" role="group" aria-label="Filter pundit sentiment">
-                {(
-                  [
-                    { key: "all", label: "All", icon: null, colour: null },
-                    ...PUNDIT_SENTIMENTS.map((s) => ({ key: s.key, label: s.label, icon: null, colour: survivalColour(s.colourPct) })),
-                    { key: "local", label: "Local", icon: "home" as const, colour: LOCAL_COLOUR },
-                  ] as const
-                ).map((f) => {
-                  const count = f.key === "all" ? pundits.length
-                    : f.key === "local" ? pundits.filter((p) => isLocalPundit(p.pundit, p.outlet, p.sourceUrl)).length
-                    : pundits.filter((p) => p.sentiment === f.key).length;
-                  const active = punditFilter === f.key;
-                  return (
-                    <button
-                      key={f.key}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => { setPunditFilter(f.key); setPunditExpanded(false); track(`pundits-filter-${f.key}`); }}
-                      className="min-h-11 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition lg:px-1.5 lg:text-[11px] lg:tracking-normal xl:px-2.5 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                      style={
-                        f.colour
-                          ? {
-                              background: active ? f.colour.bgStrong : f.colour.bg,
-                              color: f.colour.text,
-                              boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? f.colour.borderStrong : f.colour.border}`,
-                              opacity: active ? 1 : 0.88,
-                            }
-                          : {
-                              background: active ? "rgba(108,180,228,0.30)" : "rgba(108,180,228,0.12)",
-                              color: active ? "#ffffff" : "var(--dim)",
-                              boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? "var(--sky)" : "var(--border)"}`,
-                            }
-                      }
-                    >
-                      <span className="inline-flex items-center gap-1.5">{f.icon ? <InlineIcon name={f.icon} /> : null}{f.label} · {count}</span>
-                    </button>
-                  );
-                })}
-                </div>
-              )
-            }
-          >
-            Doubters and believers
-          </FilterSectionTitle>
-          {pundits.length === 0 ? (
-            <p className={BODY}>No pundit takes tracked yet — the next editorial refresh will start filling this in.</p>
-          ) : (
-            <>
-              {filteredPundits.length === 0 ? (
-                <p className={BODY}>{punditFilter === "local" ? "No local voices yet. Give the Telegraph and BBC C&W time." : "No one's said it yet. Give them time."}</p>
-              ) : (
-              <>
-              <ol className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
-                {visiblePundits.map((p) => {
-                  const meta = PUNDIT_SENTIMENTS.find((s) => s.key === p.sentiment) ?? PUNDIT_SENTIMENTS[1];
-                  const c = survivalColour(meta.colourPct);
-                  const arc = punditArc(snap?.pundits ?? [], p.pundit);
-                  const earlier = arc.slice(0, -1);
-                  const flip = punditFlip(arc);
-                  const receiptsKey = p.pundit.trim().toLowerCase();
-                  const receiptsOpen = openReceipts.has(receiptsKey);
-                  return (
-                    <li
-                      key={`${p.pundit}-${p.date}-${p.sourceUrl}`}
-                      className="flex h-full min-w-0 flex-col rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
-                    >
-                      <p className="flex flex-wrap items-center gap-2">
-                        <span
-                          className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
-                          style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
-                        >
-                          {meta.label}
-                        </span>
-                        {isLocalPundit(p.pundit, p.outlet, p.sourceUrl) ? (
-                          <span
-                            data-local-pill
-                            className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
-                            style={{ background: LOCAL_COLOUR.bg, color: LOCAL_COLOUR.text, boxShadow: `inset 0 0 0 1px ${LOCAL_COLOUR.border}` }}
-                          >
-                            <span className="inline-flex items-center gap-1.5"><InlineIcon name="home" />Local</span>
-                          </span>
-                        ) : null}
-                      </p>
-                      {/* Kicker always on its own line under the
-                          pills (Kevin, 23 Dec): with the ⌂ Local pill
-                          it slid to the next line, without it sat
-                          beside the sentiment pill — inconsistent
-                          tile to tile, mobile and PC. */}
-                      {p.kicker ? (
-                        <p
-                          title={p.kicker}
-                          data-tile-kicker
-                          className="mt-2 whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
-                        >
-                          {p.kicker}
-                        </p>
-                      ) : null}
-                      <h3 className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-[family-name:var(--font-display)] text-[17px] font-black leading-tight tracking-tight text-white sm:text-lg">
-                        <span className="shrink-0 whitespace-nowrap">{p.pundit}</span>
-                        {p.background ? (
-                          <span
-                            title={p.background}
-                            className="min-w-0 rounded-full border border-white/15 bg-white/[0.06] px-1.5 py-1 font-sans text-[12px] font-bold leading-tight tracking-normal text-[var(--dim)]"
-                          >
-                            {p.background}
-                          </span>
-                        ) : null}
-                      </h3>
-                      <p data-outlet-line className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-[var(--sky)] sm:text-[12px] sm:tracking-[0.08em]">
-                        {punditOutletLabel(p.outlet).replace("BBC Coventry & Warwickshire", "BBC C&W")} · {punditDateLabel(p)}
-                      </p>
-                      <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
-                        {shortTeamNamesInText(p.paraphrase)}
-                      </p>
-                      {/* Footer stacked (source, then toggle) with the
-                          toggle row reserved on multi-column layouts, so
-                          source lines align across a row whether or not a
-                          card has earlier takes (Kevin, 23 Dec). */}
-                      <div className="mt-2">
-                        <a
-                          href={p.sourceUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={() => track("pundit-source-click")}
-                          className="flex min-h-11 w-fit items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                        >
-                          Source: {punditOutletLabel(p.outlet)}
-                        </a>
-                        {earlier.length > 0 ? (
-                          <button
-                            type="button"
-                            aria-expanded={receiptsOpen}
-                            aria-label={`Changed tune? · ${earlier.length} earlier — ${receiptsOpen ? "hide" : "show"} earlier takes from ${p.pundit}`}
-                            onClick={() => {
-                              track(receiptsOpen ? "pundit-receipts-close" : "pundit-receipts-open");
-                              setOpenReceipts((prev) => {
-                                const next = new Set(prev);
-                                if (next.has(receiptsKey)) next.delete(receiptsKey); else next.add(receiptsKey);
-                                return next;
-                              });
-                            }}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                            style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
-                          >
-                            Changed tune? · {earlier.length} earlier <InlineIcon name={receiptsOpen ? "chevron-up" : "chevron-down"} />
-                          </button>
-                        ) : (
-                          <div aria-hidden="true" className="hidden min-h-11 md:block" />
-                        )}
-                      </div>
-                      {earlier.length > 0 && receiptsOpen ? (
-                        <div className="mt-1 border-t border-dashed border-white/20 pt-3">
-                          <ol className="space-y-3">
-                            {earlier.map((old) => {
-                              const oldMeta = PUNDIT_SENTIMENTS.find((x) => x.key === old.sentiment) ?? PUNDIT_SENTIMENTS[1];
-                              const oc = survivalColour(oldMeta.colourPct);
-                              return (
-                                <li key={`${old.pundit}-${old.date}-${old.sourceUrl}`} className="border-l-2 border-white/20 pl-3">
-                                  <p className="flex flex-wrap items-center gap-2">
-                                    <span
-                                      className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
-                                      style={{ background: oc.bgStrong, color: oc.text, boxShadow: `inset 0 0 0 1px ${oc.border}` }}
-                                    >
-                                      Before: {oldMeta.label.charAt(0).toLowerCase() + oldMeta.label.slice(1)}
-                                    </span>
-                                    <span className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">
-                                      {punditOutletLabel(old.outlet)} · {punditDateLabel(old)}
-                                    </span>
-                                  </p>
-                                  <p className="mt-1.5 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
-                                    {shortTeamNamesInText(old.paraphrase)}
-                                  </p>
-                                  {/* Same "Source: Outlet" style as the
-                                      main take, not a bare inline "Source"
-                                      (Kevin, 23 Dec). */}
-                                  <a
-                                    href={old.sourceUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    onClick={() => track("pundit-receipt-source-click")}
-                                    className="flex min-h-11 w-fit items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                                  >
-                                    Source: {punditOutletLabel(old.outlet)}
-                                  </a>
-                                </li>
-                              );
-                            })}
-                          </ol>
-                          {flip ? (
-                            <p className="mt-3 text-base font-bold leading-relaxed text-white">
-                              {flip === "warmer"
-                                ? "Changed tune — warming to us. Remember where they started."
-                                : "Changed tune — cooling on us. Remember where they started."}
-                            </p>
-                          ) : (
-                            <p className="mt-3 text-base font-bold leading-relaxed text-white">Same tune all along. Fair play.</p>
-                          )}
-                        </div>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ol>
-              {filteredPundits.length > tilePage ? (
-                <p className="mt-4 text-center">
-                  <button
-                    type="button"
-                    aria-expanded={punditExpanded}
-                    onClick={() => {
-                      track(punditExpanded ? "pundits-show-fewer" : "pundits-show-more");
-                      setPunditExpanded((v) => !v);
-                    }}
-                    className="min-h-11 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                    style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
-                  >
-                    {punditExpanded
-                      ? "Show fewer"
-                      : `Show ${filteredPundits.length - tilePage} more`}
-                  </button>
-                </p>
-              ) : null}
-              </>
-              )}
-            </>
-          )}
-        </section>
-
-        {/* Scenario simulator */}
-        <section id="simulator" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle icon="sliders" sub="Pick the next five. See what it does to us.">
-            Scenario simulator: the next five
-          </SectionTitle>
-          <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-            <div className="space-y-2">
-              {nextFive.map((f) => (
-                <div
-                  key={f.matchweek}
-                  data-simulator-row
-                  /* Compact on mobile too (Kevin 23 Dec: dead space):
-                     club/date left, W/D/L right on one row at every
-                     width instead of stacked tall cards on phones. */
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 sm:min-h-[5rem] sm:gap-3 sm:py-3"
-                >
-                  <div className="min-w-0">
-                    <span className={`block text-pretty ${CLUB_NAME} text-white`}>
-                      {shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-bold normal-case tracking-normal text-[var(--sky)]">({f.venue === "H" ? "home" : "away"})</span>
-                    </span>
-                    <span className="mt-1 block text-pretty text-[13px] font-medium leading-snug text-[var(--dim)] sm:text-sm">
-                      {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}
-                      {isSixPointer(snap, f.opponent) ? " · six-pointer" : ""}
-                    </span>
-                  </div>
-                  <div className="flex shrink-0 gap-1" role="group" aria-label={`Result against ${shortTeam(f.opponent)}`}>
-                    {(["W", "D", "L"] as Result[]).map((r) => (
-                      <button
-                        key={r}
-                        type="button"
-                        aria-pressed={scenario[f.matchweek] === r}
-                        aria-label={`${r} — ${r === "W" ? "Win" : r === "D" ? "Draw" : "Lose"} against ${shortTeam(f.opponent)}`}
-                        onClick={() => {
-                          track(`simulator-pick-${r.toLowerCase()}`);
-                          setScenario((prev) => {
-                            const next = { ...prev };
-                            if (next[f.matchweek] === r) delete next[f.matchweek];
-                            else next[f.matchweek] = r;
-                            return next;
-                          });
-                        }}
-                        className={`h-11 w-11 shrink-0 rounded-lg font-[family-name:var(--font-display)] text-lg font-black transition sm:w-12 ${
-                          scenario[f.matchweek] === r
-                            ? r === "W"
-                              ? "bg-[var(--safe)] text-[#07182c] shadow-[0_0_14px_rgba(111,211,163,0.5)]"
-                              : r === "D"
-                                ? "bg-[var(--amber)] text-[#07182c] shadow-[0_0_14px_rgba(240,192,106,0.5)]"
-                                : "bg-[var(--danger)] text-[#07182c] shadow-[0_0_14px_rgba(240,147,141,0.5)]"
-                            : "border border-white/15 bg-white/[0.06] text-[var(--dim)]"
-                        }`}
-                      >
-                        {r}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-              <div className="flex flex-wrap gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "W" as Result]))); track("simulator-win-all"); }}
-                  className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
-                >
-                  Win all five
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "D" as Result]))); track("simulator-draw-all"); }}
-                  className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
-                >
-                  Draw all five
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "L" as Result]))); track("simulator-lose-all"); }}
-                  className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
-                >
-                  Lose all five
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setScenario({}); track("simulator-reset"); }}
-                  className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
-                >
-                  Reset
-                </button>
-              </div>
-            </div>
-            <div className={`${INNER} p-5 text-center [&_p]:text-pretty`} aria-busy={scenarioSim == null || scenarioUpdating} style={(() => { const c = survivalColour(scenarioSim?.survivalPct ?? 50); return { borderColor: c.borderStrong, background: c.bg, boxShadow: `0 0 22px ${c.glow}` }; })()}>
-              <p className={`${MICRO} mx-auto max-w-[34ch] text-balance`}>
-                {scenarioSet === 0 ? "Our survival chance, site model (no results fixed)" : `Our survival chance with ${scenarioPoints} pts from the next five`}
-              </p>
-              <p className="mt-2 font-[family-name:var(--font-display)] text-7xl font-black tracking-tighter" style={scenarioSim ? { color: survivalColour(scenarioSim.survivalPct).text, textShadow: `0 0 34px ${survivalColour(scenarioSim.survivalPct).glow}` } : { color: "var(--dim)" }}>
-                {pct1(scenarioSim?.survivalPct)}
-              </p>
-              {scenarioSet > 0 ? (
-                <p className="mx-auto mt-1.5 max-w-[36ch] text-balance text-base font-bold" style={{ color: scenarioDelta == null ? "var(--dim)" : scenarioDelta >= 0 ? "var(--safe)" : "var(--danger)" }}>
-                  {scenarioDelta == null
-                    ? `––.– percentage points vs the ${pct1(baseSim?.survivalPct)} baseline`
-                    : `${scenarioDelta >= 0 ? "+" : ""}${scenarioDelta.toFixed(1)} percentage points vs the ${pct1(baseSim?.survivalPct)} baseline`}
-                  {scenarioUpdating && scenarioSim ? " · updating…" : ""}
-                </p>
-              ) : (
-                <p className="mx-auto mt-1.5 max-w-[36ch] text-balance text-base font-bold text-[var(--dim)]">
-                  Baseline — pick results to move it
-                </p>
-              )}
-              <p className="mx-auto mt-1 max-w-[38ch] text-balance text-sm font-semibold leading-relaxed text-[var(--dim)]">
-                {scenarioSet === 0
-                  ? `The market view expects ≈${nextFive.reduce((sum, f) => sum + marketXPts(f), 0).toFixed(1)} points from these five.`
-                  : `${scenarioPoints} points taken from the ${scenarioSet} picked game${scenarioSet === 1 ? "" : "s"} (market view expected ≈${nextFive.filter((f) => scenario[f.matchweek]).reduce((sum, f) => sum + marketXPts(f), 0).toFixed(1)} from them).`}
-              </p>
-              <p className={`mx-auto mt-3 max-w-[38ch] text-balance ${BODY}`}>
-                <strong className="text-[var(--text)]">Median final total: {scenarioSim?.medianPoints ?? "––"} points.</strong>{" "}
-                80% of simulations land between {scenarioSim?.p10Points ?? "––"} and {scenarioSim?.p90Points ?? "––"}.
-              </p>
-              <p className="mx-auto mt-2 max-w-[42ch] text-sm font-medium leading-relaxed text-[var(--dim)]">
-                Unpicked games are still simulated.
-                {(() => {
-                  const six = nextFive.filter((f) => isSixPointer(snap, f.opponent));
-                  return six.length > 0
-                    ? ` The six-pointer${six.length === 1 ? "" : "s"} in this run (${six.map((f) => `${shortTeam(f.opponent)} ${f.venue === "H" ? "home" : "away"}`).join(", ")}) move${six.length === 1 ? "s" : ""} the number most.`
-                    : " No six-pointers here. Just bank the points and move on.";
-                })()}
-              </p>
-            </div>
-          </div>
-        </section>
-
         {/* Pace chart + points needed */}
         <section id="pace" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.4fr_1fr]">
           <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
@@ -3847,6 +3322,531 @@ export function App() {
               );
             })()}
           </p>
+        </section>
+
+        {/* Scenario simulator */}
+        <section id="simulator" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
+          <SectionTitle icon="sliders" sub="Pick the next five. See what it does to us.">
+            Scenario simulator: the next five
+          </SectionTitle>
+          <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+            <div className="space-y-2">
+              {nextFive.map((f) => (
+                <div
+                  key={f.matchweek}
+                  data-simulator-row
+                  /* Compact on mobile too (Kevin 23 Dec: dead space):
+                     club/date left, W/D/L right on one row at every
+                     width instead of stacked tall cards on phones. */
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 sm:min-h-[5rem] sm:gap-3 sm:py-3"
+                >
+                  <div className="min-w-0">
+                    <span className={`block text-pretty ${CLUB_NAME} text-white`}>
+                      {shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-bold normal-case tracking-normal text-[var(--sky)]">({f.venue === "H" ? "home" : "away"})</span>
+                    </span>
+                    <span className="mt-1 block text-pretty text-[13px] font-medium leading-snug text-[var(--dim)] sm:text-sm">
+                      {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}
+                      {isSixPointer(snap, f.opponent) ? " · six-pointer" : ""}
+                    </span>
+                  </div>
+                  <div className="flex shrink-0 gap-1" role="group" aria-label={`Result against ${shortTeam(f.opponent)}`}>
+                    {(["W", "D", "L"] as Result[]).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        aria-pressed={scenario[f.matchweek] === r}
+                        aria-label={`${r} — ${r === "W" ? "Win" : r === "D" ? "Draw" : "Lose"} against ${shortTeam(f.opponent)}`}
+                        onClick={() => {
+                          track(`simulator-pick-${r.toLowerCase()}`);
+                          setScenario((prev) => {
+                            const next = { ...prev };
+                            if (next[f.matchweek] === r) delete next[f.matchweek];
+                            else next[f.matchweek] = r;
+                            return next;
+                          });
+                        }}
+                        className={`h-11 w-11 shrink-0 rounded-lg font-[family-name:var(--font-display)] text-lg font-black transition sm:w-12 ${
+                          scenario[f.matchweek] === r
+                            ? r === "W"
+                              ? "bg-[var(--safe)] text-[#07182c] shadow-[0_0_14px_rgba(111,211,163,0.5)]"
+                              : r === "D"
+                                ? "bg-[var(--amber)] text-[#07182c] shadow-[0_0_14px_rgba(240,192,106,0.5)]"
+                                : "bg-[var(--danger)] text-[#07182c] shadow-[0_0_14px_rgba(240,147,141,0.5)]"
+                            : "border border-white/15 bg-white/[0.06] text-[var(--dim)]"
+                        }`}
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "W" as Result]))); track("simulator-win-all"); }}
+                  className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
+                >
+                  Win all five
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "D" as Result]))); track("simulator-draw-all"); }}
+                  className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
+                >
+                  Draw all five
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "L" as Result]))); track("simulator-lose-all"); }}
+                  className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
+                >
+                  Lose all five
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setScenario({}); track("simulator-reset"); }}
+                  className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+            <div className={`${INNER} p-5 text-center [&_p]:text-pretty`} aria-busy={scenarioSim == null || scenarioUpdating} style={(() => { const c = survivalColour(scenarioSim?.survivalPct ?? 50); return { borderColor: c.borderStrong, background: c.bg, boxShadow: `0 0 22px ${c.glow}` }; })()}>
+              <p className={`${MICRO} mx-auto max-w-[34ch] text-balance`}>
+                {scenarioSet === 0 ? "Our survival chance, site model (no results fixed)" : `Our survival chance with ${scenarioPoints} pts from the next five`}
+              </p>
+              <p className="mt-2 font-[family-name:var(--font-display)] text-7xl font-black tracking-tighter" style={scenarioSim ? { color: survivalColour(scenarioSim.survivalPct).text, textShadow: `0 0 34px ${survivalColour(scenarioSim.survivalPct).glow}` } : { color: "var(--dim)" }}>
+                {pct1(scenarioSim?.survivalPct)}
+              </p>
+              {scenarioSet > 0 ? (
+                <p className="mx-auto mt-1.5 max-w-[36ch] text-balance text-base font-bold" style={{ color: scenarioDelta == null ? "var(--dim)" : scenarioDelta >= 0 ? "var(--safe)" : "var(--danger)" }}>
+                  {scenarioDelta == null
+                    ? `––.– percentage points vs the ${pct1(baseSim?.survivalPct)} baseline`
+                    : `${scenarioDelta >= 0 ? "+" : ""}${scenarioDelta.toFixed(1)} percentage points vs the ${pct1(baseSim?.survivalPct)} baseline`}
+                  {scenarioUpdating && scenarioSim ? " · updating…" : ""}
+                </p>
+              ) : (
+                <p className="mx-auto mt-1.5 max-w-[36ch] text-balance text-base font-bold text-[var(--dim)]">
+                  Baseline — pick results to move it
+                </p>
+              )}
+              <p className="mx-auto mt-1 max-w-[38ch] text-balance text-sm font-semibold leading-relaxed text-[var(--dim)]">
+                {scenarioSet === 0
+                  ? `The market view expects ≈${nextFive.reduce((sum, f) => sum + marketXPts(f), 0).toFixed(1)} points from these five.`
+                  : `${scenarioPoints} points taken from the ${scenarioSet} picked game${scenarioSet === 1 ? "" : "s"} (market view expected ≈${nextFive.filter((f) => scenario[f.matchweek]).reduce((sum, f) => sum + marketXPts(f), 0).toFixed(1)} from them).`}
+              </p>
+              <p className={`mx-auto mt-3 max-w-[38ch] text-balance ${BODY}`}>
+                <strong className="text-[var(--text)]">Median final total: {scenarioSim?.medianPoints ?? "––"} points.</strong>{" "}
+                80% of simulations land between {scenarioSim?.p10Points ?? "––"} and {scenarioSim?.p90Points ?? "––"}.
+              </p>
+              <p className="mx-auto mt-2 max-w-[42ch] text-sm font-medium leading-relaxed text-[var(--dim)]">
+                Unpicked games are still simulated.
+                {(() => {
+                  const six = nextFive.filter((f) => isSixPointer(snap, f.opponent));
+                  return six.length > 0
+                    ? ` The six-pointer${six.length === 1 ? "" : "s"} in this run (${six.map((f) => `${shortTeam(f.opponent)} ${f.venue === "H" ? "home" : "away"}`).join(", ")}) move${six.length === 1 ? "s" : ""} the number most.`
+                    : " No six-pointers here. Just bank the points and move on.";
+                })()}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Latest in the relegation battle — merged What's Changed +
+            January Window (23 Dec 2026), same tile format as pundits.
+            Old #changed/#window anchors kept as aliases so shared
+            links still land here. */}
+        <section id="latest" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
+          <span id="changed" aria-hidden="true" className="absolute -top-20" />
+          <span id="window" aria-hidden="true" className="absolute -top-20" />
+          <FilterSectionTitle icon="flame"
+            filters={
+              <div className="flex flex-wrap gap-2 lg:gap-1" role="group" aria-label="Filter latest in the relegation battle">
+              {(
+                [
+                  { key: "all", label: "All", icon: null, colour: null },
+                  { key: "helps", label: "Helps us", icon: "up" as const, colour: survivalColour(85) },
+                  { key: "hurts", label: "Hurts us", icon: "down" as const, colour: survivalColour(15) },
+                  { key: "watch", label: "Watch", icon: "dot" as const, colour: survivalColour(50) },
+                  { key: "local", label: "Local", icon: "home" as const, colour: LOCAL_COLOUR },
+                  { key: "club", label: "Club", icon: "ball" as const, colour: CLUB_COLOUR },
+                ] as const
+              ).map((f) => {
+                const count = f.key === "all" ? latestItems.length
+                  : f.key === "local" ? latestItems.filter((u) => isLocalSource(u.sourceLabel, u.sourceUrl)).length
+                  : f.key === "club" ? latestItems.filter((u) => isClubVoice(u.category)).length
+                  : latestItems.filter((u) => u.impact === f.key).length;
+                const active = latestFilter === f.key;
+                return (
+                  <button
+                    key={f.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => { setLatestFilter(f.key); setLatestExpanded(false); track(`latest-filter-${f.key}`); }}
+                    className="min-h-11 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition lg:px-1.5 lg:text-[11px] lg:tracking-normal xl:px-2.5"
+                    style={
+                      f.colour
+                        ? {
+                            background: active ? f.colour.bgStrong : f.colour.bg,
+                            color: f.colour.text,
+                            boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? f.colour.borderStrong : f.colour.border}`,
+                            opacity: active ? 1 : 0.88,
+                          }
+                        : {
+                            background: active ? "rgba(108,180,228,0.30)" : "rgba(108,180,228,0.12)",
+                            color: active ? "#ffffff" : "var(--dim)",
+                            boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? "var(--sky)" : "var(--border)"}`,
+                          }
+                    }
+                  >
+                    <span className="inline-flex items-center gap-1.5">{f.icon ? <InlineIcon name={f.icon} /> : null}{f.label} · {count}</span>
+                  </button>
+                );
+              })}
+              </div>
+            }
+          >
+            Latest in the relegation battle
+          </FilterSectionTitle>
+          {filteredLatest.length === 0 ? (
+            <p className={BODY}>
+              {latestFilter === "local"
+                ? "No local angle in the last fortnight. The Telegraph and BBC C&W will fill this."
+                : latestFilter === "club"
+                  ? "No word from the club in the last fortnight. Lampard will have plenty to say soon enough."
+                  : "Quiet fortnight down there. Too quiet."}
+            </p>
+          ) : (
+            <>
+            <ol className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+              {visibleLatest.map((u) => {
+                const c = survivalColour(u.impact === "helps" ? 85 : u.impact === "hurts" ? 15 : 50);
+                const source = cleanSourceLabel(u.sourceLabel);
+                const category = u.category === "Coventry result" ? "Our result" : u.category;
+                const headline = shortTeamNamesInText(u.headline);
+                return (
+                  <li
+                    key={`${u.date}-${u.headline}`}
+                    className="flex h-full min-w-0 flex-col rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
+                  >
+                    <p className="flex flex-wrap items-center gap-2">
+                      <span
+                        className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                        style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
+                      >
+                        <span className="inline-flex items-center gap-1.5"><InlineIcon name={u.impact === "helps" ? "up" : u.impact === "hurts" ? "down" : "dot"} />{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
+                      </span>
+                      {isClubVoice(u.category) ? (
+                        <span
+                          data-club-pill
+                          className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                          style={{ background: CLUB_COLOUR.bg, color: CLUB_COLOUR.text, boxShadow: `inset 0 0 0 1px ${CLUB_COLOUR.border}` }}
+                        >
+                          <span className="inline-flex items-center gap-1.5"><InlineIcon name="ball" />Club</span>
+                        </span>
+                      ) : null}
+                      {isLocalSource(u.sourceLabel, u.sourceUrl) ? (
+                        <span
+                          data-local-pill
+                          className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                          style={{ background: LOCAL_COLOUR.bg, color: LOCAL_COLOUR.text, boxShadow: `inset 0 0 0 1px ${LOCAL_COLOUR.border}` }}
+                        >
+                          <span className="inline-flex items-center gap-1.5"><InlineIcon name="home" />Local</span>
+                        </span>
+                      ) : null}
+                    </p>
+                    {/* Kicker always on its own line under the pills
+                        (Kevin, 23 Dec): beside Club/Local pills it
+                        slid to the next line only sometimes, so
+                        tiles looked inconsistent. Same in Pundits. */}
+                    <p
+                      title={category}
+                      data-tile-kicker
+                      className="mt-2 whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
+                    >
+                      {category}
+                    </p>
+                    <h3
+                      data-latest-headline
+                      className="mt-2.5 text-balance font-[family-name:var(--font-display)] font-black leading-tight tracking-tight text-white"
+                      style={{ fontSize: headline.length > 44 ? 14.5 : headline.length > 36 ? 15 : headline.length > 28 ? 16 : 17 }}
+                    >
+                      {headline}
+                    </h3>
+                    <p data-outlet-line className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-[var(--sky)] sm:text-[12px] sm:tracking-[0.08em]">
+                      {source.replace("BBC Coventry & Warwickshire", "BBC C&W")} · {u.date}
+                    </p>
+                    <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
+                      {shortTeamNamesInText(fanVoice(u.detail))}
+                    </p>
+                    <p className="mt-2">
+                      <a
+                        href={u.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={() => track("latest-source-click")}
+                        className="inline-flex min-h-11 items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                      >
+                        Source: {source}
+                      </a>
+                    </p>
+                  </li>
+                );
+              })}
+            </ol>
+            {filteredLatest.length > tilePage ? (
+              <p className="mt-4 text-center">
+                <button
+                  type="button"
+                  aria-expanded={latestExpanded}
+                  onClick={() => {
+                    track(latestExpanded ? "latest-show-fewer" : "latest-show-more");
+                    setLatestExpanded((v) => !v);
+                  }}
+                  className="min-h-11 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                  style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
+                >
+                  {latestExpanded
+                    ? "Show fewer"
+                    : `Show ${filteredLatest.length - tilePage} more`}
+                </button>
+              </p>
+            ) : null}
+            </>
+          )}
+        </section>
+
+        {/* Pundit sentiment: opinion only, never a model input */}
+        <section id="pundits" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
+          <FilterSectionTitle icon="mic"
+            filters={
+              pundits.length === 0 ? null : (
+                <div className="flex flex-wrap gap-2 lg:gap-1" role="group" aria-label="Filter pundit sentiment">
+                {(
+                  [
+                    { key: "all", label: "All", icon: null, colour: null },
+                    ...PUNDIT_SENTIMENTS.map((s) => ({ key: s.key, label: s.label, icon: null, colour: survivalColour(s.colourPct) })),
+                    { key: "local", label: "Local", icon: "home" as const, colour: LOCAL_COLOUR },
+                  ] as const
+                ).map((f) => {
+                  const count = f.key === "all" ? pundits.length
+                    : f.key === "local" ? pundits.filter((p) => isLocalPundit(p.pundit, p.outlet, p.sourceUrl)).length
+                    : pundits.filter((p) => p.sentiment === f.key).length;
+                  const active = punditFilter === f.key;
+                  return (
+                    <button
+                      key={f.key}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => { setPunditFilter(f.key); setPunditExpanded(false); track(`pundits-filter-${f.key}`); }}
+                      className="min-h-11 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition lg:px-1.5 lg:text-[11px] lg:tracking-normal xl:px-2.5 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                      style={
+                        f.colour
+                          ? {
+                              background: active ? f.colour.bgStrong : f.colour.bg,
+                              color: f.colour.text,
+                              boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? f.colour.borderStrong : f.colour.border}`,
+                              opacity: active ? 1 : 0.88,
+                            }
+                          : {
+                              background: active ? "rgba(108,180,228,0.30)" : "rgba(108,180,228,0.12)",
+                              color: active ? "#ffffff" : "var(--dim)",
+                              boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? "var(--sky)" : "var(--border)"}`,
+                            }
+                      }
+                    >
+                      <span className="inline-flex items-center gap-1.5">{f.icon ? <InlineIcon name={f.icon} /> : null}{f.label} · {count}</span>
+                    </button>
+                  );
+                })}
+                </div>
+              )
+            }
+          >
+            Doubters and believers
+          </FilterSectionTitle>
+          {pundits.length === 0 ? (
+            <p className={BODY}>No pundit takes tracked yet — the next editorial refresh will start filling this in.</p>
+          ) : (
+            <>
+              {filteredPundits.length === 0 ? (
+                <p className={BODY}>{punditFilter === "local" ? "No local voices yet. Give the Telegraph and BBC C&W time." : "No one's said it yet. Give them time."}</p>
+              ) : (
+              <>
+              <ol className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+                {visiblePundits.map((p) => {
+                  const meta = PUNDIT_SENTIMENTS.find((s) => s.key === p.sentiment) ?? PUNDIT_SENTIMENTS[1];
+                  const c = survivalColour(meta.colourPct);
+                  const arc = punditArc(snap?.pundits ?? [], p.pundit);
+                  const earlier = arc.slice(0, -1);
+                  const flip = punditFlip(arc);
+                  const receiptsKey = p.pundit.trim().toLowerCase();
+                  const receiptsOpen = openReceipts.has(receiptsKey);
+                  return (
+                    <li
+                      key={`${p.pundit}-${p.date}-${p.sourceUrl}`}
+                      className="flex h-full min-w-0 flex-col rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
+                    >
+                      <p className="flex flex-wrap items-center gap-2">
+                        <span
+                          className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                          style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
+                        >
+                          {meta.label}
+                        </span>
+                        {isLocalPundit(p.pundit, p.outlet, p.sourceUrl) ? (
+                          <span
+                            data-local-pill
+                            className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                            style={{ background: LOCAL_COLOUR.bg, color: LOCAL_COLOUR.text, boxShadow: `inset 0 0 0 1px ${LOCAL_COLOUR.border}` }}
+                          >
+                            <span className="inline-flex items-center gap-1.5"><InlineIcon name="home" />Local</span>
+                          </span>
+                        ) : null}
+                      </p>
+                      {/* Kicker always on its own line under the
+                          pills (Kevin, 23 Dec): with the ⌂ Local pill
+                          it slid to the next line, without it sat
+                          beside the sentiment pill — inconsistent
+                          tile to tile, mobile and PC. */}
+                      {p.kicker ? (
+                        <p
+                          title={p.kicker}
+                          data-tile-kicker
+                          className="mt-2 whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
+                        >
+                          {p.kicker}
+                        </p>
+                      ) : null}
+                      <h3 className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-[family-name:var(--font-display)] text-[17px] font-black leading-tight tracking-tight text-white sm:text-lg">
+                        <span className="shrink-0 whitespace-nowrap">{p.pundit}</span>
+                        {p.background ? (
+                          <span
+                            title={p.background}
+                            className="min-w-0 rounded-full border border-white/15 bg-white/[0.06] px-1.5 py-1 font-sans text-[12px] font-bold leading-tight tracking-normal text-[var(--dim)]"
+                          >
+                            {p.background}
+                          </span>
+                        ) : null}
+                      </h3>
+                      <p data-outlet-line className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-[var(--sky)] sm:text-[12px] sm:tracking-[0.08em]">
+                        {punditOutletLabel(p.outlet).replace("BBC Coventry & Warwickshire", "BBC C&W")} · {punditDateLabel(p)}
+                      </p>
+                      <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
+                        {shortTeamNamesInText(p.paraphrase)}
+                      </p>
+                      {/* Footer stacked (source, then toggle) with the
+                          toggle row reserved on multi-column layouts, so
+                          source lines align across a row whether or not a
+                          card has earlier takes (Kevin, 23 Dec). */}
+                      <div className="mt-2">
+                        <a
+                          href={p.sourceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => track("pundit-source-click")}
+                          className="flex min-h-11 w-fit items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                        >
+                          Source: {punditOutletLabel(p.outlet)}
+                        </a>
+                        {earlier.length > 0 ? (
+                          <button
+                            type="button"
+                            aria-expanded={receiptsOpen}
+                            aria-label={`Changed tune? · ${earlier.length} earlier — ${receiptsOpen ? "hide" : "show"} earlier takes from ${p.pundit}`}
+                            onClick={() => {
+                              track(receiptsOpen ? "pundit-receipts-close" : "pundit-receipts-open");
+                              setOpenReceipts((prev) => {
+                                const next = new Set(prev);
+                                if (next.has(receiptsKey)) next.delete(receiptsKey); else next.add(receiptsKey);
+                                return next;
+                              });
+                            }}
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                            style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
+                          >
+                            Changed tune? · {earlier.length} earlier <InlineIcon name={receiptsOpen ? "chevron-up" : "chevron-down"} />
+                          </button>
+                        ) : (
+                          <div aria-hidden="true" className="hidden min-h-11 md:block" />
+                        )}
+                      </div>
+                      {earlier.length > 0 && receiptsOpen ? (
+                        <div className="mt-1 border-t border-dashed border-white/20 pt-3">
+                          <ol className="space-y-3">
+                            {earlier.map((old) => {
+                              const oldMeta = PUNDIT_SENTIMENTS.find((x) => x.key === old.sentiment) ?? PUNDIT_SENTIMENTS[1];
+                              const oc = survivalColour(oldMeta.colourPct);
+                              return (
+                                <li key={`${old.pundit}-${old.date}-${old.sourceUrl}`} className="border-l-2 border-white/20 pl-3">
+                                  <p className="flex flex-wrap items-center gap-2">
+                                    <span
+                                      className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                                      style={{ background: oc.bgStrong, color: oc.text, boxShadow: `inset 0 0 0 1px ${oc.border}` }}
+                                    >
+                                      Before: {oldMeta.label.charAt(0).toLowerCase() + oldMeta.label.slice(1)}
+                                    </span>
+                                    <span className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">
+                                      {punditOutletLabel(old.outlet)} · {punditDateLabel(old)}
+                                    </span>
+                                  </p>
+                                  <p className="mt-1.5 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
+                                    {shortTeamNamesInText(old.paraphrase)}
+                                  </p>
+                                  {/* Same "Source: Outlet" style as the
+                                      main take, not a bare inline "Source"
+                                      (Kevin, 23 Dec). */}
+                                  <a
+                                    href={old.sourceUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={() => track("pundit-receipt-source-click")}
+                                    className="flex min-h-11 w-fit items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                                  >
+                                    Source: {punditOutletLabel(old.outlet)}
+                                  </a>
+                                </li>
+                              );
+                            })}
+                          </ol>
+                          {flip ? (
+                            <p className="mt-3 text-base font-bold leading-relaxed text-white">
+                              {flip === "warmer"
+                                ? "Changed tune — warming to us. Remember where they started."
+                                : "Changed tune — cooling on us. Remember where they started."}
+                            </p>
+                          ) : (
+                            <p className="mt-3 text-base font-bold leading-relaxed text-white">Same tune all along. Fair play.</p>
+                          )}
+                        </div>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ol>
+              {filteredPundits.length > tilePage ? (
+                <p className="mt-4 text-center">
+                  <button
+                    type="button"
+                    aria-expanded={punditExpanded}
+                    onClick={() => {
+                      track(punditExpanded ? "pundits-show-fewer" : "pundits-show-more");
+                      setPunditExpanded((v) => !v);
+                    }}
+                    className="min-h-11 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                    style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
+                  >
+                    {punditExpanded
+                      ? "Show fewer"
+                      : `Show ${filteredPundits.length - tilePage} more`}
+                  </button>
+                </p>
+              ) : null}
+              </>
+              )}
+            </>
+          )}
         </section>
 
         {/* Man City wildcard */}

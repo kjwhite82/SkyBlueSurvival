@@ -5,6 +5,16 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.1.0 UI17 Batch B (item 3, reorder)
+- Analytical core before feeds: Chance → Weekend → Rivals/Table →
+  Pace → Fixtures → Simulator → Latest → Pundits → Wildcard → Method.
+  Fixtures now sits before the Simulator that depends on it; Latest
+  and Pundits feeds follow the core numbers.
+- Sticky nav and scroll-spy order match; legacy #changed/#window
+  anchors kept.
+- Tests: tests/ui17-batch-b.test.mjs (exact section/nav/scroll-spy
+  order, legacy anchors) + E2E rendered section/nav order PC+mobile.
+
 ## 24 December 2026 — v1.0.1 UI17 Batch A (items 1, 4, 6, 13, 15, 16, 17)
 - Bugs: desktop Latest/Pundits title no longer overlaps filter row
   (wrap allowed, regression-tested); heading tracking -0.05em → -0.02em;
