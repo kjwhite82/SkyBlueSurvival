@@ -456,6 +456,15 @@ async function main() {
         && ["solid","stripes","halves","sleeves"].includes(x.pattern)
         && x.w >= 22 && x.w <= 24 && /saturate\(0\.55\)/.test(x.filter ?? "")),
       JSON.stringify(shirts));
+    // v1.8.0 (Kevin): recommended opponent-only shirts also in
+    // Fixtures, Simulator and both next-fixture spots (hero tile +
+    // Weekend Coventry card); never our shirt repeated.
+    const shirtContexts = await ev(`[...document.querySelectorAll('[data-shirt-context]')]
+      .reduce((a,e)=>(a[e.dataset.shirtContext]=(a[e.dataset.shirtContext]||0)+1,a),{})`);
+    check("v1.8.0: opponent shirts in fixtures/simulator/next-fixture",
+      shirtContexts.fixture >= 5 && shirtContexts.simulator === 5
+        && shirtContexts["next-fixture"] === 2 && shirtContexts.rival >= 5,
+      JSON.stringify(shirtContexts));
     const redLabels = { risk: await redLabel() };
     const rivalGaps = { risk: await rivalRowTops() };
     const rivalHeights = { risk: await rivalPanelH() };
@@ -558,6 +567,21 @@ async function main() {
           && x.metricColour === x.barColour && x.labelColour === x.metricColour
           && zoneColourOk(x.zone === "strong" ? "clear" : x.zone === "mixed" ? "danger" : "drop", x.metricColour);
       }), JSON.stringify(formRows));
+    // v1.8.0 (Kevin): Sunderland's 16th/14pts wrapped under its
+    // name on mobile, stretching every equal-height Form row and
+    // opening the gaps. Header stays one line in every row.
+    const rivalHeaders = await ev(`[...document.querySelectorAll('[data-rival-row]')].map(r => {
+      const name=r.querySelector('[data-rival-name]')?.getBoundingClientRect();
+      const meta=r.querySelector('[data-rival-meta]')?.getBoundingClientRect();
+      const header=r.querySelector('[data-rival-header]')?.getBoundingClientRect();
+      return { team:r.getAttribute('data-rival-row'),
+        nameTop:name&&Math.round(name.top), metaTop:meta&&Math.round(meta.top),
+        headerH:header&&Math.round(header.height) };
+    })`);
+    check("v1.8.0: rival headers one line, Sunderland meta beside name",
+      rivalHeaders.length >= 5 && rivalHeaders.every(x =>
+        Math.abs(x.nameTop - x.metaTop) <= 4 && x.headerH <= 34),
+      JSON.stringify(rivalHeaders));
     redLabels.form = await redLabel();
     rivalHeights.form = await rivalPanelH();
     rivalGaps.form = await rivalRowTops();

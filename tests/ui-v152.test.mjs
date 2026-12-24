@@ -29,7 +29,7 @@ describe("ui v1.5.2 rival lens height", () => {
     // v1.7.0: narrower fixed column on mobile so shirt + name +
     // meta stay on one line; still fixed per breakpoint, so lens
     // switching cannot rewrap a row header.
-    expect(app).toContain("min-w-[6.2rem] shrink-0 whitespace-nowrap text-right sm:min-w-[7.5rem]");
+    expect(app).toContain("min-w-[5.2rem] shrink-0 whitespace-nowrap text-right sm:min-w-[7.5rem]");
   });
   test("spacing before Market paragraph on mobile", () => {
     const app = read("src/App.tsx");

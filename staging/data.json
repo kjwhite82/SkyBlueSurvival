@@ -351,7 +351,7 @@
         }
       },
       {
-        "date": "Wed 3 Mar · 20:00",
+        "date": "Wed 3 Mar \u00b7 20:00",
         "fdr": 4,
         "matchweek": 28,
         "opponent": "Chelsea",
@@ -693,9 +693,14 @@
         "team": "Nottingham Forest"
       },
       {
-        "predictedPoints": null,
+        "predictedPoints": 46.75,
         "relegationPct": 6.4,
         "team": "Everton"
+      },
+      {
+        "team": "Tottenham Hotspur",
+        "predictedPoints": 50.05,
+        "relegationPct": 1.99
       }
     ],
     "optaTrend": [
@@ -706,12 +711,12 @@
       },
       {
         "label": "13 Dec",
-        "predictedPoints": null,
+        "predictedPoints": 39.65,
         "relegationPct": 38.5
       },
       {
         "label": "After MW15",
-        "predictedPoints": null,
+        "predictedPoints": 38.42,
         "relegationPct": 45.63
       },
       {
@@ -838,7 +843,7 @@
         "outlet": "talkSPORT",
         "date": "2 Dec 2026",
         "sortDate": "2026-12-02",
-        "paraphrase": "Called it a brilliant recovery from a really poor start. We keep going for games and try to win them — that is why we had no draws.",
+        "paraphrase": "Called it a brilliant recovery from a really poor start. We keep going for games and try to win them \u2014 that is why we had no draws.",
         "sentiment": "backing",
         "kicker": "Brilliant recovery",
         "sourceUrl": "https://shows.acast.com/talksportreunited/episodes/lampard-proves-his-worth-but-does-pochettino-have-what-it-ta"
@@ -849,7 +854,7 @@
         "outlet": "Football Insider",
         "date": "26 Nov 2026",
         "sortDate": "2026-11-26",
-        "paraphrase": "We cannot afford to lose Jack Rudoni if we want to stay in this league — keeping him could be the deciding factor. The worry started here, weeks before December.",
+        "paraphrase": "We cannot afford to lose Jack Rudoni if we want to stay in this league \u2014 keeping him could be the deciding factor. The worry started here, weeks before December.",
         "sentiment": "worried",
         "kicker": "Keep Rudoni, or else",
         "sourceUrl": "https://www.footballinsider247.com/premier-league-news/coventry-city-cant-afford-to-let-jack-rudoni-go-transfer-expert"
@@ -959,7 +964,7 @@
         "outlet": "Stick to Football",
         "date": "20 Aug 2026",
         "sortDate": "2026-08-20",
-        "paraphrase": "Her pre-season hot take, plain and simple: we stay up. The rest of the table laughed it off as not bold enough — we'll take it.",
+        "paraphrase": "Her pre-season hot take, plain and simple: we stay up. The rest of the table laughed it off as not bold enough \u2014 we'll take it.",
         "sentiment": "backing",
         "kicker": "Hot take: we stay up",
         "sourceUrl": "https://www.threads.com/@wearetheoverlap/post/DcQZCnxCeNN"
@@ -970,7 +975,7 @@
         "outlet": "Stick to Football",
         "date": "20 Aug 2026",
         "sortDate": "2026-08-20",
-        "paraphrase": "Agreed with Jill Scott that we stay up, and tried to claim the shout as his own. Keano backing us — not many had that on their card.",
+        "paraphrase": "Agreed with Jill Scott that we stay up, and tried to claim the shout as his own. Keano backing us \u2014 not many had that on their card.",
         "sentiment": "backing",
         "kicker": "Backed us too",
         "sourceUrl": "https://www.threads.com/@wearetheoverlap/post/DcQZCnxCeNN"
@@ -992,7 +997,7 @@
         "outlet": "Radio Times",
         "date": "19 Aug 2026",
         "sortDate": "2026-08-19",
-        "paraphrase": "Named us his surprise package. Frank has done a fantastic job and knows this league — we might do better than many predict and get safe.",
+        "paraphrase": "Named us his surprise package. Frank has done a fantastic job and knows this league \u2014 we might do better than many predict and get safe.",
         "sentiment": "backing",
         "kicker": "Surprise package",
         "sourceUrl": "https://www.radiotimes.com/tv/sport/premier-league-season-england-pundits-predictions-newsfeature/"
@@ -1014,7 +1019,7 @@
         "outlet": "Sky Sports",
         "date": "17 Aug 2026",
         "sortDate": "2026-08-17",
-        "paraphrase": "Put us 18th in his predicted table, Ipswich and Hull below us — all three promoted sides straight back down. No faith in us before a ball was kicked.",
+        "paraphrase": "Put us 18th in his predicted table, Ipswich and Hull below us \u2014 all three promoted sides straight back down. No faith in us before a ball was kicked.",
         "sentiment": "writing-off",
         "kicker": "Has us 18th",
         "sourceUrl": "https://www.skysports.com/watch/video/sports/13574161/clinton-morrisons-premier-league-predictions-where-will-every-team-finish"
@@ -1044,7 +1049,7 @@
     ],
     "sources": [
       {
-        "label": "Match odds, Liverpool (A) — SportyTrader",
+        "label": "Match odds, Liverpool (A) \u2014 SportyTrader",
         "url": "https://www.sportytrader.com/en/odds/liverpool-coventry-city-8558999/"
       },
       {
@@ -1052,11 +1057,11 @@
         "url": "https://www.compare.bet/betting/football/english-premier-league/winner-odds"
       },
       {
-        "label": "Historical survival totals — Premier League",
+        "label": "Historical survival totals \u2014 Premier League",
         "url": "https://www.premierleague.com/news/3932287#!"
       },
       {
-        "label": "Festive fixtures, matchweek 17 — NBC Sports",
+        "label": "Festive fixtures, matchweek 17 \u2014 NBC Sports",
         "url": "https://www.nbcsports.com/soccer/news/premier-league-festive-fixtures-how-to-watch-dates-details-as-holiday-season-arrives"
       },
       {
@@ -1100,7 +1105,7 @@
         "url": "https://outmatched.com.au/odds/football/premier-league/liverpool-vs-coventry-city-2027-01-03"
       },
       {
-        "label": "Table, results & fixtures — Fantasy Premier League API, computed from finished results",
+        "label": "Table, results & fixtures \u2014 Fantasy Premier League API, computed from finished results",
         "url": "https://fantasy.premierleague.com/api/fixtures/"
       },
       {
@@ -1550,7 +1555,7 @@
       {
         "category": "Transfer rumour",
         "date": "23 Dec 2026",
-        "detail": "Leeds want Rudoni. Football Insider reckon we'd sell for silly money. Unconfirmed — lose him and survival gets a lot harder.",
+        "detail": "Leeds want Rudoni. Football Insider reckon we'd sell for silly money. Unconfirmed \u2014 lose him and survival gets a lot harder.",
         "headline": "Rudoni could leave us for Leeds",
         "impact": "watch",
         "sourceLabel": "The Hard Tackle",
@@ -1559,7 +1564,7 @@
       {
         "category": "Transfer rumour",
         "date": "23 Dec 2026",
-        "detail": "Sky Sports say Forest are in advanced talks with Man City for James McAtee, fee not agreed. Unconfirmed — a rival landing that quality makes our four-point cushion feel thinner.",
+        "detail": "Sky Sports say Forest are in advanced talks with Man City for James McAtee, fee not agreed. Unconfirmed \u2014 a rival landing that quality makes our four-point cushion feel thinner.",
         "headline": "Forest in talks for McAtee",
         "impact": "watch",
         "sourceLabel": "Sky Sports",
@@ -1577,7 +1582,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "Sky Sports link Palace with the exiled Tottenham forward for a January move. Unconfirmed — a star signing for the side four points below us would tighten our fight.",
+        "detail": "Sky Sports link Palace with the exiled Tottenham forward for a January move. Unconfirmed \u2014 a star signing for the side four points below us would tighten our fight.",
         "headline": "Palace explore Richarlison deal",
         "impact": "watch",
         "sourceLabel": "Sky Sports",
@@ -1586,7 +1591,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "United want Robinson or Hall, Simakan and a striker, Sky Sports News report. Unconfirmed — bottom club spending big threatens our cushion.",
+        "detail": "United want Robinson or Hall, Simakan and a striker, Sky Sports News report. Unconfirmed \u2014 bottom club spending big threatens our cushion.",
         "headline": "United target Robinson, Simakan",
         "impact": "watch",
         "sourceLabel": "EPL News",
@@ -1595,7 +1600,7 @@
       {
         "category": "Suspension",
         "date": "22 Dec 2026",
-        "detail": "Garner misses Everton v Sunderland on Boxing Day. Edge to Sunderland below us — points we would rather they did not get.",
+        "detail": "Garner misses Everton v Sunderland on Boxing Day. Edge to Sunderland below us \u2014 points we would rather they did not get.",
         "headline": "Garner suspended v Sunderland",
         "impact": "hurts",
         "sourceLabel": "The Precedent",
@@ -1604,7 +1609,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "Ivan Toney is interested in Old Trafford and is a Manchester United striker option, LiveScore say, though other targets are ahead of him. Unconfirmed — a bottom-club striker would chase us.",
+        "detail": "Ivan Toney is interested in Old Trafford and is a Manchester United striker option, LiveScore say, though other targets are ahead of him. Unconfirmed \u2014 a bottom-club striker would chase us.",
         "headline": "United consider Toney move",
         "impact": "watch",
         "sourceLabel": "LiveScore",
@@ -1613,7 +1618,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "Sunderland want to re-sign Amad Diallo, talkSPORT say, with Manchester United open to offloading him to help fund signings. Unconfirmed — United below us would weaken, but Sunderland would get stronger.",
+        "detail": "Sunderland want to re-sign Amad Diallo, talkSPORT say, with Manchester United open to offloading him to help fund signings. Unconfirmed \u2014 United below us would weaken, but Sunderland would get stronger.",
         "headline": "Sunderland eye United's Amad",
         "impact": "watch",
         "sourceLabel": "talkSPORT",
@@ -1622,7 +1627,7 @@
       {
         "category": "Injury",
         "date": "22 Dec 2026",
-        "detail": "Reece James out for Chelsea's visit Sunday. Helps us — now turn it into points.",
+        "detail": "Reece James out for Chelsea's visit Sunday. Helps us \u2014 now turn it into points.",
         "headline": "Reece James still injured",
         "impact": "helps",
         "sourceLabel": "FPL Support",
@@ -1631,7 +1636,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "Lampard wants Mount on loan, Daily Sports report. Unconfirmed — land him and survival looks a lot rosier.",
+        "detail": "Lampard wants Mount on loan, Daily Sports report. Unconfirmed \u2014 land him and survival looks a lot rosier.",
         "headline": "Mason Mount linked with move to us",
         "impact": "watch",
         "sourceLabel": "Daily Sports",
@@ -1640,7 +1645,7 @@
       {
         "category": "Transfer rumour",
         "date": "21 Dec 2026",
-        "detail": "United have contacted Palace and Mateta is open to the move, per LiveScore citing TEAMtalk's Graeme Bailey and talkSPORT. Unconfirmed — Palace losing their striker would help us; United gaining him would not.",
+        "detail": "United have contacted Palace and Mateta is open to the move, per LiveScore citing TEAMtalk's Graeme Bailey and talkSPORT. Unconfirmed \u2014 Palace losing their striker would help us; United gaining him would not.",
         "headline": "Mateta open to United move",
         "impact": "watch",
         "sourceLabel": "LiveScore",
@@ -1649,7 +1654,7 @@
       {
         "category": "Transfer rumour",
         "date": "21 Dec 2026",
-        "detail": "United are open to offers for Joshua Zirkzee, Lisandro Martinez and Amad Diallo, Mike Keegan and Fabrizio Romano say; Mason Mount possibly sacrificed. Unconfirmed — sales could weaken a rival or fund their rebuild against us.",
+        "detail": "United are open to offers for Joshua Zirkzee, Lisandro Martinez and Amad Diallo, Mike Keegan and Fabrizio Romano say; Mason Mount possibly sacrificed. Unconfirmed \u2014 sales could weaken a rival or fund their rebuild against us.",
         "headline": "Six United stars up for sale",
         "impact": "watch",
         "sourceLabel": "LiveScore",
@@ -1658,7 +1663,7 @@
       {
         "category": "Suspension",
         "date": "20 Dec 2026",
-        "detail": "Robinson and Charles miss Brighton. Rival weakened — exactly the break we need.",
+        "detail": "Robinson and Charles miss Brighton. Rival weakened \u2014 exactly the break we need.",
         "headline": "Fulham pair suspended v Brighton",
         "impact": "helps",
         "sourceLabel": "Last Man Standing HQ",
@@ -1676,7 +1681,7 @@
       {
         "category": "Injury",
         "date": "20 Dec 2026",
-        "detail": "Mateta racing to face Arsenal Sunday. Not confirmed out — confirmed absence would help us.",
+        "detail": "Mateta racing to face Arsenal Sunday. Not confirmed out \u2014 confirmed absence would help us.",
         "headline": "Palace sweat on Mateta",
         "impact": "watch",
         "sourceLabel": "SoccerNews",
@@ -1685,7 +1690,7 @@
       {
         "category": "Transfer rumour",
         "date": "19 Dec 2026",
-        "detail": "Wolves fancy Simms, interest only. Sale frees room or thins squad — Rudoni interest also reported, low likelihood.",
+        "detail": "Wolves fancy Simms, interest only. Sale frees room or thins squad \u2014 Rudoni interest also reported, low likelihood.",
         "headline": "Wolves interested in Simms",
         "impact": "watch",
         "sourceLabel": "Football League World",
@@ -1703,7 +1708,7 @@
       {
         "category": "Transfer rumour",
         "date": "10 Dec 2026",
-        "detail": "Thomas Frank says Jean-Philippe Mateta won't leave Palace in January, Sky Sports report. Unconfirmed — if their striker stays and fires, Palace can eat into our four-point cushion fast.",
+        "detail": "Thomas Frank says Jean-Philippe Mateta won't leave Palace in January, Sky Sports report. Unconfirmed \u2014 if their striker stays and fires, Palace can eat into our four-point cushion fast.",
         "headline": "Frank rules out Mateta exit",
         "impact": "watch",
         "sourceLabel": "Sky Sports",
@@ -1714,7 +1719,7 @@
       {
         "category": "Transfer rumour",
         "date": "23 Dec 2026",
-        "detail": "Leeds want Rudoni. Football Insider reckon we'd sell for silly money. Unconfirmed — lose him and survival gets a lot harder.",
+        "detail": "Leeds want Rudoni. Football Insider reckon we'd sell for silly money. Unconfirmed \u2014 lose him and survival gets a lot harder.",
         "headline": "Rudoni could leave us for Leeds",
         "impact": "watch",
         "sourceLabel": "The Hard Tackle",
@@ -1723,7 +1728,7 @@
       {
         "category": "Transfer rumour",
         "date": "23 Dec 2026",
-        "detail": "Sky Sports say Forest are in advanced talks with Man City for James McAtee, fee not agreed. Unconfirmed — a rival landing that quality makes our four-point cushion feel thinner.",
+        "detail": "Sky Sports say Forest are in advanced talks with Man City for James McAtee, fee not agreed. Unconfirmed \u2014 a rival landing that quality makes our four-point cushion feel thinner.",
         "headline": "Forest in talks for McAtee",
         "impact": "watch",
         "sourceLabel": "Sky Sports",
@@ -1750,7 +1755,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "Sky Sports link Palace with the exiled Tottenham forward for a January move. Unconfirmed — a star signing for the side four points below us would tighten our fight.",
+        "detail": "Sky Sports link Palace with the exiled Tottenham forward for a January move. Unconfirmed \u2014 a star signing for the side four points below us would tighten our fight.",
         "headline": "Palace explore Richarlison deal",
         "impact": "watch",
         "sourceLabel": "Sky Sports",
@@ -1759,7 +1764,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "United want Robinson or Hall, Simakan and a striker, Sky Sports News report. Unconfirmed — bottom club spending big threatens our cushion.",
+        "detail": "United want Robinson or Hall, Simakan and a striker, Sky Sports News report. Unconfirmed \u2014 bottom club spending big threatens our cushion.",
         "headline": "United target Robinson, Simakan",
         "impact": "watch",
         "sourceLabel": "EPL News",
@@ -1768,7 +1773,7 @@
       {
         "category": "Suspension",
         "date": "22 Dec 2026",
-        "detail": "Garner misses Everton v Sunderland on Boxing Day. Edge to Sunderland below us — points we would rather they did not get.",
+        "detail": "Garner misses Everton v Sunderland on Boxing Day. Edge to Sunderland below us \u2014 points we would rather they did not get.",
         "headline": "Garner suspended v Sunderland",
         "impact": "hurts",
         "sourceLabel": "The Precedent",
@@ -1777,7 +1782,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "Ivan Toney is interested in Old Trafford and is a Manchester United striker option, LiveScore say, though other targets are ahead of him. Unconfirmed — a bottom-club striker would chase us.",
+        "detail": "Ivan Toney is interested in Old Trafford and is a Manchester United striker option, LiveScore say, though other targets are ahead of him. Unconfirmed \u2014 a bottom-club striker would chase us.",
         "headline": "United consider Toney move",
         "impact": "watch",
         "sourceLabel": "LiveScore",
@@ -1786,7 +1791,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "Sunderland want to re-sign Amad Diallo, talkSPORT say, with Manchester United open to offloading him to help fund signings. Unconfirmed — United below us would weaken, but Sunderland would get stronger.",
+        "detail": "Sunderland want to re-sign Amad Diallo, talkSPORT say, with Manchester United open to offloading him to help fund signings. Unconfirmed \u2014 United below us would weaken, but Sunderland would get stronger.",
         "headline": "Sunderland eye United's Amad",
         "impact": "watch",
         "sourceLabel": "talkSPORT",
@@ -1795,7 +1800,7 @@
       {
         "category": "Injury",
         "date": "22 Dec 2026",
-        "detail": "Reece James out for Chelsea's visit Sunday. Helps us — now turn it into points.",
+        "detail": "Reece James out for Chelsea's visit Sunday. Helps us \u2014 now turn it into points.",
         "headline": "Reece James still injured",
         "impact": "helps",
         "sourceLabel": "FPL Support",
@@ -1804,7 +1809,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "Lampard wants Mount on loan, Daily Sports report. Unconfirmed — land him and survival looks a lot rosier.",
+        "detail": "Lampard wants Mount on loan, Daily Sports report. Unconfirmed \u2014 land him and survival looks a lot rosier.",
         "headline": "Mason Mount linked with move to us",
         "impact": "watch",
         "sourceLabel": "Daily Sports",
@@ -1813,7 +1818,7 @@
       {
         "category": "Manager rumour",
         "date": "22 Dec 2026",
-        "detail": "England assistant coach Anthony Barry is in advanced talks to take over at Ipswich, Sky Sports News' Lyall Thomas reports. Unconfirmed — an appointment could spark a side four points behind us.",
+        "detail": "England assistant coach Anthony Barry is in advanced talks to take over at Ipswich, Sky Sports News' Lyall Thomas reports. Unconfirmed \u2014 an appointment could spark a side four points behind us.",
         "headline": "Barry in talks with Ipswich",
         "impact": "watch",
         "sourceLabel": "Sky Sports",
@@ -1823,7 +1828,7 @@
       {
         "category": "Transfer rumour",
         "date": "21 Dec 2026",
-        "detail": "United have contacted Palace and Mateta is open to the move, per LiveScore citing TEAMtalk's Graeme Bailey and talkSPORT. Unconfirmed — Palace losing their striker would help us; United gaining him would not.",
+        "detail": "United have contacted Palace and Mateta is open to the move, per LiveScore citing TEAMtalk's Graeme Bailey and talkSPORT. Unconfirmed \u2014 Palace losing their striker would help us; United gaining him would not.",
         "headline": "Mateta open to United move",
         "impact": "watch",
         "sourceLabel": "LiveScore",
@@ -1832,7 +1837,7 @@
       {
         "category": "Transfer rumour",
         "date": "21 Dec 2026",
-        "detail": "United are open to offers for Joshua Zirkzee, Lisandro Martinez and Amad Diallo, Mike Keegan and Fabrizio Romano say; Mason Mount possibly sacrificed. Unconfirmed — sales could weaken a rival or fund their rebuild against us.",
+        "detail": "United are open to offers for Joshua Zirkzee, Lisandro Martinez and Amad Diallo, Mike Keegan and Fabrizio Romano say; Mason Mount possibly sacrificed. Unconfirmed \u2014 sales could weaken a rival or fund their rebuild against us.",
         "headline": "Six United stars up for sale",
         "impact": "watch",
         "sourceLabel": "LiveScore",
@@ -1841,7 +1846,7 @@
       {
         "category": "PSR charge",
         "date": "21 Dec 2026",
-        "detail": "City sit second on 31 points but are priced at 8/11 for relegation, their appeal over the guilty verdict unresolved. Nothing is decided yet — a confirmed deduction could take one drop place away from us.",
+        "detail": "City sit second on 31 points but are priced at 8/11 for relegation, their appeal over the guilty verdict unresolved. Nothing is decided yet \u2014 a confirmed deduction could take one drop place away from us.",
         "headline": "City appeal hangs over race",
         "impact": "watch",
         "sourceLabel": "Oddschecker",
@@ -1850,7 +1855,7 @@
       {
         "category": "Odds move",
         "date": "21 Dec 2026",
-        "detail": "Oddschecker say our price drifted from 8/15 to 8/11 with Star Sports, best 10/11 elsewhere. Still odds-on, still doubted — but the market finally credits our cushion.",
+        "detail": "Oddschecker say our price drifted from 8/15 to 8/11 with Star Sports, best 10/11 elsewhere. Still odds-on, still doubted \u2014 but the market finally credits our cushion.",
         "headline": "Bookies ease our relegation odds",
         "impact": "helps",
         "sourceLabel": "Oddschecker",
@@ -1859,7 +1864,7 @@
       {
         "category": "Odds move",
         "date": "21 Dec 2026",
-        "detail": "Oddschecker price Manchester United at a best 5/1 after Arsenal beat them, despite sitting bottom. Bookies expect a climb — somebody above them, maybe us, gets dragged in.",
+        "detail": "Oddschecker price Manchester United at a best 5/1 after Arsenal beat them, despite sitting bottom. Bookies expect a climb \u2014 somebody above them, maybe us, gets dragged in.",
         "headline": "Bottom United only 5/1 to go down",
         "impact": "hurts",
         "sourceLabel": "Oddschecker",
@@ -1868,7 +1873,7 @@
       {
         "category": "Result",
         "date": "20 Dec 2026",
-        "detail": "Bottom at Christmas for the first time since 1936. Only four of the previous 34 Premier League clubs in that position stayed up — history now strongly favours us over United.",
+        "detail": "Bottom at Christmas for the first time since 1936. Only four of the previous 34 Premier League clubs in that position stayed up \u2014 history now strongly favours us over United.",
         "headline": "United bottom at Christmas",
         "impact": "helps",
         "sourceLabel": "Reuters",
@@ -1896,7 +1901,7 @@
         "category": "Result",
         "date": "20 Dec 2026",
         "detail": "Palace let a lead slip for the third time in four games and stay in the bottom three on 12 points. Sunderland's 94th-minute equaliser keeps them 16th, two points behind us.",
-        "headline": "Palace blow 2–0 lead at Sunderland",
+        "headline": "Palace blow 2\u20130 lead at Sunderland",
         "impact": "helps",
         "sourceLabel": "FOX Sports",
         "sourceUrl": "https://www.foxsports.com.au/en-AU/news/football/man-united-bottom-of-premier-league-as-arsenal-makes-relegation-nightmare-all-too-real/1dif2pm02yxbg1s9i7h8n9q3l1"
@@ -1965,7 +1970,7 @@
       "cushionBefore": 4
     },
     "heroVerdict": {
-      "lead": "15th, four clear of the drop — let them keep doubting us.",
+      "lead": "15th, four clear of the drop \u2014 let them keep doubting us.",
       "rest": "Opta gives us 60.8% to survive, yet the bookmakers still have us at 10/11 to go down. Chelsea at home on Sunday is our chance to shove that doubt back at them."
     },
     "marketStrengthEstimated": {
@@ -2095,7 +2100,7 @@
     },
     "formModel": {
       "available": true,
-      "label": "Form xPts — goals scored/conceded this season, shrunk toward the league average. Not xG.",
+      "label": "Form xPts \u2014 goals scored/conceded this season, shrunk toward the league average. Not xG.",
       "priorGames": 8,
       "leagueAvgGoalsPerTeamGame": 1.4156,
       "homeMultiplier": 1.15,
@@ -2115,7 +2120,7 @@
       "runs": 50000,
       "seed": 20261221,
       "baselineSurvivalPct": 54.5,
-      "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
+      "label": "Match leverage \u2014 site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
       "mergedAt": "2026-12-24T02:45:19.994Z",
@@ -2134,7 +2139,7 @@
       {
         "date": "24 Dec 2026",
         "headline": "Fulham over the line",
-        "detail": "Fulham are estimated at 93.0% squad cost, £18.9m over the 85% Green Threshold. No points risk, but every signing deepens the overspend unless someone leaves.",
+        "detail": "Fulham are estimated at 93.0% squad cost, \u00a318.9m over the 85% Green Threshold. No points risk, but every signing deepens the overspend unless someone leaves.",
         "impact": "helps",
         "category": "Squad Cost Ratio",
         "tags": [
@@ -2146,7 +2151,7 @@
       {
         "date": "24 Dec 2026",
         "headline": "Sunderland can spend big",
-        "detail": "Sunderland are estimated to have £71.7m a year of squad-cost room at 54.4%, and are linked with a ~£33.5m move for Geny Catamo. Headroom plus a named target is a real threat.",
+        "detail": "Sunderland are estimated to have \u00a371.7m a year of squad-cost room at 54.4%, and are linked with a ~\u00a333.5m move for Geny Catamo. Headroom plus a named target is a real threat.",
         "impact": "hurts",
         "category": "Spending headroom",
         "tags": [
@@ -2158,7 +2163,7 @@
       {
         "date": "24 Dec 2026",
         "headline": "Forest numbers don't agree",
-        "detail": "One model puts Forest at ~86% squad cost, another at 110.1% — close to the 115% points line. Until that gap closes, nobody honest can call this Helps us.",
+        "detail": "One model puts Forest at ~86% squad cost, another at 110.1% \u2014 close to the 115% points line. Until that gap closes, nobody honest can call this Helps us.",
         "impact": "watch",
         "category": "Squad Cost Ratio",
         "tags": [
@@ -2194,7 +2199,7 @@
       {
         "date": "19 Dec 2026",
         "headline": "Lampard: budget is tight",
-        "detail": "Lampard says Coventry work to a certain budget unlike most Premier League clubs, and January arrivals must help now. A model estimates £23.4m of squad-cost room at 66.7%.",
+        "detail": "Lampard says Coventry work to a certain budget unlike most Premier League clubs, and January arrivals must help now. A model estimates \u00a323.4m of squad-cost room at 66.7%.",
         "impact": "watch",
         "category": "Club voice",
         "tags": [
@@ -2218,7 +2223,7 @@
       {
         "date": "15 Dec 2026",
         "headline": "Ipswich must trim first",
-        "detail": "Chairman Mark Ashton says Ipswich will be active, but the squad is too big and must be trimmed to create Squad Cost Ratio headroom after ~£180–190m of summer spending.",
+        "detail": "Chairman Mark Ashton says Ipswich will be active, but the squad is too big and must be trimmed to create Squad Cost Ratio headroom after ~\u00a3180\u2013190m of summer spending.",
         "impact": "helps",
         "category": "Must sell first",
         "tags": [
@@ -2230,7 +2235,7 @@
       {
         "category": "Transfer rumour",
         "date": "23 Dec 2026",
-        "detail": "Leeds want Rudoni. Football Insider reckon we'd sell for silly money. Unconfirmed — lose him and survival gets a lot harder.",
+        "detail": "Leeds want Rudoni. Football Insider reckon we'd sell for silly money. Unconfirmed \u2014 lose him and survival gets a lot harder.",
         "headline": "Rudoni could leave us for Leeds",
         "impact": "watch",
         "sourceLabel": "The Hard Tackle",
@@ -2239,7 +2244,7 @@
       {
         "category": "Transfer rumour",
         "date": "23 Dec 2026",
-        "detail": "Sky Sports say Forest are in advanced talks with Man City for James McAtee, fee not agreed. Unconfirmed — a rival landing that quality makes our four-point cushion feel thinner.",
+        "detail": "Sky Sports say Forest are in advanced talks with Man City for James McAtee, fee not agreed. Unconfirmed \u2014 a rival landing that quality makes our four-point cushion feel thinner.",
         "headline": "Forest in talks for McAtee",
         "impact": "watch",
         "sourceLabel": "Sky Sports",
@@ -2275,7 +2280,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "Sky Sports link Palace with the exiled Tottenham forward for a January move. Unconfirmed — a star signing for the side four points below us would tighten our fight.",
+        "detail": "Sky Sports link Palace with the exiled Tottenham forward for a January move. Unconfirmed \u2014 a star signing for the side four points below us would tighten our fight.",
         "headline": "Palace explore Richarlison deal",
         "impact": "watch",
         "sourceLabel": "Sky Sports",
@@ -2284,7 +2289,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "United want Robinson or Hall, Simakan and a striker, Sky Sports News report. Unconfirmed — bottom club spending big threatens our cushion.",
+        "detail": "United want Robinson or Hall, Simakan and a striker, Sky Sports News report. Unconfirmed \u2014 bottom club spending big threatens our cushion.",
         "headline": "United target Robinson, Simakan",
         "impact": "watch",
         "sourceLabel": "EPL News",
@@ -2293,7 +2298,7 @@
       {
         "category": "Suspension",
         "date": "22 Dec 2026",
-        "detail": "Garner misses Everton v Sunderland on Boxing Day. Edge to Sunderland below us — points we would rather they did not get.",
+        "detail": "Garner misses Everton v Sunderland on Boxing Day. Edge to Sunderland below us \u2014 points we would rather they did not get.",
         "headline": "Garner suspended v Sunderland",
         "impact": "hurts",
         "sourceLabel": "The Precedent",
@@ -2302,7 +2307,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "Ivan Toney is interested in Old Trafford and is a Manchester United striker option, LiveScore say, though other targets are ahead of him. Unconfirmed — a bottom-club striker would chase us.",
+        "detail": "Ivan Toney is interested in Old Trafford and is a Manchester United striker option, LiveScore say, though other targets are ahead of him. Unconfirmed \u2014 a bottom-club striker would chase us.",
         "headline": "United consider Toney move",
         "impact": "watch",
         "sourceLabel": "LiveScore",
@@ -2311,7 +2316,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "Sunderland want to re-sign Amad Diallo, talkSPORT say, with Manchester United open to offloading him to help fund signings. Unconfirmed — United below us would weaken, but Sunderland would get stronger.",
+        "detail": "Sunderland want to re-sign Amad Diallo, talkSPORT say, with Manchester United open to offloading him to help fund signings. Unconfirmed \u2014 United below us would weaken, but Sunderland would get stronger.",
         "headline": "Sunderland eye United's Amad",
         "impact": "watch",
         "sourceLabel": "talkSPORT",
@@ -2320,7 +2325,7 @@
       {
         "category": "Injury",
         "date": "22 Dec 2026",
-        "detail": "Reece James out for Chelsea's visit Sunday. Helps us — now turn it into points.",
+        "detail": "Reece James out for Chelsea's visit Sunday. Helps us \u2014 now turn it into points.",
         "headline": "Reece James still injured",
         "impact": "helps",
         "sourceLabel": "FPL Support",
@@ -2329,7 +2334,7 @@
       {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
-        "detail": "Lampard wants Mount on loan, Daily Sports report. Unconfirmed — land him and survival looks a lot rosier.",
+        "detail": "Lampard wants Mount on loan, Daily Sports report. Unconfirmed \u2014 land him and survival looks a lot rosier.",
         "headline": "Mason Mount linked with move to us",
         "impact": "watch",
         "sourceLabel": "Daily Sports",
@@ -2338,7 +2343,7 @@
       {
         "category": "Manager rumour",
         "date": "22 Dec 2026",
-        "detail": "England assistant coach Anthony Barry is in advanced talks to take over at Ipswich, Sky Sports News' Lyall Thomas reports. Unconfirmed — an appointment could spark a side four points behind us.",
+        "detail": "England assistant coach Anthony Barry is in advanced talks to take over at Ipswich, Sky Sports News' Lyall Thomas reports. Unconfirmed \u2014 an appointment could spark a side four points behind us.",
         "headline": "Barry in talks with Ipswich",
         "impact": "watch",
         "sourceLabel": "Sky Sports",
@@ -2348,7 +2353,7 @@
       {
         "category": "Odds move",
         "date": "22 Dec 2026",
-        "detail": "GG say Ipswich are 2/5 favourites for the drop with bet365 after a fourth straight defeat cost Gary O'Neil his job. The market has them filling one drop place — good for us.",
+        "detail": "GG say Ipswich are 2/5 favourites for the drop with bet365 after a fourth straight defeat cost Gary O'Neil his job. The market has them filling one drop place \u2014 good for us.",
         "headline": "Ipswich cut to 2/5 for the drop",
         "impact": "helps",
         "sourceLabel": "GG",
@@ -2366,7 +2371,7 @@
       {
         "category": "Odds move",
         "date": "22 Dec 2026",
-        "detail": "GG say Palace have eased to 11/8 for relegation after four points from their last two games. Annoying — the market thinks the club in 18th might climb out.",
+        "detail": "GG say Palace have eased to 11/8 for relegation after four points from their last two games. Annoying \u2014 the market thinks the club in 18th might climb out.",
         "headline": "Palace odds ease to 11/8",
         "impact": "hurts",
         "sourceLabel": "GG",
@@ -2384,7 +2389,7 @@
       {
         "category": "Transfer rumour",
         "date": "21 Dec 2026",
-        "detail": "United have contacted Palace and Mateta is open to the move, per LiveScore citing TEAMtalk's Graeme Bailey and talkSPORT. Unconfirmed — Palace losing their striker would help us; United gaining him would not.",
+        "detail": "United have contacted Palace and Mateta is open to the move, per LiveScore citing TEAMtalk's Graeme Bailey and talkSPORT. Unconfirmed \u2014 Palace losing their striker would help us; United gaining him would not.",
         "headline": "Mateta open to United move",
         "impact": "watch",
         "sourceLabel": "LiveScore",
@@ -2393,7 +2398,7 @@
       {
         "category": "Transfer rumour",
         "date": "21 Dec 2026",
-        "detail": "United are open to offers for Joshua Zirkzee, Lisandro Martinez and Amad Diallo, Mike Keegan and Fabrizio Romano say; Mason Mount possibly sacrificed. Unconfirmed — sales could weaken a rival or fund their rebuild against us.",
+        "detail": "United are open to offers for Joshua Zirkzee, Lisandro Martinez and Amad Diallo, Mike Keegan and Fabrizio Romano say; Mason Mount possibly sacrificed. Unconfirmed \u2014 sales could weaken a rival or fund their rebuild against us.",
         "headline": "Six United stars up for sale",
         "impact": "watch",
         "sourceLabel": "LiveScore",
@@ -2402,7 +2407,7 @@
       {
         "category": "PSR charge",
         "date": "21 Dec 2026",
-        "detail": "City sit second on 31 points but are priced at 8/11 for relegation, their appeal over the guilty verdict unresolved. Nothing is decided yet — a confirmed deduction could take one drop place away from us.",
+        "detail": "City sit second on 31 points but are priced at 8/11 for relegation, their appeal over the guilty verdict unresolved. Nothing is decided yet \u2014 a confirmed deduction could take one drop place away from us.",
         "headline": "City appeal hangs over race",
         "impact": "watch",
         "sourceLabel": "Oddschecker",
@@ -2411,7 +2416,7 @@
       {
         "category": "Odds move",
         "date": "21 Dec 2026",
-        "detail": "Oddschecker say our price drifted from 8/15 to 8/11 with Star Sports, best 10/11 elsewhere. Still odds-on, still doubted — but the market finally credits our cushion.",
+        "detail": "Oddschecker say our price drifted from 8/15 to 8/11 with Star Sports, best 10/11 elsewhere. Still odds-on, still doubted \u2014 but the market finally credits our cushion.",
         "headline": "Bookies ease our relegation odds",
         "impact": "helps",
         "sourceLabel": "Oddschecker",
@@ -2420,7 +2425,7 @@
       {
         "category": "Odds move",
         "date": "21 Dec 2026",
-        "detail": "Oddschecker price Manchester United at a best 5/1 after Arsenal beat them, despite sitting bottom. Bookies expect a climb — somebody above them, maybe us, gets dragged in.",
+        "detail": "Oddschecker price Manchester United at a best 5/1 after Arsenal beat them, despite sitting bottom. Bookies expect a climb \u2014 somebody above them, maybe us, gets dragged in.",
         "headline": "Bottom United only 5/1 to go down",
         "impact": "hurts",
         "sourceLabel": "Oddschecker",
@@ -2429,7 +2434,7 @@
       {
         "category": "Result",
         "date": "20 Dec 2026",
-        "detail": "Bottom at Christmas for the first time since 1936. Only four of the previous 34 Premier League clubs in that position stayed up — history now strongly favours us over United.",
+        "detail": "Bottom at Christmas for the first time since 1936. Only four of the previous 34 Premier League clubs in that position stayed up \u2014 history now strongly favours us over United.",
         "headline": "United bottom at Christmas",
         "impact": "helps",
         "sourceLabel": "Reuters",
@@ -2460,7 +2465,7 @@
         "category": "Result",
         "date": "20 Dec 2026",
         "detail": "Palace let a lead slip for the third time in four games and stay in the bottom three on 12 points. Sunderland's 94th-minute equaliser keeps them 16th, two points behind us.",
-        "headline": "Palace blow 2–0 lead at Sunderland",
+        "headline": "Palace blow 2\u20130 lead at Sunderland",
         "impact": "helps",
         "sourceLabel": "FOX Sports",
         "sourceUrl": "https://www.foxsports.com.au/en-AU/news/football/man-united-bottom-of-premier-league-as-arsenal-makes-relegation-nightmare-all-too-real/1dif2pm02yxbg1s9i7h8n9q3l1"
@@ -2468,7 +2473,7 @@
       {
         "category": "Injury",
         "date": "20 Dec 2026",
-        "detail": "Mateta racing to face Arsenal Sunday. Not confirmed out — confirmed absence would help us.",
+        "detail": "Mateta racing to face Arsenal Sunday. Not confirmed out \u2014 confirmed absence would help us.",
         "headline": "Palace sweat on Mateta",
         "impact": "watch",
         "sourceLabel": "SoccerNews",
@@ -2477,7 +2482,7 @@
       {
         "category": "Suspension",
         "date": "20 Dec 2026",
-        "detail": "Robinson and Charles miss Brighton. Rival weakened — exactly the break we need.",
+        "detail": "Robinson and Charles miss Brighton. Rival weakened \u2014 exactly the break we need.",
         "headline": "Fulham pair suspended v Brighton",
         "impact": "helps",
         "sourceLabel": "Last Man Standing HQ",
@@ -2495,8 +2500,8 @@
       {
         "category": "Result",
         "date": "20 Dec 2026",
-        "detail": "Forest beat Everton 2–1 and leapfrogged us into 13th, with Everton dropping to 14th. Two rivals above us now — we need points against Chelsea to stop the squeeze.",
-        "headline": "Forest 2–1 Everton, leapfrog us",
+        "detail": "Forest beat Everton 2\u20131 and leapfrogged us into 13th, with Everton dropping to 14th. Two rivals above us now \u2014 we need points against Chelsea to stop the squeeze.",
+        "headline": "Forest 2\u20131 Everton, leapfrog us",
         "impact": "hurts",
         "sourceLabel": "LiveScore",
         "sourceUrl": "https://www.staging.livescore.com/en/news/football/premier-league/ranking-all-20-premier-league-teams-performances-on-matchday-16-si/"
@@ -2504,7 +2509,7 @@
       {
         "category": "Odds move",
         "date": "20 Dec 2026",
-        "detail": "Oddschecker say our relegation price was cut from 4/5 to 8/15 with Star Sports, four of 19 bookmakers shortening us. That hurt — though the Bournemouth point eased us again next day.",
+        "detail": "Oddschecker say our relegation price was cut from 4/5 to 8/15 with Star Sports, four of 19 bookmakers shortening us. That hurt \u2014 though the Bournemouth point eased us again next day.",
         "headline": "Bookies cut our relegation odds",
         "impact": "hurts",
         "sourceLabel": "Oddschecker",
@@ -2522,7 +2527,7 @@
       {
         "category": "Transfer rumour",
         "date": "19 Dec 2026",
-        "detail": "Wolves fancy Simms, interest only. Sale frees room or thins squad — Rudoni interest also reported, low likelihood.",
+        "detail": "Wolves fancy Simms, interest only. Sale frees room or thins squad \u2014 Rudoni interest also reported, low likelihood.",
         "headline": "Wolves interested in Simms",
         "impact": "watch",
         "sourceLabel": "Football League World",
@@ -2531,7 +2536,7 @@
       {
         "category": "Result",
         "date": "19 Dec 2026",
-        "detail": "Our first draw and first away point of the season, a week after the 0–6 Villa defeat. The point nudged our Opta survival chance back up to about 61%.",
+        "detail": "Our first draw and first away point of the season, a week after the 0\u20136 Villa defeat. The point nudged our Opta survival chance back up to about 61%.",
         "headline": "Sakamoto rescues us at Bournemouth",
         "impact": "helps",
         "sourceLabel": "Soccerway",
@@ -2541,7 +2546,7 @@
         "category": "Club voice",
         "date": "19 Dec 2026",
         "headline": "Lampard hails our character",
-        "detail": "Lampard told Sky Sports we stayed in it through work ethic and delivered our response after the Villa rout. First away point, four clear — grit survival is built on.",
+        "detail": "Lampard told Sky Sports we stayed in it through work ethic and delivered our response after the Villa rout. First away point, four clear \u2014 grit survival is built on.",
         "impact": "watch",
         "sourceLabel": "Sky Sports",
         "sourceUrl": "https://www.skysports.com/football/bmouth-vs-coventry/report/559595"
@@ -2585,7 +2590,7 @@
       {
         "category": "Transfer rumour",
         "date": "10 Dec 2026",
-        "detail": "Thomas Frank says Jean-Philippe Mateta won't leave Palace in January, Sky Sports report. Unconfirmed — if their striker stays and fires, Palace can eat into our four-point cushion fast.",
+        "detail": "Thomas Frank says Jean-Philippe Mateta won't leave Palace in January, Sky Sports report. Unconfirmed \u2014 if their striker stays and fires, Palace can eat into our four-point cushion fast.",
         "headline": "Frank rules out Mateta exit",
         "impact": "watch",
         "sourceLabel": "Sky Sports",
