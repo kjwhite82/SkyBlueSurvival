@@ -9,12 +9,15 @@ here and a release-highlights pack (see README, "Release highlights").
 - Rival Risk red line: the "Red line — drop below" label only
   rendered in the Table lens (semibold), so Risk/Form showed an
   unexplained line. Label now renders in every lens at
-  font-black, still a zero-layout-height overlay in the gap
-  above 18th — panel height and row gaps unchanged. What's new
-  unchanged (polish, functionality only there).
-- Tests: ui-v156 (unconditional bold label, overlay) + ui-v152
-  updated; E2E label text/weight/visibility in Risk, Table and
-  Form, PC + mobile.
+  font-black, still a zero-layout-height overlay — panel height
+  and row gaps unchanged. Risk is ordered by probability, so
+  its line sits below the top three predicted down ("Predicted
+  down — above line"); Table/Form keep it above 18th ("Red
+  line — drop below"). What's new unchanged (polish,
+  functionality only there).
+- Tests: ui-v156 (bold label, Risk top-3 vs Table/Form 18th
+  position, overlay) + ui-v152 updated; E2E label
+  text/weight/position in Risk, Table and Form, PC + mobile.
 
 ## 24 December 2026 — v1.5.5 even rival gaps, stable fixture cards
 - Rival Risk rows: justify-between stretched rows to the table

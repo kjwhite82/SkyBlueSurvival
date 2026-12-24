@@ -427,8 +427,10 @@ async function main() {
     const rivalRowTops = () => ev(`[...document.querySelectorAll('[data-rival-row]')].map(e => Math.round(e.getBoundingClientRect().top))`);
     const redLabel = () => ev(`(() => { const el=document.querySelector('[data-red-line]');
       if(!el) return null; const r=el.getBoundingClientRect();
+      const rows=[...document.querySelectorAll('[data-rival-row]')].map(e=>{const b=e.getBoundingClientRect();
+        return { team:e.getAttribute('data-rival-row'), text:e.innerText, top:b.top, bottom:b.bottom };});
       return { text: el.innerText.trim(), weight: Number(getComputedStyle(el).fontWeight),
-        visible: r.width > 0 && r.height > 0 }; })()`);
+        visible: r.width > 0 && r.height > 0, centre: r.top + r.height/2, rows }; })()`);
     const redLabels = { risk: await redLabel() };
     const rivalGaps = { risk: await rivalRowTops() };
     const rivalHeights = { risk: await rivalPanelH() };
@@ -466,9 +468,19 @@ async function main() {
       Math.max(...rh) - Math.min(...rh) <= 1, JSON.stringify(rivalHeights));
     const gapSpread = (tops) => { const d = tops.slice(1).map((t, i) => t - tops[i]);
       return d.length ? Math.max(...d) - Math.min(...d) : 999; };
-    check("v1.5.6: red line label bold in every lens",
-      Object.values(redLabels).every(l => l && /red line/i.test(l.text) && l.weight >= 900 && l.visible),
-      JSON.stringify(redLabels));
+    const redPosOk = (l, lens) => {
+      if (!l || l.weight < 900 || !l.visible) return false;
+      if (lens === "risk") return /predicted down/i.test(l.text)
+        && l.centre > l.rows[2].bottom && l.centre < l.rows[3].top;
+      const i = l.rows.findIndex(r => /\b18th\b/.test(r.text));
+      return /red line — drop below/i.test(l.text) && i > 0
+        && l.centre > l.rows[i-1].bottom && l.centre < l.rows[i].top;
+    };
+    check("v1.5.6: red line bold, Risk after top 3, Table/Form above 18th",
+      redPosOk(redLabels.risk, "risk") && redPosOk(redLabels.table, "table") && redPosOk(redLabels.form, "form"),
+      JSON.stringify(Object.fromEntries(Object.entries(redLabels).map(([k,l]) =>
+        [k, l && { text:l.text, weight:l.weight, centre:Math.round(l.centre),
+          rows:l.rows.map(r=>({team:r.team, top:Math.round(r.top), bottom:Math.round(r.bottom)})) }]))));
     check("v1.5.5: rival row gaps even in every lens",
       Object.values(rivalGaps).every(t => t.length >= 5 && gapSpread(t) <= 2),
       JSON.stringify(rivalGaps));
