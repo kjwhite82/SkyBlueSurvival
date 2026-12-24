@@ -5,6 +5,28 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.5.5 even rival gaps, stable fixture cards
+- Rival Risk rows: justify-between stretched rows to the table
+  panel's height, the reserved red-line slot moved with lens
+  order, and Spurs' long "Opta predicted total not published…"
+  note wrapped to two lines — bigger gaps whose place changed
+  between Risk and Form, PC and mobile. Rows are now equal grid
+  tracks, the red line overlays the gap above 18th (zero layout
+  height, label still Table-lens only), and the unpublished note
+  is one line ("Opta total not published — site model %").
+  Also fixed data-rival-panel sitting on the Weekend panel, so
+  the v1.5.2 height E2E now measures the rival panel itself.
+- Fixture cards: odds/six-pointer lines sized cards to content,
+  so card heights (and the Market/Form/Blend position) jumped
+  when filters changed the mix; details text also shrank at lg
+  (text-sm) and grew back at xl, with tight-tracked nowrap swing
+  lines. Cards now have fixed date/details slots and a uniform
+  min-height, one text-base size at every width (swing rank
+  now "#2" not "#2/22" so the line fits at full size).
+- Tests: ui-v155 static (ui-v152 updated for the overlay) + E2E
+  row-top spacing per lens and card height/font across
+  All -> Six-pointers, PC + mobile.
+
 ## 24 December 2026 — v1.5.4 pundits Local orphan centred
 - Five pundit filters in a 2-column mobile grid left Local as an
   orphan half-row at the left. Local now spans both columns,

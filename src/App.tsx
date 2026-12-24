@@ -1987,7 +1987,7 @@ export function App() {
 
         {/* What matters (weekend/midweek/matchweek) + magic number / safe by Easter */}
         <section id="weekend" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.25fr_1fr]">
-          <div data-rival-panel className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
+          <div data-weekend-panel className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
             <SectionTitle icon="calendar" oneLineDesktop={panelPhase === "results" && !!panelWeekend}
               sub={
                 panelPhase === "results" && panelWeekend
@@ -2280,7 +2280,7 @@ export function App() {
         {/* Rival risk + table: matched panels, content spread to fill
             the shared height so neither ends in dead space. */}
         <section id="rivals" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-2">
-          <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
+          <div data-rival-panel className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
             <SectionTitle icon="shield" sub="The clubs who can drag us down — or down with us.">
               Rival risk
             </SectionTitle>
@@ -2320,12 +2320,27 @@ export function App() {
                   className={`min-h-11 pill border px-2 text-xs font-semibold uppercase tracking-[0.12em] transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] ${rivalLens===lens ? "border-[var(--sky)] bg-[var(--sky)] text-[#07182c]" : "border-[var(--border)] text-[var(--dim)] hover:text-white"}`}>{lens}</button>
               ))}
             </div>
-            <div className="flex flex-1 flex-col justify-between gap-3">
-              {sortRivals(scrapTeams(snap)
+            {(() => {
+              const rivalRows = sortRivals(scrapTeams(snap)
                 .map((team) => snap.opta.find((o) => o.team === team) ?? { team, predictedPoints: null, relegationPct: baseSim?.relegatedPctByTeam[team] ?? null, siteModelOnly: true })
                 // UI17 #12 lens ordering (risk/table/form).
-                , rivalLens, (o) => ({ ...(snap.table.find((t) => t.team === o.team) ?? {}), risk: snap.odds.rivals?.[o.team] ? impliedPct(snap.odds.rivals[o.team]!) : 0 }))
-                .map((o) => {
+                , rivalLens, (o) => ({ ...(snap.table.find((t) => t.team === o.team) ?? {}), risk: snap.odds.rivals?.[o.team] ? impliedPct(snap.odds.rivals[o.team]!) : 0 }));
+              const redIdx = rivalRows.findIndex((o) => snap.table.find((t) => t.team === o.team)?.pos === 18);
+              return (
+            <div data-rival-rows className="relative grid flex-1 gap-4 [grid-auto-rows:1fr]">
+              {/* Red line overlays the gap above 18th (v1.5.5): as a
+                  flow slot it moved with the lens order and made the
+                  gap before 18th bigger than every other gap. Overlay
+                  = zero layout height in every lens; label in Table. */}
+              {redIdx > 0 ? (
+                <div aria-hidden={rivalLens !== "table"} className="pointer-events-none absolute left-0 right-0 z-10 border-t-[3px] border-t-[var(--danger)]"
+                  style={{ top: `calc(${redIdx} * ((100% - ${(rivalRows.length - 1) * 16}px) / ${rivalRows.length} + 16px) - 8px)` }}>
+                  {rivalLens === "table" ? (
+                    <span data-red-line className="absolute right-0 top-0 -translate-y-1/2 bg-[#0b2a4a] pl-2 text-xs font-semibold uppercase leading-none tracking-[0.12em] text-[var(--danger)]">Red line — drop below</span>
+                  ) : null}
+                </div>
+              ) : null}
+              {rivalRows.map((o) => {
                   const row = snap.table.find((t) => t.team === o.team);
                   const isCov = o.team === "Coventry City";
                   const c = survivalColour(100 - (o.relegationPct ?? 50));
@@ -2335,15 +2350,6 @@ export function App() {
                   const barPct = rivalLens === "table" ? Math.min(100, ((row?.points ?? 0) / 40) * 100) : rivalLens === "form" ? (fp / 15) * 100 : rivalBarFill(o.relegationPct).widthPct;
                   return (
                     <div key={o.team} data-rival-row={o.team}>
-                      {row?.pos === 18 ? (
-                        /* Reserve the red-line slot in every lens (v1.5.2):
-                           rendering it only in Table lens grew the panel
-                           ~31px on switch, PC and mobile. Invisible +
-                           aria-hidden outside Table lens, same height. */
-                        <p {...(rivalLens === "table" ? { "data-red-line": true } : { "aria-hidden": true })}
-                          data-red-line-slot
-                          className={`mb-2 border-t-[3px] border-t-[var(--danger)] pt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--danger)] ${rivalLens === "table" ? "" : "invisible"}`}>Red line — drop below</p>
-                      ) : null}
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="flex flex-wrap items-baseline gap-x-2">
                           <span className={`${CLUB_NAME} ${isCov ? "text-[var(--sky)]" : "text-white"}`}>
@@ -2364,15 +2370,22 @@ export function App() {
                           }}
                         />
                       </div>
-                      <p className="mt-1 text-sm font-medium text-[var(--dim)]">
+                      {/* One line always (v1.5.5): the long unpublished
+                          note wrapped to two lines for Spurs/Everton,
+                          making their row taller and the gaps uneven.
+                          Ahead/form/bookies detail lives in Table/Form
+                          lenses and the table panel. */}
+                      <p data-rival-note className="mt-1 whitespace-nowrap text-sm font-medium text-[var(--dim)]">
                         {o.predictedPoints != null
                           ? `Opta predicted final total: ${o.predictedPoints.toFixed(1)} pts`
-                          : `Opta predicted total not published${"siteModelOnly" in o && o.siteModelOnly ? " — % shown is the site model" : ""}${row ? ` · ${Math.abs(row.points - cov.points)} pt${Math.abs(row.points - cov.points) === 1 ? "" : "s"} ${row.points >= cov.points ? "ahead of" : "behind"} us` : ""}${row?.form?.length ? ` · form ${row.form.join("-")}` : ""}${snap.odds.rivals?.[o.team] ? ` · bookies ${snap.odds.rivals[o.team]} to go down` : ""}`}
+                          : "Opta total not published — site model %"}
                       </p>
                     </div>
                   );
                 })}
             </div>
+              );
+            })()}
             {(() => {
               const odd = snap.opta
                 .filter((o) => o.team !== "Coventry City" && o.relegationPct < (optaCov?.relegationPct ?? 100))
@@ -2887,7 +2900,7 @@ export function App() {
                       <div
                         key={f.matchweek}
                         data-fixture-card
-                        className={`flex h-full flex-col rounded-xl border px-4 py-3.5 ${
+                        className={`flex h-full min-h-[16rem] flex-col rounded-xl border px-4 py-3.5 ${
                           sixPointer
                             ? "border-[var(--sky)]/70 bg-[var(--hero-chip)]"
                             : "border-[var(--border)] bg-[var(--white-04)]"
@@ -2898,7 +2911,7 @@ export function App() {
                             <p className={`${CLUB_NAME} text-white [text-wrap:balance]`}>
                               {shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-semibold normal-case tracking-normal text-[var(--sky)]">({f.venue})</span>
                             </p>
-                            <p data-fixture-date className="mt-1.5 text-base font-semibold leading-snug text-[#eaf5fd] sm:text-base">
+                            <p data-fixture-date className="mt-1.5 min-h-11 text-base font-semibold leading-snug text-[#eaf5fd]">
                               {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}
                               {sixPointer ? <>{" "}<span data-fixture-six-pointer className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-[#8fd0ff]"><InlineIcon name="star" />Six-pointer<InlineIcon name="star" /></span></> : null}
                             </p>
@@ -2916,17 +2929,16 @@ export function App() {
                             </span>
                           </span>
                         </div>
-                        <div className="mt-2.5 space-y-1.5 text-base font-medium leading-snug text-white/95 sm:text-base lg:text-sm xl:text-base">
+                        <div data-fixture-details className="mt-2.5 h-[4.5rem] space-y-1.5 text-base font-medium leading-snug tracking-[-0.05em] text-white/95">
                           {formatFixtureOdds(f) ? <p data-fixture-odds>{formatFixtureOdds(f)}</p> : null}
                           {f.leverage ? (
                             <p
                               data-fixture-swing
-                              className="lg:whitespace-nowrap lg:tracking-[-0.065em]"
                               aria-label={`Swing approximately ${f.leverage.swingPp.toFixed(1)} percentage points, ${ordinal(f.leverage.rank)} biggest of ${snap.fixtures.length}, ${f.leverage.label.replace(/ swing$/, "")}`}
                               title={`${f.leverage.label}: model survival ${f.leverage.winSurvivalPct.toFixed(1)}% if we win, ${f.leverage.drawSurvivalPct.toFixed(1)}% if we draw, ${f.leverage.lossSurvivalPct.toFixed(1)}% if we lose`}
                             >
                               Swing <span className="font-semibold text-white">≈{f.leverage.swingPp.toFixed(1)}pp</span>
-                              {" "}· #{f.leverage.rank}/{snap.fixtures.length}
+                              {" "}· #{f.leverage.rank}
                               {" "}·{" "}
                               <span
                                 data-fixture-swing-label

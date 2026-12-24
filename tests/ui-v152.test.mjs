@@ -14,13 +14,13 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
 
 describe("ui v1.5.2 rival lens height", () => {
-  test("red-line slot reserved in every lens, visible only in Table", () => {
+  test("red line zero layout height in every lens, label only in Table", () => {
     const app = read("src/App.tsx");
     expect(app).toContain("data-rival-panel");
-    expect(app).toContain("data-red-line-slot");
-    expect(app).toContain('rivalLens === "table" ? "" : "invisible"');
-    expect(app).toContain('"aria-hidden": true');
-    // Old conditional render (height jump) is gone.
+    // v1.5.5: overlay in the gap, not a reserved flow slot (the slot
+    // moved with lens order and made one gap bigger than the rest).
+    expect(app).not.toContain("data-red-line-slot");
+    expect(app).toContain('rivalLens === "table" ? (');
     expect(app).not.toContain('rivalLens === "table" && row?.pos === 18 ? <p data-red-line');
   });
   test("metric column fixed width, no rewrap between lenses", () => {
