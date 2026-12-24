@@ -182,3 +182,8 @@ on-record dressing-room admission (Helps if a rival), board
 explicitly backing manager AND funding January (Hurts).
 A tile may also be Club/Local at the same time — tags stack,
 impact never does.
+
+
+## Opta mood snapshots
+
+- Every `optaTrend` snapshot must carry `predictedPoints` as well as `relegationPct` (Kevin, 24 Dec 2026: predicted points on all mood snapshots). When a new Opta update lands, capture both numbers from the same source table; never append a snapshot with predicted points missing if the source publishes them.
