@@ -16,6 +16,7 @@ jobs:
       - run: bun run lint
       - run: bun run format:check
       - run: bun test tests/
+      - run: node scripts/check-deploy-stage.mjs
       - run: node scripts/validate-data.mjs data.json data.json --allow-stale
       - run: node scripts/visual-check.mjs --quick
         env:
