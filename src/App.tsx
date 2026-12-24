@@ -71,15 +71,16 @@ function InlineIcon({ name }: { name: InlineIconName }) {
     <svg aria-hidden="true" data-inline-icon={name} viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{INLINE_ICON_PATHS[name]}</svg>
   );
 }
-/** Muted generic shirt beside each Rival Risk name (Kevin picked
- * preview B, 24 Dec 2026): 24px, desaturated, decorative only.
+/** Muted generic shirt beside club names (Kevin picked preview B,
+ * 24 Dec 2026, then opponent-only option A for Fixtures, Simulator
+ * and next-fixture spots): 24px, desaturated, decorative only.
  * Broad colours/patterns from lib.ts; no crests or kit details. */
-function ShirtIcon({ team }: { team: string }) {
+function ShirtIcon({ team, context = "rival" }: { team: string; context?: string }) {
   const colours = shirtColours(team);
   const clipId = useId().replace(/[^a-zA-Z0-9]/g, "");
   const outline = "M14 4 L22 2 Q24 6 26 2 L34 4 L42 13 L35 17 L35 42 L13 42 L13 17 L6 13 Z";
   return (
-    <span data-shirt-icon={team} data-shirt-pattern={colours.pattern} aria-hidden="true" className="grid shrink-0 place-items-center">
+    <span data-shirt-icon={team} data-shirt-context={context} data-shirt-pattern={colours.pattern} aria-hidden="true" className="grid shrink-0 place-items-center">
       <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" className="block h-[22px] w-[22px] [filter:saturate(0.55)_brightness(1.08)] sm:h-6 sm:w-6">
         <defs><clipPath id={clipId}><path d={outline} /></clipPath></defs>
         <path d={outline} fill={colours.body} />
@@ -1639,14 +1640,16 @@ export function App() {
                   ),
                   labelClass: "xl:whitespace-nowrap xl:tracking-[0.06em]",
                   countdown: true,
+                  shirtTeam: nextFixture?.opponent,
                 },
               ].map((stat) => (
                 <div
                   key={stat.id}
                   className="h-full min-w-0 rounded-xl border border-[var(--border)] bg-[var(--hero-chip)] px-2.5 py-2.5 sm:px-4 sm:py-3"
                 >
-                  <p style={"tone" in stat && stat.tone ? { color: stat.tone } : undefined} className={`break-words font-[family-name:var(--font-display)] font-black leading-[0.95] tracking-tight text-[var(--sky)] ${stat.value.length > 10 ? "text-xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>
-                    {stat.value}
+                  <p style={"tone" in stat && stat.tone ? { color: stat.tone } : undefined} className={`flex items-center gap-2 break-words font-[family-name:var(--font-display)] font-black leading-[0.95] tracking-tight text-[var(--sky)] ${stat.value.length > 10 ? "text-xl sm:text-3xl" : "shirtTeam" in stat && stat.shirtTeam ? "whitespace-nowrap text-xl min-[430px]:text-2xl sm:text-4xl" : "text-3xl sm:text-4xl"}`}>
+                    {"shirtTeam" in stat && stat.shirtTeam ? <ShirtIcon team={stat.shirtTeam} context="next-fixture" /> : null}
+                    <span className="min-w-0">{stat.value}</span>
                   </p>
                   <p className={`mt-1.5 text-xs font-semibold uppercase leading-snug tracking-[0.12em] text-[var(--hero-dim)] ${"labelClass" in stat ? stat.labelClass : ""}`}>
                     {stat.label}
@@ -2047,7 +2050,8 @@ export function App() {
                     <li key={`${f.home}-${f.away}`} className={`flex min-h-[5.25rem] flex-wrap items-start gap-x-3 sm:flex-nowrap gap-y-2 rounded-xl border px-3.5 py-2.5 ${ours ? "border-[var(--sky)]/70 bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--white-04)]"}`}>
                       <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center self-start pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
                       <span className="min-w-[min(100%,12rem)] flex-1 sm:min-w-0">
-                        <span className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          {ours ? <ShirtIcon team={f.home === "Coventry City" ? f.away : f.home} context="next-fixture" /> : null}
                           <span className={`${CLUB_NAME} text-white`}>
                             {shortTeam(f.home)} v {shortTeam(f.away)}
                           </span>
@@ -2297,15 +2301,15 @@ export function App() {
                   const barPct = rivalLens === "table" ? Math.min(100, ((row?.points ?? 0) / 40) * 100) : rivalLens === "form" ? (fp / 15) * 100 : rivalBarFill(o.relegationPct).widthPct;
                   return (
                     <div key={o.team} data-rival-row={o.team}>
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 sm:gap-x-2">
+                      <div data-rival-header className="flex items-center justify-between gap-1.5 sm:gap-2">
+                        <span className="flex min-w-0 flex-nowrap items-center gap-x-1.5 sm:gap-x-2">
                           <ShirtIcon team={o.team} />
-                          <span className={`${CLUB_NAME} ${isCov ? "text-[var(--sky)]" : "text-white"}`}>
+                          <span data-rival-name className={`${CLUB_NAME} max-[430px]:text-sm ${isCov ? "text-[var(--sky)]" : "text-white"}`}>
                             {isCov ? "Us" : shortTeam(o.team)}
                           </span>
-                          {row ? <span className="whitespace-nowrap font-sans text-xs font-medium normal-case tracking-normal text-[var(--dim)] sm:text-sm">{rivalLens === "table" ? <span data-table-pos data-pos-zone={tableZone} className="font-black" style={{ color: tableColour }}>{ordinal(row.pos)}</span> : ordinal(row.pos)} · {row.points} pts</span> : null}
+                          {row ? <span data-rival-meta className="whitespace-nowrap font-sans text-xs font-medium normal-case tracking-normal text-[var(--dim)] max-[430px]:tracking-[-0.02em] sm:text-sm">{rivalLens === "table" ? <span data-table-pos data-pos-zone={tableZone} className="font-black" style={{ color: tableColour }}>{ordinal(row.pos)}</span> : ordinal(row.pos)} · {row.points} pts</span> : null}
                         </span>
-                        <span className="min-w-[6.2rem] shrink-0 whitespace-nowrap text-right sm:min-w-[7.5rem] font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" data-form-zone={rivalLens === "form" ? formZone : undefined} data-table-zone={rivalLens === "table" ? tableZone : undefined} style={{ color: lensColour }}>{metric}<span data-metric-label className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.12em]" style={{ color: lensColour }}>{metricLabel}</span></span>
+                        <span className="min-w-[5.2rem] shrink-0 whitespace-nowrap text-right sm:min-w-[7.5rem] font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl" data-form-zone={rivalLens === "form" ? formZone : undefined} data-table-zone={rivalLens === "table" ? tableZone : undefined} style={{ color: lensColour }}>{metric}<span data-metric-label className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.04em] sm:tracking-[0.12em]" style={{ color: lensColour }}>{metricLabel}</span></span>
                       </div>
                       <div className="mt-1.5 h-4 overflow-hidden pill bg-[var(--white-08)]" role="img" aria-label={rivalLens === "table" && row ? `${o.team} ${ordinal(row.pos)} on ${row.points} points` : rivalLens === "form" ? `${o.team} ${fp} form points from their last five` : o.relegationPct == null ? `${o.team} relegation probability calculating` : `${o.team} relegation probability ${o.relegationPct.toFixed(1)} percent`}>
                         <div
@@ -2860,8 +2864,9 @@ export function App() {
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className={`${CLUB_NAME} text-white [text-wrap:balance]`}>
-                              {shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-semibold normal-case tracking-normal text-[var(--sky)]">({f.venue})</span>
+                            <p className={`flex items-center gap-2 ${CLUB_NAME} text-white [text-wrap:balance]`}>
+                              <ShirtIcon team={f.opponent} context="fixture" />
+                              <span className="min-w-0">{shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-semibold normal-case tracking-normal text-[var(--sky)]">({f.venue})</span></span>
                             </p>
                             <p data-fixture-date className="mt-1.5 min-h-11 text-base font-semibold leading-snug text-[#eaf5fd]">
                               {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}
@@ -2988,8 +2993,9 @@ export function App() {
                   className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--white-04)] px-3.5 py-2.5 sm:min-h-[5rem] sm:gap-3 sm:py-3"
                 >
                   <div className="min-w-0">
-                    <span className={`block text-pretty ${CLUB_NAME} text-white`}>
-                      {shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-semibold normal-case tracking-normal text-[var(--sky)]">({f.venue === "H" ? "home" : "away"})</span>
+                    <span className={`flex items-center gap-2 text-pretty ${CLUB_NAME} text-white`}>
+                      <ShirtIcon team={f.opponent} context="simulator" />
+                      <span className="min-w-0">{shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-semibold normal-case tracking-normal text-[var(--sky)]">({f.venue === "H" ? "home" : "away"})</span></span>
                     </span>
                     <span className="mt-1 block text-pretty text-sm font-medium leading-snug text-[var(--dim)] sm:text-sm">
                       {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}

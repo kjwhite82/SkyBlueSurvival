@@ -5,6 +5,24 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.8.0 shirts in Fixtures, Simulator, next fixture
+- Kevin chose the recommended preview option A: opponent-only
+  muted generic shirt beside the opponent name on every Fixtures
+  card and Simulator row, and beside the opponent in both
+  next-fixture spots (hero tile + Weekend Coventry card). Our
+  shirt is not repeated 22 times; Weekend rival cards stay bare.
+  Same 24px/22px desaturated decorative icon as Rival risk,
+  broad colours only, no crests/sponsors/kit details.
+- Sunderland gap fix (Kevin, mobile Form lens): "16th · 14 pts"
+  wrapped under Sunderland's name, stretching every equal-height
+  rival row and opening bigger gaps. Rival header is now one
+  line at phone widths (smaller name/meta/metric under 430px,
+  no wrap), so row gaps stay even in every lens.
+- Tests: tests/ui-v180.test.mjs + E2E rendered checks (shirt
+  contexts/counts; rival headers one line with Sunderland meta
+  beside its name in Form, PC + mobile).
+- What's new: card added (new functionality).
+
 ## 24 December 2026 — v1.7.0 muted shirts in Rival risk
 - Generic shirt icons beside every Rival Risk name (Kevin picked
   muted preview B over full colour: tasteful, not overkill).

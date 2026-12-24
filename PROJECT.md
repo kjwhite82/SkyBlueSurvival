@@ -69,6 +69,10 @@ in `docs/`. Source is `src/`, scripts are `scripts/`, tests are
 
 - Live code is never replaced unless the full gate passes.
 - Every bug fix gets a test, including a UI test when visible.
+- Every release publish confirmation to Kevin includes a short
+  test plan for mobile and PC: the visible changes as bullets,
+  then exactly what to check and where on each (Kevin, 24 Dec
+  2026). No internal detail dump.
 - Fan voice ("us/we"), short team names, no orphaned single word
   on a line, easy-to-read text on mobile.
 - One story, one tile, one impact (Helps us / Hurts us / Watch);
