@@ -127,8 +127,11 @@
   -ms-overflow-style: none;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
-  scroll-padding-inline: 16px;
-  padding-inline: 2px;
+  scroll-padding-inline: 20px;
+  /* Edge padding must clear the 18px fade at both ends, otherwise
+     All (scrolled fully left) and Free hit (fully right) sit under
+     the fade and look clipped (Kevin, 24 Dec 2026). */
+  padding-inline: 20px;
   mask-image: linear-gradient(to right, transparent, black 18px, black calc(100% - 18px), transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, black 18px, black calc(100% - 18px), transparent);
 }

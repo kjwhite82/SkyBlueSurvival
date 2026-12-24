@@ -705,7 +705,20 @@ async function main() {
         expandBtn: btns.find(b => /^show (all|next)/i.test(b.text))?.text ?? null,
         hasReset: btns.some(b => /^Reset — clear/.test(b.aria ?? "")),
         resetCount: btns.filter(b => /^reset/i.test(b.text)).length,
-        empty: /No fixtures match/.test(sec.innerText) };
+        empty: /No fixtures match/.test(sec.innerText),
+        barScrollLeft: sec.querySelector('[data-fixtures-filter-bar]')?.scrollLeft ?? null,
+        allVisible: (() => { const bar = sec.querySelector('[data-fixtures-filter-bar]');
+          const all = sec.querySelector('[data-fixture-filter="all"]');
+          if (!bar || !all) return false;
+          const b = bar.getBoundingClientRect(), a = all.getBoundingClientRect();
+          return a.left >= b.left - 1 && a.right <= b.right + 1; })(),
+        allFocused: document.activeElement === sec.querySelector('[data-fixture-filter="all"]'),
+        edgeInsets: (() => { const bar = sec.querySelector('[data-fixtures-filter-bar]');
+          const btns = bar.querySelectorAll('button');
+          const b = bar.getBoundingClientRect();
+          return { first: btns[0].getBoundingClientRect().left - b.left,
+            last: b.right - btns[btns.length - 1].getBoundingClientRect().right,
+            scrollable: bar.scrollWidth > bar.clientWidth + 2 }; })() };
     })()`);
     const before = await fixState();
     const nextFive = Math.min(5, before.total);
@@ -755,14 +768,34 @@ async function main() {
     } else {
       check("fixtures difficulty facet stocked", false, "every difficulty count is 0");
     }
+    // Kevin (24 Dec): Reset must scroll the sideways filter bar back
+    // to All (visible + selected), not leave it over at Scrap.
+    await ev(`(() => { const bar = document.querySelector('[data-fixtures-filter-bar]');
+      bar.scrollLeft = bar.scrollWidth; return bar.scrollLeft; })()`);
     await click({ selector: "#fixtures button", ariaRe: "^Reset — clear" }, "fixtures Reset");
     await waitFor(`function(n) { return document.querySelector('#fixtures').querySelectorAll('[data-fixture-date]').length === n; }`,
       "fixtures reset cards", 4000, [nextFive]);
+    await waitFor(`function() { return document.querySelector('[data-fixtures-filter-bar]').scrollLeft < 2; }`,
+      "fixtures filter bar scrolled back to All", 4000);
     s = await fixState();
     check("fixtures Reset restores next five",
       s.showing === nextFive && s.cards === nextFive && !s.hasReset
         && s.btns.find((b) => /^all\b/i.test(b.text))?.pressed,
       `Showing ${s.showing} of ${s.total}, Reset ${s.hasReset ? "still present" : "gone"}`);
+    check("fixtures Reset scrolls bar back to All, visible + focused",
+      s.barScrollLeft < 2 && s.allVisible && s.allFocused,
+      `scrollLeft=${s.barScrollLeft}, All visible=${s.allVisible}, focused=${s.allFocused}`);
+    // Edge padding: All clear of the left fade at scroll 0, Free hit
+    // clear of the right fade at max scroll (Kevin, 24 Dec).
+    const firstInset = s.edgeInsets.first;
+    await ev(`(() => { const bar = document.querySelector('[data-fixtures-filter-bar]');
+      bar.scrollLeft = bar.scrollWidth; return bar.scrollLeft; })()`);
+    await sleep(150);
+    s = await fixState();
+    check("fixtures filter bar edge padding clears fade both ends",
+      firstInset >= 18 && (!s.edgeInsets.scrollable || s.edgeInsets.last >= 18),
+      `first inset=${firstInset.toFixed(1)}px, last inset=${s.edgeInsets.last.toFixed(1)}px, scrollable=${s.edgeInsets.scrollable}`);
+    await ev(`(() => { document.querySelector('[data-fixtures-filter-bar]').scrollLeft = 0; })()`);
     // Empty combination: exactly ONE Reset (Kevin screenshot 23 Dec
     // 2026 showed filter-bar Reset + empty-state "Reset filters").
     // Derive a genuinely empty primary x difficulty combo from data.
@@ -1304,6 +1337,9 @@ async function main() {
       return { alt: img?.alt ?? null, btns, events: [...window.__gcEvents] }; })()`);
     check("share card image drawn with alt text",
       /^Share card:/.test(card.alt ?? "") && /Opta survival chance/.test(card.alt ?? ""),
+      card.alt);
+    check("share card headline one exclamation (you're next!)",
+      !/you're[\s\u00a0]next\./.test(card.alt ?? "") && /you're[\s\u00a0]next!/.test(card.alt ?? ""),
       card.alt);
     check("share/save buttons enabled once drawn",
       card.btns.some((b) => /^share it$/i.test(b.text) && !b.disabled)
