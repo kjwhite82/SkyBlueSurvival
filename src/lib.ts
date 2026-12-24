@@ -1232,12 +1232,12 @@ export function shareCardModel(args: {
       ? `Next up · ${args.nextVenue === "H" ? "home" : "away"}${nextWhen ? ` · ${nextWhen}` : ""}`
       : `${args.gamesLeft} games to save us`,
     asOf: args.asOf,
-    shareTitle: "Coventry City Survival Tracker — PUSB!!!",
+    shareTitle: "Coventry City Survival Tracker — PUSB!",
     shareText: relegated
-      ? `${args.lead} ${strap} PUSB!!!`
+      ? `${args.lead} ${strap} PUSB!`
       : safe
-        ? `${args.lead} ${strap} Opta gave us ${optaPct} to stay up. PUSB!!!`
-        : `${args.lead} ${strap} Opta give us ${optaPct} to stay up; the bookies still price us at ${args.bookiesOdds} to go down. PUSB!!!`,
+        ? `${args.lead} ${strap} Opta gave us ${optaPct} to stay up. PUSB!`
+        : `${args.lead} ${strap} Opta give us ${optaPct} to stay up; the bookies still price us at ${args.bookiesOdds} to go down. PUSB!`,
     shareUrl: "https://skybluesurvival.co.uk/?utm_source=share-card&utm_medium=share&utm_campaign=survival-card",
     filename: `sky-blue-survival-${dateSlug}.png`,
   };

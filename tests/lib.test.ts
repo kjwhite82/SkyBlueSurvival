@@ -440,7 +440,7 @@ describe("model sanity", () => {
     expect(card.chanceHeading).toBe("Opta back us to stay up");
     expect(card.positionLabel).toBe("16 pts banked");
     expect(card.cushionLabel).toBe("Clear of the drop");
-    expect(card.shareText).toContain("bookies still price us at 10/11 to go down. PUSB!!!");
+    expect(card.shareText).toContain("bookies still price us at 10/11 to go down. PUSB!");
     expect(card.shareText).toContain("60.8% to stay up");
     expect(card.shareUrl).toContain("utm_source=share-card");
     expect(card.filename).toBe("sky-blue-survival-2026-12-23.png");

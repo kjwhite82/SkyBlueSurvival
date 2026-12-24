@@ -422,6 +422,18 @@ async function main() {
       JSON.stringify(spark));
     await click({ selector: "[data-rival-lens] button", index: 1 }, "rival table lens");
     await waitFor(`function(){ return document.querySelectorAll('[data-rival-lens] button')[1].getAttribute("aria-pressed")==="true"; }`, "table lens pressed");
+    const sparkOverlap = await ev(`(() => {
+      const chips=[...document.querySelectorAll('[data-mood-strip] button')].map(e=>e.getBoundingClientRect());
+      const vals=[...document.querySelectorAll('[data-sparkline-value]')].map(e=>e.getBoundingClientRect());
+      const freq=[...document.querySelectorAll('[data-hero-frequency]')]
+        .filter(e=>e.getBoundingClientRect().width>0)
+        .map(e=>({align:getComputedStyle(e).textAlign,justify:getComputedStyle(e).justifyContent,innerWidth}));
+      return { overlap: vals.some(v=>chips.some(c=>v.left<c.right&&v.right>c.left&&v.top<c.bottom&&v.bottom>c.top)), freq };
+    })()`);
+    check("v1.4.3: sparkline value labels clear of mood chips", !sparkOverlap.overlap, JSON.stringify(sparkOverlap));
+    check("v1.4.3: hero frequency/delta centred on mobile",
+      sparkOverlap.freq.length > 0 && sparkOverlap.freq.every(f => f.innerWidth >= 1024 || (f.align === "center" && f.justify === "center")),
+      JSON.stringify(sparkOverlap.freq));
     check("Batch F: table lens shows red line", await ev(`!!document.querySelector('[data-red-line]')`), "");
     await click({ selector: "[data-rival-lens] button", index: 2 }, "rival form lens");
     await waitFor(`function(){ return /form pts/i.test(document.querySelector('#rivals').innerText); }`, "form lens metric");

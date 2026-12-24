@@ -6,6 +6,9 @@ Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
 ## 24 December 2026 — v1.4.3 filter fit + preset highlight
+- Sparkline value labels clamped with headroom so they no longer
+  overlap the mood chips; hero frequency/delta centred on mobile;
+  share card PUSB! with one exclamation.
 - Simulator presets (Win/Draw/Lose all five) now stay highlighted
   while their picks stand — active state derived from the scenario
   itself, so changing any pick or Reset clears it, with

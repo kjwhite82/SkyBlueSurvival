@@ -239,10 +239,10 @@ function HeroMetrics({
           );
         })}
       </div>
-      <p data-hero-frequency className="mt-2.5 text-sm font-semibold leading-snug text-white">
+      <p data-hero-frequency className={`mt-2.5 text-sm font-semibold leading-snug text-white ${variant === "mobile" ? "flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-center" : ""}`}>
         {frequencyLine(opta)}
         {deltaPp != null && Math.abs(deltaPp) >= 0.05 ? (
-          <span data-hero-delta className="ml-2 inline-flex items-center gap-1 pill border border-[var(--border)] bg-[var(--white-08)] px-2 py-0.5 align-middle text-xs font-semibold uppercase tracking-wide text-[var(--sky)]">
+          <span data-hero-delta className={`${variant === "mobile" ? "" : "ml-2"} inline-flex items-center gap-1 pill border border-[var(--border)] bg-[var(--white-08)] px-2 py-0.5 align-middle text-xs font-semibold uppercase tracking-wide text-[var(--sky)]`}>
             <InlineIcon name={deltaPp > 0 ? "up" : "down"} />
             {deltaPp > 0 ? "Up" : "Down"} {Math.abs(deltaPp).toFixed(1)} pts{deltaLabel ? ` since ${deltaLabel}` : ""}
           </span>
@@ -497,7 +497,7 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
   ctx.font = display(48);
   ctx.fillText("skybluesurvival.co.uk", W / 2, H - 114);
   ctx.fillStyle = "#c4def2";
-  const small = `Updated hourly · ${card.asOf} · Unofficial fan site · PUSB!!!`;
+  const small = `Updated hourly · ${card.asOf} · Unofficial fan site · PUSB!`;
   let smallPx = 25;
   ctx.font = sans(smallPx, 600);
   while (ctx.measureText(small).width > W - PAD * 2 && smallPx > 19) {
@@ -1875,7 +1875,7 @@ export function App() {
                 ))}
               </span>
               {(() => { const vals = snap.optaTrend.map((t) => 100 - t.relegationPct); const sp = sparklineModel(vals, 100, 100); return vals.length >= 2 ? (
-                <div data-survival-sparkline className="mt-4 pt-1" role="img" aria-label={`Survival chance over time, scale ${sp.domainMin} to ${sp.domainMax} percent: ${snap.optaTrend.map((t,i)=>`${t.label} ${Math.round(vals[i]!)} percent`).join(", ")}`}>
+                <div data-survival-sparkline className="mt-7 pt-1" role="img" aria-label={`Survival chance over time, scale ${sp.domainMin} to ${sp.domainMax} percent: ${snap.optaTrend.map((t,i)=>`${t.label} ${Math.round(vals[i]!)} percent`).join(", ")}`}>
                   <div className="flex items-stretch gap-2">
                     <div aria-hidden="true" className="relative w-9 shrink-0 text-xs font-semibold text-[var(--hero-dim)]">
                       <span data-sparkline-axis-max className="absolute right-0 top-0 -translate-y-1/2">{sp.domainMax}%</span>
@@ -1891,7 +1891,7 @@ export function App() {
                       {sp.markers.map((m,i)=>(
                         <span key={i} aria-hidden="true">
                           <span data-sparkline-marker className={`absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 pill border-[3px] ${i === sp.markers.length - 1 ? "border-white bg-[var(--sky)]" : "border-[var(--sky)] bg-[var(--hero-chip)]"}`} style={{ left: `${m.x}%`, top: `${m.y}%` }} />
-                          <span data-sparkline-value className="absolute -translate-y-[160%] whitespace-nowrap text-xs font-semibold text-white" style={{ left: `${m.x}%`, top: `${m.y}%`, transform: `translate(${i === 0 ? "-10%" : i === sp.markers.length - 1 ? "-90%" : "-50%"}, -160%)` }}>{Math.round(m.value)}%</span>
+                          <span data-sparkline-value className="absolute -translate-y-[160%] whitespace-nowrap text-xs font-semibold text-white" style={{ left: `${m.x}%`, top: `max(${m.y}%, 30px)`, transform: `translate(${i === 0 ? "-10%" : i === sp.markers.length - 1 ? "-90%" : "-50%"}, -160%)` }}>{Math.round(m.value)}%</span>
                         </span>
                       ))}
                     </div>

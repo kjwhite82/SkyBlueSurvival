@@ -20,6 +20,15 @@ describe("v1.4.3 filter button text fit (Kevin screenshot 24 Dec)", () => {
     expect(e2e).toContain("changing a pick clears preset highlight");
     expect(e2e).toContain("Reset clears preset highlight");
   });
+  test("sparkline labels clamped with headroom, frequency centred mobile, share PUSB!", () => {
+    expect(app).toContain('data-survival-sparkline className="mt-7 pt-1"');
+    expect(app).toContain("top: `max(${m.y}%, 30px)`");
+    expect(app).toContain('variant === "mobile" ? "flex flex-wrap items-center justify-center');
+    expect(app).toContain("Unofficial fan site · PUSB!`");
+    expect(app).not.toContain("Unofficial fan site · PUSB!!!");
+    expect(e2e).toContain("sparkline value labels clear of mood chips");
+    expect(e2e).toContain("hero frequency/delta centred on mobile");
+  });
   test("E2E fails if filter text sits edge-to-edge in its pill", () => {
     expect(e2e).toContain("inset<4");
     expect(e2e).toContain("filter buttons flex row desktop, text fits");
