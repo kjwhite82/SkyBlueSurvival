@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
-  cleanSourceLabel, computedVerdict, isClubVoice, isLocalPundit, isLocalSource, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
+  cleanSourceLabel, computedVerdict, isClubVoice, latestTags, isLocalPundit, isLocalSource, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   frequencyLine, latestBattleItems, matchweekPhase, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
   survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, type RivalLens, type Fixture, type Pundit, type Result,
@@ -829,6 +829,8 @@ const CLUB_COLOUR = {
   borderStrong: "#6cb4e4", bg: "var(--sky-16)",
   bgStrong: "var(--sky-28)", glow: "var(--sky-45)",
 };
+const MONEY_COLOUR = { text: "#c6f06a", border: "rgba(198,240,106,.45)", borderStrong: "#c6f06a", bg: "rgba(198,240,106,.12)", bgStrong: "rgba(198,240,106,.24)", glow: "rgba(198,240,106,.45)" };
+const PRESSURE_COLOUR = { text: "#f49ac1", border: "rgba(244,154,193,.45)", borderStrong: "#f49ac1", bg: "rgba(244,154,193,.12)", bgStrong: "rgba(244,154,193,.24)", glow: "rgba(244,154,193,.45)" };
 const CARD = "relative overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[linear-gradient(155deg,#0e365c_0%,#0b2a4a_52%,#08223d_100%)] p-4 shadow-[var(--shadow-card)] sm:p-6";
 /** The one inner-panel treatment used inside cards. */
 const INNER = "rounded-xl border border-[var(--border)] bg-[var(--hero-chip)] p-4";
@@ -1352,7 +1354,7 @@ export function App() {
   // fan unrest, boardroom, deductions, odds moves, the lot.
   // Pundits stay separate: opinion is not news.
   const latestItems = useMemo(() => (snap ? latestBattleItems(snap) : []), [snap]);
-  const [latestFilter, setLatestFilter] = useState<"all" | "helps" | "hurts" | "watch" | "local" | "club">("all");
+  const [latestFilter, setLatestFilter] = useState<"all" | "helps" | "hurts" | "watch" | "money" | "pressure" | "local" | "club">("all");
   const [latestExpanded, setLatestExpanded] = useState(false);
   const [moodSelected, setMoodSelected] = useState<number | null>(null);
   const [rivalLens, setRivalLens] = useState<RivalLens>("risk");
@@ -1360,6 +1362,7 @@ export function App() {
     () => (latestFilter === "all" ? latestItems
       : latestFilter === "local" ? latestItems.filter((u) => isLocalSource(u.sourceLabel, u.sourceUrl))
       : latestFilter === "club" ? latestItems.filter((u) => isClubVoice(u.category))
+      : latestFilter === "money" || latestFilter === "pressure" ? latestItems.filter((u) => latestTags(u).includes(latestFilter))
       : latestItems.filter((u) => u.impact === latestFilter)),
     [latestItems, latestFilter],
   );
@@ -3131,13 +3134,15 @@ export function App() {
           <span id="window" aria-hidden="true" className="absolute -top-20" />
           <FilterSectionTitle icon="flame"
             filters={
-              <div data-filter-grid className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 xl:flex xl:w-auto xl:flex-wrap xl:gap-1" role="group" aria-label="Filter latest in the relegation battle">
+              <div data-filter-grid className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4 xl:flex xl:w-auto xl:flex-wrap xl:gap-1" role="group" aria-label="Filter latest in the relegation battle">
               {(
                 [
                   { key: "all", label: "All", icon: null, colour: null },
                   { key: "helps", label: "Helps us", icon: "up" as const, colour: survivalColour(85) },
                   { key: "hurts", label: "Hurts us", icon: "down" as const, colour: survivalColour(15) },
                   { key: "watch", label: "Watch", icon: "dot" as const, colour: survivalColour(50) },
+                  { key: "money", label: "£ Money", icon: null, colour: MONEY_COLOUR },
+                  { key: "pressure", label: "Pressure", icon: null, colour: PRESSURE_COLOUR },
                   { key: "local", label: "Local", icon: "home" as const, colour: LOCAL_COLOUR },
                   { key: "club", label: "Club", icon: "ball" as const, colour: CLUB_COLOUR },
                 ] as const
@@ -3145,6 +3150,7 @@ export function App() {
                 const count = f.key === "all" ? latestItems.length
                   : f.key === "local" ? latestItems.filter((u) => isLocalSource(u.sourceLabel, u.sourceUrl)).length
                   : f.key === "club" ? latestItems.filter((u) => isClubVoice(u.category)).length
+                  : f.key === "money" || f.key === "pressure" ? latestItems.filter((u) => latestTags(u).includes(f.key)).length
                   : latestItems.filter((u) => u.impact === f.key).length;
                 const active = latestFilter === f.key;
                 return (
@@ -3184,6 +3190,10 @@ export function App() {
                 ? "No local angle in the last fortnight. The Telegraph and BBC C&W will fill this."
                 : latestFilter === "club"
                   ? "No word from the club in the last fortnight. Lampard will have plenty to say soon enough."
+                  : latestFilter === "money"
+                    ? "No money stories in the last fortnight. January will fix that."
+                    : latestFilter === "pressure"
+                      ? "No pressure stories in the last fortnight. Give it a weekend."
                   : "Quiet fortnight down there. Too quiet."}
             </p>
           ) : (
@@ -3206,6 +3216,8 @@ export function App() {
                       >
                         <span className="inline-flex items-center gap-1.5"><InlineIcon name={u.impact === "helps" ? "up" : u.impact === "hurts" ? "down" : "dot"} />{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
                       </span>
+                      {latestTags(u).map((tag) => { const tc = tag === "money" ? MONEY_COLOUR : PRESSURE_COLOUR; return (
+                        <span key={tag} data-tag-pill={tag} className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide" style={{ background: tc.bg, color: tc.text, boxShadow: `inset 0 0 0 1px ${tc.border}` }}>{tag === "money" ? "£ Money" : "Pressure"}</span> ); })}
                       {isClubVoice(u.category) ? (
                         <span
                           data-club-pill

@@ -230,6 +230,7 @@ if (Array.isArray(snap.latest)) {
     const rumour = /rumour|rumor/.test(category) || /\brumours?\b|\brumors?\b/.test(headline) ||
       (/\btransfer\b/.test(category) && !/confirmed|signing|sale|done deal/.test(category));
     const allowed = !rumour && (/result/.test(category) ||
+      /transfer budget|must sell|squad cost|spending headroom|contract expiry|board confidence|dressing-room confidence/.test(category) ||
       /confirmed (signing|sale)|done deal/.test(category) ||
       /injur|suspension|suspended/.test(category) ||
       /points deduction|deducted/.test(category) ||

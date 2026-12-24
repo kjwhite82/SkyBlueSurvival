@@ -501,7 +501,8 @@ async function main() {
     // below that it scrolls sideways by design.
     // Filter grids run until xl (tablet title+filters cannot share
     // a row at 1024 with current counts); same-row required 1280+.
-    if (vp.w >= 1280) for (const [id, r] of Object.entries(metrics.titleFilterRows ?? {}))
+    // v1.5.0: Latest has 8 filters — own row under title by design.
+    if (vp.w >= 1280) for (const [id, r] of Object.entries(metrics.titleFilterRows ?? {}).filter(([id]) => id !== "latest"))
       if (!r.sameRow) report.serious.push(`${vp.name}: #${id} filters not on title row ${JSON.stringify(r)}`);
     if (vp.w >= 1024 && (metrics.swingLines ?? []).some(h => h > 26))
       report.serious.push(`${vp.name}: fixture swing line wraps (${metrics.swingLines.join(",")})`);

@@ -2131,6 +2131,102 @@
     },
     "latest": [
       {
+        "date": "24 Dec 2026",
+        "headline": "Fulham over the line",
+        "detail": "Fulham are estimated at 93.0% squad cost, £18.9m over the 85% Green Threshold. No points risk, but every signing deepens the overspend unless someone leaves.",
+        "impact": "helps",
+        "category": "Squad Cost Ratio",
+        "tags": [
+          "money"
+        ],
+        "sourceLabel": "PSRwatch",
+        "sourceUrl": "https://psrwatch.com/insights/fulham-january-2027-transfer-window-preview"
+      },
+      {
+        "date": "24 Dec 2026",
+        "headline": "Sunderland can spend big",
+        "detail": "Sunderland are estimated to have £71.7m a year of squad-cost room at 54.4%, and are linked with a ~£33.5m move for Geny Catamo. Headroom plus a named target is a real threat.",
+        "impact": "hurts",
+        "category": "Spending headroom",
+        "tags": [
+          "money"
+        ],
+        "sourceLabel": "PSRwatch",
+        "sourceUrl": "https://psrwatch.com/insights/sunderland-january-2027-transfer-window-preview"
+      },
+      {
+        "date": "24 Dec 2026",
+        "headline": "Forest numbers don't agree",
+        "detail": "One model puts Forest at ~86% squad cost, another at 110.1% — close to the 115% points line. Until that gap closes, nobody honest can call this Helps us.",
+        "impact": "watch",
+        "category": "Squad Cost Ratio",
+        "tags": [
+          "money"
+        ],
+        "sourceLabel": "Orange Ledger",
+        "sourceUrl": "https://theorangeledger.com/clubs/nottingham-forest/"
+      },
+      {
+        "date": "22 Dec 2026",
+        "headline": "United board unhappy, for now",
+        "detail": "Reports claim advisers are urging Sir Jim Ratcliffe to sack Mauricio Pochettino, while another report says the board are unhappy but still believe in the project. Unconfirmed.",
+        "impact": "watch",
+        "category": "Boardroom",
+        "tags": [
+          "pressure"
+        ],
+        "sourceLabel": "Football365",
+        "sourceUrl": "https://www.football365.com/news/man-utd-reach-decision-sacking-mauricio-pochettino-board-unhappy-successor-chosen"
+      },
+      {
+        "date": "19 Dec 2026",
+        "headline": "Palace may lose Mateta free",
+        "detail": "Mateta is out of contract next summer, has not signed a new deal, and Frank insists he will not be sold in January. Keep him and they may lose him for nothing; sell him and they lose their striker.",
+        "impact": "helps",
+        "category": "Contract expiry",
+        "tags": [
+          "money"
+        ],
+        "sourceLabel": "Palace briefing",
+        "sourceUrl": "https://everythingsportsnews.com/football/crystal-palace/news/177-palace-daily-briefing-saturday-19th-december-frank-rules-out-january-s"
+      },
+      {
+        "date": "19 Dec 2026",
+        "headline": "Lampard: budget is tight",
+        "detail": "Lampard says Coventry work to a certain budget unlike most Premier League clubs, and January arrivals must help now. A model estimates £23.4m of squad-cost room at 66.7%.",
+        "impact": "watch",
+        "category": "Club voice",
+        "tags": [
+          "money"
+        ],
+        "sourceLabel": "PSRwatch",
+        "sourceUrl": "https://psrwatch.com/insights/coventry-january-2027-transfer-window-preview"
+      },
+      {
+        "date": "17 Dec 2026",
+        "headline": "Cunha: doubt inside United",
+        "detail": "Matheus Cunha admitted self-doubt and outside noise have got inside United's dressing room during their collapse to the bottom. A player confirming the problem, not anonymous gossip.",
+        "impact": "helps",
+        "category": "Dressing-room confidence",
+        "tags": [
+          "pressure"
+        ],
+        "sourceLabel": "Yardbarker",
+        "sourceUrl": "https://www.yardbarker.com/soccer/articles/cunha_reveals_secret_behind_manchester_uniteds_collapse_and_issues_challenge_we_can_beat_arsenal/s1_17790_44724599"
+      },
+      {
+        "date": "15 Dec 2026",
+        "headline": "Ipswich must trim first",
+        "detail": "Chairman Mark Ashton says Ipswich will be active, but the squad is too big and must be trimmed to create Squad Cost Ratio headroom after ~£180–190m of summer spending.",
+        "impact": "helps",
+        "category": "Must sell first",
+        "tags": [
+          "money"
+        ],
+        "sourceLabel": "TWTD",
+        "sourceUrl": "https://www.twtd.co.uk/ipswich-town-news/53407/"
+      },
+      {
         "category": "Transfer rumour",
         "date": "23 Dec 2026",
         "detail": "Leeds want Rudoni. Football Insider reckon we'd sell for silly money. Unconfirmed — lose him and survival gets a lot harder.",
@@ -2353,7 +2449,10 @@
         "headline": "Ipswich sack O'Neil",
         "impact": "watch",
         "sourceLabel": "Reuters",
-        "sourceUrl": "https://www.reuters.com/sports/soccer/ipswich-sack-manager-oneil-after-heavy-brighton-defeat-2026-12-20/"
+        "sourceUrl": "https://www.reuters.com/sports/soccer/ipswich-sack-manager-oneil-after-heavy-brighton-defeat-2026-12-20/",
+        "tags": [
+          "pressure"
+        ]
       },
       {
         "category": "Result",
