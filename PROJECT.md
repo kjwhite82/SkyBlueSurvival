@@ -74,6 +74,12 @@ in `docs/`. Source is `src/`, scripts are `scripts/`, tests are
 - One story, one tile, one impact (Helps us / Hurts us / Watch);
   tags (£ Money, Pressure, Local, Club) may stack. Pressure is
   incumbent-manager only — candidate rumours never count.
+- UI suggestions are benchmarked against quality sites first
+  (Kevin, 24 Dec 2026): before proposing a UI change, compare
+  with best-in-class examples (e.g. Opta Analyst, BBC Sport,
+  FiveThirtyEight-style data pages, Linear/Stripe-grade product
+  UI), name what they do better, and only suggest what beats or
+  matches that bar for our fans — no novelty for its own sake.
 - All documents stay human-legible and current: when the process
   changes, the docs change in the same publish.
 - Spend nothing, cancel nothing, send nothing and push nothing

@@ -2062,6 +2062,7 @@ export function App() {
                       const gotLabel = resultOutcomeLabel(impact, outcomeOccurrence);
                       return (
                         <li key={`${f.home}-${f.away}`} className="flex min-h-[5.25rem] flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5" style={{ borderColor: c.border, background: c.bg }}>
+                          <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="flex h-9 w-9 shrink-0 items-center justify-center pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
                           <span className="min-w-[min(100%,12rem)] flex-1">
                             <span className="flex flex-wrap items-baseline gap-x-2">
                               <span className={`${CLUB_NAME} text-white`}>
@@ -2170,7 +2171,8 @@ export function App() {
                   const c = survivalColour(ours ? 72 : root === "Back a draw" ? 55 : 82);
                   return (
                     <li key={`${f.home}-${f.away}`} className={`flex min-h-[5.25rem] flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5 ${ours ? "border-[var(--sky)]/70 bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--white-04)]"}`}>
-                      <span className="min-w-[min(100%,12rem)] flex-1">
+                      <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="flex h-9 w-9 shrink-0 items-center justify-center pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
+<span className="min-w-[min(100%,12rem)] flex-1">
                         <span className="flex flex-wrap items-baseline gap-x-2">
                           <span className={`${CLUB_NAME} text-white`}>
                             {shortTeam(f.home)} v {shortTeam(f.away)}

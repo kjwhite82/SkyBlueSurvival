@@ -461,6 +461,8 @@ async function main() {
     await click({ selector: "[data-rival-lens] button", index: 2 }, "rival form lens");
     await waitFor(`function(){ return /form pts/i.test(document.querySelector('#rivals').innerText); }`, "form lens metric");
     check("Batch F: form lens metric", true, "");
+    const ranks = await ev(`[...document.querySelectorAll('[data-weekend-rank]')].map(e => e.innerText.trim())`);
+    check("v1.5.10: weekend rank numbers sequential", ranks.length >= 2 && ranks.every((r, i) => r === "#" + (i + 1)), ranks.join(" "));
     // v1.5.9 (Kevin): form pts shown x/15, coloured by strength.
     const formMetrics = await ev(`[...document.querySelectorAll('[data-form-zone]')].map(e => e.innerText.trim().replace(/\\s+/g," ") + " " + e.dataset.formZone + ":" + getComputedStyle(e).color)`);
     check("v1.5.9: form lens x/15 coloured", formMetrics.length >= 5 && formMetrics.every(m => /^\d+\/15\s*form pts (strong|mixed|poor):rgb/i.test(m)), formMetrics.join(" | "));

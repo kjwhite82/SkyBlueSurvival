@@ -5,6 +5,13 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.5.10 weekend rank numbers
+- Weekend rooting + Verdict cards numbered #1, #2, #3… in
+  swing order (Kevin), sky-blue rank badge on both faces.
+- PROJECT.md standing rule: UI suggestions benchmarked against
+  quality sites first (Kevin).
+- Tests: tests/ui-v1510.test.mjs + E2E sequential-rank check.
+
 ## 24 December 2026 — v1.5.9 mood predicted points + table position colour
 - Mood snapshots: predicted points on ALL snapshots (Kevin).
   Backfilled the two missing Opta totals from dated sources:
