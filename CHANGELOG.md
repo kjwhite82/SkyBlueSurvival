@@ -5,6 +5,16 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.4.2 readable mood sparkline
+- Kevin: chart line above "Why three numbers?" wasn't readable.
+  Fixed 0-100 scale in a 32px strip collapsed 54-68% to a flat
+  line. Now taller (80px plot), padded scale snapped to 5% steps
+  with a minimum 25-point span, labelled axis min/max + 50%
+  reference, round HTML markers (no SVG stretch distortion) with
+  a value label on every point and first/last date labels.
+- Tests: ui17-batch-f sparkline cases rewritten for padded scale;
+  E2E asserts height, markers, value/axis labels PC+mobile.
+
 ## 24 December 2026 — v1.4.1 final UI polish (v1.4 report, 4 moves)
 - A11y link warning fixed: source links in collapsed Method were
   counted unnamed (innerText empty when hidden); visual check now

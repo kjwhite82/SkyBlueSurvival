@@ -16,10 +16,23 @@ describe("UI17 Batch F (12 rival lens, 14 sparkline)", () => {
     expect(sortRivals(rows,"form",r=>meta[r.team]).map(r=>r.team)).toEqual(["A","C","B"]);
     expect(formPoints(["W","D","L"])).toBe(4);
   });
-  test("14: sparkline fixed 0-100 scale", () => {
-    const sp=sparklineModel([0,50,100],100,32);
-    expect(sp.markers.map(m=>m.y)).toEqual([32,16,0]);
-    expect(sp.midY).toBe(16);
+  test("14: sparkline padded labelled scale (v1.4.2 readability)", () => {
+    // Kevin 24 Dec: 0-100 in 32px was unreadable. Padded domain,
+    // >=25pt span, 50% on-scale, axis/value labels in the UI.
+    const sp=sparklineModel([68,62,54,61],100,100);
+    expect(sp.domainMin).toBe(45);
+    expect(sp.domainMax).toBe(75);
+    expect(sp.domainMax-sp.domainMin).toBeGreaterThanOrEqual(25);
+    expect(sp.fiftyY).toBeCloseTo(83.3,1);
+    expect(sp.markers[2].y).toBeGreaterThan(sp.markers[0].y);
+    expect(sp.markers[0].y).toBeGreaterThan(10); // headroom, not clipped
+    const flat=sparklineModel([60,61],100,100);
+    expect(flat.domainMax-flat.domainMin).toBeGreaterThanOrEqual(25);
     expect(app).toContain("data-survival-sparkline");
+    expect(app).toContain("data-sparkline-axis-max");
+    expect(app).toContain("data-sparkline-axis-min");
+    expect(app).toContain("data-sparkline-value");
+    expect(app).toContain("data-sparkline-marker");
+    expect(app).not.toContain('viewBox="0 0 100 32"');
   });
 });

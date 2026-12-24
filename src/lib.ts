@@ -1357,18 +1357,42 @@ export function positionTileModel(args: {
   return { form, formPoints, headline, sub };
 }
 
-/** UI17 #14: survival-over-time sparkline geometry. Values are
- * survival %; y scaled to a fixed 0-100 so the 50% line is honest
- * and movement isn't exaggerated by auto-zoom. */
-export function sparklineModel(values: number[], width = 100, height = 32) {
+/** UI17 #14 + v1.4.2 readability fix: survival-over-time sparkline
+ * geometry. Kevin (24 Dec): the fixed 0-100 scale in a 32px strip
+ * was unreadable — 54-68% collapsed to a near-flat line with no
+ * labels. Now a padded scale: domain snapped out to 5% steps with
+ * at least a 25-point span (so small moves still aren't
+ * exaggerated), axis min/max labelled in the UI, 50% reference
+ * line positioned on the same scale. Coordinates are percentages
+ * of width/height so the UI can overlay HTML markers/labels that
+ * don't distort when the SVG stretches. */
+export function sparklineModel(values: number[], width = 100, height = 100) {
   const pts = values.filter((v) => Number.isFinite(v));
-  if (pts.length < 2) return { points: "", markers: [] as {x:number;y:number;value:number}[], midY: height / 2 };
+  if (pts.length < 2) return { points: "", markers: [] as {x:number;y:number;value:number}[], midY: height / 2, fiftyY: null as number | null, domainMin: 0, domainMax: 100 };
+  let domainMin = Math.floor((Math.min(...pts) - 5) / 5) * 5;
+  let domainMax = Math.ceil((Math.max(...pts) + 5) / 5) * 5;
+  while (domainMax - domainMin < 25) {
+    if (domainMin > 0) domainMin -= 5;
+    if (domainMax - domainMin < 25 && domainMax < 100) domainMax += 5;
+    if (domainMin <= 0 && domainMax >= 100) break;
+  }
+  domainMin = Math.max(0, domainMin);
+  domainMax = Math.min(100, domainMax);
+  const yFor = (value: number) =>
+    Math.round((height - ((Math.max(domainMin, Math.min(domainMax, value)) - domainMin) / (domainMax - domainMin)) * height) * 10) / 10;
   const markers = pts.map((value, i) => ({
     x: Math.round((i / (pts.length - 1)) * width * 10) / 10,
-    y: Math.round((height - (Math.max(0, Math.min(100, value)) / 100) * height) * 10) / 10,
+    y: yFor(value),
     value,
   }));
-  return { points: markers.map((m) => `${m.x},${m.y}`).join(" "), markers, midY: height / 2 };
+  return {
+    points: markers.map((m) => `${m.x},${m.y}`).join(" "),
+    markers,
+    midY: yFor(50),
+    fiftyY: domainMin <= 50 && 50 <= domainMax ? yFor(50) : null,
+    domainMin,
+    domainMax,
+  };
 }
 
 /** UI17 #12: Rival Risk lens ordering. */
