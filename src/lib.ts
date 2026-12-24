@@ -667,11 +667,100 @@ export function mulberry32(seed: number) {
   };
 }
 
+export interface PointsDistributionBin {
+  /** Final Coventry points total. */
+  points: number;
+  /** Share of simulated seasons ending on exactly this total. */
+  pct: number;
+  /**
+   * Chance we stay up given we finish on this total, smoothed over
+   * ±1 point so one noisy exact total cannot flip a bar's colour.
+   */
+  survivalPct: number;
+}
+
+export type DistributionBandKey = "likely-down" | "coin-flip" | "likely-safe" | "very-likely-safe";
+
+export interface DistributionBand {
+  key: DistributionBandKey;
+  label: string;
+  colour: string;
+}
+
+/**
+ * Colour bands for the likely-final-total distribution (Kevin,
+ * 24 Dec 2026, after the football-md preview): the bar colour is
+ * what that points total would mean, not just how likely it is.
+ */
+export function distributionBand(survivalPct: number): DistributionBand {
+  if (survivalPct >= 90) return { key: "very-likely-safe", label: "Very likely safe", colour: "#16a34a" };
+  if (survivalPct >= 75) return { key: "likely-safe", label: "Likely safe", colour: "#4ade80" };
+  if (survivalPct >= 50) return { key: "coin-flip", label: "Coin flip", colour: "#f0c06a" };
+  return { key: "likely-down", label: "Likely down", colour: "#e57368" };
+}
+
+export const DISTRIBUTION_BANDS: DistributionBand[] = [
+  distributionBand(25),
+  distributionBand(50),
+  distributionBand(75),
+  distributionBand(90),
+];
+
+/** First final total at which staying up reaches `targetPct`, or null. */
+export function distributionThreshold(
+  distribution: PointsDistributionBin[],
+  targetPct: number,
+): number | null {
+  return distribution.find((bin) => bin.survivalPct >= targetPct)?.points ?? null;
+}
+
+/**
+ * Display window for the distribution: trim the far tails (outside
+ * the middle 95% of seasons) so the bars that matter stay readable
+ * on mobile, while always including the model average and Opta's
+ * predicted total so their marker lines are on the chart.
+ */
+export function distributionWindow(
+  distribution: PointsDistributionBin[],
+  include: number[] = [],
+): PointsDistributionBin[] {
+  if (distribution.length === 0) return [];
+  let cumulative = 0;
+  let lo = distribution[0]?.points ?? 0;
+  let hi = distribution[distribution.length - 1]?.points ?? lo;
+  for (const bin of distribution) {
+    cumulative += bin.pct;
+    if (cumulative >= 2.5) { lo = bin.points; break; }
+  }
+  cumulative = 0;
+  for (const bin of distribution) {
+    cumulative += bin.pct;
+    if (cumulative >= 97.5) { hi = bin.points; break; }
+  }
+  for (const value of include) {
+    if (Number.isFinite(value)) {
+      lo = Math.min(lo, Math.floor(value));
+      hi = Math.max(hi, Math.ceil(value));
+    }
+  }
+  // Never show a sliver: late in the season the distribution narrows,
+  // but the chart still needs a readable span of totals.
+  while (hi - lo < 10) { lo -= 1; hi += 1; }
+  const byPoints = new Map(distribution.map((bin) => [bin.points, bin]));
+  const window: PointsDistributionBin[] = [];
+  for (let points = lo; points <= hi; points += 1) {
+    window.push(byPoints.get(points) ?? { points, pct: 0, survivalPct: points < lo + 5 ? 0 : 100 });
+  }
+  return window;
+}
+
 export interface SimResult {
   survivalPct: number;
+  meanPoints: number;
   medianPoints: number;
   p10Points: number;
   p90Points: number;
+  distribution: PointsDistributionBin[];
   relegatedPctByTeam: Record<string, number>;
 }
 
@@ -738,7 +827,7 @@ export function* simulateSteps(
   const byTeam = new Map(snap.table.map((t) => [t.team, t]));
   const optaByTeam = new Map(snap.opta.map((o) => [o.team, o]));
   const cov = byTeam.get("Coventry City");
-  if (!cov) return { survivalPct: 0, medianPoints: 0, p10Points: 0, p90Points: 0, relegatedPctByTeam: {} };
+  if (!cov) return { survivalPct: 0, meanPoints: 0, medianPoints: 0, p10Points: 0, p90Points: 0, distribution: [], relegatedPctByTeam: {} };
 
   const regressedPpg = (t: TeamRow) => 0.6 * (t.points / Math.max(1, t.played)) + 0.4 * 1.22;
   const expectedPpg = (t: TeamRow) => {
@@ -766,6 +855,8 @@ export function* simulateSteps(
   const slots = cityDeducted ? 2 : 3;
   let survived = 0;
   const covTotals: number[] = [];
+  const totalCounts = new Map<number, number>();
+  const survivedCounts = new Map<number, number>();
   const relegatedCount: Record<string, number> = {};
 
   // Joint simulation: the nine clubs in the scrap actually play each other,
@@ -876,10 +967,15 @@ export function* simulateSteps(
       team,
       score: total + (byTeam.get(team)?.gd ?? 0) / 1000 + rand() / 10000,
     }));
-    covTotals.push(totals.get("Coventry City") ?? cov.points);
+    const covTotal = totals.get("Coventry City") ?? cov.points;
+    covTotals.push(covTotal);
+    totalCounts.set(covTotal, (totalCounts.get(covTotal) ?? 0) + 1);
     finals.sort((a, b) => a.score - b.score);
     const down = finals.slice(0, slots).map((f) => f.team);
-    if (!down.includes("Coventry City")) survived++;
+    if (!down.includes("Coventry City")) {
+      survived++;
+      survivedCounts.set(covTotal, (survivedCounts.get(covTotal) ?? 0) + 1);
+    }
     for (const team of down) relegatedCount[team] = (relegatedCount[team] ?? 0) + 1;
     if (chunkRuns > 0 && run + 1 < runs && (run + 1) % chunkRuns === 0) yield run + 1;
   }
@@ -890,11 +986,29 @@ export function* simulateSteps(
   for (const [team, count] of Object.entries(relegatedCount)) {
     relegatedPctByTeam[team] = (count / runs) * 100;
   }
+  const minTotal = covTotals[0] ?? cov.points;
+  const maxTotal = covTotals[covTotals.length - 1] ?? cov.points;
+  const distribution: PointsDistributionBin[] = [];
+  for (let points = minTotal; points <= maxTotal; points += 1) {
+    let seasons = 0;
+    let stayedUp = 0;
+    for (let near = points - 1; near <= points + 1; near += 1) {
+      seasons += totalCounts.get(near) ?? 0;
+      stayedUp += survivedCounts.get(near) ?? 0;
+    }
+    distribution.push({
+      points,
+      pct: ((totalCounts.get(points) ?? 0) / runs) * 100,
+      survivalPct: seasons > 0 ? (stayedUp / seasons) * 100 : 0,
+    });
+  }
   return {
     survivalPct: (survived / runs) * 100,
+    meanPoints: covTotals.reduce((sum, total) => sum + total, 0) / Math.max(1, runs),
     medianPoints: pct(0.5),
     p10Points: pct(0.1),
     p90Points: pct(0.9),
+    distribution,
     relegatedPctByTeam,
   };
 }

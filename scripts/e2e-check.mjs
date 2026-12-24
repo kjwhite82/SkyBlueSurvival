@@ -668,6 +668,52 @@ async function main() {
     }
   }
 
+
+  async function flowDistribution() {
+    // v1.6.0 (Kevin): coloured likely-final-total distribution
+    // replaces the pace chart. Bars must render from the simulation,
+    // colours must follow conditional survival (red -> amber ->
+    // green -> dark green as totals rise), mean/Opta lines and the
+    // three tiles present, no pace chart remnants.
+    await waitFor(`function() { return document.querySelectorAll('[data-distribution-bar]').length >= 11; }`,
+      "distribution bars rendered", 15000);
+    const d = await ev(`(() => {
+      const sec = document.querySelector('#pace');
+      const bars = [...document.querySelectorAll('[data-distribution-bar]')].map(b => ({
+        points: Number(b.dataset.points), band: b.dataset.band,
+        survival: Number(b.dataset.survivalPct),
+        colour: getComputedStyle(b).backgroundColor,
+        h: Math.round(b.getBoundingClientRect().height),
+      }));
+      return { bars,
+        title: sec?.querySelector('h2')?.innerText.trim() ?? null,
+        nav: document.querySelector('.sticky-nav a[href="#pace"]')?.innerText.trim() ?? null,
+        legend: [...document.querySelectorAll('[data-distribution-legend]')].map(e => e.dataset.distributionLegend),
+        tiles: [...document.querySelectorAll('[data-distribution-tile]')].map(e => e.innerText.replace(/\\s+/g, " ").trim()),
+        mean: !!document.querySelector('[data-distribution-mean]'),
+        opta: !!document.querySelector('[data-distribution-opta]'),
+        paceGone: !/Points pace vs|Pace chart zoom|Matchweek shown on the pace chart/i.test(document.body.innerText),
+        text: sec?.innerText.replace(/\\s+/g, " ").slice(0, 300) ?? "" };
+    })()`);
+    const bandRank = { "likely-down": 0, "coin-flip": 1, "likely-safe": 2, "very-likely-safe": 3 };
+    const bandFor = (pct) => pct >= 90 ? "very-likely-safe" : pct >= 75 ? "likely-safe" : pct >= 50 ? "coin-flip" : "likely-down";
+    check("v1.6.0: distribution replaces pace (title/nav/anchor)",
+      /likely final total/i.test(d.title ?? "") && /outlook/i.test(d.nav ?? "") && d.paceGone,
+      JSON.stringify({ title: d.title, nav: d.nav, paceGone: d.paceGone }));
+    check("v1.6.0: distribution bars coloured by survival band",
+      d.bars.length >= 11 && d.bars.length <= 40
+        && d.bars.every((b, i) => b.band === bandFor(b.survival)
+          && (i === 0 || (b.points === d.bars[i - 1].points + 1 && bandRank[b.band] >= bandRank[d.bars[i - 1].band])))
+        && new Set(d.bars.map(b => b.band)).size >= 3
+        && d.bars.every(b => b.h >= 2),
+      JSON.stringify(d.bars));
+    check("v1.6.0: distribution legend, lines and tiles",
+      JSON.stringify(d.legend) === JSON.stringify(["likely-down", "coin-flip", "likely-safe", "very-likely-safe"])
+        && d.mean && d.opta && d.tiles.length === 3
+        && /most likely/i.test(d.tiles[0]) && /coin flip/i.test(d.tiles[1]) && /likely safe/i.test(d.tiles[2]),
+      JSON.stringify({ legend: d.legend, mean: d.mean, opta: d.opta, tiles: d.tiles }));
+  }
+
   async function flowSimulator() {
     const simState = () => ev(`(() => {
       const sec = document.querySelector('#simulator');
@@ -1671,6 +1717,7 @@ async function main() {
       ["mood", flowMood],
       ["latest tiles", () => flowTiles("latest", "Latest")],
       ["pundits tiles", () => flowTiles("pundits", "Pundits")],
+      ["distribution", flowDistribution],
       ["simulator", flowSimulator],
       ["fixtures", flowFixtures],
       ["wildcard", flowWildcard],
