@@ -2858,13 +2858,13 @@ export function App() {
                         // One background shade for every fixture card
                         // (v1.5.6, Kevin): six-pointers keep the sky
                         // border + star label, not a different fill.
-                        className={`flex h-full min-h-[16rem] flex-col rounded-xl border bg-[var(--white-04)] px-4 py-3.5 ${
+                        className={`flex h-full min-h-[16rem] flex-col rounded-xl border bg-[var(--white-04)] px-4 py-3.5 lg:h-[17rem] ${
                           sixPointer ? "border-[var(--sky)]/70" : "border-[var(--border)]"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className={`flex items-center gap-2 ${CLUB_NAME} text-white [text-wrap:balance]`}>
+                            <p className={`flex flex-nowrap items-center gap-2 whitespace-nowrap ${CLUB_NAME} text-white`}>
                               <ShirtIcon team={f.opponent} context="fixture" />
                               <span className="min-w-0">{shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-semibold normal-case tracking-normal text-[var(--sky)]">({f.venue})</span></span>
                             </p>
