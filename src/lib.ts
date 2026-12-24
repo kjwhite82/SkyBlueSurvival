@@ -1112,9 +1112,13 @@ export function computedVerdict(args: {
   const when = args.daysToNext === 0 ? "today" : args.daysToNext === 1 ? "tomorrow" : dayFull;
   const approach = !nextName ? ""
     : ` ${nextName} ${args.nextVenue === "H" ? "at home" : "away"}${when ? ` ${when}` : ""}. Beat them, and watch them panic below us.`;
+  // Orphan guard (v1.4.1): bind the final words of lead/rest with
+  // non-breaking spaces so "…panic below / us." can never strand
+  // one word on the last line, whatever the dynamic copy is.
+  const bindTail = (t: string) => t.replace(/ (\S+) (\S+)$/, "\u00a0$1\u00a0$2");
   return {
-    lead,
-    rest: `${last}${ordinal(pos)} on ${args.points} points, ${gamesLeft} games left. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.${approach}`,
+    lead: bindTail(lead),
+    rest: bindTail(`${last}${ordinal(pos)} on ${args.points} points, ${gamesLeft} games left. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.${approach}`),
   };
 }
 

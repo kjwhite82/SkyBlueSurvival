@@ -1192,6 +1192,23 @@ async function main() {
     // Section icons: aria-hidden chips, present across panels.
     const icons = await ev(`document.querySelectorAll('section span[aria-hidden="true"] > svg').length`);
     check("section icons present and aria-hidden", icons >= 8, `${icons} icon(s)`);
+
+    // v1.4.1: hero one-liners mobile-only, feed titles stepped down,
+    // verdict tail bound (no orphan), no unnamed links.
+    const v141 = await ev(`(() => {
+      const one = [...document.querySelectorAll('[data-hero-oneliner]')];
+      const feed = document.querySelector('[data-feed-title] h2');
+      const core = document.querySelector('#weekend h2');
+      const unnamed = [...document.querySelectorAll('a[href]')].filter(a => !(a.textContent||'').trim() && !a.getAttribute('aria-label')).length;
+      return { width: innerWidth, oneCount: one.length, oneVisible: one.filter(el => el.offsetParent !== null).length,
+        feedFs: feed ? parseFloat(getComputedStyle(feed).fontSize) : 0,
+        coreFs: core ? parseFloat(getComputedStyle(core).fontSize) : 0, unnamed,
+        verdictNbsp: document.querySelector('header')?.textContent.includes('below\u00a0us') ?? false };
+    })()`);
+    const mobile = v141.width < 1024;
+    check("v1.4.1 hero one-liners mobile only", v141.oneCount === 3 && (mobile ? v141.oneVisible === 3 : v141.oneVisible === 0), JSON.stringify(v141));
+    check("v1.4.1 feed title de-emphasised", v141.feedFs > 0 && v141.feedFs <= v141.coreFs, `feed ${v141.feedFs} core ${v141.coreFs}`);
+    check("v1.4.1 no unnamed links, verdict orphan bound", v141.unnamed === 0 && v141.verdictNbsp, JSON.stringify(v141));
   }
 
   async function flowShareCard() {

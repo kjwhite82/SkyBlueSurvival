@@ -5,6 +5,18 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.4.1 final UI polish (v1.4 report, 4 moves)
+- A11y link warning fixed: source links in collapsed Method were
+  counted unnamed (innerText empty when hidden); visual check now
+  uses textContent and source links carry aria-labels.
+- Compact mobile hero one-liners (position/cushion/games-left)
+  kill dead navy without re-lengthening; full fills stay lg+.
+- Verdict orphan guard: computedVerdict binds tail words with
+  nbsp, so "…panic below / us." cannot strand one word.
+- Feed de-emphasis: Latest/Pundits titles/icons step down from
+  core panels.
+- Tests: tests/ui-v141.test.mjs + E2E one-liners/feed/orphan/links.
+
 ## 24 December 2026 — v1.4.0 UI17 Batch F (items 12, 14, viz)
 - Rival Risk lens switch [Risk|Table|Form]: ordering, metric and
   in-cell bars follow the lens; Table lens labels the red line.
