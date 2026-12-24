@@ -798,7 +798,8 @@ async function main() {
       const hs=cards.map(e=>Math.round(e.getBoundingClientRect().height));
       const fs=[...document.querySelectorAll('[data-fixture-details]')].map(e=>parseFloat(getComputedStyle(e).fontSize));
       return { n: cards.length, hSpread: hs.length?Math.max(...hs)-Math.min(...hs):999,
-        fonts:[...new Set(fs)] }; })()`);
+        fonts:[...new Set(fs)],
+        bgs:[...new Set(cards.map(e=>getComputedStyle(e).backgroundColor))] }; })()`);
     const cardsAll = await cardUniform();
     await click({ selector: '[data-fixture-filter="six"]' }, "fixtures Six-pointers filter");
     await waitFor(`function(){ return document.querySelector('[data-fixture-filter="six"]').getAttribute("aria-pressed")==="true"; }`,
@@ -809,6 +810,9 @@ async function main() {
         && cardsAll.fonts.length === 1 && cardsSix.fonts.length === 1
         && cardsAll.fonts[0] === cardsSix.fonts[0] && cardsAll.fonts[0] >= 16,
       JSON.stringify({ cardsAll, cardsSix }));
+    check("v1.5.6: fixture card background shade uniform",
+      cardsAll.bgs.length === 1 && cardsSix.bgs.length === 1 && cardsAll.bgs[0] === cardsSix.bgs[0],
+      JSON.stringify({ all: cardsAll.bgs, six: cardsSix.bgs }));
     await click({ selector: '[data-fixture-filter="all"]' }, "fixtures All filter restore");
     await waitFor(`function(n) { return document.querySelector('#fixtures').querySelectorAll('[data-fixture-date]').length === n; }`,
       "fixtures restored next five", 4000, [nextFive]);

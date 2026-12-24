@@ -15,9 +15,15 @@ here and a release-highlights pack (see README, "Release highlights").
   down — above line"); Table/Form keep it above 18th ("Red
   line — drop below"). What's new unchanged (polish,
   functionality only there).
+- Fixture cards: six-pointers had a sky-tinted fill
+  (--hero-chip) against white-04 for the rest, so tile shades
+  looked inconsistent PC and mobile. Every card now uses the
+  same white-04 background; six-pointers keep the sky border
+  and star label.
 - Tests: ui-v156 (bold label, Risk top-3 vs Table/Form 18th
-  position, overlay) + ui-v152 updated; E2E label
-  text/weight/position in Risk, Table and Form, PC + mobile.
+  position, overlay, uniform fixture shade) + ui-v152 updated;
+  E2E label text/weight/position in Risk, Table and Form and
+  fixture background uniformity, PC + mobile.
 
 ## 24 December 2026 — v1.5.5 even rival gaps, stable fixture cards
 - Rival Risk rows: justify-between stretched rows to the table

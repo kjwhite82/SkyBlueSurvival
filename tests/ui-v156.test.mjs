@@ -25,6 +25,13 @@ describe("ui v1.5.6 bold red line label, all lenses", () => {
     expect(app).not.toContain('aria-hidden={rivalLens !== "table"}');
     expect(app).toContain("pointer-events-none absolute left-0 right-0 z-10 border-t-[3px]");
   });
+  test("fixture cards one background shade, six-pointer border only", () => {
+    const app = read("src/App.tsx");
+    expect(app).toContain("rounded-xl border bg-[var(--white-04)] px-4 py-3.5");
+    expect(app).not.toContain('border-[var(--sky)]/70 bg-[var(--hero-chip)]');
+    const e2e = read("scripts/e2e-check.mjs");
+    expect(e2e).toContain("v1.5.6: fixture card background shade uniform");
+  });
   test("E2E checks label + weight + position in every lens", () => {
     const e2e = read("scripts/e2e-check.mjs");
     expect(e2e).toContain("v1.5.6: red line bold, Risk after top 3, Table/Form above 18th");

@@ -2905,10 +2905,11 @@ export function App() {
                       <div
                         key={f.matchweek}
                         data-fixture-card
-                        className={`flex h-full min-h-[16rem] flex-col rounded-xl border px-4 py-3.5 ${
-                          sixPointer
-                            ? "border-[var(--sky)]/70 bg-[var(--hero-chip)]"
-                            : "border-[var(--border)] bg-[var(--white-04)]"
+                        // One background shade for every fixture card
+                        // (v1.5.6, Kevin): six-pointers keep the sky
+                        // border + star label, not a different fill.
+                        className={`flex h-full min-h-[16rem] flex-col rounded-xl border bg-[var(--white-04)] px-4 py-3.5 ${
+                          sixPointer ? "border-[var(--sky)]/70" : "border-[var(--border)]"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">
