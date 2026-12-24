@@ -40,6 +40,44 @@ export const SHORT_TEAM_NAMES: Record<string, string> = {
 export function shortTeam(name: string): string {
   return SHORT_TEAM_NAMES[name] ?? name;
 }
+
+/**
+ * Rival Risk shirt icons (Kevin, 24 Dec 2026, muted preview B):
+ * one original generic shirt silhouette in broad colours/simple
+ * patterns only — solid, stripes, halves or contrast sleeves.
+ * Deliberately no crests, badges, sponsors, manufacturer marks or
+ * exact season-kit details, so this stays generic-icon territory
+ * rather than club-IP territory. Decorative only: the name and
+ * figures beside it carry the meaning. Unknown clubs fall back to
+ * a neutral shirt so a newly promoted side never breaks the panel.
+ */
+export type ShirtPattern = "solid" | "stripes" | "halves" | "sleeves";
+export interface ShirtColours { body: string; accent: string; pattern: ShirtPattern }
+export const SHIRT_COLOURS: Record<string, ShirtColours> = {
+  "Arsenal": { body: "#c8102e", accent: "#ffffff", pattern: "sleeves" },
+  "Aston Villa": { body: "#670e36", accent: "#95bfe5", pattern: "sleeves" },
+  "AFC Bournemouth": { body: "#c8102e", accent: "#141414", pattern: "stripes" },
+  "Brentford": { body: "#e03a31", accent: "#ffffff", pattern: "stripes" },
+  "Brighton": { body: "#0057b8", accent: "#ffffff", pattern: "stripes" },
+  "Chelsea": { body: "#034694", accent: "#034694", pattern: "solid" },
+  "Coventry City": { body: "#6cb4e4", accent: "#6cb4e4", pattern: "solid" },
+  "Crystal Palace": { body: "#c8102e", accent: "#1b449c", pattern: "halves" },
+  "Everton": { body: "#003399", accent: "#003399", pattern: "solid" },
+  "Fulham": { body: "#ffffff", accent: "#141414", pattern: "sleeves" },
+  "Hull City": { body: "#f5a800", accent: "#141414", pattern: "stripes" },
+  "Ipswich Town": { body: "#2f6fd0", accent: "#ffffff", pattern: "sleeves" },
+  "Leeds United": { body: "#ffffff", accent: "#ffffff", pattern: "solid" },
+  "Liverpool": { body: "#c8102e", accent: "#c8102e", pattern: "solid" },
+  "Manchester City": { body: "#6cabdd", accent: "#ffffff", pattern: "sleeves" },
+  "Manchester United": { body: "#da291c", accent: "#da291c", pattern: "solid" },
+  "Newcastle United": { body: "#ffffff", accent: "#141414", pattern: "stripes" },
+  "Nottingham Forest": { body: "#dd0000", accent: "#dd0000", pattern: "solid" },
+  "Sunderland": { body: "#e03a31", accent: "#ffffff", pattern: "stripes" },
+  "Tottenham Hotspur": { body: "#ffffff", accent: "#132257", pattern: "sleeves" },
+};
+export function shirtColours(team: string): ShirtColours {
+  return SHIRT_COLOURS[team] ?? { body: "#8fb8d8", accent: "#ffffff", pattern: "solid" };
+}
 /** Shorten formal club names inside prose (headlines, tile copy,
  * odds notes). Longest names first so "Manchester United" wins over
  * any shorter overlap; possessives survive ("Man Utd's"). */

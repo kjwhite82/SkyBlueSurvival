@@ -60,7 +60,14 @@ if (paths.includes("data.json")) {
 }
 
 console.log(`Publish gate: bun run test:all (${paths.length} files queued, message: ${message})`);
-const gate = spawnSync("bun", ["run", "test:all", "--", "--strict-visual"], { cwd: root, stdio: "inherit", env: process.env });
+// Code-only publishes must not be blocked by quiet-day data: the
+// hourly check republishes only on material change, so status.asOf
+// (the honest "last change" time) can pass 12h on a quiet Christmas
+// Eve. Staleness then warns, exactly as in CI. Any publish carrying
+// data.json stays strict — fresh data must prove its freshness.
+const gateArgs = ["run", "test:all", "--", "--strict-visual",
+  ...(paths.includes("data.json") ? [] : ["--allow-stale"])];
+const gate = spawnSync("bun", gateArgs, { cwd: root, stdio: "inherit", env: process.env });
 if (gate.status !== 0) {
   console.error(`\nGATE FAILED (exit ${gate.status}) — nothing pushed, live site untouched.`);
   process.exit(1);

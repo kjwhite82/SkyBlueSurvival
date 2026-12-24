@@ -10,6 +10,11 @@
 //   node scripts/test-all.mjs --skip-e2e     skip the Chromium e2e flows
 //   node scripts/test-all.mjs --data merged.json
 //        validate a candidate data file instead of the published one
+//   node scripts/test-all.mjs --allow-stale
+//        code-only gate: quiet-day data (checked hourly, nothing
+//        material to republish for 12h+) warns instead of blocking.
+//        Data publishes never pass this — publish.mjs keeps them
+//        strict, and CI already validates with --allow-stale.
 //
 // Steps, fail-closed: build -> typecheck -> bun test (unit, pipeline,
 // data, SEO, security, perf budgets) -> data validator -> visual check
@@ -60,7 +65,8 @@ step("Unit + pipeline + data + SEO + security + perf tests", "bun", ["test", "te
 step("Deploy stage list (all public pages)", "node", [join(root, "scripts", "check-deploy-stage.mjs")]);
 step("lib.ts coverage threshold", "node", [join(root, "scripts", "coverage-check.mjs")]);
 step("Data validator (fail-closed)", "node",
-  [join(root, "scripts", "validate-data.mjs"), dataPath, join(root, "data.json")]);
+  [join(root, "scripts", "validate-data.mjs"), dataPath, join(root, "data.json"),
+   ...(args.includes("--allow-stale") ? ["--allow-stale"] : [])]);
 if (!args.includes("--skip-visual")) {
   const visualArgs = [join(root, "scripts", "visual-check.mjs")];
   if (args.includes("--quick")) visualArgs.push("--quick");
