@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
-  cleanSourceLabel, computedVerdict, isClubVoice, latestTags, isLocalPundit, isLocalSource, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
+  cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, isClubVoice, latestTags, isLocalPundit, isLocalSource, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   frequencyLine, latestBattleItems, matchweekPhase, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
   survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, type RivalLens, type Fixture, type Pundit, type Result,
@@ -857,272 +857,123 @@ const CARD = "relative overflow-hidden rounded-[var(--radius)] border border-[va
 /** The one inner-panel treatment used inside cards. */
 const INNER = "rounded-xl border border-[var(--border)] bg-[var(--hero-chip)] p-4";
 
-interface PaceChartProps {
-  cumulative: { matchweek: number; points: number }[];
-  played: number;
+interface DistributionChartProps {
+  sim: SimResult | null;
   points: number;
-  predicted: number;
+  played: number;
+  predicted: number | null;
   optaSurvival: number;
 }
 
 /**
- * Points pace, built for legibility: our line bold with a labelled current
- * point, the 36/38/40 pace lines and Opta projection labelled at their right
- * ends (no legend-hunting), and a zoom toggle — "where we are" tightens both
- * axes around the current matchweek so the gaps between lines actually read,
- * "full season" shows the whole run-in. Tap, drag or use the slider to scrub
- * a matchweek; the readout below spells out the numbers.
+ * Likely final total (Kevin, 24 Dec 2026): replaces the points-pace
+ * chart, which was hard to read on PC and mobile. One bar per final
+ * points total from the site model's 6,000 seasons; bar height is
+ * how often we finish there, bar colour is what that total would
+ * mean — red likely down, amber coin flip, green likely safe, dark
+ * green very likely safe (conditional survival at that total,
+ * smoothed ±1 point in lib.ts). Orange line: model average. White
+ * line: Opta's predicted total. Benchmarked against football-md /
+ * Opta-style distribution charts; position strips were trialled in
+ * preview and dropped as mobile clutter.
  */
-function PaceChart({ cumulative, played, points, predicted, optaSurvival }: PaceChartProps) {
-  const [view, setView] = useState<"zoom" | "full">("zoom");
-  const [selected, setSelected] = useState(played);
-  useEffect(() => setSelected(played), [played]);
-
-  const gamesLeft = Math.max(1, 38 - played);
-  const pace = (target: number, mw: number) => (target * mw) / 38;
-  const projectedAt = (mw: number) =>
-    points + ((predicted - points) * Math.max(0, mw - played)) / gamesLeft;
-  const actualAt = (mw: number): number | null => {
-    if (mw === 0) return 0;
-    return cumulative.find((c) => c.matchweek === mw)?.points ?? null;
-  };
-
-  const xMin = view === "full" ? 0 : Math.max(0, Math.min(played - 6, 38 - 12));
-  const xMax = view === "full" ? 38 : Math.min(38, xMin + 12);
-  const yMax =
-    view === "full"
-      ? 42
-      : Math.ceil((Math.max(pace(40, xMax), projectedAt(xMax), points) + 1.5) / 5) * 5;
-  const yMin =
-    view === "full"
-      ? 0
-      : Math.max(0, Math.floor((Math.min(pace(36, xMin), actualAt(xMin) ?? points) - 3) / 5) * 5);
-
-  const W = 600;
-  const H = 452;
-  const left = 48;
-  const right = 136;
-  const top = 24;
-  const bottom = 48;
-  const plotW = W - left - right;
-  const plotH = H - top - bottom;
-  const x = (mw: number) => left + ((mw - xMin) / (xMax - xMin)) * plotW;
-  const y = (pts: number) => top + (1 - (pts - yMin) / (yMax - yMin)) * plotH;
-
-  const line = (fn: (mw: number) => number | null) => {
-    const pts: string[] = [];
-    for (let mw = xMin; mw <= xMax; mw += 1) {
-      const v = fn(mw);
-      if (v !== null) pts.push(`${pts.length === 0 ? "M" : "L"} ${x(mw).toFixed(1)} ${y(v).toFixed(1)}`);
-    }
-    return pts.join(" ");
-  };
-
-  const paceLines = [
-    { target: 40, colour: survivalColour(32).text, label: "40-PT PACE" },
-    { target: 38, colour: survivalColour(50).text, label: "38-PT PACE" },
-    { target: 36, colour: survivalColour(72).text, label: "36-PT PACE" },
-  ];
-  const optaColour = survivalColour(optaSurvival).text;
-
-  // Right-end labels, spread apart so they never collide.
-  const endLabels = [
-    ...paceLines.map((p) => ({ text: p.label, colour: p.colour, y: y(pace(p.target, xMax)) })),
-    { text: xMax >= 38 ? `OPTA → ${predicted.toFixed(1)}` : `OPTA MW${xMax} · ${projectedAt(xMax).toFixed(1)}`, colour: optaColour, y: y(projectedAt(xMax)) },
-  ].sort((a, b) => a.y - b.y);
-  for (let i = 1; i < endLabels.length; i += 1) {
-    const prev = endLabels[i - 1]!;
-    const cur = endLabels[i]!;
-    if (cur.y - prev.y < 27) cur.y = prev.y + 27;
-  }
-  const overflow = (endLabels[endLabels.length - 1]?.y ?? 0) - (top + plotH);
-  if (overflow > 0) for (const l of endLabels) l.y -= overflow;
-
-  const yTicks: number[] = [];
-  for (let v = Math.ceil(yMin / 5) * 5; v <= yMax; v += view === "full" ? 10 : 5) yTicks.push(v);
-  const xTicks: number[] = [];
-  for (let mw = xMin; mw <= xMax; mw += view === "full" ? 5 : 2) xTicks.push(mw);
-  if (xTicks[xTicks.length - 1] !== xMax) xTicks.push(xMax);
-
-  const sel = Math.min(xMax, Math.max(xMin, selected));
-  const selActual = sel <= played ? actualAt(sel) : null;
-  const selProjected = sel >= played ? projectedAt(sel) : null;
-  const selUs = selActual ?? selProjected;
-  const gap38 = selUs !== null ? selUs - pace(38, sel) : null;
-
-  const scrub = (event: ReactPointerEvent<SVGSVGElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const vx = ((event.clientX - rect.left) / rect.width) * W;
-    const mw = xMin + ((vx - left) / plotW) * (xMax - xMin);
-    setSelected(Math.min(xMax, Math.max(xMin, Math.round(mw))));
-  };
-
-  const usLabelX = Math.min(Math.max(x(played), left + 62), left + plotW - 62);
-  const usLabelY = Math.max(top + 14, y(points) - 30);
+function DistributionChart({ sim, points, played, predicted, optaSurvival }: DistributionChartProps) {
+  const bins = sim
+    ? distributionWindow(sim.distribution, [sim.meanPoints, ...(predicted != null ? [predicted] : [])])
+    : [];
+  const maxPct = Math.max(1, ...bins.map((bin) => bin.pct));
+  const lo = bins[0]?.points ?? 0;
+  const hi = bins[bins.length - 1]?.points ?? 1;
+  const at = (value: number) => `${(((value - lo + 0.5) / Math.max(1, hi - lo + 1)) * 100).toFixed(2)}%`;
+  const coinFlip = sim ? distributionThreshold(sim.distribution, 50) : null;
+  const likelySafe = sim ? distributionThreshold(sim.distribution, 75) : null;
+  const peak = bins.reduce((best, bin) => (bin.pct > (best?.pct ?? -1) ? bin : best), bins[0]);
+  const likelyRange = peak
+    ? (() => {
+        const near = bins.filter((bin) => Math.abs(bin.points - peak.points) <= 1);
+        return `${near[0]?.points ?? peak.points}–${near[near.length - 1]?.points ?? peak.points}`;
+      })()
+    : "––";
+  const ticks = bins.filter((bin) => bin.points % 5 === 0);
 
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex gap-2" role="group" aria-label="Pace chart zoom">
-          {(
-            [
-              ["zoom", "Zoom: where we are"],
-              ["full", "Full season"],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={view === key}
-              onClick={() => setView(key)}
-              className="min-h-11 pill border px-4 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition"
-              style={
-                view === key
-                  ? { borderColor: "var(--sky)", background: "var(--sky-28)", color: "#ffffff" }
-                  : { borderColor: "rgba(255,255,255,0.18)", background: "transparent", color: "var(--dim)" }
-              }
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <p className={MICRO}>Tap or drag the chart</p>
+    <div className="flex flex-1 flex-col" data-distribution-chart>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className={MICRO}>{points} pts from {played} · {Math.max(0, 38 - played)} games left</p>
+        <p className="text-sm font-semibold text-[var(--dim)]">
+          <span className="font-black text-[#f0a35e]">Model avg {sim ? sim.meanPoints.toFixed(1) : "––.–"} pts</span>
+          {predicted != null ? <> · <span className="font-black text-white">Opta {predicted.toFixed(1)}</span></> : null}
+        </p>
       </div>
 
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className="block h-auto w-full touch-pan-y select-none"
+      <div className="mb-4 flex flex-wrap gap-x-4 gap-y-2" role="group" aria-label="Bar colour legend">
+        {DISTRIBUTION_BANDS.map((band) => (
+          <span key={band.key} data-distribution-legend={band.key} className="inline-flex items-center gap-2 text-sm font-semibold text-white/90">
+            <span aria-hidden="true" className="h-3 w-5 rounded" style={{ background: band.colour }} />
+            {band.label}
+          </span>
+        ))}
+      </div>
+
+      <div
+        className="relative flex h-44 items-end gap-[2px] border-b-2 border-[var(--white-14)] sm:h-52"
         role="img"
-        aria-label={`Points pace chart, ${view === "zoom" ? `zoomed to matchweeks ${xMin} to ${xMax}` : "full season"}. We have ${points} points after ${played} matchweeks; Opta projects ${predicted.toFixed(1)}. Matchweek ${sel} selected.`}
-        onPointerDown={scrub}
-        onPointerMove={(event) => {
-          if (event.buttons > 0 || event.pointerType === "mouse") scrub(event);
-        }}
+        aria-label={sim
+          ? `Likely final total distribution from 6,000 simulated seasons. We average ${sim.meanPoints.toFixed(1)} points; most likely totals are ${likelyRange} points.${coinFlip != null ? ` ${coinFlip} points is a coin flip to stay up.` : ""}${likelySafe != null ? ` ${likelySafe} points makes staying up likely.` : ""} Bars are coloured by survival chance at each total: red likely down, amber coin flip, green likely safe, dark green very likely safe.`
+          : "Likely final total distribution is loading from 6,000 simulated seasons."}
       >
-        {/* Grid + axes */}
-        {yTicks.map((v) => (
-          <g key={v}>
-            <line x1={left} x2={left + plotW} y1={y(v)} y2={y(v)} stroke="var(--border)" strokeWidth={1} strokeDasharray="3 4" opacity={0.7} />
-            <text x={left - 9} y={y(v)} textAnchor="end" dominantBaseline="middle" fontSize={16} fontWeight={800} fill="var(--dim)">
-              {v}
-            </text>
-          </g>
-        ))}
-        <text x={left} y={top - 8} fontSize={12} fontWeight={800} letterSpacing="0.16em" fill="var(--dim)">
-          POINTS
-        </text>
-        {xTicks.map((mw) => (
-          <text key={mw} x={x(mw)} y={top + plotH + 26} textAnchor="middle" fontSize={14} fontWeight={800} fill={mw === played ? "#ffffff" : "var(--dim)"}>
-            {mw}
-          </text>
-        ))}
-        <text x={left + plotW} y={H - 4} textAnchor="end" fontSize={12} fontWeight={800} letterSpacing="0.16em" fill="var(--dim)">
-          MATCHWEEK
-        </text>
-        <line x1={left} x2={left} y1={top} y2={top + plotH} stroke="rgba(255,255,255,0.25)" strokeWidth={1.5} />
-        <line x1={left} x2={left + plotW} y1={top + plotH} y2={top + plotH} stroke="rgba(255,255,255,0.25)" strokeWidth={1.5} />
-
-        {/* Selected matchweek guide */}
-        <line x1={x(sel)} x2={x(sel)} y1={top} y2={top + plotH} stroke="rgba(255,255,255,0.45)" strokeWidth={1.5} strokeDasharray="4 4" />
-
-        {/* Pace + projection lines */}
-        {paceLines.map((p) => (
-          <path key={p.target} d={line((mw) => pace(p.target, mw))} fill="none" stroke={p.colour} strokeWidth={2.5} strokeDasharray="7 5" strokeLinecap="round" />
-        ))}
-        <path
-          d={line((mw) => (mw >= Math.max(played, xMin) ? projectedAt(mw) : null))}
-          fill="none"
-          stroke={optaColour}
-          strokeWidth={3}
-          strokeDasharray="2 5"
-          strokeLinecap="round"
-        />
-
-        {/* Our line: bold sky, a dot per matchweek */}
-        <path d={line((mw) => (mw <= played ? actualAt(mw) : null))} fill="none" stroke="var(--sky)" strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" />
-        {Array.from({ length: xMax - xMin + 1 }, (_, i) => xMin + i)
-          .filter((mw) => mw <= played && actualAt(mw) !== null)
-          .map((mw) => (
-            <circle key={mw} cx={x(mw)} cy={y(actualAt(mw)!)} r={mw === played ? 8 : 4} fill="var(--sky)" stroke={mw === played ? "#ffffff" : "#08223d"} strokeWidth={mw === played ? 3 : 1.5} />
-          ))}
-
-        {/* Selected-point markers */}
-        {paceLines.map((p) => (
-          <circle key={p.target} cx={x(sel)} cy={y(pace(p.target, sel))} r={5} fill={p.colour} stroke="#08223d" strokeWidth={1.5} />
-        ))}
-        {selProjected !== null && sel > played ? (
-          <circle cx={x(sel)} cy={y(selProjected)} r={5.5} fill={optaColour} stroke="#08223d" strokeWidth={1.5} />
+        {sim ? bins.map((bin) => {
+          const band = distributionBand(bin.survivalPct);
+          return (
+            <span
+              key={bin.points}
+              data-distribution-bar
+              data-points={bin.points}
+              data-band={band.key}
+              data-survival-pct={bin.survivalPct.toFixed(1)}
+              title={`${bin.points} pts: ${bin.pct.toFixed(1)}% of seasons · ${Math.round(bin.survivalPct)}% stay up`}
+              className="min-w-[2px] flex-1 rounded-t"
+              style={{ height: `${Math.max(1.5, (bin.pct / maxPct) * 100)}%`, background: band.colour }}
+            />
+          );
+        }) : (
+          <span className="flex h-full w-full items-center justify-center text-base font-semibold text-[var(--dim)]">
+            Running 6,000 seasons…
+          </span>
+        )}
+        {sim ? (
+          <span aria-hidden="true" data-distribution-mean className="absolute -top-1 -bottom-1 w-[3px] -translate-x-1/2 rounded bg-[#f08c3c]" style={{ left: at(sim.meanPoints) }} />
         ) : null}
-
-        {/* Our current point, labelled */}
-        <g>
-          <rect x={usLabelX - 62} y={usLabelY - 17} width={124} height={30} rx={15} fill="var(--sky)" />
-          <text x={usLabelX} y={usLabelY + 2} textAnchor="middle" dominantBaseline="middle" fontSize={16} fontWeight={900} letterSpacing="0.04em" fill="#07182c" style={{ fontFamily: "var(--font-display)" }}>
-            US · {points} PTS
-          </text>
-        </g>
-
-        {/* Right-end line labels */}
-        {endLabels.map((l) => (
-          <text
-            key={l.text}
-            x={left + plotW + 12}
-            y={l.y}
-            dominantBaseline="middle"
-            fontSize={16}
-            fontWeight={900}
-            letterSpacing="0.02em"
-            textLength={Math.min(118, 9 + l.text.length * 9.5)}
-            lengthAdjust="spacingAndGlyphs"
-            fill={l.colour}
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            {l.text}
-          </text>
-        ))}
-      </svg>
-
-      <input
-        type="range"
-        min={xMin}
-        max={xMax}
-        step={1}
-        value={sel}
-        onChange={(event) => setSelected(Number(event.target.value))}
-        aria-label="Matchweek shown on the pace chart"
-        className="mb-3 mt-1 h-11 w-full accent-[#6cb4e4]"
-      />
-
-      {/* Readout for the selected matchweek */}
-      <div className={`${INNER} mt-auto`} aria-live="polite">
-        <p className={PUNCHY}>
-          Matchweek {sel}:{" "}
-          {selActual !== null ? (
-            <>
-              we had{" "}
-              <strong className="font-[family-name:var(--font-display)] text-xl font-black text-[var(--sky)]">{selActual} pts</strong>
-            </>
-          ) : (
-            <>
-              Opta projects us on{" "}
-              <strong className="font-[family-name:var(--font-display)] text-xl font-black" style={{ color: optaColour }}>
-                {selProjected?.toFixed(1)} pts
-              </strong>
-            </>
-          )}
-          {gap38 !== null ? (
-            <>
-              {" "}— {Math.abs(gap38) < 0.05 ? "bang on" : `${Math.abs(gap38).toFixed(1)} ${gap38 > 0 ? "ahead of" : "behind"}`} the 38-point pace
-              ({pace(38, sel).toFixed(1)}).
-            </>
-          ) : null}
-        </p>
-        <p className={`mt-1.5 ${BODY}`}>
-          Pace needed by then: 36-pt line {pace(36, sel).toFixed(1)} · 38-pt line {pace(38, sel).toFixed(1)} · 40-pt line{" "}
-          {pace(40, sel).toFixed(1)}. The 36 line is the total that has usually been enough; 40 is the old
-          safety mark almost nobody goes down on.
-        </p>
+        {sim && predicted != null ? (
+          <span aria-hidden="true" data-distribution-opta className="absolute -top-1 -bottom-1 w-[3px] -translate-x-1/2 rounded bg-white" style={{ left: at(predicted) }} />
+        ) : null}
       </div>
+      <div className="relative h-7" aria-hidden="true">
+        {ticks.map((bin) => (
+          <span key={bin.points} className="absolute top-1.5 -translate-x-1/2 text-xs font-semibold text-[var(--dim)]" style={{ left: at(bin.points) }}>
+            {bin.points}
+          </span>
+        ))}
+      </div>
+
+      <div className="mt-auto grid grid-cols-3 gap-2.5 pt-3">
+        {[
+          { label: "Most likely", value: likelyRange, note: "final points", colour: survivalColour(sim?.survivalPct ?? 50) },
+          { label: "Coin flip", value: coinFlip != null ? `${coinFlip}` : "––", note: "points to stay up", colour: { text: distributionBand(50).colour, border: "rgba(240,192,106,.45)", bg: "rgba(240,192,106,.12)" } },
+          { label: "Likely safe", value: likelySafe != null ? `${likelySafe}` : "––", note: "points to stay up", colour: { text: distributionBand(75).colour, border: "rgba(74,222,128,.45)", bg: "rgba(74,222,128,.12)" } },
+        ].map((tile) => (
+          <div key={tile.label} data-distribution-tile={tile.label} className="rounded-xl border px-2 py-3 text-center" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
+            <p className={MICRO}>{tile.label}</p>
+            <p className="mt-1 font-[family-name:var(--font-display)] text-3xl font-black leading-none tracking-tight" style={{ color: tile.colour.text }}>{tile.value}</p>
+            <p className="mt-1 break-words text-xs font-semibold text-[var(--dim)]">{tile.note}</p>
+          </div>
+        ))}
+      </div>
+      <p className={`mt-3 ${BODY}`}>
+        Site model only — Opta are kinder to us ({predicted != null ? `${predicted.toFixed(1)} predicted points, ` : ""}~{Math.round(optaSurvival)}% to stay up
+        {sim ? `; our model averages ${sim.meanPoints.toFixed(1)} and says ~${Math.round(sim.survivalPct)}%` : ""}).
+        Read this as the pessimistic end.
+      </p>
     </div>
   );
 }
@@ -1980,7 +1831,7 @@ export function App() {
               [timing.nav, "#weekend"],
               ["Rivals", "#rivals"],
               ["Table", "#table"],
-              ["Pace", "#pace"],
+              ["Outlook", "#pace"],
               ["Fixtures", "#fixtures"],
               ["Simulator", "#simulator"],
               ["Latest", "#latest"],
@@ -2606,20 +2457,20 @@ export function App() {
           </div>
         </section>
 
-        {/* Pace chart + points needed */}
+        {/* Likely final total distribution + points needed. Anchor stays #pace so old links keep working. */}
         <section id="pace" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.4fr_1fr]">
           <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
             <SectionTitle icon="pace"
               longOneLine
-              sub={`Our points against the pace needed for 36, 38 and 40. Dotted: Opta's projected path for us to ${(optaCov?.predictedPoints ?? 39).toFixed(1)}.`}
+              sub="6,000 simulated seasons. Taller bar, likelier finish; colour is what that total would mean."
             >
-              Points pace vs the survival lines
+              Likely final total
             </SectionTitle>
-            <PaceChart
-              cumulative={snap.cumulativePoints}
-              played={cov.played}
+            <DistributionChart
+              sim={baseSim}
               points={cov.points}
-              predicted={optaCov?.predictedPoints ?? 39}
+              played={cov.played}
+              predicted={optaCov?.predictedPoints ?? null}
               optaSurvival={optaSurvival}
             />
           </div>
@@ -3761,8 +3612,8 @@ export function App() {
                 They answer the fair criticism that odds partly price reputation and punter sentiment, but they
                 have their own limits: a small sample, no proper schedule-strength adjustment, and goals can be
                 lucky or unlucky. For now, form and the 50/50 market/form blend are shown only as a comparison
-                in the fixtures section; they do not feed the headline survival estimates, simulator, pace or
-                projections, which remain market-based.
+                in the fixtures section; they do not feed the headline survival estimates, simulator, likely-final-total
+                distribution or projections, which remain market-based.
               </li>
               <li>
                 <strong className="text-[var(--text)]">Difficulty 1–5</strong> in the fixtures section is the blended expected-points figure banded:

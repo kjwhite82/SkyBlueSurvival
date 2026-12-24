@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
-  computedVerdict, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
+  computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
@@ -357,6 +357,21 @@ describe("model sanity", () => {
     expect(base.medianPoints).toBeLessThan(55);
     expect(base.p10Points).toBeLessThanOrEqual(base.medianPoints);
     expect(base.medianPoints).toBeLessThanOrEqual(base.p90Points);
+    // v1.6.0 distribution: bins sum to all seasons, conditional
+    // survival rises with the total, mean sits near the median.
+    expect(base.distribution.reduce((sum, bin) => sum + bin.pct, 0)).toBeCloseTo(100, 6);
+    expect(base.meanPoints).toBeGreaterThan(base.medianPoints - 3);
+    expect(base.meanPoints).toBeLessThan(base.medianPoints + 3);
+    const coinFlip = distributionThreshold(base.distribution, 50);
+    const likelySafe = distributionThreshold(base.distribution, 75);
+    expect(coinFlip).not.toBeNull();
+    expect(likelySafe).not.toBeNull();
+    expect(likelySafe!).toBeGreaterThanOrEqual(coinFlip!);
+    const window = distributionWindow(base.distribution, [base.meanPoints]);
+    expect(window.length).toBeGreaterThanOrEqual(11);
+    expect(window.length).toBeLessThan(base.distribution.length);
+    expect(window[0]!.points).toBeLessThanOrEqual(Math.floor(base.meanPoints));
+    expect(window[window.length - 1]!.points).toBeGreaterThanOrEqual(Math.ceil(base.meanPoints));
     const nextFive = snap.fixtures.slice(0, 5);
     const winAll = simulate(snap, Object.fromEntries(nextFive.map((f) => [f.matchweek, "W"])), false, 2000);
     const loseAll = simulate(snap, Object.fromEntries(nextFive.map((f) => [f.matchweek, "L"])), false, 2000);
@@ -388,6 +403,17 @@ describe("model sanity", () => {
     const first = steps.next();
     expect(first.done).toBe(true);
     expect(first.value).toEqual(simulate(snap, {}, false, 300));
+  });
+  test("distribution bands: red / amber / green / dark green", () => {
+    expect(distributionBand(0).key).toBe("likely-down");
+    expect(distributionBand(49.9).key).toBe("likely-down");
+    expect(distributionBand(50).key).toBe("coin-flip");
+    expect(distributionBand(74.9).key).toBe("coin-flip");
+    expect(distributionBand(75).key).toBe("likely-safe");
+    expect(distributionBand(89.9).key).toBe("likely-safe");
+    expect(distributionBand(90).key).toBe("very-likely-safe");
+    expect(distributionWindow([], [])).toEqual([]);
+    expect(distributionThreshold([], 50)).toBeNull();
   });
   test("city deduction never hurts us", () => {
     const off = simulate(snap, {}, false, 2000);

@@ -5,6 +5,33 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.6.0 coloured distribution replaces pace
+- Likely final total (Kevin picked the coloured preview over the
+  plain one and over the old pace chart, which was hard to read on
+  PC and mobile): one bar per final points total from the site
+  model's 6,000 seasons. Bar height = share of seasons ending on
+  that total; bar colour = conditional survival at that total
+  (smoothed ±1 point) — red likely down (<50%), amber coin flip
+  (50-74%), green likely safe (75-89%), dark green very likely
+  safe (90%+). Orange line model average, white line Opta
+  predicted total; tiles for most likely range, coin-flip total
+  and likely-safe total; honest note that Opta are kinder and this
+  is the pessimistic end. Position strips trialled in preview,
+  dropped as mobile clutter.
+- SimResult now carries meanPoints + distribution bins (pct and
+  conditional survivalPct per total); distributionBand /
+  distributionThreshold / distributionWindow in lib.ts. Display
+  window trims to the middle 95% of seasons, always including the
+  model average and Opta total. No hard-coded totals — thresholds
+  move as the table moves. Same fixed seed, same survival figures.
+- Nav label Pace -> Outlook; section anchor stays #pace so old
+  links keep working. "What we need" panel unchanged.
+- Docs/meta: PROJECT/README/index/SEO pages say likely final
+  total instead of points pace.
+- Tests: lib distribution/band/threshold/window, tests/ui-v160,
+  E2E rendered bars/colours/legend/lines/tiles PC + mobile.
+- What's new: card added (new functionality).
+
 ## 24 December 2026 — v1.5.12 metric label colours
 - Rival Risk metric labels now take the same colour as the
   metric and bar in every lens (Kevin: "4/15 PTS same colour",

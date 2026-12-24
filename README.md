@@ -308,7 +308,7 @@ Home / Away combinable with difficulty 1 Banker · 2 Winnable ·
 active difficulty off or use Reset to clear both
 (`fixtures-filter-*`, `fixtures-difficulty-*`,
 `fixtures-filter-reset` events). Page order runs frequent
-first, rare last — Weekend, Rivals/Table, Pace, Fixtures,
+first, rare last — Weekend, Rivals/Table, Outlook (likely final total), Fixtures,
 Simulator, Latest, Pundits, Wildcard, Method — and the sticky
 nav mirrors it (#changed/#window kept as anchor aliases to Latest). Pundit filter, Show more/fewer
 and source clicks fire GoatCounter events (`pundits-filter-*`,
@@ -358,7 +358,7 @@ home advantage, Poisson scoreline grid), and sets
 `blendedXPts = 50% market + 50% form`. Form/blend are shown only in the
 fixtures section, where the blend also sets difficulty (1 Banker, 2 Winnable,
 3 Scrap, 4 Underdogs, 5 Free hit); `xPts` aliases
-`marketXPts`, so the headline survival estimates, simulator, pace,
+`marketXPts`, so the headline survival estimates, simulator, distribution,
 projections and SEO totals remain market-based. Form xPts are not xG.
 If form data is missing/invalid, the fixtures-only blend falls back to market
 and the validator warns instead of blocking publication.

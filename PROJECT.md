@@ -10,7 +10,7 @@ in the Premier League in 2026/27: https://skybluesurvival.co.uk/
 
 It shows three survival estimates side by side — Opta's
 supercomputer, the bookmakers' prices, and our own Monte Carlo
-model — plus the league table, rival risk, points pace, remaining
+model — plus the league table, rival risk, likely final total, remaining
 fixtures, a scenario simulator, a matchweek rooting guide (who to
 back in rival games, then a verdict after results), the latest
 relegation-battle news, and what pundits are saying.
