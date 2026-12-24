@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import {
@@ -6,7 +6,7 @@ import {
   cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, isClubVoice, latestTags, isLocalPundit, isLocalSource, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   frequencyLine, latestBattleItems, matchweekPhase, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
-  survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, type RivalLens, type Fixture, type Pundit, type Result,
+  shirtColours, survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, type RivalLens, type Fixture, type Pundit, type Result,
   type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type WeekendRound,
 } from "./lib";
 
@@ -69,6 +69,29 @@ const INLINE_ICON_PATHS: Record<InlineIconName, ReactNode> = {
 function InlineIcon({ name }: { name: InlineIconName }) {
   return (
     <svg aria-hidden="true" data-inline-icon={name} viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{INLINE_ICON_PATHS[name]}</svg>
+  );
+}
+/** Muted generic shirt beside each Rival Risk name (Kevin picked
+ * preview B, 24 Dec 2026): 24px, desaturated, decorative only.
+ * Broad colours/patterns from lib.ts; no crests or kit details. */
+function ShirtIcon({ team }: { team: string }) {
+  const colours = shirtColours(team);
+  const clipId = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const outline = "M14 4 L22 2 Q24 6 26 2 L34 4 L42 13 L35 17 L35 42 L13 42 L13 17 L6 13 Z";
+  return (
+    <span data-shirt-icon={team} data-shirt-pattern={colours.pattern} aria-hidden="true" className="grid shrink-0 place-items-center">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" className="block h-[22px] w-[22px] [filter:saturate(0.55)_brightness(1.08)] sm:h-6 sm:w-6">
+        <defs><clipPath id={clipId}><path d={outline} /></clipPath></defs>
+        <path d={outline} fill={colours.body} />
+        <g clipPath={`url(#${clipId})`}>
+          {colours.pattern === "stripes" ? <><rect x="13" y="0" width="4" height="48" fill={colours.accent} /><rect x="21" y="0" width="4" height="48" fill={colours.accent} /><rect x="29" y="0" width="4" height="48" fill={colours.accent} /></> : null}
+          {colours.pattern === "halves" ? <rect x="24" y="0" width="24" height="48" fill={colours.accent} /> : null}
+          {colours.pattern === "sleeves" ? <><path d="M14 4 L6 13 L13 17 L13 8 Z" fill={colours.accent} /><path d="M34 4 L42 13 L35 17 L35 8 Z" fill={colours.accent} /></> : null}
+        </g>
+        <path d={outline} fill="none" stroke="rgba(255,255,255,.45)" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M20.5 2.6 Q24 6.4 27.5 2.6" fill="none" stroke="rgba(7,24,44,.35)" strokeWidth="1.6" />
+      </svg>
+    </span>
   );
 }
 function HighlightedVerdict({ text }: { text: string }) {
@@ -2275,13 +2298,14 @@ export function App() {
                   return (
                     <div key={o.team} data-rival-row={o.team}>
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 sm:gap-x-2">
+                          <ShirtIcon team={o.team} />
                           <span className={`${CLUB_NAME} ${isCov ? "text-[var(--sky)]" : "text-white"}`}>
                             {isCov ? "Us" : shortTeam(o.team)}
                           </span>
-                          {row ? <span className="whitespace-nowrap font-sans text-sm font-medium normal-case tracking-normal text-[var(--dim)]">{rivalLens === "table" ? <span data-table-pos data-pos-zone={tableZone} className="font-black" style={{ color: tableColour }}>{ordinal(row.pos)}</span> : ordinal(row.pos)} · {row.points} pts</span> : null}
+                          {row ? <span className="whitespace-nowrap font-sans text-xs font-medium normal-case tracking-normal text-[var(--dim)] sm:text-sm">{rivalLens === "table" ? <span data-table-pos data-pos-zone={tableZone} className="font-black" style={{ color: tableColour }}>{ordinal(row.pos)}</span> : ordinal(row.pos)} · {row.points} pts</span> : null}
                         </span>
-                        <span className="min-w-[7.5rem] shrink-0 whitespace-nowrap text-right font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" data-form-zone={rivalLens === "form" ? formZone : undefined} data-table-zone={rivalLens === "table" ? tableZone : undefined} style={{ color: lensColour }}>{metric}<span data-metric-label className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.12em]" style={{ color: lensColour }}>{metricLabel}</span></span>
+                        <span className="min-w-[6.2rem] shrink-0 whitespace-nowrap text-right sm:min-w-[7.5rem] font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" data-form-zone={rivalLens === "form" ? formZone : undefined} data-table-zone={rivalLens === "table" ? tableZone : undefined} style={{ color: lensColour }}>{metric}<span data-metric-label className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.12em]" style={{ color: lensColour }}>{metricLabel}</span></span>
                       </div>
                       <div className="mt-1.5 h-4 overflow-hidden pill bg-[var(--white-08)]" role="img" aria-label={rivalLens === "table" && row ? `${o.team} ${ordinal(row.pos)} on ${row.points} points` : rivalLens === "form" ? `${o.team} ${fp} form points from their last five` : o.relegationPct == null ? `${o.team} relegation probability calculating` : `${o.team} relegation probability ${o.relegationPct.toFixed(1)} percent`}>
                         <div

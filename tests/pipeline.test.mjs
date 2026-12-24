@@ -24,7 +24,12 @@ const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 
 describe("validate-data gate", () => {
   test("current data passes against itself", () => {
-    const r = run("validate-data.mjs", [join(root, "data.json"), join(root, "data.json")]);
+    // --allow-stale: on a quiet day the hourly check finds nothing
+    // material for 12h+, so status.asOf (honest last-change time)
+    // ages past the strict limit without anything being wrong.
+    // Strict staleness failure is covered in "provenance / stale
+    // checks" below; data publishes stay strict via publish.mjs.
+    const r = run("validate-data.mjs", [join(root, "data.json"), join(root, "data.json"), "--allow-stale"]);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain("OK:");
   });

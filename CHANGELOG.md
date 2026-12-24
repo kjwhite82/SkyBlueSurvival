@@ -5,6 +5,27 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.7.0 muted shirts in Rival risk
+- Generic shirt icons beside every Rival Risk name (Kevin picked
+  muted preview B over full colour: tasteful, not overkill).
+  24px desktop / 22px mobile, desaturated (saturate 0.55), one
+  original silhouette, broad colours and simple patterns only
+  (solid/stripes/halves/contrast sleeves for all 20 clubs, neutral
+  fallback for unknown clubs). No crests, badges, sponsors,
+  manufacturer marks or exact season-kit details. Decorative
+  (aria-hidden); bars/metrics keep their semantic colours and the
+  panel height is unchanged across lenses.
+- Tests: tests/ui-v170.test.mjs (all-club coverage, fallback,
+  muted/decorative guards, What's new card) + E2E rendered check
+  (one shirt per rival row, muted filter, size, aria-hidden).
+- Gate fix found on the way: a quiet day (hourly checks, nothing
+  material to republish for 12h+) aged status.asOf past the strict
+  validator limit and blocked code publishes. Code-only publishes
+  now validate with --allow-stale, as CI already did; any publish
+  carrying data.json stays strict. The "last change" timestamp is
+  untouched — no faked freshness.
+- What's new: card added (new functionality).
+
 ## 24 December 2026 — v1.6.0 coloured distribution replaces pace
 - Likely final total (Kevin picked the coloured preview over the
   plain one and over the old pace chart, which was hard to read on

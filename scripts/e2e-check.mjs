@@ -441,6 +441,21 @@ async function main() {
     check("v1.5.12: risk DOWN label matches metric colour",
       riskLabels.length >= 5 && riskLabels.every(x => /^down$/i.test(x.text) && x.labelColour === x.metricColour),
       JSON.stringify(riskLabels));
+    // v1.7.0 (Kevin): muted generic shirt beside every rival name.
+    const shirts = await ev(`[...document.querySelectorAll('[data-rival-row]')].map(r => {
+      const shirt = r.querySelector('[data-shirt-icon]');
+      const svg = shirt?.querySelector('svg');
+      const b = svg?.getBoundingClientRect();
+      return { team: r.getAttribute('data-rival-row'),
+        shirtTeam: shirt?.dataset.shirtIcon, pattern: shirt?.dataset.shirtPattern,
+        hidden: shirt?.getAttribute('aria-hidden'), w: b && Math.round(b.width),
+        filter: svg && getComputedStyle(svg).filter };
+    })`);
+    check("v1.7.0: muted decorative shirt on every rival row",
+      shirts.length >= 5 && shirts.every(x => x.shirtTeam === x.team && x.hidden === "true"
+        && ["solid","stripes","halves","sleeves"].includes(x.pattern)
+        && x.w >= 22 && x.w <= 24 && /saturate\(0\.55\)/.test(x.filter ?? "")),
+      JSON.stringify(shirts));
     const redLabels = { risk: await redLabel() };
     const rivalGaps = { risk: await rivalRowTops() };
     const rivalHeights = { risk: await rivalPanelH() };
