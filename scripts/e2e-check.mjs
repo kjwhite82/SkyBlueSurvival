@@ -469,6 +469,14 @@ async function main() {
       return { display:getComputedStyle(g).display, innerWidth, btns }; })()`);
     if (grid && grid.innerWidth < 1024) {
       const cols = [...new Set(grid.btns.map(b=>b.x))];
+      if (id === "pundits" && grid.btns.length % 2 === 1) {
+        const last = grid.btns[grid.btns.length - 1];
+        const first = grid.btns[0], second = grid.btns[1];
+        const gridCentre = (first.x + second.x + second.w) / 2;
+        check("v1.5.4: pundits Local orphan centred mobile",
+          Math.abs((last.x + last.w / 2) - gridCentre) <= 2 && Math.abs(last.w - first.w) <= 2,
+          JSON.stringify({ last, gridCentre }));
+      }
       check(`${label}: filter buttons aligned grid mobile`, grid.display === "grid" && cols.length >= 2
         && grid.btns.every(b=>!b.overflow)
         && Math.max(...grid.btns.map(b=>b.w)) - Math.min(...grid.btns.map(b=>b.w)) <= 2,

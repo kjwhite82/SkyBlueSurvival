@@ -14,7 +14,8 @@
 // the three can never drift; tests/version.test.mjs enforces the
 // match on every gate. Hourly data refreshes never bump the version.
 // Run this as part of a release batch, then add the CHANGELOG entry
-// and What's new card for that version before publishing.
+// (full). What's new is functionality only (Kevin, 24 Dec 2026):
+// card only for new features, never fixes/polish.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,4 +72,4 @@ writeFileSync(whatsNewPath, whatsNew.replace(
 ));
 
 console.log(`Site version v${current} -> v${next} (${date}). Synced package.json, index.html footer, whats-new.html.`);
-console.log("Now add the CHANGELOG entry + What's new card for this version, then publish.");
+console.log("Now add the CHANGELOG entry (full detail). What's new card ONLY if new functionality — fixes/polish stay in the changelog.");
