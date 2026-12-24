@@ -1802,7 +1802,7 @@ export function App() {
                       <div
                         className="relative"
                         role="img"
-                        aria-label={`Cushion: ${cushionTile.headline} ${cushionTile.sub.replace("\n", ". ")}. Scale minus 6 to plus 10 points clear of 18th.`}
+                        aria-label={`Cushion: ${cushionTile.headline} ${cushionTile.sub.replaceAll("\n", ". ")}. Scale minus 6 to plus 10 points clear of 18th.`}
                       >
                         <div className="flex h-2 overflow-hidden pill" aria-hidden="true">
                           <div style={{ width: "37.5%", background: "hsla(4, 65%, 52%, 0.55)" }} />
@@ -3256,7 +3256,7 @@ export function App() {
                       {headline}
                     </h3>
                     <p data-outlet-line className="mt-1.5 text-xs font-semibold uppercase tracking-[0.04em] text-[var(--sky)] sm:text-xs sm:tracking-[0.08em]">
-                      {source.replace("BBC Coventry & Warwickshire", "BBC C&W")} · {u.date}
+                      {source.replaceAll("BBC Coventry & Warwickshire", "BBC C&W")} · {u.date}
                     </p>
                     <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
                       {shortTeamNamesInText(fanVoice(u.detail))}
@@ -3412,7 +3412,7 @@ export function App() {
                         ) : null}
                       </h3>
                       <p data-outlet-line className="mt-1.5 text-xs font-semibold uppercase tracking-[0.04em] text-[var(--sky)] sm:text-xs sm:tracking-[0.08em]">
-                        {punditOutletLabel(p.outlet).replace("BBC Coventry & Warwickshire", "BBC C&W")} · {punditDateLabel(p)}
+                        {punditOutletLabel(p.outlet).replaceAll("BBC Coventry & Warwickshire", "BBC C&W")} · {punditDateLabel(p)}
                       </p>
                       <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
                         {shortTeamNamesInText(p.paraphrase)}

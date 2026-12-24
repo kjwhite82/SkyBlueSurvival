@@ -48,6 +48,17 @@ for (const p of paths) {
   if (!existsSync(join(root, p))) refuse(`file does not exist: ${p}`);
 }
 
+// data.json carries snapshot.asOf baked into the SEO pages
+// (tests/data-static "baked SEO figures match data.json"). Pushing
+// data.json without them left staging red on 24 Dec 2026 (#147/#149:
+// staging data said 24 Dec, its SEO pages still 23 Dec, because hourly
+// data publishes only sync main). Refuse that combination outright.
+const SEO_PAGES = ["coventry-relegation-odds.html", "will-coventry-stay-up.html", "premier-league-relegation-predictor.html"];
+if (paths.includes("data.json")) {
+  const missing = SEO_PAGES.filter((f) => !paths.includes(f));
+  if (missing.length) refuse(`data.json publish must also include SEO pages (missing: ${missing.join(", ")}) — baked asOf figures would go stale on ${branch}`);
+}
+
 console.log(`Publish gate: bun run test:all (${paths.length} files queued, message: ${message})`);
 const gate = spawnSync("bun", ["run", "test:all", "--", "--strict-visual"], { cwd: root, stdio: "inherit", env: process.env });
 if (gate.status !== 0) {
