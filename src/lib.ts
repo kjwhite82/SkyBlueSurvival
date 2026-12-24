@@ -573,7 +573,13 @@ export function latestTags(u: Snapshot["updates"][number]): ("money" | "pressure
   const tags = new Set<"money" | "pressure">(u.tags ?? []);
   const c = u.category.toLowerCase();
   if (/budget|must sell|squad cost|spending headroom|contract expiry|financial|psr|scr/.test(c)) tags.add("money");
-  if (/manager|board|dressing|fan unrest/.test(c)) tags.add("pressure");
+  // Pressure is incumbent-only (Kevin, 24 Dec 2026): the sitting
+  // manager under sack pressure / sacked, board confidence, or
+  // dressing-room unrest. Candidate rumours ("Manager rumour" —
+  // Barry in talks with Ipswich) are NOT pressure: nobody incumbent
+  // is under pressure in a talks story. Strip even an explicit tag.
+  if (/manager rumour|candidate|in talks|appointment rumour/.test(c)) tags.delete("pressure");
+  else if (/^(manager change|manager pressure|boardroom|board confidence|dressing room|dressing-room confidence|fan unrest)$/.test(c)) tags.add("pressure");
   return [...tags];
 }
 

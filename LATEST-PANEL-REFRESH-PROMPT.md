@@ -164,10 +164,14 @@ Hunt club financials and pressure every refresh. Emit `tags`
   obligations eating budget. Categories: `Transfer budget`,
   `Must sell first`, `Squad Cost Ratio`, `Spending headroom`,
   `Contract expiry`.
-- `pressure`: manager sack-race pressure, board confidence,
+- `pressure`: INCUMBENT only — the sitting manager under
+  sack-race pressure or sacked, board confidence in the incumbent,
   dressing-room unrest. Categories: `Manager change`,
-  `Boardroom`, `Dressing room`, `Dressing-room confidence`,
-  `Board confidence`.
+  `Manager pressure`, `Boardroom`, `Dressing room`,
+  `Dressing-room confidence`, `Board confidence`.
+  NOT pressure: candidate rumours / talks / appointment stories
+  (`Manager rumour`, e.g. Barry in talks with Ipswich) — nobody
+  incumbent is under pressure there; emit no `pressure` tag.
 Categorisation: Helps = rival constrained (sell first, no money,
 over Green, forced key sale) or we gain confirmed headroom;
 Hurts = rival war chest/headroom plus intent, owner funding, or

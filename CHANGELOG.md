@@ -5,6 +5,21 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.5.3 PC fixtures grid + Pressure incumbent-only
+- PC fixtures: each matchweek group was its own 3-column grid
+  holding one Coventry card, leaving two-thirds dead space beside
+  every card. Matchweek groups now flow 3-across on PC (headings
+  kept), stacked on mobile as before.
+- Pressure tag is incumbent-only: sitting manager under pressure
+  or sacked, board confidence, dressing-room unrest. Candidate
+  rumours are not pressure — "Barry in talks with Ipswich"
+  (Manager rumour) was inferred as Pressure by substring and is
+  retagged; latestTags now strips Pressure from candidate/talks
+  categories even if explicitly tagged, and the refresh prompt
+  carries the rule.
+- Tests: ui-v153 (grid, latestTags incumbent/candidate cases,
+  Barry retag, prompt) + E2E PC 3-across / mobile stacked.
+
 ## 24 December 2026 — v1.5.2 rival lens panel height stable
 - Switching Rival Risk lens (Risk/Table/Form) changed the panel
   height: the Table lens "Red line — drop below" label only
