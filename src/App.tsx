@@ -2331,13 +2331,12 @@ export function App() {
               {/* Red line overlays the gap above 18th (v1.5.5): as a
                   flow slot it moved with the lens order and made the
                   gap before 18th bigger than every other gap. Overlay
-                  = zero layout height in every lens; label in Table. */}
+                  = zero layout height. Label bold in every lens
+                  (v1.5.6, Kevin) so Risk/Form explain the line too. */}
               {redIdx > 0 ? (
-                <div aria-hidden={rivalLens !== "table"} className="pointer-events-none absolute left-0 right-0 z-10 border-t-[3px] border-t-[var(--danger)]"
+                <div className="pointer-events-none absolute left-0 right-0 z-10 border-t-[3px] border-t-[var(--danger)]"
                   style={{ top: `calc(${redIdx} * ((100% - ${(rivalRows.length - 1) * 16}px) / ${rivalRows.length} + 16px) - 8px)` }}>
-                  {rivalLens === "table" ? (
-                    <span data-red-line className="absolute right-0 top-0 -translate-y-1/2 bg-[#0b2a4a] pl-2 text-xs font-semibold uppercase leading-none tracking-[0.12em] text-[var(--danger)]">Red line — drop below</span>
-                  ) : null}
+                  <span data-red-line className="absolute right-0 top-0 -translate-y-1/2 whitespace-nowrap bg-[#0b2a4a] pl-2 text-xs font-black uppercase leading-none tracking-[0.12em] text-[var(--danger)]">Red line — drop below</span>
                 </div>
               ) : null}
               {rivalRows.map((o) => {

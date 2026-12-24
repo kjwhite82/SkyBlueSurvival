@@ -5,6 +5,17 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.5.6 bold red-line label, all lenses
+- Rival Risk red line: the "Red line — drop below" label only
+  rendered in the Table lens (semibold), so Risk/Form showed an
+  unexplained line. Label now renders in every lens at
+  font-black, still a zero-layout-height overlay in the gap
+  above 18th — panel height and row gaps unchanged. What's new
+  unchanged (polish, functionality only there).
+- Tests: ui-v156 (unconditional bold label, overlay) + ui-v152
+  updated; E2E label text/weight/visibility in Risk, Table and
+  Form, PC + mobile.
+
 ## 24 December 2026 — v1.5.5 even rival gaps, stable fixture cards
 - Rival Risk rows: justify-between stretched rows to the table
   panel's height, the reserved red-line slot moved with lens

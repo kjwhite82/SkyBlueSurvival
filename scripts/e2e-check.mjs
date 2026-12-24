@@ -425,6 +425,11 @@ async function main() {
     // grid tracks; justify-between + a moving red-line slot + a
     // two-line note made bigger gaps whose place changed by lens).
     const rivalRowTops = () => ev(`[...document.querySelectorAll('[data-rival-row]')].map(e => Math.round(e.getBoundingClientRect().top))`);
+    const redLabel = () => ev(`(() => { const el=document.querySelector('[data-red-line]');
+      if(!el) return null; const r=el.getBoundingClientRect();
+      return { text: el.innerText.trim(), weight: Number(getComputedStyle(el).fontWeight),
+        visible: r.width > 0 && r.height > 0 }; })()`);
+    const redLabels = { risk: await redLabel() };
     const rivalGaps = { risk: await rivalRowTops() };
     const rivalHeights = { risk: await rivalPanelH() };
     await click({ selector: "[data-rival-lens] button", index: 1 }, "rival table lens");
@@ -442,11 +447,13 @@ async function main() {
       sparkOverlap.freq.length > 0 && sparkOverlap.freq.every(f => f.innerWidth >= 1024 || (f.align === "center" && f.justify === "center")),
       JSON.stringify(sparkOverlap.freq));
     check("Batch F: table lens shows red line", await ev(`!!document.querySelector('[data-red-line]')`), "");
+    redLabels.table = await redLabel();
     rivalHeights.table = await rivalPanelH();
     rivalGaps.table = await rivalRowTops();
     await click({ selector: "[data-rival-lens] button", index: 2 }, "rival form lens");
     await waitFor(`function(){ return /form pts/i.test(document.querySelector('#rivals').innerText); }`, "form lens metric");
     check("Batch F: form lens metric", true, "");
+    redLabels.form = await redLabel();
     rivalHeights.form = await rivalPanelH();
     rivalGaps.form = await rivalRowTops();
     await click({ selector: "[data-rival-lens] button", index: 0 }, "rival risk lens");
@@ -459,6 +466,9 @@ async function main() {
       Math.max(...rh) - Math.min(...rh) <= 1, JSON.stringify(rivalHeights));
     const gapSpread = (tops) => { const d = tops.slice(1).map((t, i) => t - tops[i]);
       return d.length ? Math.max(...d) - Math.min(...d) : 999; };
+    check("v1.5.6: red line label bold in every lens",
+      Object.values(redLabels).every(l => l && /red line/i.test(l.text) && l.weight >= 900 && l.visible),
+      JSON.stringify(redLabels));
     check("v1.5.5: rival row gaps even in every lens",
       Object.values(rivalGaps).every(t => t.length >= 5 && gapSpread(t) <= 2),
       JSON.stringify(rivalGaps));
