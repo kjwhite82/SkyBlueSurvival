@@ -2395,11 +2395,26 @@ export function App() {
                   const c = survivalColour(100 - (o.relegationPct ?? 50));
                   const fp = formPoints(row?.form);
                   const metric = rivalLens === "table" ? `${row?.points ?? "—"}` : rivalLens === "form" ? `${fp}/15` : pctWhole(o.relegationPct);
-                  // Form lens colour (Kevin, 24 Dec): form points
-                  // coloured by strength — green 10+, amber 6-9,
-                  // red 5 or fewer (of 15). Metric + bar.
-                  const formColour = fp >= 10 ? "#4ade80" : fp >= 6 ? "#fbbf24" : "var(--danger)";
-                  const formZone = fp >= 10 ? "strong" : fp >= 6 ? "mixed" : "poor";
+                  // Form lens colour (Kevin, 24 Dec): coloured by
+                  // survival pace. 5 pts from five is 1.0 pts/game —
+                  // exactly the ~38-pt survival pace — so 5-7 is
+                  // amber, 8+ (pulling clear) green, 4 or fewer
+                  // (below survival pace) red. Metric + bar.
+                  const formColour = fp >= 8 ? "#4ade80" : fp >= 5 ? "#fbbf24" : "var(--danger)";
+                  const formZone = fp >= 8 ? "strong" : fp >= 5 ? "mixed" : "poor";
+                  // Table lens colour (Kevin, 24 Dec): position,
+                  // points metric AND bar all coloured by table
+                  // zone — red 18th-20th, amber 15th-17th, green
+                  // 14th or above. v1.5.9 coloured only the position
+                  // label; the metric/bar kept the Opta survival
+                  // colour, so bottom-placed Man Utd (Opta 38%
+                  // down) showed yellow. Risk lens keeps the Opta
+                  // colour: there, probability is the meaning.
+                  const tableZone = !row ? "clear" : row.pos >= 18 ? "drop" : row.pos >= 15 ? "danger" : "clear";
+                  const tableColour = tableZone === "drop" ? "var(--danger)" : tableZone === "danger" ? "#fbbf24" : "#4ade80";
+                  const lensColour = rivalLens === "form" ? formColour
+                    : rivalLens === "table" ? tableColour
+                    : o.relegationPct == null ? "var(--dim)" : c.text;
                   const metricLabel = rivalLens === "table" ? "pts" : rivalLens === "form" ? "form pts" : "down";
                   const barPct = rivalLens === "table" ? Math.min(100, ((row?.points ?? 0) / 40) * 100) : rivalLens === "form" ? (fp / 15) * 100 : rivalBarFill(o.relegationPct).widthPct;
                   return (
@@ -2409,17 +2424,19 @@ export function App() {
                           <span className={`${CLUB_NAME} ${isCov ? "text-[var(--sky)]" : "text-white"}`}>
                             {isCov ? "Us" : shortTeam(o.team)}
                           </span>
-                          {row ? <span className="whitespace-nowrap font-sans text-sm font-medium normal-case tracking-normal text-[var(--dim)]">{rivalLens === "table" ? <span data-table-pos data-pos-zone={row.pos >= 18 ? "drop" : row.pos >= 15 ? "danger" : "clear"} className="font-black" style={{ color: row.pos >= 18 ? "var(--danger)" : row.pos >= 15 ? "#fbbf24" : "#4ade80" }}>{ordinal(row.pos)}</span> : ordinal(row.pos)} · {row.points} pts</span> : null}
+                          {row ? <span className="whitespace-nowrap font-sans text-sm font-medium normal-case tracking-normal text-[var(--dim)]">{rivalLens === "table" ? <span data-table-pos data-pos-zone={tableZone} className="font-black" style={{ color: tableColour }}>{ordinal(row.pos)}</span> : ordinal(row.pos)} · {row.points} pts</span> : null}
                         </span>
-                        <span className="min-w-[7.5rem] shrink-0 whitespace-nowrap text-right font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" data-form-zone={rivalLens === "form" ? formZone : undefined} style={{ color: rivalLens === "form" ? formColour : o.relegationPct == null ? "var(--dim)" : c.text }}>{metric}<span className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">{metricLabel}</span></span>
+                        <span className="min-w-[7.5rem] shrink-0 whitespace-nowrap text-right font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" data-form-zone={rivalLens === "form" ? formZone : undefined} data-table-zone={rivalLens === "table" ? tableZone : undefined} style={{ color: lensColour }}>{metric}<span className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">{metricLabel}</span></span>
                       </div>
-                      <div className="mt-1.5 h-4 overflow-hidden pill bg-[var(--white-08)]" role="img" aria-label={o.relegationPct == null ? `${o.team} relegation probability calculating` : `${o.team} relegation probability ${o.relegationPct.toFixed(1)} percent`}>
+                      <div className="mt-1.5 h-4 overflow-hidden pill bg-[var(--white-08)]" role="img" aria-label={rivalLens === "table" && row ? `${o.team} ${ordinal(row.pos)} on ${row.points} points` : rivalLens === "form" ? `${o.team} ${fp} form points from their last five` : o.relegationPct == null ? `${o.team} relegation probability calculating` : `${o.team} relegation probability ${o.relegationPct.toFixed(1)} percent`}>
                         <div
                           className="h-full pill"
+                          data-rival-bar
+                          data-bar-zone={rivalLens === "table" ? tableZone : rivalLens === "form" ? formZone : undefined}
                           style={{
                             width: `${barPct}%`,
                             minWidth: barPct > 0 ? rivalBarFill(barPct).minWidthPx || undefined : undefined,
-                            background: rivalLens === "form" ? formColour : c.text,
+                            background: lensColour,
                             boxShadow: isCov ? "0 0 0 1.5px #ffffff" : undefined,
                           }}
                         />

@@ -35,8 +35,10 @@ describe("ui v1.5.9 mood predicted points + table position colour", () => {
   test("Form lens: pts x/15, coloured by form strength", () => {
     const app = read("src/App.tsx");
     expect(app).toContain("`${fp}/15`");
-    expect(app).toContain('fp >= 10 ? "strong" : fp >= 6 ? "mixed" : "poor"');
-    expect(app).toContain('background: rivalLens === "form" ? formColour : c.text');
+    // Thresholds retuned v1.5.11 to survival pace (see ui-v1511):
+    // green 8+, amber 5-7, red 4 or fewer.
+    expect(app).toContain('fp >= 8 ? "strong" : fp >= 5 ? "mixed" : "poor"');
+    expect(app).toContain("background: lensColour");
   });
   test("Table lens position coloured by zone, other lenses plain", () => {
     const app = read("src/App.tsx");
