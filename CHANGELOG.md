@@ -5,6 +5,17 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.5.4 pundits Local orphan centred
+- Five pundit filters in a 2-column mobile grid left Local as an
+  orphan half-row at the left. Local now spans both columns,
+  centred at the same width as the other buttons; tablet/desktop
+  layouts unchanged.
+- What's new pruned to functionality only (Kevin): fix/polish/
+  layout cards (v1.5.4/1.5.3/1.5.2/1.5.1/1.4.4–1.4.1/1.3.1/1.1.0)
+  removed; full detail stays here in the changelog. Rule recorded
+  in README + bump-version; whats-new test guards it.
+- Tests: ui-v154 static + E2E centring/equal-width on mobile.
+
 ## 24 December 2026 — v1.5.3 PC fixtures grid + Pressure incumbent-only
 - PC fixtures: each matchweek group was its own 3-column grid
   holding one Coventry card, leaving two-thirds dead space beside

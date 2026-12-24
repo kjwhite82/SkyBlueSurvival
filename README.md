@@ -181,7 +181,10 @@ is the source of truth, v1.0.0 = everything shipped to 23 Dec 2026).
 Bump once per release batch — `node scripts/bump-version.mjs patch`
 for bug-fix/copy batches, `minor` for feature/layout batches, `major`
 for a redesign/new season; hourly data never bumps it — then add the
-changelog entry (naming the new version) and What's new card. Tests
+changelog entry (naming the new version). What's new is
+functionality only (Kevin, 24 Dec 2026): add a card only for a
+new feature fans can use — bug fixes, polish and layout tweaks
+go in the full CHANGELOG.md, not What's new. Tests
 enforce footer, What's new and changelog agree with `package.json`.
 Every code or methodology publish: bump, changelog entry, then
 generate a highlights pack for social/forum posts:

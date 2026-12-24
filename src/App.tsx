@@ -3335,7 +3335,12 @@ export function App() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => { setPunditFilter(f.key); setPunditExpanded(false); track(`pundits-filter-${f.key}`); }}
-                      className="flex min-h-11 w-full items-center justify-center whitespace-nowrap pill px-1.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition xl:w-auto xl:px-2.5 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                      className={`flex min-h-11 items-center justify-center whitespace-nowrap pill px-1.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition xl:px-2.5 focus-visible:outline-2 focus-visible:outline-[var(--sky)] ${f.key === "local"
+                        /* 5 filters in a 2-col mobile grid: Local was an
+                           orphan half-row at left (v1.5.4). Centre it at
+                           the same width as the others. */
+                        ? "col-span-2 w-[calc(50%-4px)] justify-self-center sm:col-span-1 sm:w-full xl:w-auto"
+                        : "w-full xl:w-auto"}`}
                       style={
                         f.colour
                           ? {

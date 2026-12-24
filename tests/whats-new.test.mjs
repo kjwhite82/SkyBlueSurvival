@@ -52,6 +52,17 @@ describe("what's new cards (Kevin, 23 Dec 2026)", () => {
     }
   });
 
+  test("functionality only — no fix/polish cards (Kevin, 24 Dec 2026)", () => {
+    const html = read("whats-new.html");
+    for (const gone of ["Housekeeping fix", "Final polish", "Tidy pundit filters",
+      "Steady rival panel", "Calmer, cleaner type", "Filter buttons that fit"])
+      expect(html).not.toContain(gone);
+    // Full detail lives in the changelog instead.
+    const changelog = read("CHANGELOG.md");
+    for (const v of ["v1.5.4", "v1.5.3", "v1.5.2", "v1.5.1"]) expect(changelog).toContain(v);
+    expect(read("README.md")).toContain("functionality only");
+  });
+
   test("card titles never shrink below body text (UI17 #16)", () => {
     const html = read("whats-new.html");
     const h2 = [...html.matchAll(/(?:^|[\s,])h2 \{[^}]*\}/g)].map((m) => m[0]).join(" ");
