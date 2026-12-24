@@ -18,8 +18,9 @@ describe("ui v1.8.0 shirts beyond Rival risk", () => {
     expect(app).toContain('<ShirtIcon team={f.opponent} context="simulator" />');
     expect(app).toContain('context="next-fixture"');
     expect(app).toContain("shirtTeam: nextFixture?.opponent");
-    // Weekend: only our card, opponent shirt; other cards bare.
-    expect(app).toContain('ours ? <ShirtIcon team={f.home === "Coventry City" ? f.away : f.home}');
+    // Weekend shirt removed in v1.8.1 (lone shirt looked odd);
+    // hero next-fixture tile keeps the opponent shirt.
+    expect(app).not.toContain('ours ? <ShirtIcon');
     // No repeated Coventry shirt in fixture/simulator rows.
     expect(app).not.toContain('<ShirtIcon team="Coventry City" context="fixture"');
     expect(app).not.toContain('<ShirtIcon team="Coventry City" context="simulator"');

@@ -456,15 +456,18 @@ async function main() {
         && ["solid","stripes","halves","sleeves"].includes(x.pattern)
         && x.w >= 22 && x.w <= 24 && /saturate\(0\.55\)/.test(x.filter ?? "")),
       JSON.stringify(shirts));
-    // v1.8.0 (Kevin): recommended opponent-only shirts also in
-    // Fixtures, Simulator and both next-fixture spots (hero tile +
-    // Weekend Coventry card); never our shirt repeated.
+    // v1.8.0/v1.8.1 (Kevin): opponent-only shirts in Fixtures,
+    // Simulator and the hero next-fixture tile. The Weekend card
+    // shirt was removed in v1.8.1 — a lone shirt in that section
+    // looked odd beside bare rival cards. Never our shirt repeated.
     const shirtContexts = await ev(`[...document.querySelectorAll('[data-shirt-context]')]
       .reduce((a,e)=>(a[e.dataset.shirtContext]=(a[e.dataset.shirtContext]||0)+1,a),{})`);
-    check("v1.8.0: opponent shirts in fixtures/simulator/next-fixture",
+    const weekendShirts = await ev(`document.querySelectorAll('[data-weekend-panel] [data-shirt-icon]').length`);
+    check("v1.8.1: opponent shirts in fixtures/simulator/hero, none in Weekend",
       shirtContexts.fixture >= 5 && shirtContexts.simulator === 5
-        && shirtContexts["next-fixture"] === 2 && shirtContexts.rival >= 5,
-      JSON.stringify(shirtContexts));
+        && shirtContexts["next-fixture"] === 1 && shirtContexts.rival >= 5
+        && weekendShirts === 0,
+      JSON.stringify({ shirtContexts, weekendShirts }));
     const redLabels = { risk: await redLabel() };
     const rivalGaps = { risk: await rivalRowTops() };
     const rivalHeights = { risk: await rivalPanelH() };
