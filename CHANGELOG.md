@@ -12,6 +12,11 @@ here and a release-highlights pack (see README, "Release highlights").
   with a minimum 25-point span, labelled axis min/max + 50%
   reference, round HTML markers (no SVG stretch distortion) with
   a value label on every point and first/last date labels.
+- Chart polish: brighter line, area fill under it, bigger dots,
+  redundant first/last date row dropped (chips already label dates).
+- Freshness wording: "checked every hour · last change today
+  HH:MM" — hourly checks often find no material change, so the
+  timestamp is the last change, not a claim of hourly updates.
 - Simulator preset buttons (Win/Draw/Lose all five, Reset)
   centred on mobile, left-aligned on desktop.
 - Latest + Pundits filter buttons: aligned grid on mobile

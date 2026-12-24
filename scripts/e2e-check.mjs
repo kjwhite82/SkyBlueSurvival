@@ -413,12 +413,12 @@ async function main() {
         values:[...el.querySelectorAll('[data-sparkline-value]')].map(e=>e.innerText.trim()),
         axisMax:el.querySelector('[data-sparkline-axis-max]')?.innerText.trim(),
         axisMin:el.querySelector('[data-sparkline-axis-min]')?.innerText.trim(),
-        axisFifty:el.querySelector('[data-sparkline-axis-fifty]')?.innerText.trim() ?? null,
+        axisFifty:el.querySelector('[data-sparkline-axis-fifty]')?.innerText.trim() ?? null, area:!!el.querySelector('[data-sparkline-area]'), dot:Math.round(el.querySelector('[data-sparkline-marker]')?.getBoundingClientRect().width ?? 0),
         label:el.getAttribute('aria-label') }; })()`);
-    check("v1.4.2: sparkline readable (tall, labelled, markers)", !!spark && spark.h >= 88 && spark.markers >= 2
+    check("v1.4.2: sparkline readable (tall, labelled, markers)", !!spark && spark.h >= 80 && spark.markers >= 2
       && spark.values.length === spark.markers && spark.values.every(v=>/^\d+%$/.test(v))
       && /^\d+%$/.test(spark.axisMax ?? "") && /^\d+%$/.test(spark.axisMin ?? "")
-      && /scale \d+ to \d+ percent/.test(spark.label ?? ""),
+      && spark.area && spark.dot >= 13 && /scale \d+ to \d+ percent/.test(spark.label ?? ""),
       JSON.stringify(spark));
     await click({ selector: "[data-rival-lens] button", index: 1 }, "rival table lens");
     await waitFor(`function(){ return document.querySelectorAll('[data-rival-lens] button')[1].getAttribute("aria-pressed")==="true"; }`, "table lens pressed");
@@ -859,8 +859,9 @@ async function main() {
       siteVersion: document.querySelector('footer [data-site-version]')?.innerText.trim() ?? null,
       og: document.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? null,
     }))()`);
-    check("hourly copy, no stale 6-hour claim",
-      /refreshes every hour/i.test(copy.body) && !/every 6 hours/i.test(copy.body),
+    check("freshness wording: checked hourly, last change timestamp",
+      /checked every hour/i.test(copy.body) && /last change (today|\d)/i.test(copy.body)
+        && !/refreshes every hour/i.test(copy.body) && !/every 6 hours/i.test(copy.body),
       `og:image=${copy.og}`);
     check("analytics opt-out footer link present", /opt out of analytics/i.test(copy.optOut ?? ""),
       `"${copy.optOut}"`);

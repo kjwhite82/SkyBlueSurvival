@@ -499,7 +499,9 @@ async function main() {
     if (metrics.rawJsLeak) report.serious.push(`${vp.name}: raw JS visible in page`);
     // Fixture filter row must fit whole on PC (Free hit not cut off);
     // below that it scrolls sideways by design.
-    if (vp.w >= 1024) for (const [id, r] of Object.entries(metrics.titleFilterRows ?? {}))
+    // Filter grids run until xl (tablet title+filters cannot share
+    // a row at 1024 with current counts); same-row required 1280+.
+    if (vp.w >= 1280) for (const [id, r] of Object.entries(metrics.titleFilterRows ?? {}))
       if (!r.sameRow) report.serious.push(`${vp.name}: #${id} filters not on title row ${JSON.stringify(r)}`);
     if (vp.w >= 1024 && (metrics.swingLines ?? []).some(h => h > 26))
       report.serious.push(`${vp.name}: fixture swing line wraps (${metrics.swingLines.join(",")})`);

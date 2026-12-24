@@ -1884,20 +1884,17 @@ export function App() {
                     </div>
                     <div className="relative h-20 flex-1">
                       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
+                        <polygon data-sparkline-area points={`${sp.points} 100,100 0,100`} fill="var(--sky-28)" stroke="none" />
                         {sp.fiftyY != null ? <line x1="0" x2="100" y1={sp.fiftyY} y2={sp.fiftyY} stroke="var(--hero-dim)" strokeWidth="1" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" opacity="0.7" /> : null}
-                        <polyline points={sp.points} fill="none" stroke="var(--sky)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                        <polyline points={sp.points} fill="none" stroke="#a8dcff" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
                       </svg>
                       {sp.markers.map((m,i)=>(
                         <span key={i} aria-hidden="true">
-                          <span data-sparkline-marker className={`absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 pill border-2 ${i === sp.markers.length - 1 ? "border-white bg-[var(--sky)]" : "border-[var(--sky)] bg-[var(--hero-chip)]"}`} style={{ left: `${m.x}%`, top: `${m.y}%` }} />
+                          <span data-sparkline-marker className={`absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 pill border-[3px] ${i === sp.markers.length - 1 ? "border-white bg-[var(--sky)]" : "border-[var(--sky)] bg-[var(--hero-chip)]"}`} style={{ left: `${m.x}%`, top: `${m.y}%` }} />
                           <span data-sparkline-value className="absolute -translate-y-[160%] whitespace-nowrap text-xs font-semibold text-white" style={{ left: `${m.x}%`, top: `${m.y}%`, transform: `translate(${i === 0 ? "-10%" : i === sp.markers.length - 1 ? "-90%" : "-50%"}, -160%)` }}>{Math.round(m.value)}%</span>
                         </span>
                       ))}
                     </div>
-                  </div>
-                  <div aria-hidden="true" className="ml-11 mt-1.5 flex justify-between text-xs font-medium text-[var(--hero-dim)]">
-                    <span>{snap.optaTrend[0]?.label.replace(/^After /, "")}</span>
-                    <span>{snap.optaTrend[snap.optaTrend.length - 1]?.label.replace(/^After /, "")}</span>
                   </div>
                 </div>) : null; })()}
               <details className="w-full text-sm font-medium leading-relaxed text-[var(--hero-dim)]">
@@ -1916,7 +1913,7 @@ export function App() {
             <div className="mt-5 border-t border-[var(--border)] pt-4 text-center text-xs font-medium leading-relaxed text-[var(--hero-dim)] sm:text-xs">
               <p className="inline">
                 As of {snap.asOf} · after matchweek {cov.played}
-                {updatedLabel && !showRefreshLine ? <> · <span className="font-semibold text-white">updated {updatedLabel}</span></> : ""}
+                {updatedLabel && !showRefreshLine ? <> · <span className="font-semibold text-white">last change {updatedLabel}</span></> : ""}
               </p>
               {showRefreshLine && (
                 <>
@@ -1927,7 +1924,7 @@ export function App() {
                   />
                 </>
               )}
-              <span> · refreshes every hour</span>
+              <span> · checked every hour</span>
             </div>
           </div>
         </header>
@@ -3116,7 +3113,7 @@ export function App() {
           <span id="window" aria-hidden="true" className="absolute -top-20" />
           <FilterSectionTitle icon="flame"
             filters={
-              <div data-filter-grid className="grid w-full grid-cols-3 gap-2 lg:flex lg:w-auto lg:flex-wrap lg:gap-1" role="group" aria-label="Filter latest in the relegation battle">
+              <div data-filter-grid className="grid w-full grid-cols-3 gap-2 sm:grid-cols-6 xl:flex xl:w-auto xl:flex-wrap xl:gap-1" role="group" aria-label="Filter latest in the relegation battle">
               {(
                 [
                   { key: "all", label: "All", icon: null, colour: null },
@@ -3138,7 +3135,7 @@ export function App() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => { setLatestFilter(f.key); setLatestExpanded(false); track(`latest-filter-${f.key}`); }}
-                    className="flex min-h-11 w-full items-center justify-center whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition lg:w-auto lg:px-1.5 lg:tracking-normal xl:px-2.5"
+                    className="flex min-h-11 w-full items-center justify-center whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition xl:w-auto xl:px-2.5 xl:tracking-normal"
                     style={
                       f.colour
                         ? {
@@ -3276,7 +3273,7 @@ export function App() {
           <FilterSectionTitle icon="mic"
             filters={
               pundits.length === 0 ? null : (
-                <div data-filter-grid className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:w-auto lg:flex-wrap lg:gap-1" role="group" aria-label="Filter pundit sentiment">
+                <div data-filter-grid className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 xl:flex xl:w-auto xl:flex-wrap xl:gap-1" role="group" aria-label="Filter pundit sentiment">
                 {(
                   [
                     { key: "all", label: "All", icon: null, colour: null },
@@ -3294,7 +3291,7 @@ export function App() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => { setPunditFilter(f.key); setPunditExpanded(false); track(`pundits-filter-${f.key}`); }}
-                      className="flex min-h-11 w-full items-center justify-center whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition lg:w-auto lg:px-1.5 lg:tracking-normal xl:px-2.5 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                      className="flex min-h-11 w-full items-center justify-center whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition xl:w-auto xl:px-2.5 xl:tracking-normal focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                       style={
                         f.colour
                           ? {
