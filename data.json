@@ -1,6 +1,6 @@
 {
   "snapshot": {
-    "asOf": "23 December 2026",
+    "asOf": "24 December 2026",
     "cumulativePoints": [
       {
         "matchweek": 1,
@@ -640,7 +640,7 @@
     },
     "marketStrengthAsOf": "22 December 2026",
     "odds": {
-      "asOf": "23 December 2026",
+      "asOf": "24 December 2026",
       "coventry": "10/11",
       "ipswich": "2/5",
       "manCity": "4/6",
@@ -1088,7 +1088,7 @@
         "url": "https://matchdaynightly.com/desk/coventry-city-coventrys-16-points-are-almost-exactly-what-their-chances"
       },
       {
-        "label": "Premier League relegation odds rechecked 23 December 2026 (Ipswich 2/5, Coventry 10/11, Man City 4/6)",
+        "label": "Premier League relegation odds rechecked 24 December 2026 (Ipswich 2/5, Coventry 10/11, Man City 4/6, Crystal Palace 11/8, Sunderland 5/2, Fulham 11/4)",
         "url": "https://gg.co.uk/football/premier-league-relegation-betting-odds-2026-27/"
       },
       {
@@ -1566,6 +1566,15 @@
         "sourceUrl": "https://www.skysports.com/football/live-blog/12476234/transfer-centre-live-football-transfer-news-updates-and-rumours?postid=10005764"
       },
       {
+        "category": "Injury",
+        "date": "23 Dec 2026",
+        "detail": "Haji Wright (quad), Taiwo Awoniyi (ankle) and Luke Woolfenden (knee) remain on the Premier League's injured list. Thin options make protecting our four-point cushion harder.",
+        "headline": "Wright still heads our injured list",
+        "impact": "hurts",
+        "sourceLabel": "Premier League",
+        "sourceUrl": "https://www.premierleague.com/en/news/4450606/latest-premier-league-player-injuries-club-by-club-news"
+      },
+      {
         "category": "Transfer rumour",
         "date": "22 Dec 2026",
         "detail": "Sky Sports link Palace with the exiled Tottenham forward for a January move. Unconfirmed — a star signing for the side four points below us would tighten our fight.",
@@ -1728,6 +1737,15 @@
         "impact": "watch",
         "sourceLabel": "Sky Sports",
         "sourceUrl": "https://www.skysports.com/football/live-blog/12476234/transfer-centre-live-football-transfer-news-updates-and-rumours?postid=9953862"
+      },
+      {
+        "category": "Injury",
+        "date": "23 Dec 2026",
+        "detail": "Haji Wright (quad), Taiwo Awoniyi (ankle) and Luke Woolfenden (knee) remain on the Premier League's injured list. Thin options make protecting our four-point cushion harder.",
+        "headline": "Wright still heads our injured list",
+        "impact": "hurts",
+        "sourceLabel": "Premier League",
+        "sourceUrl": "https://www.premierleague.com/en/news/4450606/latest-premier-league-player-injuries-club-by-club-news"
       },
       {
         "category": "Transfer rumour",
@@ -2092,33 +2110,21 @@
     },
     "leverageModel": {
       "available": true,
-      "asOf": "23 December 2026",
+      "asOf": "24 December 2026",
       "runs": 50000,
       "seed": 20261221,
       "baselineSurvivalPct": 54.5,
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-23T19:45:17.624Z",
+      "mergedAt": "2026-12-24T02:45:19.994Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "16-16",
-      "editorialItemsAdded": 0,
-      "kickoffWarnings": [
-        "MW17 Chelsea: incoming date \"Sun 27 Dec · 14:00\" differs from published verified \"Sun 27 Dec\" 14:00; published date and time preserved",
-        "MW18 Brentford: incoming date \"Wed 30 Dec · 19:30\" differs from published verified \"Wed 30 Dec\" 19:30; published date and time preserved",
-        "MW19 Liverpool: incoming date \"Sat 2 Jan · 15:00\" differs from published verified \"Sat 2 Jan\" 15:00; published date and time preserved",
-        "MW20 Ipswich Town: incoming date \"Wed 6 Jan · 19:30\" differs from published verified \"Wed 6 Jan\" 19:30; published date and time preserved",
-        "MW21 Everton: incoming date \"Sat 16 Jan · 12:30\" differs from published verified \"Sat 16 Jan\" 12:30; published date and time preserved",
-        "MW22 Sunderland: incoming date \"Sun 24 Jan · 14:00\" differs from published verified \"Sun 24 Jan\" 14:00; published date and time preserved",
-        "MW23 Leeds United: incoming date \"Sun 31 Jan · 14:00\" differs from published verified \"Sun 31 Jan\" 14:00; published date and time preserved",
-        "MW24 Crystal Palace: incoming date \"Sat 6 Feb · 15:00\" differs from published verified \"Sat 6 Feb\" 15:00; published date and time preserved",
-        "MW25 Liverpool: incoming date \"Wed 10 Feb · 19:30\" differs from published verified \"Wed 10 Feb\" 20:00; published date and time preserved",
-        "MW26 Brentford: incoming date \"Sat 20 Feb · 15:00\" differs from published verified \"Sat 20 Feb\" 15:00; published date and time preserved",
-        "MW27 AFC Bournemouth: incoming date \"Sat 27 Feb · 15:00\" differs from published verified \"Sat 27 Feb\" 15:00; published date and time preserved"
-      ],
+      "editorialItemsAdded": 1,
+      "kickoffWarnings": [],
       "optaAsOf": null,
-      "oddsAsOf": "23 December 2026",
+      "oddsAsOf": "24 December 2026",
       "editorialNewestDate": "2026-12-23",
       "sourcesDated": 25,
       "sourcesUndated": 5
@@ -2159,6 +2165,15 @@
         "impact": "watch",
         "sourceLabel": "Hayters",
         "sourceUrl": "https://hayters.com/lampard-on-rudoni-injury-worry-and-wrights-return/"
+      },
+      {
+        "category": "Injury",
+        "date": "23 Dec 2026",
+        "detail": "Haji Wright (quad), Taiwo Awoniyi (ankle) and Luke Woolfenden (knee) remain on the Premier League's injured list. Thin options make protecting our four-point cushion harder.",
+        "headline": "Wright still heads our injured list",
+        "impact": "hurts",
+        "sourceLabel": "Premier League",
+        "sourceUrl": "https://www.premierleague.com/en/news/4450606/latest-premier-league-player-injuries-club-by-club-news"
       },
       {
         "category": "Transfer rumour",
@@ -2478,8 +2493,8 @@
     ]
   },
   "status": {
-    "asOf": "2026-12-23T19:32:03.895Z",
-    "attemptedAt": "2026-12-23T19:29:12.420Z",
+    "asOf": "2026-12-24T02:31:27.499Z",
+    "attemptedAt": "2026-12-24T02:28:57.333Z",
     "error": null,
     "items": {},
     "key": "league-snapshot",
