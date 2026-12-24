@@ -13,6 +13,8 @@ describe("ui v1.8.0 shirts beyond Rival risk", () => {
   test("opponent-only shirt in fixtures, simulator, next fixture", () => {
     const app = read("src/App.tsx");
     expect(app).toContain('<ShirtIcon team={f.opponent} context="fixture" />');
+    // One-line fixture titles keep card heights even under CI fallback fonts.
+    expect(app).toContain("flex flex-nowrap items-center gap-2 whitespace-nowrap");
     expect(app).toContain('<ShirtIcon team={f.opponent} context="simulator" />');
     expect(app).toContain('context="next-fixture"');
     expect(app).toContain("shirtTeam: nextFixture?.opponent");
