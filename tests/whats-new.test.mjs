@@ -24,6 +24,7 @@ describe("what's new page", () => {
       expect(html).toContain(feature);
     expect(html).toContain('href="./"');
     expect(html).not.toContain("github.com");
+    expect(html).not.toMatch(/[⌂⚽▲▼●★]/);
     expect(html).toContain('rel="canonical" href="https://skybluesurvival.co.uk/whats-new.html"');
   });
 
@@ -51,15 +52,14 @@ describe("what's new cards (Kevin, 23 Dec 2026)", () => {
     }
   });
 
-  test("card titles stay on one line on mobile", () => {
+  test("card titles never shrink below body text (UI17 #16)", () => {
     const html = read("whats-new.html");
     const h2 = [...html.matchAll(/(?:^|[\s,])h2 \{[^}]*\}/g)].map((m) => m[0]).join(" ");
-    expect(h2).toContain("white-space: nowrap");
-    // Font scales with viewport so the longest title fits the card.
-    expect(h2).toContain("100vw");
-    // Regression (Kevin screenshot, 23 Dec): /19 overran the card in
-    // real Archivo on his phone even though local checks passed.
-    const divisor = Number(h2.match(/100vw[^/]*\/\s*([\d.]+)/)?.[1]);
-    expect(divisor).toBeGreaterThanOrEqual(21);
+    expect(h2).not.toContain("white-space: nowrap");
+    expect(h2).toContain("clamp(1.125rem");
+    expect(h2).toContain("text-wrap: balance");
+    expect((html.match(/23 December 2026/g) ?? []).length).toBe(1);
+    expect(html).toContain("date-heading");
+    expect(html).toContain("border-radius: 20px");
   });
 });

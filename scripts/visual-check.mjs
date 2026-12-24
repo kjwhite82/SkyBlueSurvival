@@ -260,11 +260,11 @@ const METRICS_JS = `(() => {
         colours: [...new Set(els.map(e => e.innerText.trim() + '=' + getComputedStyle(e).color))].sort(),
       };
     })(),
-    // Six-pointer tag must wrap as one unit (Kevin: star was left on
-    // the date line): exact "★ Six-pointer ★", nowrap, single line box.
+    // Six-pointer tag must wrap as one unit: SVG stars either side
+    // (UI17 #15), nowrap, single line box.
     sixPointerLabels: [...document.querySelectorAll('[data-fixture-six-pointer]')]
       .map(e => ({ text: e.innerText.trim(), whiteSpace: getComputedStyle(e).whiteSpace,
-        rects: e.getClientRects().length,
+        rects: e.getClientRects().length, icons: e.querySelectorAll('[data-inline-icon]').length,
         height: Math.round(e.getBoundingClientRect().height) })),
   };
   out.rawJsLeak = /function\\s*\\(|=>\\s*\\{|const\\s+\\w+\\s*=/.test(document.querySelector('[data-app-root]')?.innerText ?? '');
@@ -515,7 +515,7 @@ async function main() {
       if (sl && sl.count && (sl.minWeight < 800 || new Set(sl.colours.map(c => c.split('=')[1])).size < Math.min(3, new Set(sl.colours.map(c => c.split('=')[0])).size)))
         report.serious.push(`${vp.name}: swing significance label not bold/heat-coloured ${JSON.stringify(sl)}`);
       const sp = ft?.sixPointerLabels ?? [];
-      if (sp.some(l => l.text !== '★ Six-pointer ★' || l.whiteSpace !== 'nowrap' || l.rects !== 1))
+      if (sp.some(l => l.text !== 'Six-pointer' || l.icons !== 2 || l.whiteSpace !== 'nowrap' || l.rects !== 1))
         report.serious.push(`${vp.name}: six-pointer tag split/wrong ${JSON.stringify(sp.slice(0, 3))}`); }
     if (vp.w >= 1280 && metrics.fixtureRow && metrics.fixtureRow.scrollW > metrics.fixtureRow.clientW + 2)
       report.serious.push(`${vp.name}: fixture filter row overflows (${metrics.fixtureRow.scrollW} > ${metrics.fixtureRow.clientW})`);

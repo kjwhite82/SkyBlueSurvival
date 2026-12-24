@@ -215,6 +215,47 @@ export function resultOutcomeLabel(impact: ResultImpact, occurrence: number): st
   const label = labels[Math.abs(Math.trunc(occurrence)) % labels.length];
   return impact === "helps" ? `${label} \u2713` : impact === "hurts" ? `${label} \u2717` : label;
 }
+/** Whole-percent display (UI17 #17): hero/rivals round, Method keeps 1dp. */
+export function pctWhole(value: number | null | undefined): string {
+  return value == null ? "\u2013\u2013%" : `${Math.round(value)}%`;
+}
+/** Frequency framing (UI17 #6): "~6 in 10 seasons like this, we stay up". */
+export function frequencyLine(survivalPct: number): string {
+  const n = Math.min(10, Math.max(0, Math.round(survivalPct / 10)));
+  return `~${n} in 10 seasons like this, we stay up`;
+}
+/**
+ * Rooting-guide order by swing (UI17 #13), not kick-off: our game
+ * first, then scrap-v-scrap, then games involving the rivals closest
+ * to us / the drop, then the rest. Stable for equal scores.
+ */
+export function rootingSwingScore(
+  f: WeekendFixture,
+  table: { team: string; pos: number; points: number }[],
+): number {
+  const cov = table.find((t) => t.team === "Coventry City");
+  if (!cov) return 0;
+  if (f.home === "Coventry City" || f.away === "Coventry City") return 1000;
+  const scrap = new Set(table.filter((t) => t.pos >= 12).map((t) => t.team));
+  let score = 0;
+  for (const team of [f.home, f.away]) {
+    const row = table.find((t) => t.team === team);
+    if (!row || !scrap.has(team)) continue;
+    score += 100 - Math.abs(row.points - cov.points) * 8 - Math.abs(row.pos - 18) * 4;
+    if (row.pos >= 18) score += 30;
+  }
+  if (scrap.has(f.home) && scrap.has(f.away)) score += 120;
+  return score;
+}
+export function sortRootingFixtures<T extends WeekendFixture>(
+  fixtures: readonly T[],
+  table: { team: string; pos: number; points: number }[],
+): T[] {
+  return fixtures
+    .map((f, i) => ({ f, i, score: rootingSwingScore(f, table) }))
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .map((x) => x.f);
+}
 export function resultImpact(f: WeekendFixture): ResultImpact | null {
   if (f.homeGoals == null || f.awayGoals == null) return null;
   const outcome = f.homeGoals > f.awayGoals ? "home" : f.homeGoals < f.awayGoals ? "away" : "draw";

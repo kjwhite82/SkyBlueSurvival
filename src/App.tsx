@@ -5,7 +5,7 @@ import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
   cleanSourceLabel, computedVerdict, isClubVoice, isLocalPundit, isLocalSource, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
-  latestBattleItems, matchweekPhase, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
+  frequencyLine, latestBattleItems, matchweekPhase, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
   survivalColour, swingSignificance, type Fixture, type Pundit, type Result,
   type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type WeekendRound,
 } from "./lib";
@@ -45,6 +45,24 @@ function track(event: string) {
   } catch { /* analytics must never break the page */ }
 }
 
+/** One inline-SVG icon set for pills/filters (UI17 #15): same 1.9
+ * stroke as section icons, no OS-font glyphs (arrows/home/ball/star). */
+type InlineIconName = "up" | "down" | "dot" | "home" | "ball" | "star" | "chevron-down" | "chevron-up";
+const INLINE_ICON_PATHS: Record<InlineIconName, ReactNode> = {
+  up: <path d="M12 19V5M5 12l7-7 7 7" />,
+  down: <path d="M12 5v14M19 12l-7 7-7-7" />,
+  dot: <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" />,
+  home: <path d="M3 11l9-8 9 8M5 10v10h14V10" />,
+  ball: <><circle cx="12" cy="12" r="9" /><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2z" /></>,
+  star: <path d="M12 3l2.2 5.3L20 9l-4.2 3.9 1.1 5.8L12 15.8l-4.9 2.9 1.1-5.8L4 9l5.8-.7z" />,
+  "chevron-down": <path d="M5 9l7 7 7-7" />,
+  "chevron-up": <path d="M5 15l7-7 7 7" />,
+};
+function InlineIcon({ name }: { name: InlineIconName }) {
+  return (
+    <svg aria-hidden="true" data-inline-icon={name} viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{INLINE_ICON_PATHS[name]}</svg>
+  );
+}
 function HighlightedVerdict({ text }: { text: string }) {
   const parts = text.split(/(\d+(?:\.\d+)?%|\d+\/\d+)/g);
   return (
@@ -190,11 +208,15 @@ function HeroMetrics({
   model,
   bookies,
   variant,
+  deltaPp,
+  deltaLabel,
 }: {
   opta: number;
   model: number | null;
   bookies: number;
   variant: "desktop" | "mobile";
+  deltaPp?: number | null;
+  deltaLabel?: string;
 }) {
   const rows = [
     { name: "Opta", value: opta, headline: true },
@@ -239,14 +261,14 @@ function HeroMetrics({
                         textShadow: row.headline ? `0 0 40px ${colour.glow}` : `0 0 18px ${colour.glow}`,
                       }}
                 >
-                  {pending ? "––.–" : row.value!.toFixed(1)}
+                  {pending ? "––" : Math.round(row.value!)}
                   <span className={row.headline ? "text-[0.55em]" : "text-[0.65em]"}>%</span>
                 </span>
               </div>
               <div
                 className={`mt-1.5 overflow-hidden rounded-full bg-white/15 ${row.headline ? "h-2" : "h-1.5"}`}
                 role="img"
-                aria-label={pending ? `${row.name} survival chance: calculating` : `${row.name} survival chance: ${row.value!.toFixed(1)} percent`}
+                aria-label={pending ? `${row.name} survival chance: calculating` : `${row.name} survival chance: ${Math.round(row.value!)} percent`}
               >
                 <div
                   className="h-full rounded-full"
@@ -261,6 +283,15 @@ function HeroMetrics({
           );
         })}
       </div>
+      <p data-hero-frequency className="mt-2.5 text-sm font-bold leading-snug text-white">
+        {frequencyLine(opta)}
+        {deltaPp != null && Math.abs(deltaPp) >= 0.05 ? (
+          <span data-hero-delta className="ml-2 inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/[0.07] px-2 py-0.5 align-middle text-[12px] font-extrabold uppercase tracking-wide text-[var(--sky)]">
+            <InlineIcon name={deltaPp > 0 ? "up" : "down"} />
+            {deltaPp > 0 ? "Up" : "Down"} {Math.abs(deltaPp).toFixed(1)} pts{deltaLabel ? ` since ${deltaLabel}` : ""}
+          </span>
+        ) : null}
+      </p>
     </div>
   );
 }
@@ -868,7 +899,7 @@ function MoodChart({ points, selectedIndex }: { points: MoodPoint[]; selectedInd
 const PUNCHY = "text-base font-semibold leading-snug text-white/95 sm:text-lg";
 const BODY = "text-base font-medium leading-relaxed text-[var(--dim)] sm:text-base";
 const MICRO = "break-words text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)] sm:tracking-[0.12em]";
-const CLUB_NAME = "font-[family-name:var(--font-display)] text-[17px] font-black uppercase leading-tight tracking-tight";
+const CLUB_NAME = "font-[family-name:var(--font-display)] text-[17px] font-black uppercase leading-tight tracking-[-0.02em]";
 
 
 /** Consistent sky-blue section icons (23 Dec 2026 pizazz preview). */
@@ -936,10 +967,10 @@ function SectionTitle({
             longOneLine
               ? "text-balance font-[family-name:var(--font-display)] text-xl font-black uppercase leading-[1.05] tracking-tight text-white sm:text-[26px] lg:text-[22px] xl:text-[26px]"
               : oneLine
-                ? "whitespace-nowrap font-[family-name:var(--font-display)] text-[16px] font-black uppercase leading-[1.1] tracking-[-0.04em] text-white min-[400px]:text-[21px] sm:text-2xl lg:text-[21px] xl:text-2xl"
+                ? "whitespace-nowrap font-[family-name:var(--font-display)] text-[16px] font-black uppercase leading-[1.1] tracking-[-0.02em] text-white min-[400px]:text-[21px] sm:text-2xl lg:text-[21px] xl:text-2xl"
                 : oneLineDesktop
-                  ? "text-balance font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-3xl lg:whitespace-nowrap lg:text-[21px] lg:leading-[1.1] xl:text-2xl"
-                  : "font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-3xl"
+                  ? "text-balance font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-3xl lg:whitespace-nowrap lg:text-[21px] lg:leading-[1.1] xl:text-2xl"
+                  : "font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-3xl"
           }
         >
           {children}
@@ -966,10 +997,10 @@ function FilterSectionTitle({
   icon?: SectionIconName;
 }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 lg:flex-nowrap">
-      <div className="flex min-w-0 shrink items-center gap-3">
+    <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-3" data-filter-title-row>
+      <div className="flex min-w-0 items-center gap-3">
         {icon ? <SectionIcon name={icon} /> : <span aria-hidden="true" className="w-1.5 shrink-0 -skew-x-12 rounded-full bg-[var(--sky)] shadow-[0_0_14px_rgba(108,180,228,0.8)]" />}
-        <h2 className="font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-3xl lg:whitespace-nowrap lg:text-[20px] xl:text-[24px]">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-3xl lg:text-[17px] xl:text-[19px]">
           {children}
         </h2>
       </div>
@@ -1839,7 +1870,7 @@ export function App() {
                 {/* Two lines exactly: white club name, sky-blue tracker.
                     Sizes are set so "Survival Tracker" (the longer line)
                     fits its column beside badge + metrics without wrapping. */}
-                <h1 className="mt-3 font-[family-name:var(--font-display)] text-[6.6vw] font-black uppercase leading-[0.95] tracking-tighter sm:text-[3.2rem] lg:text-[2.55rem] xl:text-[3.1rem]">
+                <h1 className="mt-3 font-[family-name:var(--font-display)] text-[6.6vw] font-black uppercase leading-[0.95] tracking-[-0.02em] sm:text-[3.2rem] lg:text-[2.55rem] xl:text-[3.1rem]">
                   <span className="block whitespace-nowrap pr-16 sm:pr-24 lg:pr-0">Coventry City</span>
                   <span className="block whitespace-nowrap text-[var(--sky)] [text-shadow:0_0_30px_rgba(108,180,228,0.45)]">
                     Survival Tracker
@@ -1859,6 +1890,8 @@ export function App() {
                     model={baseSim?.survivalPct ?? null}
                     bookies={bookiesSurvival}
                     variant="mobile"
+                    deltaPp={moodPrevious && moodLatest ? moodLatest.survival - moodPrevious.survival : null}
+                    deltaLabel={moodPrevious?.label}
                   />
                 </div>
               </div>
@@ -1868,6 +1901,8 @@ export function App() {
                   model={baseSim?.survivalPct ?? null}
                   bookies={bookiesSurvival}
                   variant="desktop"
+                  deltaPp={moodPrevious && moodLatest ? moodLatest.survival - moodPrevious.survival : null}
+                  deltaLabel={moodPrevious?.label}
                 />
               </div>
             </div>
@@ -1910,9 +1945,9 @@ export function App() {
                     {stat.label}
                   </p>
                   {"positionFill" in stat && stat.positionFill && (
-                    /* Mobile/tablet only: balances the cushion fill
+                    /* Balances the cushion fill
                        beside it so neither top tile ends in dead space. */
-                    <div className="mt-3 border-t border-white/10 pt-2.5 lg:hidden">
+                    <div className="mt-3 border-t border-white/10 pt-2.5">
                       {positionTile.form.length > 0 && (
                         <span
                           className="flex gap-1"
@@ -1945,10 +1980,10 @@ export function App() {
                     </div>
                   )}
                   {"cushionFill" in stat && stat.cushionFill && (
-                    /* Mobile/tablet only: mini cushion bar (same scale
+                    /* Mini cushion bar (same scale
                        and zones as Rival Risk) fills the dead space
                        beside the two-line Position label. */
-                    <div className="mt-3 border-t border-white/10 pt-2.5 lg:hidden">
+                    <div className="mt-3 border-t border-white/10 pt-2.5">
                       <div
                         className="relative"
                         role="img"
@@ -1981,10 +2016,10 @@ export function App() {
                     </div>
                   )}
                   {"pace" in stat && stat.pace && (
-                    /* Mobile/tablet only: this tile is stretched by the
-                       countdown tile beside it, so fill the dead space
-                       with points pace to 36. Desktop row is unchanged. */
-                    <div className="mt-3 border-t border-white/10 pt-2.5 lg:hidden">
+                    /* This tile is stretched by the countdown tile
+                       beside it, so fill the dead space with points
+                       pace to 36 at every width. */
+                    <div className="mt-3 border-t border-white/10 pt-2.5">
                       <div
                         className="h-2 overflow-hidden rounded-full bg-white/12"
                         role="img"
@@ -2138,7 +2173,7 @@ export function App() {
                     className="mt-1 block whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[-0.03em] sm:tracking-[0.12em]"
                     style={{ color: selected ? c.text : "var(--sky)" }}
                   >
-                    {selected ? "● Viewing" : "Tap to view ›"}
+                    {selected ? <span className="inline-flex items-center gap-1.5"><InlineIcon name="dot" />Viewing</span> : "Tap to view ›"}
                   </span>
                 </button>
                 );
@@ -2324,15 +2359,15 @@ export function App() {
           <span id="window" aria-hidden="true" className="absolute -top-20" />
           <FilterSectionTitle icon="flame"
             filters={
-              <div className="flex flex-wrap gap-2 lg:flex-nowrap lg:shrink-0 lg:gap-1.5" role="group" aria-label="Filter latest in the relegation battle">
+              <div className="flex flex-wrap gap-2 lg:gap-1" role="group" aria-label="Filter latest in the relegation battle">
               {(
                 [
-                  { key: "all", label: "All", colour: null },
-                  { key: "helps", label: "▲ Helps us", colour: survivalColour(85) },
-                  { key: "hurts", label: "▼ Hurts us", colour: survivalColour(15) },
-                  { key: "watch", label: "● Watch", colour: survivalColour(50) },
-                  { key: "local", label: "⌂ Local", colour: LOCAL_COLOUR },
-                  { key: "club", label: "⚽ Club", colour: CLUB_COLOUR },
+                  { key: "all", label: "All", icon: null, colour: null },
+                  { key: "helps", label: "Helps us", icon: "up" as const, colour: survivalColour(85) },
+                  { key: "hurts", label: "Hurts us", icon: "down" as const, colour: survivalColour(15) },
+                  { key: "watch", label: "Watch", icon: "dot" as const, colour: survivalColour(50) },
+                  { key: "local", label: "Local", icon: "home" as const, colour: LOCAL_COLOUR },
+                  { key: "club", label: "Club", icon: "ball" as const, colour: CLUB_COLOUR },
                 ] as const
               ).map((f) => {
                 const count = f.key === "all" ? latestItems.length
@@ -2346,7 +2381,7 @@ export function App() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => { setLatestFilter(f.key); setLatestExpanded(false); track(`latest-filter-${f.key}`); }}
-                    className="min-h-11 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition lg:px-2.5 lg:text-[11px] lg:tracking-normal xl:px-3"
+                    className="min-h-11 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition lg:px-1.5 lg:text-[11px] lg:tracking-normal xl:px-2.5"
                     style={
                       f.colour
                         ? {
@@ -2362,7 +2397,7 @@ export function App() {
                           }
                     }
                   >
-                    {f.label} · {count}
+                    <span className="inline-flex items-center gap-1.5">{f.icon ? <InlineIcon name={f.icon} /> : null}{f.label} · {count}</span>
                   </button>
                 );
               })}
@@ -2397,7 +2432,7 @@ export function App() {
                         className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
                         style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
                       >
-                        {u.impact === "helps" ? "▲ Helps us" : u.impact === "hurts" ? "▼ Hurts us" : "● Watch"}
+                        <span className="inline-flex items-center gap-1.5"><InlineIcon name={u.impact === "helps" ? "up" : u.impact === "hurts" ? "down" : "dot"} />{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
                       </span>
                       {isClubVoice(u.category) ? (
                         <span
@@ -2405,7 +2440,7 @@ export function App() {
                           className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
                           style={{ background: CLUB_COLOUR.bg, color: CLUB_COLOUR.text, boxShadow: `inset 0 0 0 1px ${CLUB_COLOUR.border}` }}
                         >
-                          ⚽ Club
+                          <span className="inline-flex items-center gap-1.5"><InlineIcon name="ball" />Club</span>
                         </span>
                       ) : null}
                       {isLocalSource(u.sourceLabel, u.sourceUrl) ? (
@@ -2414,7 +2449,7 @@ export function App() {
                           className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
                           style={{ background: LOCAL_COLOUR.bg, color: LOCAL_COLOUR.text, boxShadow: `inset 0 0 0 1px ${LOCAL_COLOUR.border}` }}
                         >
-                          ⌂ Local
+                          <span className="inline-flex items-center gap-1.5"><InlineIcon name="home" />Local</span>
                         </span>
                       ) : null}
                     </p>
@@ -2544,8 +2579,8 @@ export function App() {
                 </>
               );
             })() : panelWeekend && panelWeekend.fixtures.length ? (
-              <ul className="flex flex-1 flex-col justify-between gap-2">
-                {panelWeekend.fixtures.map((f, fi) => {
+              <ul className="flex flex-1 flex-col justify-between gap-2" data-rooting-order="swing">
+                {sortRootingFixtures(panelWeekend.fixtures, panelTable).map((f, fi) => {
                   const scrap = scrapTeams({ ...snap, table: panelTable }).filter((t) => t !== "Coventry City");
                   const homeScrap = scrap.includes(f.home);
                   const awayScrap = scrap.includes(f.away);
@@ -2573,7 +2608,7 @@ export function App() {
                     }
                     return "none";
                   };
-                  const variant = panelWeekend.fixtures
+                  const variant = sortRootingFixtures(panelWeekend.fixtures, panelTable)
                     .slice(0, fi).filter((g) => branchOf(g) === branchOf(f)).length;
                   if (ours) {
                     root = "PUSB!!!";
@@ -2656,7 +2691,7 @@ export function App() {
           </div>
 
           <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
-            <SectionTitle icon="target" sub="The practical safety line from Opta's projected totals, and what 'safe by Easter' would take.">
+            <SectionTitle icon="target" sub="Opta's projected safety line, and what safe by Easter takes.">
               Magic number
             </SectionTitle>
             {(() => {
@@ -2775,7 +2810,7 @@ export function App() {
             the shared height so neither ends in dead space. */}
         <section id="rivals" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-2">
           <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
-            <SectionTitle icon="shield" sub={`The clubs who can drag us down — and the ones we can drag with us. Relegation probability for the scrap — the bottom nine clubs (12th–20th) fighting over three places. Opta where published; site-model figures are labelled where Opta has not published a club.`}>
+            <SectionTitle icon="shield" sub="The clubs who can drag us down — or down with us.">
               Rival risk
             </SectionTitle>
             {(() => {
@@ -2829,7 +2864,7 @@ export function App() {
                           </span>
                           {row ? <span className="whitespace-nowrap font-sans text-sm font-medium normal-case tracking-normal text-[var(--dim)]">{ordinal(row.pos)} · {row.points} pts</span> : null}
                         </span>
-                        <span className="font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" style={{ color: o.relegationPct == null ? "var(--dim)" : c.text }}>{pct1(o.relegationPct)}<span className="ml-1 font-sans text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">down</span></span>
+                        <span className="font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" style={{ color: o.relegationPct == null ? "var(--dim)" : c.text }}>{pctWhole(o.relegationPct)}<span className="ml-1 font-sans text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">down</span></span>
                       </div>
                       <div className="mt-1.5 h-4 overflow-hidden rounded-full bg-white/10" role="img" aria-label={o.relegationPct == null ? `${o.team} relegation probability calculating` : `${o.team} relegation probability ${o.relegationPct.toFixed(1)} percent`}>
                         <div
@@ -2861,7 +2896,7 @@ export function App() {
               return (
                 <p className={`mt-4 ${BODY}`}>
                   The oddity: {shortTeam(odd.o.team)} are {ordinal(odd.row.pos)} on {odd.row.points} points yet Opta rates
-                  them safer than us ({odd.o.relegationPct.toFixed(1)}% down vs our {(optaCov?.relegationPct ?? 0).toFixed(1)}%),
+                  them safer than us ({pctWhole(odd.o.relegationPct)} down vs our {pctWhole(optaCov?.relegationPct ?? 0)}),
                   because the model credits their squad and underlying numbers. If they don&apos;t start winning
                   soon, that assumption is the first thing that breaks — in our favour.
                 </p>
@@ -2870,11 +2905,11 @@ export function App() {
           </div>
 
           <div id="table" className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full scroll-mt-20 flex-col`}>
-            <SectionTitle icon="table" sub="Bottom half of the table. Red line: the drop. Form is the last five, oldest to newest — latest on the right.">
+            <SectionTitle icon="table" sub="Bottom half. Red line: the drop. Form: last five.">
               The table
             </SectionTitle>
             <div className="flex-1 overflow-x-auto" tabIndex={0} role="region" aria-label="League table, bottom half">
-              <table className="h-full w-full text-sm font-medium sm:text-[15px]">
+              <table className="h-full w-full text-[13px] font-medium sm:text-[15px]">
                 <thead>
                   <tr className="border-b-2 border-[var(--sky)]/50 text-left text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
                     <th className="py-2.5 pl-2.5 pr-2 sm:pl-3.5 sm:pr-2.5">#</th>
@@ -2910,7 +2945,7 @@ export function App() {
                       <td className="py-3.5 pr-2.5 sm:pr-3.5">
                         {t.form && t.form.length > 0 ? (
                           <span
-                            className="flex justify-end gap-0.5 sm:gap-1"
+                            className="flex justify-end gap-px sm:gap-1"
                             role="img"
                             aria-label={`${t.team} form, last ${t.form.length}, oldest to newest: ${t.form.join(", ")}`}
                           >
@@ -2920,7 +2955,7 @@ export function App() {
                                 <span
                                   key={i}
                                   aria-hidden="true"
-                                  className="flex h-5 w-5 items-center justify-center rounded-md font-[family-name:var(--font-display)] text-[12px] font-black sm:h-6 sm:w-6 sm:text-xs"
+                                  className="flex h-5 w-[18px] items-center justify-center rounded-md font-[family-name:var(--font-display)] text-[11px] font-black sm:h-6 sm:w-6 sm:text-xs"
                                   style={
                                     isCov
                                       ? { background: "rgba(7,24,44,0.88)", color: c.text, boxShadow: `inset 0 0 0 1.5px ${c.borderStrong}` }
@@ -3000,12 +3035,12 @@ export function App() {
           <FilterSectionTitle icon="mic"
             filters={
               pundits.length === 0 ? null : (
-                <div className="flex flex-wrap gap-2 lg:flex-nowrap lg:shrink-0 lg:gap-1.5" role="group" aria-label="Filter pundit sentiment">
+                <div className="flex flex-wrap gap-2 lg:gap-1" role="group" aria-label="Filter pundit sentiment">
                 {(
                   [
-                    { key: "all", label: "All", colour: null },
-                    ...PUNDIT_SENTIMENTS.map((s) => ({ key: s.key, label: s.label, colour: survivalColour(s.colourPct) })),
-                    { key: "local", label: "⌂ Local", colour: LOCAL_COLOUR },
+                    { key: "all", label: "All", icon: null, colour: null },
+                    ...PUNDIT_SENTIMENTS.map((s) => ({ key: s.key, label: s.label, icon: null, colour: survivalColour(s.colourPct) })),
+                    { key: "local", label: "Local", icon: "home" as const, colour: LOCAL_COLOUR },
                   ] as const
                 ).map((f) => {
                   const count = f.key === "all" ? pundits.length
@@ -3018,7 +3053,7 @@ export function App() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => { setPunditFilter(f.key); setPunditExpanded(false); track(`pundits-filter-${f.key}`); }}
-                      className="min-h-11 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition lg:px-2.5 lg:text-[11px] lg:tracking-normal xl:px-3 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                      className="min-h-11 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition lg:px-1.5 lg:text-[11px] lg:tracking-normal xl:px-2.5 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                       style={
                         f.colour
                           ? {
@@ -3034,7 +3069,7 @@ export function App() {
                             }
                       }
                     >
-                      {f.label} · {count}
+                      <span className="inline-flex items-center gap-1.5">{f.icon ? <InlineIcon name={f.icon} /> : null}{f.label} · {count}</span>
                     </button>
                   );
                 })}
@@ -3079,7 +3114,7 @@ export function App() {
                             className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
                             style={{ background: LOCAL_COLOUR.bg, color: LOCAL_COLOUR.text, boxShadow: `inset 0 0 0 1px ${LOCAL_COLOUR.border}` }}
                           >
-                            ⌂ Local
+                            <span className="inline-flex items-center gap-1.5"><InlineIcon name="home" />Local</span>
                           </span>
                         ) : null}
                       </p>
@@ -3144,7 +3179,7 @@ export function App() {
                             className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                             style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
                           >
-                            Changed tune? · {earlier.length} earlier {receiptsOpen ? "▴" : "▾"}
+                            Changed tune? · {earlier.length} earlier <InlineIcon name={receiptsOpen ? "chevron-up" : "chevron-down"} />
                           </button>
                         ) : (
                           <div aria-hidden="true" className="hidden min-h-11 md:block" />
@@ -3229,7 +3264,7 @@ export function App() {
 
         {/* Scenario simulator */}
         <section id="simulator" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle icon="sliders" sub="Pick the next five. Dream it, dread it — then see what it does to us. The site's joint Monte Carlo model re-runs the rest of the season 6,000 times with those results fixed — rivals play each other too, so points are conserved.">
+          <SectionTitle icon="sliders" sub="Pick the next five. See what it does to us.">
             Scenario simulator: the next five
           </SectionTitle>
           <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
@@ -3473,7 +3508,7 @@ export function App() {
         {/* Fixtures: run-in summary first, filters, grouped by month.
             Bookmaker prices stay listed wherever we have them. */}
         <section id="fixtures" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle icon="fixtures" subClassName="text-[17px] font-medium leading-relaxed text-[var(--dim)] sm:text-lg" sub={`${snap.fixtures.length} games left. Five will define us. Difficulty 1–5 comes from blended expected points: half market, half form. Market xPts are odds-implied (match odds where priced${snap.marketStrengthAsOf ? `, otherwise market-implied strength as of ${snap.marketStrengthAsOf}` : ""}); form xPts use goals scored and conceded this season, shrunk toward the league average — not xG. Each card shows market, form and their blend; the blend is used for difficulty in this fixtures section only — the site model and simulator stay market-based. Swing is match leverage: how far our model survival chance moves between winning and losing that game, in percentage points. Each card ranks that swing against the rest of the run-in — "2nd biggest of ${snap.fixtures.length}" means only one remaining game matters more. Labels are relative to this run-in: the five biggest swings are season-defining, the next seven huge, the rest big. Bookmaker prices are shown fractional.`}>
+          <SectionTitle icon="fixtures" sub={`${snap.fixtures.length} games left. Five will define us. Difficulty and swing: see Method.`}>
             Remaining fixtures ({snap.fixtures.length})
           </SectionTitle>
           {(() => {
@@ -3594,7 +3629,7 @@ export function App() {
                 {(
                   [
                     ["all", "All"],
-                    ["six", "★ Six-pointers"],
+                    ["six", "Six-pointers"],
                     ["home", "Home"],
                     ["away", "Away"],
                   ] as const
@@ -3611,7 +3646,7 @@ export function App() {
                         : { background: "rgba(108,180,228,0.12)", color: "var(--dim)", boxShadow: "inset 0 0 0 1px var(--border)" }
                     }
                   >
-                    {label} · {primaryCount(key)}
+                    <span className="inline-flex items-center gap-1.5">{key === "six" ? <InlineIcon name="star" /> : null}{label} · {primaryCount(key)}</span>
                   </button>
                 ))}
                 <span aria-hidden="true" className="h-6 w-px shrink-0 bg-white/15" />
@@ -3722,7 +3757,7 @@ export function App() {
                             </p>
                             <p data-fixture-date className="mt-1.5 text-[15px] font-semibold leading-snug text-[#eaf5fd] sm:text-base">
                               {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}
-                              {sixPointer ? <>{" "}<span data-fixture-six-pointer className="whitespace-nowrap font-extrabold text-[#8fd0ff]">★ Six-pointer ★</span></> : null}
+                              {sixPointer ? <>{" "}<span data-fixture-six-pointer className="inline-flex items-center gap-1 whitespace-nowrap font-extrabold text-[#8fd0ff]"><InlineIcon name="star" />Six-pointer<InlineIcon name="star" /></span></> : null}
                             </p>
                           </div>
                           <span className="flex shrink-0 flex-col items-center gap-1">
@@ -3817,7 +3852,7 @@ export function App() {
         {/* Man City wildcard */}
         <section id="wildcard" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
           <SectionTitle icon="wildcard"
-            sub={`The Premier League's lawyers could save us before Lampard does. Man City are ${ordinal(snap.table.find((t) => t.team === "Manchester City")?.pos ?? 2)} on ${snap.table.find((t) => t.team === "Manchester City")?.points ?? "—"} points but ${snap.odds.manCity} with the bookmakers to be relegated, after September's guilty verdict on 114 of 115 charges. An appeal is still pending. This switch is a what-if for the site model only: turn it on and the model assumes City are deducted into the bottom three, so only two other clubs go down on merit. Opta and the bookmakers do not move.`}
+            sub="The Premier League's lawyers could save us before Lampard does."
             action={
             <div className="flex shrink-0 items-center gap-2.5">
               <span className={`font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.14em] ${cityDeducted ? "text-[var(--sky)]" : "text-[var(--dim)]"}`} aria-hidden="true">
