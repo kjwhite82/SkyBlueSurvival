@@ -14,7 +14,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
 
 describe("ui v1.5.2 rival lens height", () => {
-  test("red line zero layout height in every lens, label in every lens (v1.5.6)", () => {
+  test("red line zero layout height, bold label Risk/Table, none Form (v1.5.7)", () => {
     const app = read("src/App.tsx");
     expect(app).toContain("data-rival-panel");
     // v1.5.5: overlay in the gap, not a reserved flow slot (the slot

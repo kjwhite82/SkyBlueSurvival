@@ -145,6 +145,9 @@ the prerender and staging silently go stale between code publishes.
 
 ## Testing and publish gate
 
+Coding standards, lint/format, strict TypeScript, pinned toolchain
+and monitoring: see `CODING.md`.
+
 ```bash
 bun test            # 62 unit/pipeline/data/SEO/security/perf tests (~4s)
 bun run test:all    # full gate: build, typecheck, tests, validator,

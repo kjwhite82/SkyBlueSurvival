@@ -5,6 +5,30 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.5.7 no Form red line + dev quality tooling
+- Rival Risk Form lens: red line removed. Form order is not table
+  order, so the line above 18th landed mid-list (above Palace,
+  with Us and Man Utd below it) and read as a cut-off that is
+  not there. Risk keeps its line below the top three predicted
+  down, Table keeps it above 18th, Form has none. Panel height
+  and row gaps unchanged (zero-height overlay).
+- Dev quality (Kevin: "do what makes sense", monitor them):
+  Biome linter + formatter (`biome.json`, `.editorconfig`),
+  strict `tsconfig.json` with real React types (caught missing
+  `override` modifiers in the error boundary), `CODING.md`
+  guidelines, toolchain pinned (Bun 1.4.4 `.bun-version`,
+  Node >= 24, exact-pinned deps), CSP meta on index/whats-new
+  (self + GoatCounter + Google Fonts only). Lint errors and
+  config format check join the publish gate; lint warnings are
+  monitored debt, not blockers. Existing tree is grandfathered
+  for formatting — full-tree reformat is a separate batch.
+  Local workflow copies updated (bun-version-file, lint/format
+  steps); Kevin pastes those via the GitHub UI as the agent has
+  no workflow scope. Daily GitHub watch covers the results.
+- What's new unchanged (no new functionality).
+- Tests: ui-v157 + dev-quality static, ui-v156/ui-v152 updated;
+  E2E Form label absent / Risk+Table placed, PC + mobile.
+
 ## 24 December 2026 — v1.5.6 bold red-line label, all lenses
 - Rival Risk red line: the "Red line — drop below" label only
   rendered in the Table lens (semibold), so Risk/Form showed an

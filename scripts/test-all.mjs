@@ -50,12 +50,14 @@ function summary() {
 }
 
 step("Build", "bun", ["run", "build"]);
+step("Lint (Biome, errors block, warnings monitored)", "bun", ["run", "lint"]);
+step("Format check (config JSON; tree grandfathered, see CODING.md)", "bun", ["run", "format:check"]);
 if (existsSync(join(root, "node_modules", ".bin", "tsc")))
-  step("Typecheck", join(root, "node_modules", ".bin", "tsc"),
-    ["--noEmit", "--jsx", "react-jsx", "--module", "esnext",
-     "--moduleResolution", "bundler", "--target", "es2022", "--skipLibCheck", "src/main.tsx"]);
+  step("Typecheck (strict, tsconfig.json)", join(root, "node_modules", ".bin", "tsc"),
+    ["--noEmit", "-p", "tsconfig.json"]);
 else console.warn("WARN: tsc not installed, typecheck skipped");
 step("Unit + pipeline + data + SEO + security + perf tests", "bun", ["test", "tests/"]);
+step("lib.ts coverage threshold", "node", [join(root, "scripts", "coverage-check.mjs")]);
 step("Data validator (fail-closed)", "node",
   [join(root, "scripts", "validate-data.mjs"), dataPath, join(root, "data.json")]);
 if (!args.includes("--skip-visual")) {

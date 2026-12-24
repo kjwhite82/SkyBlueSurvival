@@ -469,6 +469,9 @@ async function main() {
     const gapSpread = (tops) => { const d = tops.slice(1).map((t, i) => t - tops[i]);
       return d.length ? Math.max(...d) - Math.min(...d) : 999; };
     const redPosOk = (l, lens) => {
+      // v1.5.7: Form has no red line at all (form order is not
+      // table order, so the line read as a false cut-off).
+      if (lens === "form") return l === null;
       if (!l || l.weight < 900 || !l.visible) return false;
       if (lens === "risk") return /predicted down/i.test(l.text)
         && l.centre > l.rows[2].bottom && l.centre < l.rows[3].top;
@@ -476,7 +479,7 @@ async function main() {
       return /red line — drop below/i.test(l.text) && i > 0
         && l.centre > l.rows[i-1].bottom && l.centre < l.rows[i].top;
     };
-    check("v1.5.6: red line bold, Risk after top 3, Table/Form above 18th",
+    check("v1.5.7: red line bold, Risk after top 3, Table above 18th, Form none",
       redPosOk(redLabels.risk, "risk") && redPosOk(redLabels.table, "table") && redPosOk(redLabels.form, "form"),
       JSON.stringify(Object.fromEntries(Object.entries(redLabels).map(([k,l]) =>
         [k, l && { text:l.text, weight:l.weight, centre:Math.round(l.centre),
@@ -1002,8 +1005,14 @@ async function main() {
         check("countdown scoreboard boxes D/H/M/S, no overflow",
           cd.labels.join("/") === "D/H/M/S" && cd.overflow <= 1 && cd.docOverflow <= 1,
           `labels ${cd.labels.join("/")}, overflow ${cd.overflow}px, doc ${cd.docOverflow}px`);
-        await sleep(1250);
-        const ticked = await ev(`document.querySelector('[data-countdown-phase]')?.innerText.trim().replace(/\\s+/g, " ") ?? null`);
+        // Poll for the tick (headless timers can lag a fixed
+        // 1.25s sleep — flaked 24 Dec); still fails if the
+        // countdown never moves within ~3.5s.
+        let ticked = cd.text;
+        for (let i = 0; i < 14 && ticked === cd.text; i++) {
+          await sleep(250);
+          ticked = await ev(`document.querySelector('[data-countdown-phase]')?.innerText.trim().replace(/\\s+/g, " ") ?? null`);
+        }
         check("countdown ticks every second", ticked && ticked !== cd.text,
           `"${cd.text}" -> "${ticked}"`);
       } else {

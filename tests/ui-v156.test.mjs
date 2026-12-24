@@ -32,9 +32,9 @@ describe("ui v1.5.6 bold red line label, all lenses", () => {
     const e2e = read("scripts/e2e-check.mjs");
     expect(e2e).toContain("v1.5.6: fixture card background shade uniform");
   });
-  test("E2E checks label + weight + position in every lens", () => {
+  test("E2E checks label + weight + position (Form none since v1.5.7)", () => {
     const e2e = read("scripts/e2e-check.mjs");
-    expect(e2e).toContain("v1.5.6: red line bold, Risk after top 3, Table/Form above 18th");
+    expect(e2e).toContain("v1.5.7: red line bold, Risk after top 3, Table above 18th, Form none");
     expect(e2e).toContain("data-red-line");
   });
 });
