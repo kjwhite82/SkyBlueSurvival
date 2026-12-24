@@ -5,6 +5,15 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.5.12 metric label colours
+- Rival Risk metric labels now take the same colour as the
+  metric and bar in every lens (Kevin: "4/15 PTS same colour",
+  then DOWN and Table PTS too — the labels stayed grey while
+  the numbers were coloured).
+- Tests: tests/ui-v1512.test.mjs + E2E rendered checks (label
+  colour equals metric colour on every Risk/Table/Form row).
+- What's new unchanged: fix/polish only, no new functionality.
+
 ## 24 December 2026 — v1.5.11 table/form colours + weekend rank layout
 - Rival Risk Table lens: position, points metric AND bar now all
   coloured by table zone (Kevin: "Man Utd still the wrong

@@ -2399,7 +2399,11 @@ export function App() {
                   // survival pace. 5 pts from five is 1.0 pts/game —
                   // exactly the ~38-pt survival pace — so 5-7 is
                   // amber, 8+ (pulling clear) green, 4 or fewer
-                  // (below survival pace) red. Metric + bar.
+                  // (below survival pace) red. Metric + bar. The metric
+                  // label ("down" / "pts" / "form pts") takes the
+                  // same colour in every lens (Kevin, 24 Dec:
+                  // "4/15 PTS same colour", then DOWN and Table
+                  // PTS too — labels stayed grey).
                   const formColour = fp >= 8 ? "#4ade80" : fp >= 5 ? "#fbbf24" : "var(--danger)";
                   const formZone = fp >= 8 ? "strong" : fp >= 5 ? "mixed" : "poor";
                   // Table lens colour (Kevin, 24 Dec): position,
@@ -2426,7 +2430,7 @@ export function App() {
                           </span>
                           {row ? <span className="whitespace-nowrap font-sans text-sm font-medium normal-case tracking-normal text-[var(--dim)]">{rivalLens === "table" ? <span data-table-pos data-pos-zone={tableZone} className="font-black" style={{ color: tableColour }}>{ordinal(row.pos)}</span> : ordinal(row.pos)} · {row.points} pts</span> : null}
                         </span>
-                        <span className="min-w-[7.5rem] shrink-0 whitespace-nowrap text-right font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" data-form-zone={rivalLens === "form" ? formZone : undefined} data-table-zone={rivalLens === "table" ? tableZone : undefined} style={{ color: lensColour }}>{metric}<span className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">{metricLabel}</span></span>
+                        <span className="min-w-[7.5rem] shrink-0 whitespace-nowrap text-right font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" data-form-zone={rivalLens === "form" ? formZone : undefined} data-table-zone={rivalLens === "table" ? tableZone : undefined} style={{ color: lensColour }}>{metric}<span data-metric-label className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.12em]" style={{ color: lensColour }}>{metricLabel}</span></span>
                       </div>
                       <div className="mt-1.5 h-4 overflow-hidden pill bg-[var(--white-08)]" role="img" aria-label={rivalLens === "table" && row ? `${o.team} ${ordinal(row.pos)} on ${row.points} points` : rivalLens === "form" ? `${o.team} ${fp} form points from their last five` : o.relegationPct == null ? `${o.team} relegation probability calculating` : `${o.team} relegation probability ${o.relegationPct.toFixed(1)} percent`}>
                         <div

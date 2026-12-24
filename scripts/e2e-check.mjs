@@ -434,6 +434,13 @@ async function main() {
         return { team:e.getAttribute('data-rival-row'), text:e.innerText, top:b.top, bottom:b.bottom };});
       return { text: el.innerText.trim(), weight: Number(getComputedStyle(el).fontWeight),
         visible: r.width > 0 && r.height > 0, centre: r.top + r.height/2, rows }; })()`);
+    // v1.5.12 (Kevin): "DOWN" label same colour as the % metric.
+    const riskLabels = await ev(`[...document.querySelectorAll('[data-rival-row] [data-metric-label]')].map(l => ({
+      text: l.innerText.trim(), labelColour: getComputedStyle(l).color,
+      metricColour: getComputedStyle(l.parentElement).color }))`);
+    check("v1.5.12: risk DOWN label matches metric colour",
+      riskLabels.length >= 5 && riskLabels.every(x => /^down$/i.test(x.text) && x.labelColour === x.metricColour),
+      JSON.stringify(riskLabels));
     const redLabels = { risk: await redLabel() };
     const rivalGaps = { risk: await rivalRowTops() };
     const rivalHeights = { risk: await rivalPanelH() };
@@ -465,6 +472,7 @@ async function main() {
         zone: pos?.dataset.posZone, metricZone: metric?.dataset.tableZone,
         barZone: bar?.dataset.barZone,
         posColour: pos && getComputedStyle(pos).color,
+        labelColour: metric?.querySelector('[data-metric-label]') && getComputedStyle(metric.querySelector('[data-metric-label]')).color,
         metricColour: metric && getComputedStyle(metric).color,
         barColour: bar && getComputedStyle(bar).backgroundColor };
     })`);
@@ -477,10 +485,10 @@ async function main() {
       if (zone === "clear") return g > r && g > b; // green
       return false;
     };
-    check("v1.5.11: table lens pos/metric/bar all zone-coloured (drop=red)",
+    check("v1.5.12: table lens pos/metric/PTS label/bar all zone-coloured (drop=red)",
       tableRows.length >= 5
         && tableRows.every(x => x.zone && x.zone === x.metricZone && x.zone === x.barZone
-          && x.posColour === x.metricColour && x.metricColour === x.barColour
+          && x.posColour === x.metricColour && x.metricColour === x.barColour && x.labelColour === x.metricColour
           && zoneColourOk(x.zone, x.metricColour))
         && tableRows.some(x => x.zone === "drop"),
       JSON.stringify(tableRows));
@@ -524,14 +532,15 @@ async function main() {
         text: metric?.innerText.trim().replace(/\\s+/g, " "),
         zone: metric?.dataset.formZone, barZone: bar?.dataset.barZone,
         metricColour: metric && getComputedStyle(metric).color,
+        labelColour: metric?.querySelector('[data-metric-label]') && getComputedStyle(metric.querySelector('[data-metric-label]')).color,
         barColour: bar && getComputedStyle(bar).backgroundColor };
     })`);
     const formZoneFor = (fp) => (fp >= 8 ? "strong" : fp >= 5 ? "mixed" : "poor");
-    check("v1.5.11: form lens x/15 survival-pace colours, bar matches",
+    check("v1.5.12: form lens x/15 survival-pace colours, bar + label match",
       formRows.length >= 5 && formRows.every(x => {
         const m = /^(\d+)\/15\s*form pts$/i.exec(x.text ?? "");
         return m && x.zone === formZoneFor(Number(m[1])) && x.barZone === x.zone
-          && x.metricColour === x.barColour
+          && x.metricColour === x.barColour && x.labelColour === x.metricColour
           && zoneColourOk(x.zone === "strong" ? "clear" : x.zone === "mixed" ? "danger" : "drop", x.metricColour);
       }), JSON.stringify(formRows));
     redLabels.form = await redLabel();
