@@ -20,7 +20,9 @@ describe("v1.4.2 simulator presets + filter grids", () => {
     expect(app.match(/data-filter-grid/g)?.length).toBe(2);
     // v1.4.3: Latest dropped 3-col mobile (text didn't fit) — both
     // grids are now 2-col mobile / 3-col sm. See ui-v143.test.mjs.
-    expect(app.match(/grid w-full grid-cols-2 gap-2 sm:grid-cols-3 xl:flex/g)?.length).toBe(2);
+    // v1.5.0: Latest 8 filters = 2-col mobile / 4-col sm; Pundits unchanged 3-col sm.
+    expect(app.match(/grid w-full grid-cols-2 gap-2 sm:grid-cols-4 xl:flex/g)?.length).toBe(1);
+    expect(app.match(/grid w-full grid-cols-2 gap-2 sm:grid-cols-3 xl:flex/g)?.length).toBe(1);
     expect(app.match(/w-full items-center justify-center whitespace-nowrap pill/g)?.length).toBe(2);
   });
 });

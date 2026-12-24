@@ -56,6 +56,9 @@ export interface UpdateItem {
   kickoff?: string; headline: string; detail: string;
   impact: "helps" | "hurts" | "watch"; category: string;
   sourceLabel: string; sourceUrl: string;
+  /** Tag filters (Kevin, 24 Dec 2026): a tile can carry several
+   * tags (e.g. money + club) but exactly one impact. */
+  tags?: ("money" | "pressure")[];
 }
 /**
  * Pundit sentiment: named opinion, paraphrased with attribution and a

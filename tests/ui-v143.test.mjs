@@ -6,7 +6,9 @@ describe("v1.4.3 filter button text fit (Kevin screenshot 24 Dec)", () => {
   test("Latest filters 2-col mobile, 3-col sm — 3-col cells were ~93px at 360px", () => {
     expect(app).not.toContain("grid-cols-3 gap-2 sm:grid-cols-6");
     // Latest and Pundits now share the same grid shape
-    expect(app.match(/grid w-full grid-cols-2 gap-2 sm:grid-cols-3 xl:flex/g)?.length).toBe(2);
+    // v1.5.0: Latest 8 filters = 2-col mobile / 4-col sm; Pundits unchanged 3-col sm.
+    expect(app.match(/grid w-full grid-cols-2 gap-2 sm:grid-cols-4 xl:flex/g)?.length).toBe(1);
+    expect(app.match(/grid w-full grid-cols-2 gap-2 sm:grid-cols-3 xl:flex/g)?.length).toBe(1);
   });
   test("filter buttons tightened so longest labels fit with headroom", () => {
     expect(app.match(/pill px-1\.5 py-2 font-\[family-name:var\(--font-display\)\] text-xs font-black uppercase tracking-normal/g)?.length).toBe(2);

@@ -5,6 +5,26 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.5.0 money + pressure in Latest
+- Kevin approved the local preview: club financials and pressure
+  stories join Latest as £ Money / Pressure tag filters alongside
+  Local/Club. Tags are many (Lampard budget = Money + Club),
+  impact is exactly one of Helps/Hurts/Watch, judged by survival
+  consequence. No explainer text, no why-lines on tiles.
+- Money: transfer budgets/war chests judged against the scrap,
+  sell-before-buy, SCR headroom/over-Green, owner funding,
+  pure-profit sales, contract-expiry forced-sale pressure.
+  Pressure: manager pressure, board confidence, dressing-room
+  unrest — Watch by default, Helps/Hurts only with a concrete
+  consequence (on-record admission, board backing + funding).
+- Seeded 9 in-window tiles; stale preview examples (United pot
+  8 Dec, Palace squeeze 1 Dec, Forest board Nov, Fulham unrest
+  Sep) left out rather than redated.
+- Refresh prompt updated with hunt + categorisation rules;
+  validator/lib whitelist extended for the new categories.
+- Tests: ui-v150 static + lib tag/impact cases; E2E drives
+  Money/Pressure filters.
+
 ## 24 December 2026 — v1.4.4 fixtures Reset scrolls back to All
 - Kevin screenshot: filter bar scrolled sideways to Winnable/Scrap,
   pressing Reset cleared the filters but left the bar scrolled over

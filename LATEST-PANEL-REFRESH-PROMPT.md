@@ -148,3 +148,34 @@ tracker" instructions with one feed:
   whitelist at display time (defence in depth).
 - Panel defaults unchanged: 4 tiles mobile / 9 desktop, filters
   All / Helps us / Hurts us / Watch with counts, Show more/fewer.
+
+## Money + Pressure (Kevin, 24 Dec 2026, v1.5.0)
+
+Hunt club financials and pressure every refresh. Emit `tags`
+(array, may carry both) alongside the single `impact`:
+- `money`: reported transfer-window budgets/war chests (judge
+  against the scrap, not club history — £50m is small for United,
+  huge below us; say Unconfirmed for rumoured figures), owners
+  saying no money, sell-before-buy, Squad Cost Ratio headroom or
+  over the 85% Green Threshold (estimates labelled, never called
+  a breach; 115% Red is the points line), owner/takeover funding,
+  academy/fringe pure-profit sales to reinvest, wage pressure,
+  contract expiries forcing a sale, sell-on windfalls, loan
+  obligations eating budget. Categories: `Transfer budget`,
+  `Must sell first`, `Squad Cost Ratio`, `Spending headroom`,
+  `Contract expiry`.
+- `pressure`: manager sack-race pressure, board confidence,
+  dressing-room unrest. Categories: `Manager change`,
+  `Boardroom`, `Dressing room`, `Dressing-room confidence`,
+  `Board confidence`.
+Categorisation: Helps = rival constrained (sell first, no money,
+over Green, forced key sale) or we gain confirmed headroom;
+Hurts = rival war chest/headroom plus intent, owner funding, or
+our budget confirmed tight/must sell; Watch = single-source
+figures, conflicting SCR models, headroom without intent,
+generic accounts, and manager/board/unrest rumours alone.
+Pressure moves off Watch only with a concrete consequence:
+on-record dressing-room admission (Helps if a rival), board
+explicitly backing manager AND funding January (Hurts).
+A tile may also be Club/Local at the same time — tags stack,
+impact never does.

@@ -458,6 +458,7 @@ export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["update
     // confirmed signing/sale.
     const helpsHurtsAllowed =
       /result/.test(category) ||
+      /transfer budget|must sell|squad cost|spending headroom|contract expiry|board confidence|dressing-room confidence/.test(category) ||
       /confirmed (signing|sale)|done deal/.test(category) ||
       /injur|suspension|suspended/.test(category) ||
       /points deduction|deducted/.test(category) ||
@@ -563,6 +564,17 @@ export function isLocalPundit(pundit: string, outlet: string, url = ""): boolean
  */
 export function isClubVoice(category: string): boolean {
   return category.trim().toLowerCase() === "club voice";
+}
+
+/** Money/Pressure tags (Kevin, 24 Dec 2026): explicit tags win,
+ * category inference is the fallback so refresh items tag
+ * themselves. Tags are many; impact stays exactly one. */
+export function latestTags(u: Snapshot["updates"][number]): ("money" | "pressure")[] {
+  const tags = new Set<"money" | "pressure">(u.tags ?? []);
+  const c = u.category.toLowerCase();
+  if (/budget|must sell|squad cost|spending headroom|contract expiry|financial|psr|scr/.test(c)) tags.add("money");
+  if (/manager|board|dressing|fan unrest/.test(c)) tags.add("pressure");
+  return [...tags];
 }
 
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
