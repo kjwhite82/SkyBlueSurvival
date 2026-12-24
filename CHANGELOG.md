@@ -5,6 +5,24 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.2.0 UI17 Batch C (items 2, 5, hero)
+- Survival chance gauge panel and How the mood has swung panel
+  merged into the hero: Opta / Site model / Bookmakers bars,
+  frequency line and delta chip already there; explanations survive
+  as a collapsible "Why three numbers?" in the hero. "Chance"
+  removed from sticky nav and scroll-spy; Weekend is now first.
+- Mood as a strip: three selectable snapshot chips in one row
+  (date over whole-%), label + "% safe · predicted pts" readout
+  above; same mood-snapshot-select analytics event.
+- Mobile hero trimmed: position/cushion/games-left tile fills are
+  large-screen only, share-card subtext hidden on mobile, so
+  verdict, estimates and stat tiles fit the first screen.
+  Desktop hero unchanged, fills retained.
+- Dead code removed: Gauge, MoodChart, estimate-tab state.
+- Tests: tests/ui17-batch-c.test.mjs (no #chance/Chance nav, mood
+  strip one-row grid, fills large-screen-only) + E2E Chance-panel
+  absence, hero estimates, mood chips same top PC+mobile.
+
 ## 24 December 2026 — v1.1.0 UI17 Batch B (item 3, reorder)
 - Analytical core before feeds: Chance → Weekend → Rivals/Table →
   Pace → Fixtures → Simulator → Latest → Pundits → Wildcard → Method.
