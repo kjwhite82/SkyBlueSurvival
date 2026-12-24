@@ -804,7 +804,7 @@ function FilterSectionTitle({
     <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-3" data-filter-title-row>
       <div className="flex min-w-0 items-center gap-3">
         {icon ? <SectionIcon name={icon} /> : <span aria-hidden="true" className="w-1.5 shrink-0 -skew-x-12 pill bg-[var(--sky)]" />}
-        <h2 className="font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-3xl lg:text-base xl:text-lg">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-3xl lg:text-base">
           {children}
         </h2>
       </div>
@@ -2709,7 +2709,7 @@ export function App() {
                     type="button"
                     aria-pressed={fixtureFilter === key}
                     onClick={() => { setFixtureFilter(key); track(`fixtures-filter-${key}`); }}
-                    className="min-h-11 shrink-0 whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] lg:px-1.5 lg:text-xs"
+                    className="min-h-11 shrink-0 whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] lg:px-1.5"
                     style={
                       fixtureFilter === key
                         ? { background: "var(--sky-28)", color: "#ffffff", boxShadow: "inset 0 0 0 2px var(--sky)" }
@@ -2741,7 +2741,7 @@ export function App() {
                         setDifficultyFilter(active ? null : n);
                         track(active ? "fixtures-difficulty-off" : `fixtures-difficulty-${n}`);
                       }}
-                      className="min-h-11 shrink-0 whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] lg:px-1.5 lg:text-xs"
+                      className="min-h-11 shrink-0 whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] lg:px-1.5"
                       style={{
                         background: active ? c.bgStrong : c.bg,
                         color: c.text,
