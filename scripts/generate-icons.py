@@ -21,7 +21,7 @@ Outputs (committed to the repo; regenerate only if the badge changes):
 
 Publishing note: these are binary files. The GitHub connector's push-files
 is text-only and corrupts binaries, so icon files must be uploaded through
-the GitHub web UI (Add file -> Upload files) — see BUS-FACTOR.md.
+the GitHub web UI (Add file -> Upload files) — see docs/BUS-FACTOR.md.
 
 Requires Pillow:  python3 scripts/generate-icons.py
 """

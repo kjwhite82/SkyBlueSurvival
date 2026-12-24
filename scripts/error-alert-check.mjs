@@ -7,7 +7,7 @@
 // is the other half of that loop: it reads those event counts back and
 // exits non-zero when they cross a threshold, so a scheduled job can
 // message Kevin only when something is actually breaking for visitors.
-// See HARDENING.md section 7 for the cron wiring.
+// See docs/HARDENING.md section 7 for the cron wiring.
 //
 // Inputs (first match wins):
 //   1. --file <path>          exported JSON (or simple CSV) on disk
@@ -253,7 +253,7 @@ function printReport(report, asJson) {
   console.log(`ALERT: JS errors on skybluesurvival.co.uk (${report.source})`);
   for (const r of report.reasons) console.log(`  - ${r}`);
   for (const e of report.top) console.log(`  ${e.count}\t${e.slug}`);
-  console.log("Next: check the latest publish (ROLLBACK.md), reproduce locally, " +
+  console.log("Next: check the latest publish (docs/ROLLBACK.md), reproduce locally, " +
     "and look at the same slugs in GoatCounter for timing vs the deploy.");
 }
 

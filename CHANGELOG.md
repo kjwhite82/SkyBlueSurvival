@@ -46,6 +46,12 @@ here and a release-highlights pack (see README, "Release highlights").
 - CODING.md: all-docs-human-legible standing rule (Kevin).
 - PROJECT.md added: human-legible overview + document map;
   all Markdown docs audited for stale process wording.
+- Repo reorganised: runbooks/reviews moved to `docs/`
+  (BUS-FACTOR, HARDENING, TESTING-AND-DEPLOYMENT, ROLLBACK,
+  LATEST-PANEL-REFRESH-PROMPT); root keeps PROJECT/README/CODING/
+  ROADMAP/CHANGELOG. Root stubs point at the new homes — Kevin
+  can delete the five stubs in the GitHub UI (helper cannot
+  delete). All references and tests updated.
 - Tests: ui-v158 static (X link, stage guard incl. the exact
   broken-list regression, de-buttoned labels, WebP manifest/sizes,
   font links, metadata, docs) + E2E label style / X links /

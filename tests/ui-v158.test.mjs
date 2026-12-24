@@ -85,7 +85,7 @@ describe("ui v1.5.8 before-Chelsea fixes", () => {
     expect(readme).toContain("check-deploy-stage.mjs");
     expect(readme).toContain("Pressure is incumbent-only");
     expect(readme).not.toContain("Every 6-hour editorial");
-    const bus = read("BUS-FACTOR.md");
+    const bus = read("docs/BUS-FACTOR.md");
     expect(bus).toContain("5 public pages");
     expect(bus).toContain("Deploy keys");
     expect(bus).not.toContain("every push\n   needs Kevin's approval tap");

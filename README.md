@@ -182,7 +182,7 @@ legitimately, so drift only warns). Needs a headless Chromium: set
 verified); a second DejaVu Sans worst-case metrics pass keeps layout
 font-independent. Only GoatCounter is blocked. axe-core + Lighthouse
 run in the gate via `scripts/a11y-perf-check.mjs` (see
-TESTING-AND-DEPLOYMENT.md).
+docs/TESTING-AND-DEPLOYMENT.md).
 
 ## Changelog and release highlights
 
@@ -289,7 +289,7 @@ banned/injured, same result, same transfer target — Garner x3,
 Kelleher x2, Mateta x3 on 23 Dec 2026) runs at display
 (`isSameStory`), in merge-snapshot (storage, newest wins) and in
 the validator, which fails closed on stored duplicates.
-Extraction prompt: LATEST-PANEL-REFRESH-PROMPT.md. Local press angle: both
+Extraction prompt: docs/LATEST-PANEL-REFRESH-PROMPT.md. Local press angle: both
 Latest and Doubters and believers carry a Local filter and pill
 for Coventry Telegraph / CoventryLive and BBC Coventry &
 Warwickshire items (`isLocalSource` in src/lib.ts, detected from
@@ -379,5 +379,5 @@ and the validator warns instead of blocking publication.
   visual/E2E/a11y block `gc.zgo.at`, previews/staging strip the script,
   smoke/uptime are plain fetches with no JS. Optional extra: GoatCounter
   Settings → Tracking → Ignore IPs (excludes the whole household IP).
-- `BUS-FACTOR.md` is the handover/runbook doc: accounts, pipeline,
+- `docs/BUS-FACTOR.md` is the handover/runbook doc: accounts, pipeline,
   manual publish, rollback. CI re-runs the test suite on push/PR.

@@ -24,7 +24,7 @@ describe("ui v1.5.0 money pressure", () => {
     for (const u of tagged) expect(["helps", "hurts", "watch"]).toContain(u.impact);
   });
   test("refresh prompt carries rules", () => {
-    const prompt = read("LATEST-PANEL-REFRESH-PROMPT.md");
+    const prompt = read("docs/LATEST-PANEL-REFRESH-PROMPT.md");
     for (const s of ["Money + Pressure", "sell-before-buy", "tags stack"]) expect(prompt).toContain(s);
   });
 });

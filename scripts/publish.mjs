@@ -14,7 +14,7 @@
 // single-repo Contents write, 23 Dec 2026) — no approval tap. Binary
 // files are refused here; upload via GitHub web UI.
 // Workflow files are refused: the integration has no workflow scope;
-// Kevin pastes those via the UI (see HARDENING.md).
+// Kevin pastes those via the UI (see docs/HARDENING.md).
 // Even after a push, the Actions deploy gate re-runs tests in GitHub
 // and only deploys to Pages on green, so a failure that only shows
 // in CI still never replaces the live site.

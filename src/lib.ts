@@ -531,7 +531,7 @@ export function punditOutletLabel(outlet: string): string {
  * from the stored outlet label / source URL only, so the hourly
  * refresh tags new local items automatically with no schema change —
  * extraction just has to prefer these outlets for Coventry stories
- * (see LATEST-PANEL-REFRESH-PROMPT.md). Deliberately narrow:
+ * (see docs/LATEST-PANEL-REFRESH-PROMPT.md). Deliberately narrow:
  * coventrycitynews.co.uk-style aggregators and national BBC Sport
  * do not count as local.
  */

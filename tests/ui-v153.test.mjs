@@ -39,7 +39,7 @@ describe("ui v1.5.3 fixtures grid + pressure", () => {
       const barry = data.snapshot[key].find((u) => u.headline === "Barry in talks with Ipswich");
       if (barry) expect(latestTags(barry)).not.toContain("pressure");
     }
-    const prompt = read("LATEST-PANEL-REFRESH-PROMPT.md");
+    const prompt = read("docs/LATEST-PANEL-REFRESH-PROMPT.md");
     expect(prompt).toContain("INCUMBENT only");
     expect(prompt).toContain("Barry in talks with Ipswich");
     expect(prompt).toContain("NOT pressure: candidate rumours");
