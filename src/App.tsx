@@ -3035,7 +3035,7 @@ export function App() {
                   </div>
                 </div>
               ))}
-              <div className="flex flex-wrap gap-2 pt-1">
+              <div data-simulator-presets className="flex flex-wrap justify-center gap-2 pt-1 lg:justify-start">
                 <button
                   type="button"
                   onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "W" as Result]))); track("simulator-win-all"); }}
@@ -3116,7 +3116,7 @@ export function App() {
           <span id="window" aria-hidden="true" className="absolute -top-20" />
           <FilterSectionTitle icon="flame"
             filters={
-              <div className="flex flex-wrap gap-2 lg:gap-1" role="group" aria-label="Filter latest in the relegation battle">
+              <div data-filter-grid className="grid w-full grid-cols-3 gap-2 lg:flex lg:w-auto lg:flex-wrap lg:gap-1" role="group" aria-label="Filter latest in the relegation battle">
               {(
                 [
                   { key: "all", label: "All", icon: null, colour: null },
@@ -3138,7 +3138,7 @@ export function App() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => { setLatestFilter(f.key); setLatestExpanded(false); track(`latest-filter-${f.key}`); }}
-                    className="min-h-11 whitespace-nowrap pill px-3.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition lg:px-1.5 lg:text-xs lg:tracking-normal xl:px-2.5"
+                    className="flex min-h-11 w-full items-center justify-center whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition lg:w-auto lg:px-1.5 lg:tracking-normal xl:px-2.5"
                     style={
                       f.colour
                         ? {
@@ -3276,7 +3276,7 @@ export function App() {
           <FilterSectionTitle icon="mic"
             filters={
               pundits.length === 0 ? null : (
-                <div className="flex flex-wrap gap-2 lg:gap-1" role="group" aria-label="Filter pundit sentiment">
+                <div data-filter-grid className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:w-auto lg:flex-wrap lg:gap-1" role="group" aria-label="Filter pundit sentiment">
                 {(
                   [
                     { key: "all", label: "All", icon: null, colour: null },
@@ -3294,7 +3294,7 @@ export function App() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => { setPunditFilter(f.key); setPunditExpanded(false); track(`pundits-filter-${f.key}`); }}
-                      className="min-h-11 whitespace-nowrap pill px-3.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition lg:px-1.5 lg:text-xs lg:tracking-normal xl:px-2.5 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                      className="flex min-h-11 w-full items-center justify-center whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition lg:w-auto lg:px-1.5 lg:tracking-normal xl:px-2.5 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                       style={
                         f.colour
                           ? {

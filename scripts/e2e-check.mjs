@@ -436,6 +436,18 @@ async function main() {
     if (!check(`${label}: filters present`, initial.filters.length >= 2 && all,
       initial.filters.map((f) => f.text).join(", ") || "no filter group")) return;
     const allCount = countOf(all.text);
+    const grid = await ev(`(() => { const g=document.querySelector('#${id} [data-filter-grid]'); if(!g) return null;
+      const btns=[...g.querySelectorAll('button')].map(b=>{const r=b.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),overflow:b.scrollWidth>b.clientWidth+1};});
+      return { display:getComputedStyle(g).display, innerWidth, btns }; })()`);
+    if (grid && grid.innerWidth < 1024) {
+      const cols = [...new Set(grid.btns.map(b=>b.x))];
+      check(`${label}: filter buttons aligned grid mobile`, grid.display === "grid" && cols.length >= 2
+        && grid.btns.every(b=>!b.overflow)
+        && Math.max(...grid.btns.map(b=>b.w)) - Math.min(...grid.btns.map(b=>b.w)) <= 2,
+        JSON.stringify(grid));
+    } else {
+      check(`${label}: filter buttons flex row desktop`, !!grid && grid.display === "flex", JSON.stringify(grid?.display));
+    }
     check(`${label}: All shows first page`, initial.tileCount === Math.min(allCount, tilePage),
       `${initial.tileCount} tile(s), All · ${allCount}, page ${tilePage}`);
     // Narrowest non-empty filter: tile count and badges must follow it.
@@ -515,6 +527,15 @@ async function main() {
     // W/D/L share one row, so no row is a tall stacked card.
     const rows = await ev(`(() => [...document.querySelectorAll('#simulator [data-simulator-row]')]
       .map(r => Math.round(r.getBoundingClientRect().height)))()`);
+    const presets = await ev(`(() => { const el=document.querySelector('[data-simulator-presets]'); if(!el) return null;
+      const r=el.getBoundingClientRect(); const btns=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect());
+      const firstRowY=Math.min(...btns.map(b=>b.y)); const row=btns.filter(b=>Math.abs(b.y-firstRowY)<=2);
+      return { justify:getComputedStyle(el).justifyContent, innerWidth,
+        leftGap:Math.round(Math.min(...row.map(b=>b.x))-r.x), rightGap:Math.round(r.right-Math.max(...row.map(b=>b.right))) }; })()`);
+    check("v1.4.2: simulator presets centred mobile / left desktop", !!presets
+      && (presets.innerWidth < 1024 ? presets.justify === "center" && Math.abs(presets.leftGap-presets.rightGap) <= 2
+                                    : ["flex-start","flow-start","start","normal"].includes(presets.justify)),
+      JSON.stringify(presets));
     check("simulator rows compact, no dead-space cards",
       rows.length === 5 && rows.every(h => h <= 110),
       `row heights ${rows.join("/")}`);

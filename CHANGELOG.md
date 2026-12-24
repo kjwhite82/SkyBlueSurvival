@@ -12,8 +12,14 @@ here and a release-highlights pack (see README, "Release highlights").
   with a minimum 25-point span, labelled axis min/max + 50%
   reference, round HTML markers (no SVG stretch distortion) with
   a value label on every point and first/last date labels.
+- Simulator preset buttons (Win/Draw/Lose all five, Reset)
+  centred on mobile, left-aligned on desktop.
+- Latest + Pundits filter buttons: aligned grid on mobile
+  (Latest 3-col, Pundits 2-col then 3-col from sm — "Writing us
+  off" cannot fit a 3-col cell at 360px), flex row on desktop.
 - Tests: ui17-batch-f sparkline cases rewritten for padded scale;
-  E2E asserts height, markers, value/axis labels PC+mobile.
+  tests/ui-v142.test.mjs; E2E asserts sparkline height/markers/
+  labels, preset centring and filter-grid alignment PC+mobile.
 
 ## 24 December 2026 — v1.4.1 final UI polish (v1.4 report, 4 moves)
 - A11y link warning fixed: source links in collapsed Method were
