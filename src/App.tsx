@@ -939,8 +939,13 @@ function DistributionChart({ sim, points, played, predicted, optaSurvival }: Dis
         ))}
       </div>
 
+      {/* Plot stretches to fill the card (Kevin, 24 Dec 2026: on PC
+          the fixed-height chart + mt-auto tiles left a huge empty
+          gap under the bars, because the "What we need" card beside
+          it is taller). Min-height keeps the mobile size. */}
       <div
-        className="relative flex h-44 items-end gap-[2px] border-b-2 border-[var(--white-14)] sm:h-52"
+        data-distribution-plot
+        className="relative flex min-h-44 flex-1 items-end gap-[2px] border-b-2 border-[var(--white-14)] sm:min-h-52"
         role="img"
         aria-label={sim
           ? `Likely final total distribution from 6,000 simulated seasons. We average ${sim.meanPoints.toFixed(1)} points; most likely totals are ${likelyRange} points.${coinFlip != null ? ` ${coinFlip} points is a coin flip to stay up.` : ""}${likelySafe != null ? ` ${likelySafe} points makes staying up likely.` : ""} Bars are coloured by survival chance at each total: red likely down, amber coin flip, green likely safe, dark green very likely safe.`
@@ -980,7 +985,7 @@ function DistributionChart({ sim, points, played, predicted, optaSurvival }: Dis
         ))}
       </div>
 
-      <div className="mt-auto grid grid-cols-3 gap-2.5 pt-3">
+      <div data-distribution-tiles className="grid grid-cols-3 gap-2.5 pt-3">
         {[
           { label: "Most likely", value: likelyRange, note: "final points", colour: survivalColour(sim?.survivalPct ?? 50) },
           { label: "Coin flip", value: coinFlip != null ? `${coinFlip}` : "––", note: "points to stay up", colour: { text: distributionBand(50).colour, border: "rgba(240,192,106,.45)", bg: "rgba(240,192,106,.12)" } },

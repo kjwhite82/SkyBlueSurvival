@@ -734,6 +734,11 @@ async function main() {
         tiles: [...document.querySelectorAll('[data-distribution-tile]')].map(e => e.innerText.replace(/\\s+/g, " ").trim()),
         mean: !!document.querySelector('[data-distribution-mean]'),
         opta: !!document.querySelector('[data-distribution-opta]'),
+        // v1.8.2: no empty void between bars and tiles on PC — the
+        // plot stretches to fill the card. Gap = axis labels + padding.
+        plotH: Math.round(document.querySelector('[data-distribution-plot]')?.getBoundingClientRect().height ?? 0),
+        tileGap: Math.round((document.querySelector('[data-distribution-tiles]')?.getBoundingClientRect().top ?? 0)
+          - (document.querySelector('[data-distribution-plot]')?.getBoundingClientRect().bottom ?? 0)),
         paceGone: !/Points pace vs|Pace chart zoom|Matchweek shown on the pace chart/i.test(document.body.innerText),
         text: sec?.innerText.replace(/\\s+/g, " ").slice(0, 300) ?? "" };
     })()`);
@@ -749,6 +754,9 @@ async function main() {
         && new Set(d.bars.map(b => b.band)).size >= 3
         && d.bars.every(b => b.h >= 2),
       JSON.stringify(d.bars));
+    check("v1.8.2: distribution plot fills card, no gap above tiles",
+      d.plotH >= 170 && d.tileGap >= 0 && d.tileGap <= 64,
+      JSON.stringify({ plotH: d.plotH, tileGap: d.tileGap }));
     check("v1.6.0: distribution legend, lines and tiles",
       JSON.stringify(d.legend) === JSON.stringify(["likely-down", "coin-flip", "likely-safe", "very-likely-safe"])
         && d.mean && d.opta && d.tiles.length === 3

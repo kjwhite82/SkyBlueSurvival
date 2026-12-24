@@ -5,6 +5,18 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.8.2 distribution PC gap fixed
+- Kevin, reviewing on PC: the Likely final total panel had a huge
+  empty gap between the bars and the Most likely / Coin flip /
+  Likely safe tiles. Cause: the plot was fixed-height and the
+  tiles were pinned to the card bottom, while the taller
+  "What we need" card beside it sets the row height on PC. The
+  plot now stretches to fill the card (old heights kept as
+  min-height, so mobile is unchanged) and the tiles sit directly
+  under the axis. No new What's new card — polish only.
+- Tests: tests/ui-v182.test.mjs + E2E rendered check (plot height
+  and bar-to-tiles gap measured on PC + mobile).
+
 ## 24 December 2026 — v1.8.1 Weekend shirt removed
 - Kevin, reviewing v1.8.0 on mobile: the Chelsea shirt on the
   Weekend Coventry card looked odd as the only shirt in that
