@@ -5,6 +5,22 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.4.3 filter fit + preset highlight
+- Simulator presets (Win/Draw/Lose all five) now stay highlighted
+  while their picks stand — active state derived from the scenario
+  itself, so changing any pick or Reset clears it, with
+  aria-pressed for screen readers.
+- Kevin screenshot: Latest filter text didn't fit its buttons —
+  v1.4.2's 3-col mobile grid gave ~93px cells at 360px, too
+  narrow for "Helps us · 11". Latest now 2-col mobile / 3-col
+  from sm (same shape as Pundits), flex row on desktop as before.
+- Both filter rows tightened (padding, tracking, icon gap) so
+  the longest labels ("Writing us off · n") fit with headroom
+  even as counts grow.
+- E2E now fails if filter text sits edge-to-edge in its pill
+  (inset < 4px), not just on scroll overflow — the check that
+  would have caught this. Tests: tests/ui-v143.test.mjs.
+
 ## 24 December 2026 — v1.4.2 readable mood sparkline
 - Kevin: chart line above "Why three numbers?" wasn't readable.
   Fixed 0-100 scale in a 32px strip collapsed 54-68% to a flat

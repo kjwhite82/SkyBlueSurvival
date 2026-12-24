@@ -3033,27 +3033,31 @@ export function App() {
                 </div>
               ))}
               <div data-simulator-presets className="flex flex-wrap justify-center gap-2 pt-1 lg:justify-start">
-                <button
-                  type="button"
-                  onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "W" as Result]))); track("simulator-win-all"); }}
-                  className="min-h-11 pill border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
-                >
-                  Win all five
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "D" as Result]))); track("simulator-draw-all"); }}
-                  className="min-h-11 pill border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
-                >
-                  Draw all five
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "L" as Result]))); track("simulator-lose-all"); }}
-                  className="min-h-11 pill border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
-                >
-                  Lose all five
-                </button>
+                {(
+                  [
+                    { result: "W" as Result, label: "Win all five", track: "simulator-win-all", activeClass: "border-[var(--safe)] bg-[var(--safe)] text-[#07182c]" },
+                    { result: "D" as Result, label: "Draw all five", track: "simulator-draw-all", activeClass: "border-[var(--amber)] bg-[var(--amber)] text-[#07182c]" },
+                    { result: "L" as Result, label: "Lose all five", track: "simulator-lose-all", activeClass: "border-[var(--danger)] bg-[var(--danger)] text-[#07182c]" },
+                  ] as const
+                ).map((preset) => {
+                  // Active state is derived from the picks, so the
+                  // highlight persists until a pick changes or Reset
+                  // clears them (Kevin, 24 Dec) — no separate state
+                  // to drift out of sync.
+                  const active = nextFive.length > 0 && nextFive.every((f) => scenario[f.matchweek] === preset.result);
+                  return (
+                    <button
+                      key={preset.result}
+                      type="button"
+                      data-simulator-preset={preset.result}
+                      aria-pressed={active}
+                      onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, preset.result]))); track(preset.track); }}
+                      className={`min-h-11 pill border px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] transition ${active ? preset.activeClass : "border-[var(--sky)]/50 bg-[var(--hero-chip)] text-[var(--sky)]"}`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
                 <button
                   type="button"
                   onClick={() => { setScenario({}); track("simulator-reset"); }}
@@ -3113,7 +3117,7 @@ export function App() {
           <span id="window" aria-hidden="true" className="absolute -top-20" />
           <FilterSectionTitle icon="flame"
             filters={
-              <div data-filter-grid className="grid w-full grid-cols-3 gap-2 sm:grid-cols-6 xl:flex xl:w-auto xl:flex-wrap xl:gap-1" role="group" aria-label="Filter latest in the relegation battle">
+              <div data-filter-grid className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 xl:flex xl:w-auto xl:flex-wrap xl:gap-1" role="group" aria-label="Filter latest in the relegation battle">
               {(
                 [
                   { key: "all", label: "All", icon: null, colour: null },
@@ -3135,7 +3139,7 @@ export function App() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => { setLatestFilter(f.key); setLatestExpanded(false); track(`latest-filter-${f.key}`); }}
-                    className="flex min-h-11 w-full items-center justify-center whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition xl:w-auto xl:px-2.5 xl:tracking-normal"
+                    className="flex min-h-11 w-full items-center justify-center whitespace-nowrap pill px-1.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition xl:w-auto xl:px-2.5"
                     style={
                       f.colour
                         ? {
@@ -3151,7 +3155,7 @@ export function App() {
                           }
                     }
                   >
-                    <span className="inline-flex items-center gap-1.5">{f.icon ? <InlineIcon name={f.icon} /> : null}{f.label} · {count}</span>
+                    <span className="inline-flex items-center gap-1">{f.icon ? <InlineIcon name={f.icon} /> : null}{f.label} · {count}</span>
                   </button>
                 );
               })}
@@ -3291,7 +3295,7 @@ export function App() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => { setPunditFilter(f.key); setPunditExpanded(false); track(`pundits-filter-${f.key}`); }}
-                      className="flex min-h-11 w-full items-center justify-center whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition xl:w-auto xl:px-2.5 xl:tracking-normal focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                      className="flex min-h-11 w-full items-center justify-center whitespace-nowrap pill px-1.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition xl:w-auto xl:px-2.5 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                       style={
                         f.colour
                           ? {
@@ -3307,7 +3311,7 @@ export function App() {
                             }
                       }
                     >
-                      <span className="inline-flex items-center gap-1.5">{f.icon ? <InlineIcon name={f.icon} /> : null}{f.label} · {count}</span>
+                      <span className="inline-flex items-center gap-1">{f.icon ? <InlineIcon name={f.icon} /> : null}{f.label} · {count}</span>
                     </button>
                   );
                 })}
