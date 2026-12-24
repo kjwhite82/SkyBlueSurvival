@@ -407,6 +407,14 @@ async function main() {
     const restored = await moodState();
     check("mood latest snapshot restores summary", restored.summary === before.summary,
       `"${restored.summary}"`);
+    check("Batch F: survival sparkline present", await ev(`!!document.querySelector('[data-survival-sparkline]')`), "");
+    await click({ selector: "[data-rival-lens] button", index: 1 }, "rival table lens");
+    await waitFor(`function(){ return document.querySelectorAll('[data-rival-lens] button')[1].getAttribute("aria-pressed")==="true"; }`, "table lens pressed");
+    check("Batch F: table lens shows red line", await ev(`!!document.querySelector('[data-red-line]')`), "");
+    await click({ selector: "[data-rival-lens] button", index: 2 }, "rival form lens");
+    await waitFor(`function(){ return /form pts/i.test(document.querySelector('#rivals').innerText); }`, "form lens metric");
+    check("Batch F: form lens metric", true, "");
+    await click({ selector: "[data-rival-lens] button", index: 0 }, "rival risk lens");
   }
 
   async function flowTiles(id, label) {
