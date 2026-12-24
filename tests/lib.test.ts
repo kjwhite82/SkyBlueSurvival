@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
-  formatFixtureOdds, formatOddsNote, impliedPct, isClubVoice, isLocalPundit, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
+  formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
@@ -664,5 +664,38 @@ describe("hero cushion + position tile fills", () => {
     expect(positionTileModel({ pos: 16, points: 16, form: [],
       aboveTeam: "Coventry City", abovePoints: 16 }).sub).toBe("Level with Coventry");
     expect(positionTileModel({ pos: 16, points: 16 }).headline).toBe("Form unavailable");
+  });
+});
+
+describe("UI17 Batch A", () => {
+  test("whole percent + frequency line", () => {
+    expect(pctWhole(60.8)).toBe("61%");
+    expect(pctWhole(2.4)).toBe("2%");
+    expect(pctWhole(null)).toBe("––%");
+    expect(frequencyLine(60.8)).toBe("~6 in 10 seasons like this, we stay up");
+    expect(frequencyLine(4)).toBe("~0 in 10 seasons like this, we stay up");
+    expect(frequencyLine(96)).toBe("~10 in 10 seasons like this, we stay up");
+  });
+  test("rooting guide ranked by swing, not kick-off", () => {
+    const table = [
+      { team: "Arsenal", pos: 1, points: 37 },
+      { team: "Everton", pos: 14, points: 18 },
+      { team: "Coventry City", pos: 15, points: 16 },
+      { team: "Sunderland", pos: 16, points: 14 },
+      { team: "Fulham", pos: 17, points: 13 },
+      { team: "Crystal Palace", pos: 18, points: 12 },
+      { team: "Ipswich Town", pos: 19, points: 12 },
+      { team: "Manchester United", pos: 20, points: 11 },
+    ];
+    const fixtures = [
+      { home: "Arsenal", away: "Crystal Palace", date: "Sat" },
+      { home: "Everton", away: "Sunderland", date: "Sat" },
+      { home: "Coventry City", away: "Chelsea", date: "Sun" },
+      { home: "Ipswich Town", away: "Fulham", date: "Sat" },
+    ];
+    const ordered = sortRootingFixtures(fixtures, table).map((f) => f.home);
+    expect(ordered[0]).toBe("Coventry City");
+    expect(ordered[1]).toBe("Ipswich Town"); // scrap v scrap, both near drop
+    expect(ordered[ordered.length - 1]).toBe("Arsenal");
   });
 });

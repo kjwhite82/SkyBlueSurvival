@@ -28,14 +28,13 @@
       main { max-width: 760px; margin: auto; }
       h1, h2 { font-family: Archivo, 'Arial Narrow', system-ui, sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; }
       h1 { font-size: clamp(2rem, 7vw, 3.2rem); margin: 0.5rem 0; }
-      /* Card titles stay on one line even on mobile (Kevin, 23 Dec 2026):
-         nowrap + size scales with viewport so the longest title
-         ("The basics that were always here") still fits the card. */
-      h2 { font-size: min(1.35rem, calc((100vw - 4.5rem) / 21.5)); color: #6cb4e4; margin: 0 0 0.5rem; white-space: nowrap; }
+      /* UI17 #16: titles never shrink below body text; they wrap
+         balanced instead of inverting the hierarchy on a phone. */
+      h2 { font-size: clamp(1.125rem, 5vw, 1.35rem); color: #6cb4e4; margin: 0 0 0.5rem; text-wrap: balance; }
       p { text-wrap: pretty; }
       a { color: #6cb4e4; font-weight: 700; }
       a:focus-visible { outline: 3px solid #6cb4e4; outline-offset: 3px; }
-      .card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); border-radius: 16px; padding: 1.25rem; margin: 1rem 0; }
+      .card { background: linear-gradient(155deg,#0e365c 0%,#0b2a4a 52%,#08223d 100%); border: 1px solid rgba(255,255,255,.15); border-radius: 20px; padding: 1rem; margin: 1rem 0; } @media (min-width: 640px) { .card { padding: 1.5rem; } } .date-heading { margin: 1.75rem 0 0.25rem; }
       .card p { margin: 0.4rem 0; }
       .date { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: #9fc6e4; }
       ul { margin: 0.4rem 0; padding-left: 1.2rem; }
@@ -47,22 +46,34 @@
       <p><a href="./">← Coventry City Survival Tracker</a></p>
       <h1>What's new</h1>
       <p>The tracker is being built in public, a bit at a time. Here's what has landed recently — the useful stuff, in plain English. The numbers themselves refresh every hour.</p>
-      <p class="date" data-site-version>Version 1.0.0 · 24 December 2026</p>
+      <p class="date" data-site-version>Version 1.0.1 · 24 December 2026</p>
+
+      <p class="date date-heading">24 December 2026</p>
+      <div class="card">
+        <h2>Clearer at a glance · v1.0.1</h2>
+        <ul>
+          <li>Hero percentages are whole numbers now, with a plain-English line: roughly how many seasons in ten like this we stay up.</li>
+          <li>A chip shows whether Opta has moved for or against us since the last snapshot.</li>
+          <li>The rooting guide is ranked by swing, biggest first, not kick-off time.</li>
+          <li>Panel intros are one short line; the workings live in Method.</li>
+          <li>Filter and tile icons are proper drawn icons, and a desktop title overlap is fixed.</li>
+        </ul>
+      </div>
+
+      <p class="date date-heading">23 December 2026</p>
 
       <div class="card">
-        <p class="date">23 December 2026</p>
         <h2>Local angle</h2>
         <ul>
-          <li>Latest and Doubters and believers now carry a ⌂ Local filter.</li>
+          <li>Latest and Doubters and believers now carry a Local filter.</li>
           <li>It picks out the Coventry Telegraph and BBC Coventry &amp; Warwickshire from the national noise.</li>
           <li>Local voices count wherever they speak — Oggy in a national paper is still Oggy.</li>
-          <li>Latest also has a ⚽ Club filter for word from Lampard, Doug King, Dean Austin and the players.</li>
+          <li>Latest also has a Club filter for word from Lampard, Doug King, Dean Austin and the players.</li>
           <li>The sticky nav now highlights the section you are reading, too.</li>
         </ul>
       </div>
 
       <div class="card">
-        <p class="date">23 December 2026</p>
         <h2>The cushion</h2>
         <ul>
           <li>A new bar at the top of Rival Risk showing how many points clear of the drop we are.</li>
@@ -72,7 +83,6 @@
       </div>
 
       <div class="card">
-        <p class="date">23 December 2026</p>
         <h2>Changed tune?</h2>
         <ul>
           <li>Doubters and believers now remembers what the pundits said before.</li>
@@ -82,7 +92,6 @@
       </div>
 
       <div class="card">
-        <p class="date">23 December 2026</p>
         <h2>Matchweek verdict</h2>
         <ul>
           <li>After each round of games, the “what matters” panel flips to the Verdict.</li>
@@ -92,7 +101,6 @@
       </div>
 
       <div class="card">
-        <p class="date">23 December 2026</p>
         <h2>Share &amp; stir it</h2>
         <ul>
           <li>One tap in the hero makes a survival card, ready to drop in the group chat.</li>
@@ -102,7 +110,6 @@
       </div>
 
       <div class="card">
-        <p class="date">23 December 2026</p>
         <h2>Countdown to kick-off</h2>
         <ul>
           <li>The next-match tile now counts down live, scoreboard-style.</li>
@@ -112,7 +119,6 @@
       </div>
 
       <div class="card">
-        <p class="date">23 December 2026</p>
         <h2>Latest in the relegation battle</h2>
         <ul>
           <li>One feed for everything that could move the scrap.</li>
@@ -123,7 +129,6 @@
       </div>
 
       <div class="card">
-        <p class="date">23 December 2026</p>
         <h2>Sharper, clearer, hourly</h2>
         <ul>
           <li>The hero verdict now rewrites itself from the live table — gap, next opponent, last result — so it can never go stale.</li>
@@ -134,8 +139,8 @@
         </ul>
       </div>
 
+      <p class="date date-heading">Since launch, 21 December 2026</p>
       <div class="card">
-        <p class="date">Since launch, 21 December 2026</p>
         <h2>The basics that were always here</h2>
         <ul>
           <li>Three survival estimates side by side: Opta, the bookmakers and our own model — with the method explained, not hidden.</li>

@@ -5,6 +5,26 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.0.1 UI17 Batch A (items 1, 4, 6, 13, 15, 16, 17)
+- Bugs: desktop Latest/Pundits title no longer overlaps filter row
+  (wrap allowed, regression-tested); heading tracking -0.05em → -0.02em;
+  desktop hero tiles show the same fills as mobile (no dead space);
+  mobile table form chips fit without clipping.
+- Panel subs cut to ≤15 words; methodology stays in Method.
+- Hero: frequency line ("~6 in 10 seasons like this, we stay up"),
+  Opta delta chip since previous snapshot; mini-bars already present.
+- Rooting guide ranked by swing (ours, scrap-v-scrap, closest rivals),
+  not kick-off. Results verdict order unchanged.
+- One inline-SVG icon set (1.9 stroke) replaces glyph icons in
+  filters/pills/six-pointers; labels unchanged.
+- What's new: h2 never below body size (balanced wrap), dates grouped
+  once, card radius/padding aligned with main site.
+- Whole-% in hero and Rival Risk; 1dp kept in Method (and verdict
+  sentence, per Kevin's standing wording).
+- Tests: unit (pctWhole/frequency/rooting order), static (subs, glyphs,
+  whats-new), E2E (title/filter no-overlap, hero frequency/delta/whole-%,
+  table fit, rooting order, inline icons).
+
 ## 24 December 2026 — v1.0.0 site version
 - The site now carries a version (Kevin, before the UI-17 batches):
   footer shows `v1.0.0`, What's new header shows the version + date.

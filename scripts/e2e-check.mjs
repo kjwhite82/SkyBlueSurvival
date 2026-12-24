@@ -511,11 +511,11 @@ async function main() {
         visible: box ? getComputedStyle(box).display !== "none" : false,
         text: box?.innerText.replace(/\\s+/g, " ") ?? "", innerWidth };
     })()`);
-    check("games-left pace fill shows on mobile, hidden on desktop",
-      Boolean(pace.label) && pace.visible === (pace.innerWidth < 1024)
+    check("games-left pace fill shows at every width (UI17 desktop dead space)",
+      Boolean(pace.label) && pace.visible
         && (!pace.visible || /more to 36 pts|banked\\. Feet up|short of 36/.test(pace.text)),
       `${pace.innerWidth}px visible=${pace.visible} "${pace.text}"`);
-    // Cushion + position tile fills: mobile/tablet only, hidden desktop.
+    // Cushion + position tile fills: every width (UI17 #1).
     const heroFills = await ev(`(() => {
       const find = (re) => [...document.querySelectorAll('[role="img"]')]
         .find(e => re.test(e.getAttribute("aria-label") ?? ""));
@@ -528,16 +528,16 @@ async function main() {
         text: b?.innerText.replace(/\\s+/g, " ") ?? "" }; };
       return { cushion: info(cushionEl), form: info(formEl), innerWidth };
     })()`);
-    check("cushion tile fill shows on mobile, hidden on desktop",
+    check("cushion tile fill shows at every width",
       Boolean(heroFills.cushion.label)
-        && heroFills.cushion.visible === (heroFills.innerWidth < 1024)
+        && heroFills.cushion.visible
         && (!heroFills.cushion.visible
           || /clear, not safe|result from trouble|breathing room|in the drop|level|safe|down/i.test(heroFills.cushion.text))
         && (!heroFills.cushion.visible || /clubs? below us|nobody below us/i.test(heroFills.cushion.text)),
       `${heroFills.innerWidth}px visible=${heroFills.cushion.visible} "${heroFills.cushion.text}"`);
-    check("position tile fill shows on mobile, hidden on desktop",
+    check("position tile fill shows at every width",
       Boolean(heroFills.form.label)
-        && heroFills.form.visible === (heroFills.innerWidth < 1024)
+        && heroFills.form.visible
         && (!heroFills.form.visible || /pts? from last/i.test(heroFills.form.text)),
       `${heroFills.innerWidth}px visible=${heroFills.form.visible} "${heroFills.form.text}"`);
     // Method/history titles top-align icon with multi-line title.
@@ -548,6 +548,34 @@ async function main() {
     check("method/history title icons top-aligned",
       methodAlign.length === 2 && methodAlign.every(m => ["flex-start","start","flow-start"].includes(m.align) && m.dTop <= 2),
       JSON.stringify(methodAlign));
+    // UI17 Batch A: filter titles never overlap filters; hero whole-%,
+    // frequency + delta; table fits; rooting by swing; inline icons.
+    const batchA = await ev(`(() => {
+      const overlaps = [...document.querySelectorAll("[data-filter-title-row]")].map(row => {
+        const h2 = row.querySelector("h2").getBoundingClientRect();
+        const btns = [...row.querySelectorAll("button")].map(b => b.getBoundingClientRect());
+        return btns.some(b => b.left < h2.right - 1 && b.right > h2.left + 1 && b.top < h2.bottom - 1 && b.bottom > h2.top + 1);
+      });
+      const hero = document.querySelector("header");
+      const freq = hero.querySelector("[data-hero-frequency]")?.innerText.replace(/\\s+/g, " ") ?? "";
+      const tableWrap = document.querySelector("#table [role='region']");
+      const rooting = [...document.querySelectorAll("#weekend [data-rooting-order] > li")]
+        .map(li => li.innerText.replace(/\\s+/g, " "));
+      return { overlaps, freq, delta: Boolean(hero.querySelector("[data-hero-delta]")),
+        glyphs: /[⌂⚽▲▼●★]/.test(document.body.innerText),
+        icons: document.querySelectorAll("[data-inline-icon]").length,
+        tableFits: tableWrap ? tableWrap.scrollWidth <= tableWrap.clientWidth + 1 : false,
+        rootingFirst: rooting[0] ?? "", rootingCount: rooting.length };
+    })()`);
+    check("UI17: filter titles do not overlap filter pills",
+      batchA.overlaps.length >= 2 && batchA.overlaps.every(o => !o), JSON.stringify(batchA.overlaps));
+    check("UI17: hero frequency line present",
+      /~\d+ in 10 seasons like this, we stay up/.test(batchA.freq), batchA.freq);
+    check("UI17: inline SVG icons, no glyph icons",
+      batchA.icons > 0 && !batchA.glyphs, `icons=${batchA.icons} glyphs=${batchA.glyphs}`);
+    check("UI17: table fits without chip clipping", batchA.tableFits, JSON.stringify(batchA));
+    check("UI17: rooting guide ranked by swing (our game first when present)",
+      batchA.rootingCount === 0 || /coventry|pusb/i.test(batchA.rootingFirst), batchA.rootingFirst);
     const pick = await click(
       { selector: '#simulator button[aria-label*="against"]', ariaRe: "^W — Win against" },
       "simulator Win pick (first game)");
@@ -936,26 +964,26 @@ async function main() {
     await collapseTiles("pundits");
 
 
-    // Local press angle: ⌂ Local filter in both panels narrows to
+    // Local press angle: Local filter in both panels narrows to
     // Telegraph / BBC C&W tiles carrying the Local pill.
     for (const id of ["latest", "pundits"]) {
-      await click(btnIn(id, "^⌂ local\\b"), `${id} Local filter`);
+      await click(btnIn(id, "^local\\b"), `${id} Local filter`);
       const local = await ev(`(() => {
         const sec = document.querySelector("#${id}");
         const tiles = [...sec.querySelectorAll("ol > li")];
         return { tiles: tiles.length,
-          pill: tiles.filter(li => /⌂ local/i.test(li.innerText)).length,
+          pill: tiles.filter(li => /local/i.test(li.innerText)).length,
           empty: /no local/i.test(sec.innerText) };
       })()`);
       check(`${id}: Local filter shows only local tiles`,
         (local.tiles > 0 && local.pill === local.tiles) || (local.tiles === 0 && local.empty),
         JSON.stringify(local));
-      // Tile ⌂ Local pills must match the Local filter button colour
+      // Tile Local pills must match the Local filter button colour
       // exactly, in both panels (Kevin, 23 Dec 2026).
       const pillColour = await ev(`(() => {
         const sec = document.querySelector("#${id}");
         const btn = [...sec.querySelectorAll("button")]
-          .find(b => /^⌂ local\\b/i.test(b.innerText.trim()));
+          .find(b => /^local\\b/i.test(b.innerText.trim()));
         const pill = sec.querySelector("[data-local-pill]");
         if (!btn || !pill) return { btn: !!btn, pill: !!pill };
         const b = getComputedStyle(btn), p = getComputedStyle(pill);
@@ -973,10 +1001,10 @@ async function main() {
       await click(btnIn(id, "^all\\b"), `${id} filter All (restore)`);
     }
 
-    // Club voices (Latest only): ⚽ Club filter narrows to Club-voice
+    // Club voices (Latest only): Club filter narrows to Club-voice
     // tiles carrying the Club pill; pundits never get a Club filter
     // (Lampard/King/Austin/players are the club, not pundits).
-    await click(btnIn("latest", "^⚽ club\\b"), "latest Club filter");
+    await click(btnIn("latest", "^club\\b"), "latest Club filter");
     const club = await ev(`(() => {
       const sec = document.querySelector("#latest");
       const tiles = [...sec.querySelectorAll("ol > li")];
@@ -1207,8 +1235,8 @@ async function main() {
         docOverflow: document.documentElement.scrollWidth - innerWidth,
       };
     })()`);
-    check("what's new titles one line, no overflow",
-      wn.titles.every(t => t.nowrap === "nowrap" && t.height <= t.fontSize * 1.35 && t.overflow <= 1)
+    check("what's new titles never below body size, no overflow (UI17 #16)",
+      wn.titles.every(t => t.fontSize >= 18 && t.overflow <= 1)
         && wn.docOverflow <= 1,
       wn.titles.map(t => `"${t.text}" ${Math.round(t.height)}/${Math.round(t.fontSize)}px ov=${t.overflow}`).join("; "));
     check("what's new version header is semver with date",
