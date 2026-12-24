@@ -33,16 +33,14 @@
   --surface: #0b2a4a;
   --surface-alt: #123a5f;
   --text: #ffffff;
-  --dim: #cfe6f7;
-  --border: rgba(108, 180, 228, 0.28);
-  --accent: #6cb4e4;
+  --dim: #c4def2;
+  --border: var(--sky-28);
   --sky: #6cb4e4;
   --sky-deep: #4a9fd8;
-  --navy: #0b2a4a;
   --hero-bg: #0b2a4a;
   --hero-text: #ffffff;
-  --hero-dim: #b9d6ee;
-  --hero-chip: rgba(108, 180, 228, 0.16);
+  --hero-dim: #c4def2;
+  --hero-chip: var(--sky-16);
   --danger: #f0938d;
   --danger-bg: rgba(191, 59, 52, 0.28);
   --safe: #6fd3a3;
@@ -51,38 +49,20 @@
   --amber-bg: rgba(154, 101, 8, 0.34);
   --on-accent: #07182c;
   --radius: 20px;
-  --space-surface: var(--surface);
-  --space-surface-alt: var(--surface-alt);
-  --space-muted: var(--dim);
-  --space-border: var(--border);
-  --space-accent: var(--accent);
+  /* UI17 Batch E tokens: 4 sky alphas, 3 white alphas, 2 shadows.
+     Type scale is @theme above (12/14/16/18/20/24/30/36/48);
+     weights: 500 body, 600 labels, 900 display titles/numerals. */
+  --sky-08: rgba(108, 180, 228, 0.08);
+  --sky-16: rgba(108, 180, 228, 0.16);
+  --sky-28: rgba(108, 180, 228, 0.28);
+  --sky-45: rgba(108, 180, 228, 0.45);
+  --white-04: rgba(255, 255, 255, 0.04);
+  --white-08: rgba(255, 255, 255, 0.08);
+  --white-14: rgba(255, 255, 255, 0.14);
+  --shadow-card: 0 18px 44px rgba(0, 0, 0, 0.38);
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #05182b;
-    --surface: #0b2a4a;
-    --surface-alt: #123a5f;
-    --text: #ffffff;
-    --dim: #cfe6f7;
-    --border: rgba(108, 180, 228, 0.28);
-    --accent: #6cb4e4;
-    --sky: #6cb4e4;
-    --sky-deep: #4a9fd8;
-    --navy: #0b2a4a;
-    --hero-bg: #0b2a4a;
-    --hero-text: #ffffff;
-    --hero-dim: #b9d6ee;
-    --hero-chip: rgba(108, 180, 228, 0.16);
-    --danger: #f0938d;
-    --danger-bg: rgba(191, 59, 52, 0.22);
-    --safe: #6fd3a3;
-    --safe-bg: rgba(28, 125, 82, 0.25);
-    --amber: #f0c06a;
-    --amber-bg: rgba(154, 101, 8, 0.28);
-    --on-accent: #07182c;
-  }
-}
 
 /* Compact updates feed: momentum touch scrolling, no scroll chaining to
    the page. The native scrollbar is hidden because overlay scrollbars
@@ -181,12 +161,7 @@
   }
 }
 
-/* Accessibility pass: font fallback stack, visible focus, reduced motion. */
-:root {
-  --font-display: "Archivo", "Arial Narrow", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --dim: #c4def2;
-  --hero-dim: #c4def2;
-}
+/* Accessibility pass: visible focus, reduced motion. */
 :focus-visible {
   outline: 2px solid var(--sky);
   outline-offset: 2px;
@@ -216,3 +191,6 @@ html {
 }
 
 section[id] { scroll-margin-top: 84px; }
+
+/* One pill shape (UI17 Batch E): nav, filters, chips, badges. */
+.pill { border-radius: 999px; }
