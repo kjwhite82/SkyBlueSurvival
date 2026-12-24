@@ -11,11 +11,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
 
 describe("ui v1.5.12 metric label colours", () => {
-  test("down/pts/form pts labels share the metric/bar colour", () => {
+  test("down/pts labels share the metric/bar colour", () => {
     const app = read("src/App.tsx");
     expect(app).toContain("data-metric-label");
     expect(app).toContain('data-metric-label className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.04em] sm:tracking-[0.12em]" style={{ color: lensColour }}');
     expect(app).toContain("4/15 PTS same colour");
-    expect(app).toContain('const metricLabel = rivalLens === "table" ? "pts" : rivalLens === "form" ? "form pts" : "down"');
+    expect(app).toContain('const metricLabel = rivalLens === "risk" ? "down" : "pts"');
   });
 });

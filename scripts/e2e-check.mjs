@@ -523,7 +523,7 @@ async function main() {
     rivalHeights.table = await rivalPanelH();
     rivalGaps.table = await rivalRowTops();
     await click({ selector: "[data-rival-lens] button", index: 2 }, "rival form lens");
-    await waitFor(`function(){ return /form pts/i.test(document.querySelector('#rivals').innerText); }`, "form lens metric");
+    await waitFor(`function(){ return !!document.querySelector("[data-form-zone]"); }`, "form lens metric");
     check("Batch F: form lens metric", true, "");
     const ranks = await ev(`[...document.querySelectorAll('[data-weekend-rank]')].map(e => e.innerText.trim())`);
     check("v1.5.10: weekend rank numbers sequential", ranks.length >= 2 && ranks.every((r, i) => r === "#" + (i + 1)), ranks.join(" "));
@@ -565,7 +565,7 @@ async function main() {
     const formZoneFor = (fp) => (fp >= 8 ? "strong" : fp >= 5 ? "mixed" : "poor");
     check("v1.5.12: form lens x/15 survival-pace colours, bar + label match",
       formRows.length >= 5 && formRows.every(x => {
-        const m = /^(\d+)\/15\s*form pts$/i.exec(x.text ?? "");
+        const m = /^(\d+)\/15\s*pts$/i.exec(x.text ?? ""); // v1.8.2: PTS only, no FORM word
         return m && x.zone === formZoneFor(Number(m[1])) && x.barZone === x.zone
           && x.metricColour === x.barColour && x.labelColour === x.metricColour
           && zoneColourOk(x.zone === "strong" ? "clear" : x.zone === "mixed" ? "danger" : "drop", x.metricColour);
@@ -734,6 +734,11 @@ async function main() {
         tiles: [...document.querySelectorAll('[data-distribution-tile]')].map(e => e.innerText.replace(/\\s+/g, " ").trim()),
         mean: !!document.querySelector('[data-distribution-mean]'),
         opta: !!document.querySelector('[data-distribution-opta]'),
+        // v1.8.2: no empty void between bars and tiles on PC — the
+        // plot stretches to fill the card. Gap = axis labels + padding.
+        plotH: Math.round(document.querySelector('[data-distribution-plot]')?.getBoundingClientRect().height ?? 0),
+        tileGap: Math.round((document.querySelector('[data-distribution-tiles]')?.getBoundingClientRect().top ?? 0)
+          - (document.querySelector('[data-distribution-plot]')?.getBoundingClientRect().bottom ?? 0)),
         paceGone: !/Points pace vs|Pace chart zoom|Matchweek shown on the pace chart/i.test(document.body.innerText),
         text: sec?.innerText.replace(/\\s+/g, " ").slice(0, 300) ?? "" };
     })()`);
@@ -749,6 +754,9 @@ async function main() {
         && new Set(d.bars.map(b => b.band)).size >= 3
         && d.bars.every(b => b.h >= 2),
       JSON.stringify(d.bars));
+    check("v1.8.2: distribution plot fills card, no gap above tiles",
+      d.plotH >= 170 && d.tileGap >= 0 && d.tileGap <= 64,
+      JSON.stringify({ plotH: d.plotH, tileGap: d.tileGap }));
     check("v1.6.0: distribution legend, lines and tiles",
       JSON.stringify(d.legend) === JSON.stringify(["likely-down", "coin-flip", "likely-safe", "very-likely-safe"])
         && d.mean && d.opta && d.tiles.length === 3
@@ -1545,6 +1553,7 @@ async function main() {
         labelStyles: [...sec.querySelectorAll("[data-weekend-label]")].map(el => {
           const cs = getComputedStyle(el);
           return { radius: cs.borderRadius, bg: cs.backgroundColor,
+            align: cs.textAlign,
             tag: el.tagName, role: el.getAttribute("role") };
         }),
         clubWeight: clubCs?.fontWeight ?? null, clubFont: clubCs?.fontFamily ?? null,
@@ -1572,6 +1581,9 @@ async function main() {
         wk.pills.length > 0 && wk.pills.every((p) => /^(Back .+|PUSB!!!|No dog in this fight)$/i.test(p)),
         wk.pills.join(" | "));
     }
+    check("v1.8.2: weekend BACK labels centred PC/mobile",
+      wk.labelStyles.length > 0 && wk.labelStyles.every(st => st.align === "center"),
+      JSON.stringify(wk.labelStyles));
     check("v1.5.8: weekend labels not button pills",
       wk.labelStyles.length > 0 && wk.labelStyles.every(st =>
         st.tag === "SPAN" && !st.role && st.radius === "0px"
