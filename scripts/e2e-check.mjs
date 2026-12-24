@@ -407,7 +407,19 @@ async function main() {
     const restored = await moodState();
     check("mood latest snapshot restores summary", restored.summary === before.summary,
       `"${restored.summary}"`);
-    check("Batch F: survival sparkline present", await ev(`!!document.querySelector('[data-survival-sparkline]')`), "");
+    const spark = await ev(`(() => { const el=document.querySelector('[data-survival-sparkline]'); if(!el) return null;
+      const r=el.getBoundingClientRect();
+      return { h:r.height, markers:el.querySelectorAll('[data-sparkline-marker]').length,
+        values:[...el.querySelectorAll('[data-sparkline-value]')].map(e=>e.innerText.trim()),
+        axisMax:el.querySelector('[data-sparkline-axis-max]')?.innerText.trim(),
+        axisMin:el.querySelector('[data-sparkline-axis-min]')?.innerText.trim(),
+        axisFifty:el.querySelector('[data-sparkline-axis-fifty]')?.innerText.trim() ?? null,
+        label:el.getAttribute('aria-label') }; })()`);
+    check("v1.4.2: sparkline readable (tall, labelled, markers)", !!spark && spark.h >= 88 && spark.markers >= 2
+      && spark.values.length === spark.markers && spark.values.every(v=>/^\d+%$/.test(v))
+      && /^\d+%$/.test(spark.axisMax ?? "") && /^\d+%$/.test(spark.axisMin ?? "")
+      && /scale \d+ to \d+ percent/.test(spark.label ?? ""),
+      JSON.stringify(spark));
     await click({ selector: "[data-rival-lens] button", index: 1 }, "rival table lens");
     await waitFor(`function(){ return document.querySelectorAll('[data-rival-lens] button')[1].getAttribute("aria-pressed")==="true"; }`, "table lens pressed");
     check("Batch F: table lens shows red line", await ev(`!!document.querySelector('[data-red-line]')`), "");

@@ -1874,12 +1874,32 @@ export function App() {
                   </button>
                 ))}
               </span>
-              {(() => { const vals = snap.optaTrend.map((t) => 100 - t.relegationPct); const sp = sparklineModel(vals, 100, 32); return vals.length >= 2 ? (
-                <svg data-survival-sparkline viewBox="0 0 100 32" preserveAspectRatio="none" className="mt-2 h-8 w-full" role="img" aria-label={`Survival chance over time: ${snap.optaTrend.map((t,i)=>`${t.label} ${Math.round(vals[i]!)} percent`).join(", ")}`}>
-                  <line x1="0" x2="100" y1={sp.midY} y2={sp.midY} stroke="var(--border)" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
-                  <polyline points={sp.points} fill="none" stroke="var(--sky)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-                  {sp.markers.map((m,i)=>(<circle key={i} cx={m.x} cy={m.y} r="2.2" fill="var(--sky)" />))}
-                </svg>) : null; })()}
+              {(() => { const vals = snap.optaTrend.map((t) => 100 - t.relegationPct); const sp = sparklineModel(vals, 100, 100); return vals.length >= 2 ? (
+                <div data-survival-sparkline className="mt-4 pt-1" role="img" aria-label={`Survival chance over time, scale ${sp.domainMin} to ${sp.domainMax} percent: ${snap.optaTrend.map((t,i)=>`${t.label} ${Math.round(vals[i]!)} percent`).join(", ")}`}>
+                  <div className="flex items-stretch gap-2">
+                    <div aria-hidden="true" className="relative w-9 shrink-0 text-xs font-semibold text-[var(--hero-dim)]">
+                      <span data-sparkline-axis-max className="absolute right-0 top-0 -translate-y-1/2">{sp.domainMax}%</span>
+                      {sp.fiftyY != null ? <span data-sparkline-axis-fifty className="absolute right-0 -translate-y-1/2" style={{ top: `${sp.fiftyY}%` }}>50%</span> : null}
+                      <span data-sparkline-axis-min className="absolute bottom-0 right-0 translate-y-1/2">{sp.domainMin}%</span>
+                    </div>
+                    <div className="relative h-20 flex-1">
+                      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
+                        {sp.fiftyY != null ? <line x1="0" x2="100" y1={sp.fiftyY} y2={sp.fiftyY} stroke="var(--hero-dim)" strokeWidth="1" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" opacity="0.7" /> : null}
+                        <polyline points={sp.points} fill="none" stroke="var(--sky)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                      </svg>
+                      {sp.markers.map((m,i)=>(
+                        <span key={i} aria-hidden="true">
+                          <span data-sparkline-marker className={`absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 pill border-2 ${i === sp.markers.length - 1 ? "border-white bg-[var(--sky)]" : "border-[var(--sky)] bg-[var(--hero-chip)]"}`} style={{ left: `${m.x}%`, top: `${m.y}%` }} />
+                          <span data-sparkline-value className="absolute -translate-y-[160%] whitespace-nowrap text-xs font-semibold text-white" style={{ left: `${m.x}%`, top: `${m.y}%`, transform: `translate(${i === 0 ? "-10%" : i === sp.markers.length - 1 ? "-90%" : "-50%"}, -160%)` }}>{Math.round(m.value)}%</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div aria-hidden="true" className="ml-11 mt-1.5 flex justify-between text-xs font-medium text-[var(--hero-dim)]">
+                    <span>{snap.optaTrend[0]?.label.replace(/^After /, "")}</span>
+                    <span>{snap.optaTrend[snap.optaTrend.length - 1]?.label.replace(/^After /, "")}</span>
+                  </div>
+                </div>) : null; })()}
               <details className="w-full text-sm font-medium leading-relaxed text-[var(--hero-dim)]">
                 <summary className="min-h-11 cursor-pointer py-2 font-semibold uppercase tracking-[0.12em] text-[var(--sky)]">Why three numbers?</summary>
                 <p>Opta trust the numbers ({optaCov?.predictedPoints?.toFixed(1)} predicted points). Our model trusts current form most{baseSim ? ` (median ${baseSim.medianPoints} points, 6,000 seasons)` : ""}. Bookies price us at {snap.odds.coventry} to go down, margin included — they still price the badge, not the table. Truth's somewhere in there.</p>
