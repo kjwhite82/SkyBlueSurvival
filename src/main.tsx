@@ -11,10 +11,10 @@ installErrorMonitor();
 // a sanitised event) instead of a blank page.
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   declare props: { children: ReactNode };
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(error: unknown) { reportError(error); }
-  render() {
+  override componentDidCatch(error: unknown) { reportError(error); }
+  override render() {
     if (!this.state.failed) return this.props.children;
     return (
       <main style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", fontWeight: 500, color: "#fff", background: "#05182b", padding: "2rem", textAlign: "center" }}>

@@ -58,6 +58,8 @@ html = html
   .replace(/<link rel="preload" href="\.\/data\.json"[^>]*\/>/, "")
   // Previews must not pollute analytics.
   .replace(/<script data-goatcounter=[\s\S]*?<\/script>/, "")
+  // The live CSP would block the inlined preview scripts (v1.5.7).
+  .replace(/<meta http-equiv="Content-Security-Policy"[^>]*\/>\n?/, "")
   // Footer SEO links: point at the live pages, not missing siblings.
   .replaceAll('href="./', 'href="https://skybluesurvival.co.uk/')
   // Embedded snapshot first, then the inlined bundle.

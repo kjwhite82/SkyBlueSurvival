@@ -6,27 +6,38 @@
   },
   "description": "Coventry City Survival Tracker — unofficial fan site, static front end driven by data.json",
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "axe-core": "4.14.1",
     "bun-plugin-tailwind": "0.1.2",
     "lighthouse": "13.9.1",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
   },
+  "engines": {
+    "bun": ">=1.4.4",
+    "node": ">=24"
+  },
   "name": "sky-blue-survival-tracker",
-  "version": "1.5.6",
   "private": true,
   "scripts": {
-    "build": "bun ./build.mjs",
-    "dev": "bun ./build.mjs && python3 -m http.server 8000",
-    "test": "bun test tests/",
-    "test:all": "node scripts/test-all.mjs",
-    "visual": "node scripts/visual-check.mjs",
-    "e2e": "node scripts/e2e-check.mjs",
-    "e2e:quick": "node scripts/e2e-check.mjs --quick",
-    "typecheck": "./node_modules/.bin/tsc --noEmit --jsx react-jsx --module esnext --moduleResolution bundler --target es2022 --skipLibCheck src/main.tsx",
     "a11y-perf": "node scripts/a11y-perf-check.mjs",
     "a11y-perf:quick": "node scripts/a11y-perf-check.mjs --quick",
-    "preview": "node scripts/make-preview.mjs"
+    "build": "bun ./build.mjs",
+    "coverage": "node scripts/coverage-check.mjs",
+    "dev": "bun ./build.mjs && python3 -m http.server 8000",
+    "e2e": "node scripts/e2e-check.mjs",
+    "e2e:quick": "node scripts/e2e-check.mjs --quick",
+    "format": "./node_modules/.bin/biome format --write biome.json tsconfig.json package.json",
+    "format:check": "./node_modules/.bin/biome format biome.json tsconfig.json package.json",
+    "lint": "./node_modules/.bin/biome lint src scripts tests build.mjs",
+    "preview": "node scripts/make-preview.mjs",
+    "test": "bun test tests/",
+    "test:all": "node scripts/test-all.mjs",
+    "typecheck": "./node_modules/.bin/tsc --noEmit -p tsconfig.json",
+    "visual": "node scripts/visual-check.mjs"
   },
-  "type": "module"
+  "type": "module",
+  "version": "1.5.7"
 }

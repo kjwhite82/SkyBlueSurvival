@@ -19,7 +19,7 @@
 // no console errors) -> axe/Lighthouse.
 // Dependency audit is attempted but only warns: the registry endpoint
 // is not always reachable from the agent sandbox (403 seen 22 Dec 2026).
-// Exit 0 = safe to publish (still needs Kevin's approval tap for the
+// Exit 0 = safe to publish (PAT push, no approval tap, for the
 // GitHub push). Exit 1 = do not publish; the failing step says why.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -50,12 +50,14 @@ function summary() {
 }
 
 step("Build", "bun", ["run", "build"]);
+step("Lint (Biome, errors block, warnings monitored)", "bun", ["run", "lint"]);
+step("Format check (config JSON; tree grandfathered, see CODING.md)", "bun", ["run", "format:check"]);
 if (existsSync(join(root, "node_modules", ".bin", "tsc")))
-  step("Typecheck", join(root, "node_modules", ".bin", "tsc"),
-    ["--noEmit", "--jsx", "react-jsx", "--module", "esnext",
-     "--moduleResolution", "bundler", "--target", "es2022", "--skipLibCheck", "src/main.tsx"]);
+  step("Typecheck (strict, tsconfig.json)", join(root, "node_modules", ".bin", "tsc"),
+    ["--noEmit", "-p", "tsconfig.json"]);
 else console.warn("WARN: tsc not installed, typecheck skipped");
 step("Unit + pipeline + data + SEO + security + perf tests", "bun", ["test", "tests/"]);
+step("lib.ts coverage threshold", "node", [join(root, "scripts", "coverage-check.mjs")]);
 step("Data validator (fail-closed)", "node",
   [join(root, "scripts", "validate-data.mjs"), dataPath, join(root, "data.json")]);
 if (!args.includes("--skip-visual")) {
@@ -77,4 +79,4 @@ if (!args.includes("--skip-a11y-perf"))
     [join(root, "scripts", "a11y-perf-check.mjs"), "--quick"]);
 step("Dependency audit (optional)", "bun", ["audit"], { optional: true });
 summary();
-console.log("\nGate passed. Publishing still needs Kevin's approval tap on the GitHub push.");
+console.log("\nGate passed. Publishing via PAT helper, no approval tap.");

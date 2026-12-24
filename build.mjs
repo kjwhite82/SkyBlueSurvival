@@ -110,6 +110,10 @@ const stagingIndex = index
   .replace(/<meta name="robots" content="[^"]*" \/>/, '<meta name="robots" content="noindex,nofollow" />')
   .replace(/<link rel="canonical" href="[^"]*" \/>/, '<link rel="canonical" href="https://skybluesurvival.co.uk/staging/" />')
   .replace(/<script data-goatcounter=[\s\S]*?<\/script>/, "")
+  // Staging is analytics-free, CSP included: drop the GoatCounter
+  // origins the live CSP allows (v1.5.7).
+  .replaceAll(" https://gc.zgo.at", "")
+  .replaceAll(" https://skybluesurvival.goatcounter.com", "")
   .replaceAll("./assets/badge.png", "../assets/badge.png")
   // Icons/manifest live at the live root / assets, shared with staging.
   .replaceAll('href="./favicon', 'href="../favicon')

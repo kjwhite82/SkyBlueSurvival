@@ -625,10 +625,13 @@ function ShareCardButton({ card }: { card: ShareCardModel }) {
         {card.buttonLabel}
       </button>
       {open && (
+        // biome-ignore lint/a11y/useKeyWithClickEvents: backdrop click-to-close; Escape + close button are the keyboard path
+        // biome-ignore lint/a11y/noStaticElementInteractions: backdrop only, dialog inside carries the semantics
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center"
           onClick={() => setOpen(false)}
         >
+          {/* biome-ignore lint/a11y/useKeyWithClickEvents: stops backdrop close only; no action of its own */}
           <div
             role="dialog"
             aria-modal="true"
@@ -2327,18 +2330,23 @@ export function App() {
                 , rivalLens, (o) => ({ ...(snap.table.find((t) => t.team === o.team) ?? {}), risk: snap.odds.rivals?.[o.team] ? impliedPct(snap.odds.rivals[o.team]!) : 0 }));
               // Risk is ordered by relegation probability, so its red
               // line sits below the three predicted down (Kevin,
-              // 24 Dec); Table/Form keep it above 18th.
+              // 24 Dec); Table keeps it above 18th. Form has no
+              // line: form order is not table order, so a line
+              // above 18th lands mid-list and reads as a cut-off
+              // that is not there (Kevin, 24 Dec).
               const redIdx = rivalLens === "risk"
                 ? Math.min(3, rivalRows.length)
-                : rivalRows.findIndex((o) => snap.table.find((t) => t.team === o.team)?.pos === 18);
+                : rivalLens === "table"
+                  ? rivalRows.findIndex((o) => snap.table.find((t) => t.team === o.team)?.pos === 18)
+                  : -1;
               return (
             <div data-rival-rows className="relative grid flex-1 gap-4 [grid-auto-rows:1fr]">
               {/* Red line overlays the gap above 18th (v1.5.5): as a
                   flow slot it moved with the lens order and made the
                   gap before 18th bigger than every other gap. Overlay
-                  = zero layout height. Label bold in every lens
-                  (v1.5.6, Kevin): Risk below the top three predicted
-                  down, Table/Form above 18th. */}
+                  = zero layout height. Label bold (v1.5.6, Kevin):
+                  Risk below the top three predicted down, Table
+                  above 18th, Form no line at all (v1.5.7). */}
               {redIdx > 0 ? (
                 <div className="pointer-events-none absolute left-0 right-0 z-10 border-t-[3px] border-t-[var(--danger)]"
                   style={{ top: `calc(${redIdx} * ((100% - ${(rivalRows.length - 1) * 16}px) / ${rivalRows.length} + 16px) - 8px)` }}>
@@ -2413,6 +2421,7 @@ export function App() {
             <SectionTitle icon="table" sub="Bottom half. Red line: the drop. Form: last five.">
               The table
             </SectionTitle>
+            {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable table region must be keyboard-focusable */}
             <div className="flex-1 overflow-x-auto" tabIndex={0} role="region" aria-label="League table, bottom half">
               <table className="h-full w-full text-sm font-medium sm:text-base">
                 <thead>
