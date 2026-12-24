@@ -89,7 +89,7 @@ function HighlightedVerdict({ text }: { text: string }) {
           <strong
             key={i}
             className="whitespace-nowrap font-[family-name:var(--font-display)] font-black tracking-tight"
-            style={{ color: c.text, textShadow: `0 0 16px ${c.glow}` }}
+            style={{ color: c.text }}
           >
             {part}
           </strong>
@@ -122,7 +122,7 @@ function NextFixtureCountdown({ date, kickoff }: { date?: string; kickoff?: stri
         className={`mt-2.5 rounded-lg border px-2 py-2 text-center font-[family-name:var(--font-display)] text-base font-black leading-snug tracking-tight sm:text-lg ${
           state.phase === "live"
             ? "border-[#7ee2a8]/60 bg-[rgba(126,226,168,0.12)] text-[#7ee2a8]"
-            : "border-[var(--sky)]/60 bg-[rgba(108,180,228,0.12)] text-[var(--sky)]"
+            : "border-[var(--sky)]/60 bg-[var(--sky-16)] text-[var(--sky)]"
         }`}
       >
         {state.text}
@@ -130,10 +130,10 @@ function NextFixtureCountdown({ date, kickoff }: { date?: string; kickoff?: stri
     );
   }
   return (
-    <div aria-hidden="true" data-countdown-phase={state.phase} className="mt-2.5 border-t border-white/10 pt-2.5">
+    <div aria-hidden="true" data-countdown-phase={state.phase} className="mt-2.5 border-t border-[var(--border)] pt-2.5">
       {state.phase === "matchday" && (
-        <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--sky)]">
-          <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--sky)] shadow-[0_0_10px_rgba(108,180,228,0.9)] motion-safe:animate-pulse" />
+        <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--sky)]">
+          <span className="h-2 w-2 shrink-0 pill bg-[var(--sky)] motion-safe:animate-pulse" />
           Matchday
         </p>
       )}
@@ -141,12 +141,12 @@ function NextFixtureCountdown({ date, kickoff }: { date?: string; kickoff?: stri
         {state.units.map((unit) => (
           <div
             key={unit.label}
-            className="min-w-0 overflow-hidden rounded-xl border border-[var(--sky)]/70 bg-[linear-gradient(180deg,rgba(108,180,228,0.16),rgba(3,18,36,0.55)_55%)] px-0 py-1.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_0_12px_rgba(108,180,228,0.22)] sm:px-0.5"
+            className="min-w-0 overflow-hidden rounded-xl border border-[var(--sky)]/70 bg-[linear-gradient(180deg,var(--sky-16),rgba(3,18,36,0.55)_55%)] px-0 py-1.5 text-center sm:px-0.5"
           >
-            <p className="font-[family-name:var(--font-display)] text-lg font-black leading-none tracking-tighter tabular-nums text-white [text-shadow:0_0_14px_rgba(108,180,228,0.65)] sm:text-2xl">
+            <p className="font-[family-name:var(--font-display)] text-lg font-black leading-none tracking-tighter tabular-nums text-white sm:text-2xl">
               {unit.value}
             </p>
-            <p className="mt-1 border-t border-white/10 pt-1 text-[11px] font-extrabold uppercase leading-none tracking-[0.14em] text-[var(--hero-dim)]">
+            <p className="mt-1 border-t border-[var(--border)] pt-1 text-xs font-semibold uppercase leading-none tracking-[0.14em] text-[var(--hero-dim)]">
               {unit.label}
             </p>
           </div>
@@ -183,7 +183,7 @@ function HeroMetrics({
   ];
   return (
     <div aria-label="Our survival chance by estimate">
-      <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--hero-dim)]">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--hero-dim)]">
         Our survival chance
       </p>
       <div className={variant === "desktop" ? "mt-2 space-y-3.5" : "mt-1.5 space-y-2"}>
@@ -194,10 +194,10 @@ function HeroMetrics({
             <div key={row.name}>
               <div className="flex items-baseline justify-between gap-3">
                 <span
-                  className={`font-extrabold uppercase text-[var(--hero-dim)] ${
+                  className={`font-semibold uppercase text-[var(--hero-dim)] ${
                     row.headline
                       ? "text-xs tracking-[0.22em]"
-                      : "text-[12px] tracking-[0.12em]"
+                      : "text-xs tracking-[0.12em]"
                   }`}
                 >
                   {row.name}
@@ -216,24 +216,22 @@ function HeroMetrics({
                     ? { color: "var(--dim)" }
                     : {
                         color: colour.text,
-                        textShadow: row.headline ? `0 0 40px ${colour.glow}` : `0 0 18px ${colour.glow}`,
-                      }}
+                        }}
                 >
                   {pending ? "––" : Math.round(row.value!)}
                   <span className={row.headline ? "text-[0.55em]" : "text-[0.65em]"}>%</span>
                 </span>
               </div>
               <div
-                className={`mt-1.5 overflow-hidden rounded-full bg-white/15 ${row.headline ? "h-2" : "h-1.5"}`}
+                className={`mt-1.5 overflow-hidden pill bg-[var(--white-14)] ${row.headline ? "h-2" : "h-1.5"}`}
                 role="img"
                 aria-label={pending ? `${row.name} survival chance: calculating` : `${row.name} survival chance: ${Math.round(row.value!)} percent`}
               >
                 <div
-                  className="h-full rounded-full"
+                  className="h-full pill"
                   style={{
                     width: `${Math.min(100, Math.max(0, row.value ?? 0))}%`,
                     background: colour.text,
-                    boxShadow: `0 0 12px ${colour.glow}`,
                   }}
                 />
               </div>
@@ -241,10 +239,10 @@ function HeroMetrics({
           );
         })}
       </div>
-      <p data-hero-frequency className="mt-2.5 text-sm font-bold leading-snug text-white">
+      <p data-hero-frequency className="mt-2.5 text-sm font-semibold leading-snug text-white">
         {frequencyLine(opta)}
         {deltaPp != null && Math.abs(deltaPp) >= 0.05 ? (
-          <span data-hero-delta className="ml-2 inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/[0.07] px-2 py-0.5 align-middle text-[12px] font-extrabold uppercase tracking-wide text-[var(--sky)]">
+          <span data-hero-delta className="ml-2 inline-flex items-center gap-1 pill border border-[var(--border)] bg-[var(--white-08)] px-2 py-0.5 align-middle text-xs font-semibold uppercase tracking-wide text-[var(--sky)]">
             <InlineIcon name={deltaPp > 0 ? "up" : "down"} />
             {deltaPp > 0 ? "Up" : "Down"} {Math.abs(deltaPp).toFixed(1)} pts{deltaLabel ? ` since ${deltaLabel}` : ""}
           </span>
@@ -322,12 +320,12 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W - 60, -40, 40, W - 60, -40, 640);
-  glow.addColorStop(0, "rgba(108,180,228,0.42)");
-  glow.addColorStop(1, "rgba(108,180,228,0)");
+  glow.addColorStop(0, "rgba(108,180,228,0.45)");
+  glow.addColorStop(1, "rgba(108,180,228,0.08)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
   ctx.save();
-  ctx.strokeStyle = "rgba(108,180,228,0.07)";
+  ctx.strokeStyle = "rgba(108,180,228,0.08)";
   ctx.lineWidth = 3;
   for (let x = -H; x < W; x += 38) {
     ctx.beginPath();
@@ -336,7 +334,7 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
     ctx.stroke();
   }
   ctx.restore();
-  ctx.strokeStyle = "rgba(108,180,228,0.4)";
+  ctx.strokeStyle = "rgba(108,180,228,0.45)";
   ctx.lineWidth = 2;
   roundRect(28, 28, W - 56, H - 56, 36);
   ctx.stroke();
@@ -354,7 +352,7 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
   ctx.fillStyle = "#ffffff";
   ctx.fillText("COVENTRY CITY", titleX, 178);
   ctx.fillStyle = "#6cb4e4";
-  ctx.shadowColor = "rgba(108,180,228,0.5)";
+  ctx.shadowColor = "rgba(108,180,228,0.45)";
   ctx.shadowBlur = 26;
   ctx.fillText("SURVIVAL TRACKER", titleX, 246);
   ctx.shadowBlur = 0;
@@ -386,7 +384,7 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
   // Metrics panel: Opta headline with bar, model + bookies beneath.
   const panelY = 540;
   const panelH = 396;
-  ctx.fillStyle = "rgba(108,180,228,0.13)";
+  ctx.fillStyle = "rgba(108,180,228,0.16)";
   roundRect(PAD, panelY, W - PAD * 2, panelH, 28);
   ctx.fill();
   ctx.strokeStyle = "rgba(255,255,255,0.14)";
@@ -451,7 +449,7 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
   const boxW = (W - PAD * 2 - gap * 2) / 3;
   stats.forEach(([value, label], i) => {
     const x = PAD + i * (boxW + gap);
-    ctx.fillStyle = "rgba(108,180,228,0.13)";
+    ctx.fillStyle = "rgba(108,180,228,0.16)";
     roundRect(x, boxY, boxW, boxH, 24);
     ctx.fill();
     ctx.strokeStyle = "rgba(255,255,255,0.14)";
@@ -488,7 +486,7 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
   // right-small-print split looked staggered at PC size — the date
   // floated above the URL with empty space top-left. Centring the
   // address over one small-print line aligns at every display size.
-  ctx.strokeStyle = "rgba(108,180,228,0.3)";
+  ctx.strokeStyle = "rgba(108,180,228,0.28)";
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(PAD, H - 182);
@@ -617,7 +615,7 @@ function ShareCardButton({ card }: { card: ShareCardModel }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--sky)] px-5 py-2.5 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.08em] text-[var(--on-accent)] shadow-[0_0_22px_rgba(108,180,228,0.45)]"
+        className="inline-flex min-h-11 items-center gap-2 pill bg-[var(--sky)] px-5 py-2.5 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.08em] text-[var(--on-accent)]"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 3v12" />
@@ -635,7 +633,7 @@ function ShareCardButton({ card }: { card: ShareCardModel }) {
             role="dialog"
             aria-modal="true"
             aria-label="Share the survival card"
-            className="max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.55)]"
+            className="max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-pop)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center">
@@ -648,7 +646,7 @@ function ShareCardButton({ card }: { card: ShareCardModel }) {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close share card"
-                className="flex h-11 w-11 shrink-0 items-center justify-center justify-self-end rounded-full border border-white/15 text-white"
+                className="flex h-11 w-11 shrink-0 items-center justify-center justify-self-end pill border border-[var(--border)] text-white"
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
                   <path d="M6 6l12 12M18 6L6 18" />
@@ -660,7 +658,7 @@ function ShareCardButton({ card }: { card: ShareCardModel }) {
                 <img
                   src={imageUrl}
                   alt={`Share card: ${card.lead} ${card.strap} Opta survival chance ${card.optaPct}, ${card.positionLabel.toLowerCase()}, ${card.cushionLabel.toLowerCase()}, ${card.nextLabel.toLowerCase()}.`}
-                  className="max-h-[58dvh] w-auto max-w-full rounded-2xl border border-white/10"
+                  className="max-h-[58dvh] w-auto max-w-full rounded-2xl border border-[var(--border)]"
                 />
               ) : (
                 <p className="py-16 text-center font-medium text-[var(--dim)]" role="status">
@@ -673,7 +671,7 @@ function ShareCardButton({ card }: { card: ShareCardModel }) {
                 type="button"
                 onClick={share}
                 disabled={!imageUrl && !failed}
-                className="min-h-12 rounded-full bg-[var(--sky)] px-4 py-3 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.08em] text-[var(--on-accent)] disabled:opacity-50"
+                className="min-h-12 pill bg-[var(--sky)] px-4 py-3 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.08em] text-[var(--on-accent)] disabled:opacity-50"
               >
                 Share it
               </button>
@@ -681,7 +679,7 @@ function ShareCardButton({ card }: { card: ShareCardModel }) {
                 type="button"
                 onClick={download}
                 disabled={!imageUrl}
-                className="min-h-12 rounded-full border border-[var(--sky)]/60 px-4 py-3 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.08em] text-[var(--sky)] disabled:opacity-50"
+                className="min-h-12 pill border border-[var(--sky)]/60 px-4 py-3 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.08em] text-[var(--sky)] disabled:opacity-50"
               >
                 Save it
               </button>
@@ -704,8 +702,8 @@ interface MoodPoint {
 
 const PUNCHY = "text-base font-semibold leading-snug text-white/95 sm:text-lg";
 const BODY = "text-base font-medium leading-relaxed text-[var(--dim)] sm:text-base";
-const MICRO = "break-words text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)] sm:tracking-[0.12em]";
-const CLUB_NAME = "font-[family-name:var(--font-display)] text-[17px] font-black uppercase leading-tight tracking-[-0.02em]";
+const MICRO = "break-words text-xs font-semibold uppercase tracking-[0.05em] text-[var(--dim)] sm:tracking-[0.12em]";
+const CLUB_NAME = "font-[family-name:var(--font-display)] text-lg font-black uppercase leading-tight tracking-[-0.02em]";
 
 
 /** Consistent sky-blue section icons (23 Dec 2026 pizazz preview). */
@@ -729,7 +727,7 @@ const SECTION_ICON_PATHS: Record<SectionIconName, ReactNode> = {
 };
 function SectionIcon({ name }: { name: SectionIconName }) {
   return (
-    <span aria-hidden="true" className="flex h-9 w-9 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-[var(--sky)]/50 bg-[rgba(108,180,228,0.14)] text-[var(--sky)] shadow-[0_0_14px_rgba(108,180,228,0.25)]">
+    <span aria-hidden="true" className="flex h-9 w-9 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-[var(--sky)]/50 bg-[var(--sky-16)] text-[var(--sky)]">
       <svg viewBox="0 0 24 24" className="h-5 w-5 sm:h-[22px] sm:w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{SECTION_ICON_PATHS[name]}</svg>
     </span>
   );
@@ -767,15 +765,15 @@ function SectionTitle({
     <div className={tight ? "mb-3" : "mb-5"}>
       <div className="flex items-center justify-between gap-3">
         <div className={`flex min-w-0 gap-3 ${alignStart ? "items-start" : "items-center"}`} data-section-title={alignStart ? "align-start" : undefined}>
-        {icon ? <SectionIcon name={icon} /> : <span aria-hidden="true" className="w-1.5 shrink-0 -skew-x-12 rounded-full bg-[var(--sky)] shadow-[0_0_14px_rgba(108,180,228,0.8)]" />}
+        {icon ? <SectionIcon name={icon} /> : <span aria-hidden="true" className="w-1.5 shrink-0 -skew-x-12 pill bg-[var(--sky)]" />}
         <h2
           className={
             longOneLine
-              ? "text-balance font-[family-name:var(--font-display)] text-xl font-black uppercase leading-[1.05] tracking-tight text-white sm:text-[26px] lg:text-[22px] xl:text-[26px]"
+              ? "text-balance font-[family-name:var(--font-display)] text-xl font-black uppercase leading-[1.05] tracking-tight text-white sm:text-2xl lg:text-xl xl:text-2xl"
               : oneLine
-                ? "whitespace-nowrap font-[family-name:var(--font-display)] text-[16px] font-black uppercase leading-[1.1] tracking-[-0.02em] text-white min-[400px]:text-[21px] sm:text-2xl lg:text-[21px] xl:text-2xl"
+                ? "whitespace-nowrap font-[family-name:var(--font-display)] text-base font-black uppercase leading-[1.1] tracking-[-0.02em] text-white min-[400px]:text-xl sm:text-2xl lg:text-xl xl:text-2xl"
                 : oneLineDesktop
-                  ? "text-balance font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-3xl lg:whitespace-nowrap lg:text-[21px] lg:leading-[1.1] xl:text-2xl"
+                  ? "text-balance font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-3xl lg:whitespace-nowrap lg:text-xl lg:leading-[1.1] xl:text-2xl"
                   : "font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-3xl"
           }
         >
@@ -805,8 +803,8 @@ function FilterSectionTitle({
   return (
     <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-3" data-filter-title-row>
       <div className="flex min-w-0 items-center gap-3">
-        {icon ? <SectionIcon name={icon} /> : <span aria-hidden="true" className="w-1.5 shrink-0 -skew-x-12 rounded-full bg-[var(--sky)] shadow-[0_0_14px_rgba(108,180,228,0.8)]" />}
-        <h2 className="font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-3xl lg:text-[17px] xl:text-[19px]">
+        {icon ? <SectionIcon name={icon} /> : <span aria-hidden="true" className="w-1.5 shrink-0 -skew-x-12 pill bg-[var(--sky)]" />}
+        <h2 className="font-[family-name:var(--font-display)] text-2xl font-black uppercase leading-[0.95] tracking-[-0.02em] text-white sm:text-3xl lg:text-base xl:text-lg">
           {children}
         </h2>
       </div>
@@ -824,13 +822,13 @@ const LOCAL_COLOUR = survivalColour(65);
 // Club filter button and the Club tile pill, same anti-drift rule
 // as LOCAL_COLOUR above.
 const CLUB_COLOUR = {
-  text: "#8fd0f5", border: "rgba(108,180,228,0.55)",
-  borderStrong: "#6cb4e4", bg: "rgba(108,180,228,0.13)",
-  bgStrong: "rgba(108,180,228,0.26)", glow: "rgba(108,180,228,0.45)",
+  text: "#8fd0f5", border: "var(--sky-45)",
+  borderStrong: "#6cb4e4", bg: "var(--sky-16)",
+  bgStrong: "var(--sky-28)", glow: "var(--sky-45)",
 };
-const CARD = "relative overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[linear-gradient(155deg,#0e365c_0%,#0b2a4a_52%,#08223d_100%)] p-4 shadow-[0_18px_44px_rgba(0,0,0,0.38)] sm:p-6";
+const CARD = "relative overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[linear-gradient(155deg,#0e365c_0%,#0b2a4a_52%,#08223d_100%)] p-4 shadow-[var(--shadow-card)] sm:p-6";
 /** The one inner-panel treatment used inside cards. */
-const INNER = "rounded-xl border border-white/10 bg-[var(--hero-chip)] p-4";
+const INNER = "rounded-xl border border-[var(--border)] bg-[var(--hero-chip)] p-4";
 
 interface PaceChartProps {
   cumulative: { matchweek: number; points: number }[];
@@ -950,10 +948,10 @@ function PaceChart({ cumulative, played, points, predicted, optaSurvival }: Pace
               type="button"
               aria-pressed={view === key}
               onClick={() => setView(key)}
-              className="min-h-11 rounded-full border px-4 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition"
+              className="min-h-11 pill border px-4 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition"
               style={
                 view === key
-                  ? { borderColor: "var(--sky)", background: "rgba(108,180,228,0.22)", color: "#ffffff", boxShadow: "0 0 14px rgba(108,180,228,0.35)" }
+                  ? { borderColor: "var(--sky)", background: "var(--sky-28)", color: "#ffffff" }
                   : { borderColor: "rgba(255,255,255,0.18)", background: "transparent", color: "var(--dim)" }
               }
             >
@@ -983,15 +981,15 @@ function PaceChart({ cumulative, played, points, predicted, optaSurvival }: Pace
             </text>
           </g>
         ))}
-        <text x={left} y={top - 8} fontSize={12.5} fontWeight={800} letterSpacing="0.16em" fill="var(--dim)">
+        <text x={left} y={top - 8} fontSize={12} fontWeight={800} letterSpacing="0.16em" fill="var(--dim)">
           POINTS
         </text>
         {xTicks.map((mw) => (
-          <text key={mw} x={x(mw)} y={top + plotH + 26} textAnchor="middle" fontSize={15} fontWeight={800} fill={mw === played ? "#ffffff" : "var(--dim)"}>
+          <text key={mw} x={x(mw)} y={top + plotH + 26} textAnchor="middle" fontSize={14} fontWeight={800} fill={mw === played ? "#ffffff" : "var(--dim)"}>
             {mw}
           </text>
         ))}
-        <text x={left + plotW} y={H - 4} textAnchor="end" fontSize={12.5} fontWeight={800} letterSpacing="0.16em" fill="var(--dim)">
+        <text x={left + plotW} y={H - 4} textAnchor="end" fontSize={12} fontWeight={800} letterSpacing="0.16em" fill="var(--dim)">
           MATCHWEEK
         </text>
         <line x1={left} x2={left} y1={top} y2={top + plotH} stroke="rgba(255,255,255,0.25)" strokeWidth={1.5} />
@@ -1014,7 +1012,7 @@ function PaceChart({ cumulative, played, points, predicted, optaSurvival }: Pace
         />
 
         {/* Our line: bold sky, a dot per matchweek */}
-        <path d={line((mw) => (mw <= played ? actualAt(mw) : null))} fill="none" stroke="var(--sky)" strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" style={{ filter: "drop-shadow(0 0 7px rgba(108,180,228,0.55))" }} />
+        <path d={line((mw) => (mw <= played ? actualAt(mw) : null))} fill="none" stroke="var(--sky)" strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" />
         {Array.from({ length: xMax - xMin + 1 }, (_, i) => xMin + i)
           .filter((mw) => mw <= played && actualAt(mw) !== null)
           .map((mw) => (
@@ -1031,7 +1029,7 @@ function PaceChart({ cumulative, played, points, predicted, optaSurvival }: Pace
 
         {/* Our current point, labelled */}
         <g>
-          <rect x={usLabelX - 62} y={usLabelY - 17} width={124} height={30} rx={15} fill="var(--sky)" style={{ filter: "drop-shadow(0 0 10px rgba(108,180,228,0.6))" }} />
+          <rect x={usLabelX - 62} y={usLabelY - 17} width={124} height={30} rx={15} fill="var(--sky)" />
           <text x={usLabelX} y={usLabelY + 2} textAnchor="middle" dominantBaseline="middle" fontSize={16} fontWeight={900} letterSpacing="0.04em" fill="#07182c" style={{ fontFamily: "var(--font-display)" }}>
             US · {points} PTS
           </text>
@@ -1044,7 +1042,7 @@ function PaceChart({ cumulative, played, points, predicted, optaSurvival }: Pace
             x={left + plotW + 12}
             y={l.y}
             dominantBaseline="middle"
-            fontSize={16.5}
+            fontSize={16}
             fontWeight={900}
             letterSpacing="0.02em"
             textLength={Math.min(118, 9 + l.text.length * 9.5)}
@@ -1478,7 +1476,7 @@ export function App() {
         <button
           type="button"
           onClick={() => query.refetch()}
-          className="mt-4 min-h-11 rounded-full bg-[var(--accent)] px-5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide text-[var(--on-accent)]"
+          className="mt-4 min-h-11 pill bg-[var(--sky)] px-5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide text-[var(--on-accent)]"
         >
           Try again
         </button>
@@ -1616,7 +1614,7 @@ export function App() {
       className="min-h-screen bg-[var(--bg)] text-[var(--text)]"
       style={{
         background:
-          "radial-gradient(900px 480px at 90% -5%, rgba(108,180,228,0.22), transparent 65%), radial-gradient(700px 420px at -10% 30%, rgba(108,180,228,0.12), transparent 65%), repeating-linear-gradient(115deg, rgba(108,180,228,0.045) 0 2px, transparent 2px 30px), #05182b",
+          "radial-gradient(900px 480px at 90% -5%, var(--sky-28), transparent 65%), radial-gradient(700px 420px at -10% 30%, var(--sky-16), transparent 65%), repeating-linear-gradient(115deg, var(--sky-08) 0 2px, transparent 2px 30px), #05182b",
       }}
     >
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
@@ -1624,14 +1622,14 @@ export function App() {
         {/* Hero: badge, title, verdict, survival %, four key stats.
             Styled to match the hero percentage: Archivo black, tight
             tracking, sky blue on navy with a soft glow. */}
-        <header className="relative overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--hero-bg)] text-[var(--hero-text)] shadow-[0_18px_44px_rgba(0,0,0,0.38)]">
+        <header className="relative overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--hero-bg)] text-[var(--hero-text)] shadow-[var(--shadow-card)]">
           {/* Sky glow behind the percentage + faint diagonal energy lines */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(560px 320px at 88% 0%, rgba(108,180,228,0.38), transparent 65%), radial-gradient(420px 260px at 0% 110%, rgba(108,180,228,0.16), transparent 65%)",
+                "radial-gradient(560px 320px at 88% 0%, var(--sky-45), transparent 65%), radial-gradient(420px 260px at 0% 110%, var(--sky-16), transparent 65%)",
             }}
           />
           <div
@@ -1651,29 +1649,29 @@ export function App() {
             <img
               src={badgeUrl}
               alt="Sky Blues fan badge: a sky-blue elephant facing right with trunk raised and a football under its front foot, a white castle turret and star above, inside a sky-blue shield outline"
-              className="absolute right-4 top-4 h-14 w-auto sm:right-8 sm:top-8 sm:h-20 lg:hidden drop-shadow-[0_0_22px_rgba(108,180,228,0.55)]"
+              className="absolute right-4 top-4 h-14 w-auto sm:right-8 sm:top-8 sm:h-20 lg:hidden drop-"
             />
             <div className="lg:flex lg:items-center lg:gap-6">
               <img
                 src={badgeUrl}
                 alt=""
                 aria-hidden="true"
-                className="hidden h-44 w-auto shrink-0 drop-shadow-[0_0_28px_rgba(108,180,228,0.55)] lg:block"
+                className="hidden h-44 w-auto shrink-0 drop- lg:block"
               />
               <div className="min-w-0 flex-1">
-                <p className="mr-16 inline-block rounded-full sm:mr-24 lg:mr-0 border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-3 py-1 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--sky)]">
+                <p className="mr-16 inline-block pill sm:mr-24 lg:mr-0 border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--sky)]">
                   {snap.season}
                 </p>
                 {/* Two lines exactly: white club name, sky-blue tracker.
                     Sizes are set so "Survival Tracker" (the longer line)
                     fits its column beside badge + metrics without wrapping. */}
-                <h1 className="mt-3 font-[family-name:var(--font-display)] text-[6.6vw] font-black uppercase leading-[0.95] tracking-[-0.02em] sm:text-[3.2rem] lg:text-[2.55rem] xl:text-[3.1rem]">
+                <h1 className="mt-3 font-[family-name:var(--font-display)] text-[6.6vw] font-black uppercase leading-[0.95] tracking-[-0.02em] sm:text-5xl lg:text-4xl xl:text-5xl">
                   <span className="block whitespace-nowrap pr-16 sm:pr-24 lg:pr-0">Coventry City</span>
-                  <span className="block whitespace-nowrap text-[var(--sky)] [text-shadow:0_0_30px_rgba(108,180,228,0.45)]">
+                  <span className="block whitespace-nowrap text-[var(--sky)] [text-shadow:0_0_30px_var(--sky-45)]">
                     Survival Tracker
                   </span>
                 </h1>
-                <p className="mt-3 max-w-2xl text-balance border-l-4 sm:mt-4 border-[var(--sky)] pl-4 text-lg font-bold leading-snug text-white sm:text-xl sm:leading-snug">
+                <p className="mt-3 max-w-2xl text-balance border-l-4 sm:mt-4 border-[var(--sky)] pl-4 text-lg font-semibold leading-snug text-white sm:text-xl sm:leading-snug">
                   <HighlightedVerdict text={verdict.lead} />{" "}
                   <span className="font-medium text-[var(--hero-dim)]">
                     <HighlightedVerdict text={verdict.rest} />
@@ -1681,7 +1679,7 @@ export function App() {
                 </p>
                 {/* Phone/tablet: the three metrics stack below the title,
                     full width — no squeezing beside the badge. */}
-                <div className="mt-3 rounded-xl border border-white/10 bg-[var(--hero-chip)] px-3.5 py-2.5 lg:hidden">
+                <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--hero-chip)] px-3.5 py-2.5 lg:hidden">
                   <HeroMetrics
                     opta={optaSurvival}
                     model={baseSim?.survivalPct ?? null}
@@ -1692,7 +1690,7 @@ export function App() {
                   />
                 </div>
               </div>
-              <div className="hidden w-[285px] shrink-0 border-l border-white/15 pl-6 lg:block xl:w-[315px]">
+              <div className="hidden w-[285px] shrink-0 border-l border-[var(--border)] pl-6 lg:block xl:w-[315px]">
                 <HeroMetrics
                   opta={optaSurvival}
                   model={baseSim?.survivalPct ?? null}
@@ -1733,18 +1731,18 @@ export function App() {
               ].map((stat) => (
                 <div
                   key={stat.id}
-                  className="h-full min-w-0 rounded-xl border border-white/10 bg-[var(--hero-chip)] px-2.5 py-2.5 sm:px-4 sm:py-3"
+                  className="h-full min-w-0 rounded-xl border border-[var(--border)] bg-[var(--hero-chip)] px-2.5 py-2.5 sm:px-4 sm:py-3"
                 >
                   <p style={"tone" in stat && stat.tone ? { color: stat.tone } : undefined} className={`break-words font-[family-name:var(--font-display)] font-black leading-[0.95] tracking-tight text-[var(--sky)] ${stat.value.length > 10 ? "text-xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>
                     {stat.value}
                   </p>
-                  <p className={`mt-1.5 text-[12px] font-extrabold uppercase leading-snug tracking-[0.12em] text-[var(--hero-dim)] ${"labelClass" in stat ? stat.labelClass : ""}`}>
+                  <p className={`mt-1.5 text-xs font-semibold uppercase leading-snug tracking-[0.12em] text-[var(--hero-dim)] ${"labelClass" in stat ? stat.labelClass : ""}`}>
                     {stat.label}
                   </p>
                   {"positionFill" in stat && stat.positionFill && (
                     /* Balances the cushion fill
                        beside it so neither top tile ends in dead space. */
-                    <div data-hero-fill className="mt-3 hidden border-t border-white/10 pt-2.5 lg:block">
+                    <div data-hero-fill className="mt-3 hidden border-t border-[var(--border)] pt-2.5 lg:block">
                       {positionTile.form.length > 0 && (
                         <span
                           className="flex gap-1"
@@ -1766,7 +1764,7 @@ export function App() {
                           })}
                         </span>
                       )}
-                      <p className="mt-2 text-sm font-bold leading-snug text-white">
+                      <p className="mt-2 text-sm font-semibold leading-snug text-white">
                         {positionTile.headline}
                       </p>
                       {positionTile.sub && (
@@ -1780,22 +1778,22 @@ export function App() {
                     /* Mini cushion bar (same scale
                        and zones as Rival Risk) fills the dead space
                        beside the two-line Position label. */
-                    <div data-hero-fill className="mt-3 hidden border-t border-white/10 pt-2.5 lg:block">
+                    <div data-hero-fill className="mt-3 hidden border-t border-[var(--border)] pt-2.5 lg:block">
                       <div
                         className="relative"
                         role="img"
                         aria-label={`Cushion: ${cushionTile.headline} ${cushionTile.sub.replace("\n", ". ")}. Scale minus 6 to plus 10 points clear of 18th.`}
                       >
-                        <div className="flex h-2 overflow-hidden rounded-full" aria-hidden="true">
+                        <div className="flex h-2 overflow-hidden pill" aria-hidden="true">
                           <div style={{ width: "37.5%", background: "hsla(4, 65%, 52%, 0.55)" }} />
                           <div style={{ width: "18.75%", background: "hsla(40, 85%, 52%, 0.55)" }} />
-                          <div style={{ width: "18.75%", background: "rgba(108,180,228,0.65)" }} />
+                          <div style={{ width: "18.75%", background: "var(--sky-45)" }} />
                           <div style={{ width: "25%", background: "hsla(150, 60%, 45%, 0.55)" }} />
                         </div>
                         <div aria-hidden="true" className="absolute -top-0.5 h-3 w-[2px] -translate-x-1/2 rounded bg-white" style={{ left: "37.5%" }} />
                         <div
                           aria-hidden="true"
-                          className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_10px_rgba(108,180,228,0.8)]"
+                          className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 pill border-2 border-white"
                           style={{
                             left: `${cushionTile.markerPct}%`,
                             background: cushionTile.zone === "danger" || cushionTile.zone === "relegated" ? "var(--danger)"
@@ -1804,7 +1802,7 @@ export function App() {
                           }}
                         />
                       </div>
-                      <p className="mt-2 text-sm font-bold leading-snug text-white">
+                      <p className="mt-2 text-sm font-semibold leading-snug text-white">
                         {cushionTile.headline}
                       </p>
                       <p className="mt-0.5 whitespace-pre-line text-xs font-semibold leading-snug text-[var(--hero-dim)]">
@@ -1816,18 +1814,18 @@ export function App() {
                     /* This tile is stretched by the countdown tile
                        beside it, so fill the dead space with points
                        pace to 36 at every width. */
-                    <div data-hero-fill className="mt-3 hidden border-t border-white/10 pt-2.5 lg:block">
+                    <div data-hero-fill className="mt-3 hidden border-t border-[var(--border)] pt-2.5 lg:block">
                       <div
-                        className="h-2 overflow-hidden rounded-full bg-white/12"
+                        className="h-2 overflow-hidden pill bg-[var(--white-08)]"
                         role="img"
                         aria-label={`${cov.points} of ${gamesLeftTile.target} points banked, ${gamesLeftTile.needed} still needed`}
                       >
                         <div
-                          className="h-full rounded-full bg-[var(--sky)] shadow-[0_0_10px_rgba(108,180,228,0.65)]"
+                          className="h-full pill bg-[var(--sky)]"
                           style={{ width: `${gamesLeftTile.progressPct}%` }}
                         />
                       </div>
-                      <p className="mt-2 text-sm font-bold leading-snug text-white">
+                      <p className="mt-2 text-sm font-semibold leading-snug text-white">
                         {gamesLeftTile.headline}
                       </p>
                       <p className="mt-0.5 whitespace-pre-line text-xs font-semibold leading-snug text-[var(--hero-dim)]">
@@ -1845,38 +1843,38 @@ export function App() {
 
             {/* Mood strip (Batch C): the old Mood panel compressed to
                 one selectable strip inside the hero. */}
-            <div data-mood-strip className="mt-3 rounded-xl border border-white/10 bg-[var(--hero-chip)] px-3.5 py-2.5">
+            <div data-mood-strip className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--hero-chip)] px-3.5 py-2.5">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--hero-dim)]">Mood</span>
-                {moodPoint ? <span aria-live="polite" className="whitespace-nowrap text-[13px] font-semibold text-white sm:text-sm">{Math.round(moodPoint.survival)}% safe{moodPoint.predictedPoints != null ? ` · predicted ${moodPoint.predictedPoints.toFixed(1)} pts` : ""}</span> : null}
+                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--hero-dim)]">Mood</span>
+                {moodPoint ? <span aria-live="polite" className="whitespace-nowrap text-sm font-semibold text-white sm:text-sm">{Math.round(moodPoint.survival)}% safe{moodPoint.predictedPoints != null ? ` · predicted ${moodPoint.predictedPoints.toFixed(1)} pts` : ""}</span> : null}
               </div>
               <span className="mt-2 grid w-full grid-cols-3 gap-1.5" role="group" aria-label="Opta mood snapshots">
                 {moodPoints.map((pt, i) => (
                   <button key={`${pt.label}-${i}`} type="button" aria-pressed={i === moodSelectedIndex}
                     onClick={() => { setMoodSelected(i); track("mood-snapshot-select"); }}
-                    className={`flex min-h-11 flex-col items-center justify-center whitespace-nowrap rounded-2xl border px-1 py-1.5 leading-tight transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] sm:px-3 ${i === moodSelectedIndex ? "border-[var(--sky)] bg-[rgba(108,180,228,0.22)] text-white" : "border-white/15 text-[var(--hero-dim)] hover:text-white"}`}>
-                    <span className="text-[12px] font-bold uppercase tracking-wide opacity-80">{pt.label.replace(/^After /, "")}</span>
-                    <span className="text-base font-extrabold">{Math.round(pt.survival)}%</span>
+                    className={`flex min-h-11 flex-col items-center justify-center whitespace-nowrap rounded-2xl border px-1 py-1.5 leading-tight transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] sm:px-3 ${i === moodSelectedIndex ? "border-[var(--sky)] bg-[var(--sky-28)] text-white" : "border-[var(--border)] text-[var(--hero-dim)] hover:text-white"}`}>
+                    <span className="text-xs font-semibold uppercase tracking-wide opacity-80">{pt.label.replace(/^After /, "")}</span>
+                    <span className="text-base font-semibold">{Math.round(pt.survival)}%</span>
                   </button>
                 ))}
               </span>
               <details className="w-full text-sm font-medium leading-relaxed text-[var(--hero-dim)]">
-                <summary className="min-h-11 cursor-pointer py-2 font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">Why three numbers?</summary>
+                <summary className="min-h-11 cursor-pointer py-2 font-semibold uppercase tracking-[0.12em] text-[var(--sky)]">Why three numbers?</summary>
                 <p>Opta trust the numbers ({optaCov?.predictedPoints?.toFixed(1)} predicted points). Our model trusts current form most{baseSim ? ` (median ${baseSim.medianPoints} points, 6,000 seasons)` : ""}. Bookies price us at {snap.odds.coventry} to go down, margin included — they still price the badge, not the table. Truth's somewhere in there.</p>
               </details>
             </div>
 
             <div className="mt-4 flex flex-col items-center gap-1.5">
               <ShareCardButton card={shareCard} />
-              <p className="hidden text-center text-[12px] font-medium text-[var(--hero-dim)] sm:block">
+              <p className="hidden text-center text-xs font-medium text-[var(--hero-dim)] sm:block">
                 One tap — drop it in the group chat, watch them squirm.
               </p>
             </div>
 
-            <div className="mt-5 border-t border-white/10 pt-4 text-center text-[12px] font-medium leading-relaxed text-[var(--hero-dim)] sm:text-xs">
+            <div className="mt-5 border-t border-[var(--border)] pt-4 text-center text-xs font-medium leading-relaxed text-[var(--hero-dim)] sm:text-xs">
               <p className="inline">
                 As of {snap.asOf} · after matchweek {cov.played}
-                {updatedLabel && !showRefreshLine ? <> · <span className="font-bold text-white">updated {updatedLabel}</span></> : ""}
+                {updatedLabel && !showRefreshLine ? <> · <span className="font-semibold text-white">updated {updatedLabel}</span></> : ""}
               </p>
               {showRefreshLine && (
                 <>
@@ -1897,7 +1895,7 @@ export function App() {
             clips both ends beyond scroll reach. Auto margins on the
             first/last links centre the row when it fits and collapse
             to zero when it scrolls, so every item stays reachable. */}
-        <div className="sticky top-2 z-20 mt-4 overflow-hidden rounded-full border border-[var(--border)] bg-[rgba(8,34,61,0.92)] shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur">
+        <div className="sticky top-2 z-20 mt-4 overflow-hidden pill border border-[var(--border)] bg-[rgba(8,34,61,0.92)] shadow-[var(--shadow-pop)] backdrop-blur">
           <nav
             ref={navRef}
             aria-label="Jump to a section"
@@ -1924,9 +1922,9 @@ export function App() {
                   data-nav={href}
                   aria-current={active ? "true" : undefined}
                   onClick={() => setActiveNav(href)}
-                  className={`flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-2.5 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.06em] transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] ${active
-                    ? "bg-[var(--sky)] text-[#06263f] shadow-[0_0_16px_rgba(108,180,228,0.55)]"
-                    : "text-[var(--dim)] hover:bg-[rgba(108,180,228,0.22)] hover:text-white"}`}
+                  className={`flex min-h-11 shrink-0 items-center whitespace-nowrap pill px-2.5 py-2.5 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.06em] transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] ${active
+                    ? "bg-[var(--sky)] text-[#06263f]"
+                    : "text-[var(--dim)] hover:bg-[var(--sky-28)] hover:text-white"}`}
                 >
                   {label}
                 </a>
@@ -1965,7 +1963,7 @@ export function App() {
               const count = (k: string) => impacts.filter((i) => i === k).length;
               return (
                 <>
-                  <p className="mb-4 text-pretty text-base font-bold leading-relaxed text-white sm:text-lg">
+                  <p className="mb-4 text-pretty text-base font-semibold leading-relaxed text-white sm:text-lg">
                     {count("helps") > count("hurts") ? "Good round for us." : count("hurts") > count("helps") ? "Rough round for us." : "Mixed round for us."} What we wanted, what we got.
                     <span className="mt-1 block text-sm font-semibold text-[var(--dim)]">
                       {count("helps")} helped us · {count("neutral")} could've been worse · {count("hurts")} hurt us
@@ -1997,9 +1995,9 @@ export function App() {
                               </span>
                               <span className="whitespace-nowrap text-sm font-medium text-[var(--dim)]">{f.date}</span>
                             </span>
-                            <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-bold text-white" : "font-medium text-[var(--dim)]"}`}>{f.verdict}</span>
+                            <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-semibold text-white" : "font-medium text-[var(--dim)]"}`}>{f.verdict}</span>
                           </span>
-                          <span className="inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-full px-2.5 py-1.5 text-center leading-tight sm:w-[15rem] font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.05em]" style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}>
+                          <span className="inline-flex min-h-11 w-full shrink-0 items-center justify-center pill px-2.5 py-1.5 text-center leading-tight sm:w-[15rem] font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]" style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}>
                             {wantedLabel} · {gotLabel}
                           </span>
                         </li>
@@ -2095,7 +2093,7 @@ export function App() {
                   }
                   const c = survivalColour(ours ? 72 : root === "Back a draw" ? 55 : 82);
                   return (
-                    <li key={`${f.home}-${f.away}`} className={`flex min-h-[5.25rem] flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5 ${ours ? "border-[var(--sky)]/70 bg-[rgba(108,180,228,0.16)] shadow-[0_0_18px_rgba(108,180,228,0.25)]" : "border-white/12 bg-white/[0.04]"}`}>
+                    <li key={`${f.home}-${f.away}`} className={`flex min-h-[5.25rem] flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5 ${ours ? "border-[var(--sky)]/70 bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--white-04)]"}`}>
                       <span className="min-w-[min(100%,12rem)] flex-1">
                         <span className="flex flex-wrap items-baseline gap-x-2">
                           <span className={`${CLUB_NAME} text-white`}>
@@ -2103,11 +2101,11 @@ export function App() {
                           </span>
                           <span className="whitespace-nowrap text-sm font-medium text-[var(--dim)]">{f.date}{f.kickoff ? ` · ${f.kickoff}` : ""}</span>
                         </span>
-                        <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-bold text-white" : "font-medium text-[var(--dim)]"}`}>{why}</span>
+                        <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-semibold text-white" : "font-medium text-[var(--dim)]"}`}>{why}</span>
                       </span>
                       <span
-                        className="inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-full px-2.5 py-1.5 text-center leading-tight sm:w-[15rem] font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-[0.05em]"
-                        style={ours ? { background: "var(--sky)", color: "#05182b", boxShadow: "0 0 14px rgba(108,180,228,0.55)" } : { background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
+                        className="inline-flex min-h-11 w-full shrink-0 items-center justify-center pill px-2.5 py-1.5 text-center leading-tight sm:w-[15rem] font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]"
+                        style={ours ? { background: "var(--sky)", color: "#05182b" } : { background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
                       >
                         {root}
                       </span>
@@ -2202,21 +2200,21 @@ export function App() {
                     {tiles.map((tile) => (
                       <div key={tile.label} className="flex flex-col rounded-xl border px-4 py-3.5" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
                         <p className={MICRO}>{tile.label}</p>
-                        <p className="mt-1 font-[family-name:var(--font-display)] text-4xl font-black leading-none tracking-tight" style={{ color: tile.colour.text, textShadow: `0 0 20px ${tile.colour.glow}` }}>
+                        <p className="mt-1 font-[family-name:var(--font-display)] text-4xl font-black leading-none tracking-tight" style={{ color: tile.colour.text }}>
                           {tile.value}
                         </p>
                         <p className="mt-1.5 text-sm font-medium leading-snug text-[var(--dim)]">{tile.note}</p>
                         <div className="mt-3.5">
-                          <div className="h-3 overflow-hidden rounded-full bg-white/12" role="img" aria-label={tile.bar.aria}>
-                            <div className="h-full rounded-full" style={{ width: `${Math.min(100, Math.max(0, tile.bar.pct))}%`, background: tile.colour.text, boxShadow: `0 0 12px ${tile.colour.glow}` }} />
+                          <div className="h-3 overflow-hidden pill bg-[var(--white-08)]" role="img" aria-label={tile.bar.aria}>
+                            <div className="h-full pill" style={{ width: `${Math.min(100, Math.max(0, tile.bar.pct))}%`, background: tile.colour.text }} />
                           </div>
-                          <p className="mt-1.5 flex justify-between text-[12px] font-extrabold uppercase tracking-[0.08em] text-[var(--dim)]">
+                          <p className="mt-1.5 flex justify-between text-xs font-semibold uppercase tracking-[0.08em] text-[var(--dim)]">
                             <span>{tile.bar.left}</span><span>{tile.bar.right}</span>
                           </p>
                         </div>
                         <dl className="mt-2 grid flex-1 grid-cols-2 content-evenly gap-x-4 gap-y-2.5 pt-2">
                           {tile.rows.map(([k, v]) => (
-                            <div key={k} className="border-t border-white/10 pt-2">
+                            <div key={k} className="border-t border-[var(--border)] pt-2">
                               <dt className={MICRO}>{k}</dt>
                               <dd className="mt-0.5 font-[family-name:var(--font-display)] text-lg font-black leading-tight tracking-tight text-white">{v}</dd>
                             </div>
@@ -2225,7 +2223,7 @@ export function App() {
                       </div>
                     ))}
                   </div>
-                  <p className="mt-3 text-[13px] font-medium leading-relaxed text-[var(--dim)]">
+                  <p className="mt-3 text-sm font-medium leading-relaxed text-[var(--dim)]">
                     Mathematical guarantee is a different beast: {guaranteeTarget} points, because even the
                     bottom club could theoretically win every game left. The practical line above is the one
                     to chase.
@@ -2249,27 +2247,27 @@ export function App() {
                 : bar.zone === "tight" ? "var(--amber)"
                 : bar.zone === "clear" ? "var(--sky)" : "hsl(150 68% 70%)";
               return (
-                <div className="mb-5 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                <div className="mb-5 rounded-2xl border border-[var(--border)] bg-[var(--white-04)] p-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                    <span className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--sky)]">The cushion</span>
+                    <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--sky)]">The cushion</span>
                     <span className="font-[family-name:var(--font-display)] text-xl font-black uppercase tracking-tight" style={{ color: zoneColour }}>{bar.headline}</span>
                   </div>
                   <div className="relative mt-3" role="img" aria-label={`Cushion bar: ${bar.headline}. ${bar.verdict} Scale minus 6 to plus 10 points clear of 18th.`}>
-                    <div className="flex h-5 overflow-hidden rounded-full" aria-hidden="true">
+                    <div className="flex h-5 overflow-hidden pill" aria-hidden="true">
                       <div style={{ width: "37.5%", background: "hsla(4, 65%, 52%, 0.55)" }} />
                       <div style={{ width: "18.75%", background: "hsla(40, 85%, 52%, 0.55)" }} />
-                      <div style={{ width: "18.75%", background: "rgba(108,180,228,0.65)" }} />
+                      <div style={{ width: "18.75%", background: "var(--sky-45)" }} />
                       <div style={{ width: "25%", background: "hsla(150, 60%, 45%, 0.55)" }} />
                     </div>
                     <div aria-hidden="true" className="absolute -top-1 h-7 w-[3px] -translate-x-1/2 rounded bg-white" style={{ left: "37.5%" }} />
-                    <div aria-hidden="true" className="absolute top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white shadow-[0_0_16px_rgba(108,180,228,0.8)]" style={{ left: `${bar.markerPct}%`, background: zoneColour }} />
+                    <div aria-hidden="true" className="absolute top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 pill border-[3px] border-white" style={{ left: `${bar.markerPct}%`, background: zoneColour }} />
                   </div>
-                  <div aria-hidden="true" className="relative mt-2 h-4 text-[12px] font-extrabold uppercase tracking-[0.1em] text-[var(--dim)]">
+                  <div aria-hidden="true" className="relative mt-2 h-4 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--dim)]">
                     <span className="absolute left-0">−6</span>
                     <span className="absolute -translate-x-1/2" style={{ left: "37.5%" }}>Drop line</span>
                     <span className="absolute right-0">+10</span>
                   </div>
-                  <p className="mt-1 text-[15px] font-semibold text-white">{bar.verdict}</p>
+                  <p className="mt-1 text-base font-semibold text-white">{bar.verdict}</p>
                 </div>
               );
             })()}
@@ -2294,20 +2292,20 @@ export function App() {
                           </span>
                           {row ? <span className="whitespace-nowrap font-sans text-sm font-medium normal-case tracking-normal text-[var(--dim)]">{ordinal(row.pos)} · {row.points} pts</span> : null}
                         </span>
-                        <span className="font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" style={{ color: o.relegationPct == null ? "var(--dim)" : c.text }}>{pctWhole(o.relegationPct)}<span className="ml-1 font-sans text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">down</span></span>
+                        <span className="font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" style={{ color: o.relegationPct == null ? "var(--dim)" : c.text }}>{pctWhole(o.relegationPct)}<span className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">down</span></span>
                       </div>
-                      <div className="mt-1.5 h-4 overflow-hidden rounded-full bg-white/10" role="img" aria-label={o.relegationPct == null ? `${o.team} relegation probability calculating` : `${o.team} relegation probability ${o.relegationPct.toFixed(1)} percent`}>
+                      <div className="mt-1.5 h-4 overflow-hidden pill bg-[var(--white-08)]" role="img" aria-label={o.relegationPct == null ? `${o.team} relegation probability calculating` : `${o.team} relegation probability ${o.relegationPct.toFixed(1)} percent`}>
                         <div
-                          className="h-full rounded-full"
+                          className="h-full pill"
                           style={{
                             width: `${rivalBarFill(o.relegationPct).widthPct}%`,
                             minWidth: rivalBarFill(o.relegationPct).minWidthPx || undefined,
                             background: c.text,
-                            boxShadow: isCov ? `0 0 0 1.5px #ffffff, 0 0 14px ${c.glow}` : `0 0 10px ${c.glow}`,
+                            boxShadow: isCov ? "0 0 0 1.5px #ffffff" : undefined,
                           }}
                         />
                       </div>
-                      <p className="mt-1 text-[13px] font-medium text-[var(--dim)]">
+                      <p className="mt-1 text-sm font-medium text-[var(--dim)]">
                         {o.predictedPoints != null
                           ? `Opta predicted final total: ${o.predictedPoints.toFixed(1)} pts`
                           : `Opta predicted total not published${"siteModelOnly" in o && o.siteModelOnly ? " — % shown is the site model" : ""}${row ? ` · ${Math.abs(row.points - cov.points)} pt${Math.abs(row.points - cov.points) === 1 ? "" : "s"} ${row.points >= cov.points ? "ahead of" : "behind"} us` : ""}${row?.form?.length ? ` · form ${row.form.join("-")}` : ""}${snap.odds.rivals?.[o.team] ? ` · bookies ${snap.odds.rivals[o.team]} to go down` : ""}`}
@@ -2339,9 +2337,9 @@ export function App() {
               The table
             </SectionTitle>
             <div className="flex-1 overflow-x-auto" tabIndex={0} role="region" aria-label="League table, bottom half">
-              <table className="h-full w-full text-[13px] font-medium sm:text-[15px]">
+              <table className="h-full w-full text-sm font-medium sm:text-base">
                 <thead>
-                  <tr className="border-b-2 border-[var(--sky)]/50 text-left text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
+                  <tr className="border-b-2 border-[var(--sky)]/50 text-left text-xs font-semibold uppercase tracking-[0.12em] text-[var(--sky)]">
                     <th className="py-2.5 pl-2.5 pr-2 sm:pl-3.5 sm:pr-2.5">#</th>
                     <th className="py-2.5 pr-2 sm:pr-2.5">Team</th>
                     <th className="py-2.5 pr-2 text-right sm:pr-2.5">P</th>
@@ -2358,9 +2356,9 @@ export function App() {
                     <tr
                       key={t.team}
                       style={isCov ? undefined : t.pos >= 18 ? { background: survivalColour(12).bg } : t.pos >= 16 ? { background: survivalColour(45).bg } : undefined}
-                      className={`border-b border-white/10 last:border-0 ${
+                      className={`border-b border-[var(--border)] last:border-0 ${
                         isCov
-                          ? "bg-[var(--sky)] font-[family-name:var(--font-display)] font-black uppercase tracking-tight text-[#07182c] shadow-[0_0_18px_rgba(108,180,228,0.45)]"
+                          ? "bg-[var(--sky)] font-[family-name:var(--font-display)] font-black uppercase tracking-tight text-[#07182c]"
                           : "font-medium text-white/90"
                       } ${t.pos === 18 ? "border-t-[3px] border-t-[var(--danger)]" : ""}`}
                     >
@@ -2385,7 +2383,7 @@ export function App() {
                                 <span
                                   key={i}
                                   aria-hidden="true"
-                                  className="flex h-5 w-[18px] items-center justify-center rounded-md font-[family-name:var(--font-display)] text-[11px] font-black sm:h-6 sm:w-6 sm:text-xs"
+                                  className="flex h-5 w-4 items-center justify-center rounded-md font-[family-name:var(--font-display)] text-xs font-black sm:h-6 sm:w-6 sm:text-xs"
                                   style={
                                     isCov
                                       ? { background: "rgba(7,24,44,0.88)", color: c.text, boxShadow: `inset 0 0 0 1.5px ${c.borderStrong}` }
@@ -2436,7 +2434,7 @@ export function App() {
                   return tiles.map((tile) => (
                     <div key={tile.label} className="rounded-xl border px-2 py-3 text-center sm:px-3" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
                       <p className={MICRO}>{tile.label}</p>
-                      <p className="mt-1 font-[family-name:var(--font-display)] text-3xl font-black leading-none tracking-tight sm:text-4xl" style={{ color: tile.colour.text, textShadow: `0 0 18px ${tile.colour.glow}` }}>
+                      <p className="mt-1 font-[family-name:var(--font-display)] text-3xl font-black leading-none tracking-tight sm:text-4xl" style={{ color: tile.colour.text }}>
                         {tile.value}
                       </p>
                       <p className="mt-1 break-words text-xs font-semibold text-[var(--dim)]">{tile.note}</p>
@@ -2503,30 +2501,29 @@ export function App() {
                 return (
                   <div key={target} className={`${INNER} flex flex-1 flex-col justify-center`} style={{ borderColor: c.border, background: c.bg }}>
                     <div className="flex items-baseline justify-between">
-                      <span className="font-[family-name:var(--font-display)] text-4xl font-black leading-none tracking-tight sm:text-5xl" style={{ color: c.text }}>{target}<span className="ml-2 font-sans text-sm font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">points</span></span>
-                      <span className="whitespace-nowrap text-sm font-bold text-white/90 sm:text-base">
+                      <span className="font-[family-name:var(--font-display)] text-4xl font-black leading-none tracking-tight sm:text-5xl" style={{ color: c.text }}>{target}<span className="ml-2 font-sans text-sm font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">points</span></span>
+                      <span className="whitespace-nowrap text-sm font-semibold text-white/90 sm:text-base">
                         {needed} more · {ppg.toFixed(2)}/game
                       </span>
                     </div>
                     <div
-                      className="relative mt-2.5 h-5 overflow-hidden rounded-full bg-white/12"
+                      className="relative mt-2.5 h-5 overflow-hidden pill bg-[var(--white-08)]"
                       role="img"
                       aria-label={`${cov.points} of ${target} points banked, ${needed} still needed`}
                     >
                       <div
-                        className="h-full rounded-full"
+                        className="h-full pill"
                         style={{
                           width: `${Math.min(100, (cov.points / target) * 100)}%`,
                           background: c.text,
-                          boxShadow: `0 0 12px ${c.glow}`,
                         }}
                       />
-                      <span className="absolute inset-0 flex items-center justify-between px-2.5 text-[12px] font-extrabold uppercase tracking-[0.1em] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]">
-                        <span className="rounded-full bg-[#07182c]/85 px-1.5 py-0.5">{cov.points} banked</span>
-                        <span className="rounded-full bg-[#07182c]/85 px-1.5 py-0.5">{needed} to go</span>
+                      <span className="absolute inset-0 flex items-center justify-between px-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-white">
+                        <span className="pill bg-[#07182c]/85 px-1.5 py-0.5">{cov.points} banked</span>
+                        <span className="pill bg-[#07182c]/85 px-1.5 py-0.5">{needed} to go</span>
                       </span>
                     </div>
-                    <p className="mt-2.5 text-[15px] font-semibold leading-snug text-white/95 sm:text-base">
+                    <p className="mt-2.5 text-base font-semibold leading-snug text-white/95 sm:text-base">
                       <span className="font-[family-name:var(--font-display)] font-black tracking-tight" style={{ color: c.text }}>
                         {needed === 0 ? "Done" : `${wins}W${draws > 0 ? ` · ${draws}D` : ""}${lossesAllowed > 0 ? ` · ${lossesAllowed}L allowed` : ""}`}
                       </span>{" "}
@@ -2561,7 +2558,7 @@ export function App() {
                     return (
                       <div key={tile.label} className="rounded-xl border px-1.5 py-2.5 text-center sm:px-2" style={{ borderColor: c.border, background: c.bg }}>
                         <p className={MICRO}>{tile.label}</p>
-                        <p className="mt-1 font-[family-name:var(--font-display)] text-2xl font-black leading-none tracking-tight sm:text-3xl" style={{ color: c.text, textShadow: `0 0 18px ${c.glow}` }}>
+                        <p className="mt-1 font-[family-name:var(--font-display)] text-2xl font-black leading-none tracking-tight sm:text-3xl" style={{ color: c.text }}>
                           {tile.value.toFixed(1)}
                         </p>
                         <p className="mt-1 break-words text-xs font-semibold text-[var(--dim)]">{tile.note}</p>
@@ -2638,20 +2635,20 @@ export function App() {
                 : []),
             ];
             return (
-              <div className="mb-4 rounded-xl border border-[var(--sky)]/60 bg-[linear-gradient(155deg,rgba(108,180,228,0.18),rgba(108,180,228,0.05))] px-4 py-3.5 shadow-[0_0_18px_rgba(108,180,228,0.25)]">
+              <div className="mb-4 rounded-xl border border-[var(--sky)]/60 bg-[linear-gradient(155deg,var(--sky-16),var(--sky-08))] px-4 py-3.5">
                 <p className={MICRO}>The run-in at a glance</p>
                 <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-4">
                   {stats.map((stat) => (
                     <div key={stat.label} className="min-w-0">
-                      <p className="font-[family-name:var(--font-display)] text-[21px] min-[400px]:text-2xl font-black leading-none tracking-tight" style={{ color: stat.colour.text, textShadow: `0 0 16px ${stat.colour.glow}` }}>
+                      <p className="font-[family-name:var(--font-display)] text-xl min-[400px]:text-2xl font-black leading-none tracking-tight" style={{ color: stat.colour.text }}>
                         {stat.value}
                       </p>
-                      <p className="mt-1 text-[13px] font-extrabold uppercase tracking-[0.1em] text-white/90">{stat.label}</p>
+                      <p className="mt-1 text-sm font-semibold uppercase tracking-[0.1em] text-white/90">{stat.label}</p>
                       <p className="mt-0.5 text-sm font-medium leading-snug text-[var(--dim)]">{stat.note}</p>
                     </div>
                   ))}
                 </div>
-                <p className="mt-2.5 text-[15px] font-medium leading-relaxed text-[var(--dim)] sm:text-base">
+                <p className="mt-2.5 text-base font-medium leading-relaxed text-[var(--dim)] sm:text-base">
                   Market ≈{marketTotalXPts.toFixed(1)} · Form {formTotalXPts != null ? `≈${formTotalXPts.toFixed(1)}` : "unavailable"} ·
                   Blend ≈{totalXPts.toFixed(1)}. The blended view expects ≈{homeXPts.toFixed(1)} of those points
                   at home and ≈{awayXPts.toFixed(1)} away — our home form has to carry us.
@@ -2712,17 +2709,17 @@ export function App() {
                     type="button"
                     aria-pressed={fixtureFilter === key}
                     onClick={() => { setFixtureFilter(key); track(`fixtures-filter-${key}`); }}
-                    className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-2 py-2 font-[family-name:var(--font-display)] text-[13px] font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] lg:px-1.5 lg:text-[12px]"
+                    className="min-h-11 shrink-0 whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] lg:px-1.5 lg:text-xs"
                     style={
                       fixtureFilter === key
-                        ? { background: "rgba(108,180,228,0.30)", color: "#ffffff", boxShadow: "inset 0 0 0 2px var(--sky)" }
-                        : { background: "rgba(108,180,228,0.12)", color: "var(--dim)", boxShadow: "inset 0 0 0 1px var(--border)" }
+                        ? { background: "var(--sky-28)", color: "#ffffff", boxShadow: "inset 0 0 0 2px var(--sky)" }
+                        : { background: "var(--sky-16)", color: "var(--dim)", boxShadow: "inset 0 0 0 1px var(--border)" }
                     }
                   >
                     <span className="inline-flex items-center gap-1.5">{key === "six" ? <InlineIcon name="star" /> : null}{label} · {primaryCount(key)}</span>
                   </button>
                 ))}
-                <span aria-hidden="true" className="h-6 w-px shrink-0 bg-white/15" />
+                <span aria-hidden="true" className="h-6 w-px shrink-0 bg-[var(--white-14)]" />
                 {(
                   [
                     [1, "Banker"],
@@ -2744,7 +2741,7 @@ export function App() {
                         setDifficultyFilter(active ? null : n);
                         track(active ? "fixtures-difficulty-off" : `fixtures-difficulty-${n}`);
                       }}
-                      className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-2 py-2 font-[family-name:var(--font-display)] text-[13px] font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] lg:px-1.5 lg:text-[12px]"
+                      className="min-h-11 shrink-0 whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] lg:px-1.5 lg:text-xs"
                       style={{
                         background: active ? c.bgStrong : c.bg,
                         color: c.text,
@@ -2762,8 +2759,8 @@ export function App() {
                   type="button"
                   aria-label="Reset — clear fixture filters"
                   onClick={resetFilters}
-                  className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 font-[family-name:var(--font-display)] text-[11px] font-black uppercase tracking-normal text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                  style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
+                  className="min-h-11 shrink-0 whitespace-nowrap pill px-2.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                  style={{ background: "var(--sky-28)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
                 >
                   Reset
                 </button>
@@ -2804,7 +2801,7 @@ export function App() {
             return (<>
               {groups.map((group) => (
               <div key={group.matchweek} data-fixture-matchweek={group.matchweek} className="mb-4 last:mb-0">
-                <h3 className="mb-2.5 font-[family-name:var(--font-display)] text-[17px] font-black uppercase tracking-[0.12em] text-[#8fd0ff]">
+                <h3 className="mb-2.5 font-[family-name:var(--font-display)] text-lg font-black uppercase tracking-[0.12em] text-[#8fd0ff]">
                   Matchweek {group.matchweek}
                 </h3>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -2816,17 +2813,17 @@ export function App() {
                         className={`flex h-full flex-col rounded-xl border px-4 py-3.5 ${
                           sixPointer
                             ? "border-[var(--sky)]/70 bg-[var(--hero-chip)]"
-                            : "border-white/10 bg-white/[0.03]"
+                            : "border-[var(--border)] bg-[var(--white-04)]"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <p className={`${CLUB_NAME} text-white [text-wrap:balance]`}>
-                              {shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-bold normal-case tracking-normal text-[var(--sky)]">({f.venue})</span>
+                              {shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-semibold normal-case tracking-normal text-[var(--sky)]">({f.venue})</span>
                             </p>
-                            <p data-fixture-date className="mt-1.5 text-[15px] font-semibold leading-snug text-[#eaf5fd] sm:text-base">
+                            <p data-fixture-date className="mt-1.5 text-base font-semibold leading-snug text-[#eaf5fd] sm:text-base">
                               {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}
-                              {sixPointer ? <>{" "}<span data-fixture-six-pointer className="inline-flex items-center gap-1 whitespace-nowrap font-extrabold text-[#8fd0ff]"><InlineIcon name="star" />Six-pointer<InlineIcon name="star" /></span></> : null}
+                              {sixPointer ? <>{" "}<span data-fixture-six-pointer className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-[#8fd0ff]"><InlineIcon name="star" />Six-pointer<InlineIcon name="star" /></span></> : null}
                             </p>
                           </div>
                           <span className="flex shrink-0 flex-col items-center gap-1">
@@ -2837,12 +2834,12 @@ export function App() {
                             >
                               {f.fdr}
                             </span>
-                            <span className="whitespace-nowrap font-[family-name:var(--font-display)] text-[13px] font-black uppercase tracking-wide text-white/90">
+                            <span className="whitespace-nowrap font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-wide text-white/90">
                               {["", "Banker", "Winnable", "Scrap", "Underdogs", "Free hit"][f.fdr] ?? ""}
                             </span>
                           </span>
                         </div>
-                        <div className="mt-2.5 space-y-1.5 text-[15px] font-medium leading-snug text-white/95 sm:text-base lg:text-sm xl:text-[15px]">
+                        <div className="mt-2.5 space-y-1.5 text-base font-medium leading-snug text-white/95 sm:text-base lg:text-sm xl:text-base">
                           {formatFixtureOdds(f) ? <p data-fixture-odds>{formatFixtureOdds(f)}</p> : null}
                           {f.leverage ? (
                             <p
@@ -2851,7 +2848,7 @@ export function App() {
                               aria-label={`Swing approximately ${f.leverage.swingPp.toFixed(1)} percentage points, ${ordinal(f.leverage.rank)} biggest of ${snap.fixtures.length}, ${f.leverage.label.replace(/ swing$/, "")}`}
                               title={`${f.leverage.label}: model survival ${f.leverage.winSurvivalPct.toFixed(1)}% if we win, ${f.leverage.drawSurvivalPct.toFixed(1)}% if we draw, ${f.leverage.lossSurvivalPct.toFixed(1)}% if we lose`}
                             >
-                              Swing <span className="font-extrabold text-white">≈{f.leverage.swingPp.toFixed(1)}pp</span>
+                              Swing <span className="font-semibold text-white">≈{f.leverage.swingPp.toFixed(1)}pp</span>
                               {" "}· #{f.leverage.rank}/{snap.fixtures.length}
                               {" "}·{" "}
                               <span
@@ -2865,14 +2862,14 @@ export function App() {
                           ) : null}
                         </div>
                         <div aria-hidden="true" className="min-h-3 flex-1" />
-                        <div className="grid grid-cols-3 gap-2 border-t border-white/20 pt-3">
+                        <div className="grid grid-cols-3 gap-2 border-t border-[var(--border)] pt-3">
                           {([
                             ["Market", `≈${marketXPts(f).toFixed(2)}`, false],
                             ["Form", formXPts(f) != null ? `≈${formXPts(f)!.toFixed(2)}` : "—", false],
                             ["Blend", `≈${blendedXPts(f).toFixed(2)}`, true],
                           ] as const).map(([label, value, strong]) => (
                             <span key={label} className="flex flex-col">
-                              <span data-fixture-xpts-label className="text-sm font-extrabold uppercase tracking-[0.08em] text-[#d9edfb]">{label}</span>
+                              <span data-fixture-xpts-label className="text-sm font-semibold uppercase tracking-[0.08em] text-[#d9edfb]">{label}</span>
                               <span data-fixture-xpts-value className={`font-[family-name:var(--font-display)] text-lg font-black tabular-nums leading-snug tracking-tight ${strong ? "text-white" : "text-white/90"}`}>{value}</span>
                             </span>
                           ))}
@@ -2889,8 +2886,8 @@ export function App() {
                   data-fixtures-expand
                   aria-expanded={fixturesExpanded}
                   onClick={() => { setFixturesExpanded(!fixturesExpanded); track(fixturesExpanded ? "fixtures-show-next-five" : "fixtures-show-all"); }}
-                  className="mt-1 min-h-11 w-full rounded-full px-4 py-2.5 font-[family-name:var(--font-display)] text-[13px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                  style={{ background: "rgba(108,180,228,0.18)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
+                  className="mt-1 min-h-11 w-full pill px-4 py-2.5 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                  style={{ background: "var(--sky-16)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
                 >
                   {fixturesExpanded ? "Show next five only" : `Show all ${snap.fixtures.length} fixtures`}
                 </button>
@@ -2945,13 +2942,13 @@ export function App() {
                   /* Compact on mobile too (Kevin 23 Dec: dead space):
                      club/date left, W/D/L right on one row at every
                      width instead of stacked tall cards on phones. */
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 sm:min-h-[5rem] sm:gap-3 sm:py-3"
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--white-04)] px-3.5 py-2.5 sm:min-h-[5rem] sm:gap-3 sm:py-3"
                 >
                   <div className="min-w-0">
                     <span className={`block text-pretty ${CLUB_NAME} text-white`}>
-                      {shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-bold normal-case tracking-normal text-[var(--sky)]">({f.venue === "H" ? "home" : "away"})</span>
+                      {shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-semibold normal-case tracking-normal text-[var(--sky)]">({f.venue === "H" ? "home" : "away"})</span>
                     </span>
-                    <span className="mt-1 block text-pretty text-[13px] font-medium leading-snug text-[var(--dim)] sm:text-sm">
+                    <span className="mt-1 block text-pretty text-sm font-medium leading-snug text-[var(--dim)] sm:text-sm">
                       {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}
                       {isSixPointer(snap, f.opponent) ? " · six-pointer" : ""}
                     </span>
@@ -2975,11 +2972,11 @@ export function App() {
                         className={`h-11 w-11 shrink-0 rounded-lg font-[family-name:var(--font-display)] text-lg font-black transition sm:w-12 ${
                           scenario[f.matchweek] === r
                             ? r === "W"
-                              ? "bg-[var(--safe)] text-[#07182c] shadow-[0_0_14px_rgba(111,211,163,0.5)]"
+                              ? "bg-[var(--safe)] text-[#07182c]"
                               : r === "D"
-                                ? "bg-[var(--amber)] text-[#07182c] shadow-[0_0_14px_rgba(240,192,106,0.5)]"
-                                : "bg-[var(--danger)] text-[#07182c] shadow-[0_0_14px_rgba(240,147,141,0.5)]"
-                            : "border border-white/15 bg-white/[0.06] text-[var(--dim)]"
+                                ? "bg-[var(--amber)] text-[#07182c]"
+                                : "bg-[var(--danger)] text-[#07182c]"
+                            : "border border-[var(--border)] bg-[var(--white-08)] text-[var(--dim)]"
                         }`}
                       >
                         {r}
@@ -2992,49 +2989,49 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "W" as Result]))); track("simulator-win-all"); }}
-                  className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
+                  className="min-h-11 pill border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
                 >
                   Win all five
                 </button>
                 <button
                   type="button"
                   onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "D" as Result]))); track("simulator-draw-all"); }}
-                  className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
+                  className="min-h-11 pill border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
                 >
                   Draw all five
                 </button>
                 <button
                   type="button"
                   onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "L" as Result]))); track("simulator-lose-all"); }}
-                  className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
+                  className="min-h-11 pill border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
                 >
                   Lose all five
                 </button>
                 <button
                   type="button"
                   onClick={() => { setScenario({}); track("simulator-reset"); }}
-                  className="min-h-11 rounded-full border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
+                  className="min-h-11 pill border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
                 >
                   Reset
                 </button>
               </div>
             </div>
-            <div className={`${INNER} p-5 text-center [&_p]:text-pretty`} aria-busy={scenarioSim == null || scenarioUpdating} style={(() => { const c = survivalColour(scenarioSim?.survivalPct ?? 50); return { borderColor: c.borderStrong, background: c.bg, boxShadow: `0 0 22px ${c.glow}` }; })()}>
+            <div className={`${INNER} p-5 text-center [&_p]:text-pretty`} aria-busy={scenarioSim == null || scenarioUpdating} style={(() => { const c = survivalColour(scenarioSim?.survivalPct ?? 50); return { borderColor: c.borderStrong, background: c.bg }; })()}>
               <p className={`${MICRO} mx-auto max-w-[34ch] text-balance`}>
                 {scenarioSet === 0 ? "Our survival chance, site model (no results fixed)" : `Our survival chance with ${scenarioPoints} pts from the next five`}
               </p>
-              <p className="mt-2 font-[family-name:var(--font-display)] text-7xl font-black tracking-tighter" style={scenarioSim ? { color: survivalColour(scenarioSim.survivalPct).text, textShadow: `0 0 34px ${survivalColour(scenarioSim.survivalPct).glow}` } : { color: "var(--dim)" }}>
+              <p className="mt-2 font-[family-name:var(--font-display)] text-7xl font-black tracking-tighter" style={scenarioSim ? { color: survivalColour(scenarioSim.survivalPct).text } : { color: "var(--dim)" }}>
                 {pct1(scenarioSim?.survivalPct)}
               </p>
               {scenarioSet > 0 ? (
-                <p className="mx-auto mt-1.5 max-w-[36ch] text-balance text-base font-bold" style={{ color: scenarioDelta == null ? "var(--dim)" : scenarioDelta >= 0 ? "var(--safe)" : "var(--danger)" }}>
+                <p className="mx-auto mt-1.5 max-w-[36ch] text-balance text-base font-semibold" style={{ color: scenarioDelta == null ? "var(--dim)" : scenarioDelta >= 0 ? "var(--safe)" : "var(--danger)" }}>
                   {scenarioDelta == null
                     ? `––.– percentage points vs the ${pct1(baseSim?.survivalPct)} baseline`
                     : `${scenarioDelta >= 0 ? "+" : ""}${scenarioDelta.toFixed(1)} percentage points vs the ${pct1(baseSim?.survivalPct)} baseline`}
                   {scenarioUpdating && scenarioSim ? " · updating…" : ""}
                 </p>
               ) : (
-                <p className="mx-auto mt-1.5 max-w-[36ch] text-balance text-base font-bold text-[var(--dim)]">
+                <p className="mx-auto mt-1.5 max-w-[36ch] text-balance text-base font-semibold text-[var(--dim)]">
                   Baseline — pick results to move it
                 </p>
               )}
@@ -3091,7 +3088,7 @@ export function App() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => { setLatestFilter(f.key); setLatestExpanded(false); track(`latest-filter-${f.key}`); }}
-                    className="min-h-11 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition lg:px-1.5 lg:text-[11px] lg:tracking-normal xl:px-2.5"
+                    className="min-h-11 whitespace-nowrap pill px-3.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition lg:px-1.5 lg:text-xs lg:tracking-normal xl:px-2.5"
                     style={
                       f.colour
                         ? {
@@ -3101,7 +3098,7 @@ export function App() {
                             opacity: active ? 1 : 0.88,
                           }
                         : {
-                            background: active ? "rgba(108,180,228,0.30)" : "rgba(108,180,228,0.12)",
+                            background: active ? "var(--sky-28)" : "var(--sky-16)",
                             color: active ? "#ffffff" : "var(--dim)",
                             boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? "var(--sky)" : "var(--border)"}`,
                           }
@@ -3135,11 +3132,11 @@ export function App() {
                 return (
                   <li
                     key={`${u.date}-${u.headline}`}
-                    className="flex h-full min-w-0 flex-col rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
+                    className="flex h-full min-w-0 flex-col rounded-xl border border-[var(--border)] bg-[var(--white-04)] px-4 py-3.5"
                   >
                     <p className="flex flex-wrap items-center gap-2">
                       <span
-                        className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                        className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide"
                         style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
                       >
                         <span className="inline-flex items-center gap-1.5"><InlineIcon name={u.impact === "helps" ? "up" : u.impact === "hurts" ? "down" : "dot"} />{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
@@ -3147,7 +3144,7 @@ export function App() {
                       {isClubVoice(u.category) ? (
                         <span
                           data-club-pill
-                          className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                          className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide"
                           style={{ background: CLUB_COLOUR.bg, color: CLUB_COLOUR.text, boxShadow: `inset 0 0 0 1px ${CLUB_COLOUR.border}` }}
                         >
                           <span className="inline-flex items-center gap-1.5"><InlineIcon name="ball" />Club</span>
@@ -3156,7 +3153,7 @@ export function App() {
                       {isLocalSource(u.sourceLabel, u.sourceUrl) ? (
                         <span
                           data-local-pill
-                          className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                          className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide"
                           style={{ background: LOCAL_COLOUR.bg, color: LOCAL_COLOUR.text, boxShadow: `inset 0 0 0 1px ${LOCAL_COLOUR.border}` }}
                         >
                           <span className="inline-flex items-center gap-1.5"><InlineIcon name="home" />Local</span>
@@ -3170,18 +3167,18 @@ export function App() {
                     <p
                       title={category}
                       data-tile-kicker
-                      className="mt-2 whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
+                      className="mt-2 whitespace-nowrap text-xs font-semibold uppercase tracking-[0.05em] text-[var(--dim)]"
                     >
                       {category}
                     </p>
                     <h3
                       data-latest-headline
                       className="mt-2.5 text-balance font-[family-name:var(--font-display)] font-black leading-tight tracking-tight text-white"
-                      style={{ fontSize: headline.length > 44 ? 14.5 : headline.length > 36 ? 15 : headline.length > 28 ? 16 : 17 }}
+                      style={{ fontSize: headline.length > 44 ? 14 : headline.length > 28 ? 16 : 18 }}
                     >
                       {headline}
                     </h3>
-                    <p data-outlet-line className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-[var(--sky)] sm:text-[12px] sm:tracking-[0.08em]">
+                    <p data-outlet-line className="mt-1.5 text-xs font-semibold uppercase tracking-[0.04em] text-[var(--sky)] sm:text-xs sm:tracking-[0.08em]">
                       {source.replace("BBC Coventry & Warwickshire", "BBC C&W")} · {u.date}
                     </p>
                     <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
@@ -3193,7 +3190,7 @@ export function App() {
                         target="_blank"
                         rel="noreferrer"
                         onClick={() => track("latest-source-click")}
-                        className="inline-flex min-h-11 items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                        className="inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                       >
                         Source: {source}
                       </a>
@@ -3211,8 +3208,8 @@ export function App() {
                     track(latestExpanded ? "latest-show-fewer" : "latest-show-more");
                     setLatestExpanded((v) => !v);
                   }}
-                  className="min-h-11 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                  style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
+                  className="min-h-11 pill px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                  style={{ background: "var(--sky-28)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
                 >
                   {latestExpanded
                     ? "Show fewer"
@@ -3247,7 +3244,7 @@ export function App() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => { setPunditFilter(f.key); setPunditExpanded(false); track(`pundits-filter-${f.key}`); }}
-                      className="min-h-11 whitespace-nowrap rounded-full px-3.5 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide transition lg:px-1.5 lg:text-[11px] lg:tracking-normal xl:px-2.5 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                      className="min-h-11 whitespace-nowrap pill px-3.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition lg:px-1.5 lg:text-xs lg:tracking-normal xl:px-2.5 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                       style={
                         f.colour
                           ? {
@@ -3257,7 +3254,7 @@ export function App() {
                               opacity: active ? 1 : 0.88,
                             }
                           : {
-                              background: active ? "rgba(108,180,228,0.30)" : "rgba(108,180,228,0.12)",
+                              background: active ? "var(--sky-28)" : "var(--sky-16)",
                               color: active ? "#ffffff" : "var(--dim)",
                               boxShadow: `inset 0 0 0 ${active ? 2 : 1}px ${active ? "var(--sky)" : "var(--border)"}`,
                             }
@@ -3293,11 +3290,11 @@ export function App() {
                   return (
                     <li
                       key={`${p.pundit}-${p.date}-${p.sourceUrl}`}
-                      className="flex h-full min-w-0 flex-col rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3.5"
+                      className="flex h-full min-w-0 flex-col rounded-xl border border-[var(--border)] bg-[var(--white-04)] px-4 py-3.5"
                     >
                       <p className="flex flex-wrap items-center gap-2">
                         <span
-                          className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                          className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide"
                           style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
                         >
                           {meta.label}
@@ -3305,7 +3302,7 @@ export function App() {
                         {isLocalPundit(p.pundit, p.outlet, p.sourceUrl) ? (
                           <span
                             data-local-pill
-                            className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                            className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide"
                             style={{ background: LOCAL_COLOUR.bg, color: LOCAL_COLOUR.text, boxShadow: `inset 0 0 0 1px ${LOCAL_COLOUR.border}` }}
                           >
                             <span className="inline-flex items-center gap-1.5"><InlineIcon name="home" />Local</span>
@@ -3321,23 +3318,23 @@ export function App() {
                         <p
                           title={p.kicker}
                           data-tile-kicker
-                          className="mt-2 whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)]"
+                          className="mt-2 whitespace-nowrap text-xs font-semibold uppercase tracking-[0.05em] text-[var(--dim)]"
                         >
                           {p.kicker}
                         </p>
                       ) : null}
-                      <h3 className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-[family-name:var(--font-display)] text-[17px] font-black leading-tight tracking-tight text-white sm:text-lg">
+                      <h3 className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-[family-name:var(--font-display)] text-lg font-black leading-tight tracking-tight text-white sm:text-lg">
                         <span className="shrink-0 whitespace-nowrap">{p.pundit}</span>
                         {p.background ? (
                           <span
                             title={p.background}
-                            className="min-w-0 rounded-full border border-white/15 bg-white/[0.06] px-1.5 py-1 font-sans text-[12px] font-bold leading-tight tracking-normal text-[var(--dim)]"
+                            className="min-w-0 pill border border-[var(--border)] bg-[var(--white-08)] px-1.5 py-1 font-sans text-xs font-semibold leading-tight tracking-normal text-[var(--dim)]"
                           >
                             {p.background}
                           </span>
                         ) : null}
                       </h3>
-                      <p data-outlet-line className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-[var(--sky)] sm:text-[12px] sm:tracking-[0.08em]">
+                      <p data-outlet-line className="mt-1.5 text-xs font-semibold uppercase tracking-[0.04em] text-[var(--sky)] sm:text-xs sm:tracking-[0.08em]">
                         {punditOutletLabel(p.outlet).replace("BBC Coventry & Warwickshire", "BBC C&W")} · {punditDateLabel(p)}
                       </p>
                       <p className="mt-2 flex-1 text-pretty text-base font-medium leading-relaxed text-[var(--dim)]">
@@ -3353,7 +3350,7 @@ export function App() {
                           target="_blank"
                           rel="noreferrer"
                           onClick={() => track("pundit-source-click")}
-                          className="flex min-h-11 w-fit items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                          className="flex min-h-11 w-fit items-center text-xs font-semibold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                         >
                           Source: {punditOutletLabel(p.outlet)}
                         </a>
@@ -3370,8 +3367,8 @@ export function App() {
                                 return next;
                               });
                             }}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                            style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
+                            className="inline-flex min-h-11 items-center gap-1.5 pill px-3 py-1.5 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                            style={{ background: "var(--sky-28)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
                           >
                             Changed tune? · {earlier.length} earlier <InlineIcon name={receiptsOpen ? "chevron-up" : "chevron-down"} />
                           </button>
@@ -3380,21 +3377,21 @@ export function App() {
                         )}
                       </div>
                       {earlier.length > 0 && receiptsOpen ? (
-                        <div className="mt-1 border-t border-dashed border-white/20 pt-3">
+                        <div className="mt-1 border-t border-dashed border-[var(--border)] pt-3">
                           <ol className="space-y-3">
                             {earlier.map((old) => {
                               const oldMeta = PUNDIT_SENTIMENTS.find((x) => x.key === old.sentiment) ?? PUNDIT_SENTIMENTS[1];
                               const oc = survivalColour(oldMeta.colourPct);
                               return (
-                                <li key={`${old.pundit}-${old.date}-${old.sourceUrl}`} className="border-l-2 border-white/20 pl-3">
+                                <li key={`${old.pundit}-${old.date}-${old.sourceUrl}`} className="border-l-2 border-[var(--border)] pl-3">
                                   <p className="flex flex-wrap items-center gap-2">
                                     <span
-                                      className="shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide"
+                                      className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide"
                                       style={{ background: oc.bgStrong, color: oc.text, boxShadow: `inset 0 0 0 1px ${oc.border}` }}
                                     >
                                       Before: {oldMeta.label.charAt(0).toLowerCase() + oldMeta.label.slice(1)}
                                     </span>
-                                    <span className="text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">
+                                    <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">
                                       {punditOutletLabel(old.outlet)} · {punditDateLabel(old)}
                                     </span>
                                   </p>
@@ -3409,7 +3406,7 @@ export function App() {
                                     target="_blank"
                                     rel="noreferrer"
                                     onClick={() => track("pundit-receipt-source-click")}
-                                    className="flex min-h-11 w-fit items-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                                    className="flex min-h-11 w-fit items-center text-xs font-semibold uppercase tracking-[0.12em] text-[var(--sky)] underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                                   >
                                     Source: {punditOutletLabel(old.outlet)}
                                   </a>
@@ -3418,13 +3415,13 @@ export function App() {
                             })}
                           </ol>
                           {flip ? (
-                            <p className="mt-3 text-base font-bold leading-relaxed text-white">
+                            <p className="mt-3 text-base font-semibold leading-relaxed text-white">
                               {flip === "warmer"
                                 ? "Changed tune — warming to us. Remember where they started."
                                 : "Changed tune — cooling on us. Remember where they started."}
                             </p>
                           ) : (
-                            <p className="mt-3 text-base font-bold leading-relaxed text-white">Same tune all along. Fair play.</p>
+                            <p className="mt-3 text-base font-semibold leading-relaxed text-white">Same tune all along. Fair play.</p>
                           )}
                         </div>
                       ) : null}
@@ -3441,8 +3438,8 @@ export function App() {
                       track(punditExpanded ? "pundits-show-fewer" : "pundits-show-more");
                       setPunditExpanded((v) => !v);
                     }}
-                    className="min-h-11 rounded-full px-4 py-2 font-[family-name:var(--font-display)] text-[12px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                    style={{ background: "rgba(108,180,228,0.22)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
+                    className="min-h-11 pill px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                    style={{ background: "var(--sky-28)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
                   >
                     {punditExpanded
                       ? "Show fewer"
@@ -3471,10 +3468,10 @@ export function App() {
                 aria-checked={cityDeducted}
                 aria-label="Assume Man City are deducted into the relegation places"
                 onClick={() => { setCityDeducted((v) => !v); track("city-deduction-toggle"); }}
-                className={`relative h-11 w-[4.5rem] shrink-0 rounded-full border border-white/20 transition ${cityDeducted ? "bg-[var(--sky)] shadow-[0_0_16px_rgba(108,180,228,0.6)]" : "bg-white/12"}`}
+                className={`relative h-11 w-[4.5rem] shrink-0 pill border border-[var(--border)] transition ${cityDeducted ? "bg-[var(--sky)]" : "bg-[var(--white-08)]"}`}
               >
                 <span
-                  className={`absolute top-1 h-8 w-8 rounded-full bg-white shadow transition-all ${cityDeducted ? "left-9" : "left-1"}`}
+                  className={`absolute top-1 h-8 w-8 pill bg-white shadow transition-all ${cityDeducted ? "left-9" : "left-1"}`}
                 />
               </button>
             </div>
@@ -3487,7 +3484,7 @@ export function App() {
           <div
             aria-live="polite"
             className="mb-4 rounded-xl border px-4 py-3.5 text-center"
-            style={(() => { const c = survivalColour((cityDeducted ? citySim : noCitySim)?.survivalPct ?? 50); return { borderColor: c.borderStrong, background: c.bg, boxShadow: `0 0 18px ${c.glow}` }; })()}
+            style={(() => { const c = survivalColour((cityDeducted ? citySim : noCitySim)?.survivalPct ?? 50); return { borderColor: c.borderStrong, background: c.bg }; })()}
           >
             {cityDeducted ? (
               <p className={PUNCHY}>
@@ -3527,13 +3524,13 @@ export function App() {
                 <div
                   key={card.title}
                   className={`${INNER} text-center transition ${card.active ? "" : "opacity-55"}`}
-                  style={card.active ? { borderColor: c.borderStrong, background: c.bgStrong, boxShadow: `0 0 20px ${c.glow}, inset 0 0 0 1px ${c.borderStrong}` } : undefined}
+                  style={card.active ? { borderColor: c.borderStrong, background: c.bgStrong, boxShadow: `inset 0 0 0 1px ${c.borderStrong}` } : undefined}
                 >
                   <p className={MICRO}>
                     {card.title}
-                    {card.active ? <span className="ml-2 font-extrabold text-[var(--sky)]">· in use</span> : null}
+                    {card.active ? <span className="ml-2 font-semibold text-[var(--sky)]">· in use</span> : null}
                   </p>
-                  <p className="mt-1.5 font-[family-name:var(--font-display)] text-5xl font-black tracking-tighter" style={{ color: card.pct == null ? "var(--dim)" : c.text, textShadow: card.active && card.pct != null ? `0 0 26px ${c.glow}` : undefined }}>
+                  <p className="mt-1.5 font-[family-name:var(--font-display)] text-5xl font-black tracking-tighter" style={{ color: card.pct == null ? "var(--dim)" : c.text }}>
                     {pct1(card.pct)}
                   </p>
                   <p className="mt-1 text-sm font-medium text-[var(--dim)]">{card.note}</p>
@@ -3556,7 +3553,7 @@ export function App() {
         <section id="method" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-2">
           <div className={CARD}>
             <SectionTitle tight alignStart icon="method">How the site model works (and its limits)</SectionTitle>
-            <p className="mb-3 inline-block rounded-full border border-[var(--border)] bg-[var(--hero-chip)] px-3 py-1 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
+            <p className="mb-3 inline-block pill border border-[var(--border)] bg-[var(--hero-chip)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--sky)]">
               Data as of {snap.asOf}
             </p>
             <details data-method-accordion>
@@ -3642,7 +3639,7 @@ export function App() {
           </div>
           <div className={CARD}>
             <SectionTitle tight alignStart icon="history">History, briefly</SectionTitle>
-            <p className="mb-3 inline-block rounded-full border border-[var(--border)] bg-[var(--hero-chip)] px-3 py-1 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
+            <p className="mb-3 inline-block pill border border-[var(--border)] bg-[var(--hero-chip)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--sky)]">
               Odds as of {snap.odds.asOf}
             </p>
             <details data-method-accordion>
@@ -3655,17 +3652,17 @@ export function App() {
               <li>Recent seasons have been kinder still: the 18th-placed club averaged about 32 points over the last eight completed seasons.</li>
               <li>Promoted clubs historically survive their first season a little over 60% of the time.</li>
             </ul>
-            <h3 className="mb-2.5 mt-6 font-[family-name:var(--font-display)] text-lg font-black uppercase tracking-tight text-white">Sources <span className="font-sans text-sm font-bold normal-case tracking-normal text-[var(--dim)]">(snapshot as of {snap.asOf})</span></h3>
-            <ul className="space-y-2 text-[15px] font-medium sm:text-base">
+            <h3 className="mb-2.5 mt-6 font-[family-name:var(--font-display)] text-lg font-black uppercase tracking-tight text-white">Sources <span className="font-sans text-sm font-semibold normal-case tracking-normal text-[var(--dim)]">(snapshot as of {snap.asOf})</span></h3>
+            <ul className="space-y-2 text-base font-medium sm:text-base">
               {snap.sources.map((s) => (
                 <li key={s.url}>
-                  <a href={s.url} target="_blank" rel="noreferrer" className="flex min-h-11 items-center font-bold text-[var(--sky)] underline decoration-dotted underline-offset-4">
+                  <a href={s.url} target="_blank" rel="noreferrer" className="flex min-h-11 items-center font-semibold text-[var(--sky)] underline decoration-dotted underline-offset-4">
                     {s.label}
                   </a>
                 </li>
               ))}
             </ul>
-            <p className="mt-3.5 text-[13px] font-medium leading-relaxed text-[var(--dim)]">
+            <p className="mt-3.5 text-sm font-medium leading-relaxed text-[var(--dim)]">
               Odds as quoted {snap.odds.asOf}; prices move and include bookmaker margin. Probabilities are
               model estimates, not guarantees. Data refreshes automatically every hour.
               Unofficial fan site — not affiliated with or endorsed by Coventry City Football Club, the Premier

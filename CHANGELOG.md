@@ -5,6 +5,18 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.3.1 UI17 Batch E (items 8-11, polish sweep)
+- Type scale enforced (12/14/16/18/20/24/30/36/48): arbitrary
+  11/13/15/17/19/21/22/26px sizes and headline shrink steps gone.
+- De-glow: sky glow shadows removed; two shadow tokens
+  (--shadow-card, --shadow-pop), text-shadow on hero headline only.
+- Weight contrast: labels/body 500/600, 900 reserved for display
+  titles and numerals (no 700/800 in App).
+- Tokens: duplicated dark :root deleted, aliases merged, sky/white
+  alphas consolidated to 4+3 tokens, one border colour, one .pill.
+- Tests: tests/ui17-batch-e.test.mjs (scale, shadow count, weights,
+  single :root/tokens/pill) + full visual/E2E gate.
+
 ## 24 December 2026 — v1.3.0 UI17 Batch D (item 7, length)
 - Fixtures default to the next five with a "Show all N fixtures" /
   "Show next five only" toggle; filtering shows every match, Reset
