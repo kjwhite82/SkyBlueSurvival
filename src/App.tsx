@@ -99,48 +99,6 @@ function HighlightedVerdict({ text }: { text: string }) {
   );
 }
 
-function Gauge({ survivalPct, label }: { survivalPct: number | null; label: string }) {
-  const pending = survivalPct == null;
-  const clamped = Math.min(100, Math.max(0, survivalPct ?? 0));
-  const angle = Math.PI * (1 - clamped / 100);
-  const cx = 160;
-  const cy = 150;
-  const r = 118;
-  const arc = (from: number, to: number) => {
-    const a1 = Math.PI * (1 - from / 100);
-    const a2 = Math.PI * (1 - to / 100);
-    return `M ${cx + r * Math.cos(a1)} ${cy - r * Math.sin(a1)} A ${r} ${r} 0 0 1 ${cx + r * Math.cos(a2)} ${cy - r * Math.sin(a2)}`;
-  };
-  const needleX = cx + (r - 26) * Math.cos(angle);
-  const needleY = cy - (r - 26) * Math.sin(angle);
-  const colour = survivalColour(clamped);
-  return (
-    <div className="flex flex-col items-center">
-      <svg viewBox="0 0 320 185" className="w-full max-w-[360px]" role="img" aria-label={pending ? `${label}: calculating` : `${label}: ${clamped.toFixed(1)}% chance of survival`}>
-        <path d={arc(0, 100)} fill="none" stroke="rgba(255,255,255,0.13)" strokeWidth="26" strokeLinecap="round" />
-        {!pending && (
-          <>
-            <path d={arc(0, clamped)} fill="none" stroke={colour.text} strokeWidth="26" strokeLinecap="round" style={{ filter: `drop-shadow(0 0 10px ${colour.glow})` }} />
-            <line x1={cx} y1={cy} x2={needleX} y2={needleY} stroke="#ffffff" strokeWidth="4" strokeLinecap="round" />
-          </>
-        )}
-        <circle cx={cx} cy={cy} r="9" fill={pending ? "var(--dim)" : colour.text} />
-        <text x="34" y="178" fontSize="13" fontWeight="800" fill="var(--dim)">0%</text>
-        <text x="262" y="178" fontSize="13" fontWeight="800" fill="var(--dim)">100%</text>
-      </svg>
-      <div className="-mt-10 text-center">
-        <div
-          className="font-[family-name:var(--font-display)] text-6xl font-black tracking-tighter"
-          style={pending ? { color: "var(--dim)" } : { color: colour.text, textShadow: `0 0 30px ${colour.glow}` }}
-        >
-          {pending ? PENDING_PCT : `${clamped.toFixed(1)}%`}
-        </div>
-        <div className="mt-1.5 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">{pending ? `${label} — calculating` : label}</div>
-      </div>
-    </div>
-  );
-}
-
 /**
  * Live countdown in the hero next-fixture tile: ticks every second to
  * kick-off, flips to matchday on the day, "Live now" after kick-off,
@@ -744,158 +702,6 @@ interface MoodPoint {
   predictedPoints: number | null;
 }
 
-/**
- * Survival trend over the last three Opta snapshots. The full season
- * history stays stored server-side; this panel only ever displays the
- * three most recent metrics, sized to balance the Survival Chance panel
- * beside it — no scrolling.
- */
-function MoodChart({ points, selectedIndex }: { points: MoodPoint[]; selectedIndex?: number }) {
-  const height = 184;
-  const top = 30;
-  const bottom = 34;
-  const plotHeight = height - top - bottom;
-  const width = 520;
-  // Full 0–100% axis: a truncated axis exaggerates small swings.
-  const domainMin = 0;
-  const domainMax = 100;
-  const y = (value: number) => top + (1 - (value - domainMin) / (domainMax - domainMin)) * plotHeight;
-  const x = (i: number) =>
-    points.length <= 1 ? width / 2 : 96 + (i * (width - 158)) / (points.length - 1);
-  const coords = points.map((p, i) => ({ ...p, cx: x(i), cy: y(p.survival) }));
-
-  // Smooth curve through the snapshots (Catmull-Rom → cubic Bézier).
-  const linePath = coords
-    .map((c, i) => {
-      if (i === 0) return `M ${c.cx} ${c.cy}`;
-      const prev = coords[i - 1]!;
-      const before = coords[i - 2] ?? prev;
-      const after = coords[i + 1] ?? c;
-      const c1x = prev.cx + (c.cx - before.cx) / 6;
-      const c1y = prev.cy + (c.cy - before.cy) / 6;
-      const c2x = c.cx - (after.cx - prev.cx) / 6;
-      const c2y = c.cy - (after.cy - prev.cy) / 6;
-      return `C ${c1x} ${c1y}, ${c2x} ${c2y}, ${c.cx} ${c.cy}`;
-    })
-    .join(" ");
-  const gridValues: number[] = [];
-  for (let v = domainMin; v <= domainMax; v += 25) gridValues.push(v);
-
-  return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      className="block h-auto w-full"
-      role="img"
-      aria-label={points.map((p) => `${p.label}: ${p.survival.toFixed(1)}% safe`).join(", ")}
-    >
-      {gridValues.map((v) => (
-        <g key={v}>
-          <line
-            x1={46}
-            x2={width}
-            y1={y(v)}
-            y2={y(v)}
-            stroke="var(--border)"
-            strokeWidth={1}
-            strokeDasharray="3 4"
-            opacity={0.65}
-          />
-          <text
-            x={38}
-            y={y(v)}
-            textAnchor="end"
-            dominantBaseline="middle"
-            fontSize={12}
-            fontWeight={800}
-            fill={v === 50 ? "var(--danger)" : "var(--dim)"}
-          >
-            {v}%
-          </text>
-        </g>
-      ))}
-      {domainMin <= 50 && domainMax >= 50 ? (
-        <>
-          <line x1={46} x2={width} y1={y(50)} y2={y(50)} stroke="var(--danger)" strokeWidth={1.5} strokeDasharray="5 4" />
-              <text
-                x={width - 128}
-                y={y(50) - 8}
-                textAnchor="end"
-                fontSize={12}
-                fontWeight={800}
-                letterSpacing="0.14em"
-                fill="var(--danger)"
-              >
-                COIN FLIP
-              </text>
-            </>
-          ) : null}
-          {coords.length > 1 ? (
-            <path
-              d={`${linePath} L ${coords[coords.length - 1]!.cx} ${top + plotHeight} L ${coords[0]!.cx} ${top + plotHeight} Z`}
-              fill="rgba(108,180,228,0.10)"
-            />
-          ) : null}
-          <path d={linePath} fill="none" stroke="var(--sky)" strokeWidth={4} strokeLinecap="round" />
-          {coords.map((c, i) => {
-            const colour = survivalColour(c.survival);
-            const isLatest = i === coords.length - 1;
-            const isSelected = i === (selectedIndex ?? coords.length - 1);
-            return (
-              <g key={`${c.label}-${i}`}>
-                <title>{`${c.label}: ${c.survival.toFixed(1)}% safe`}</title>
-                <circle
-                  cx={c.cx}
-                  cy={c.cy}
-                  r={isSelected ? 9 : isLatest ? 7.5 : 6}
-                  fill={colour.text}
-                  stroke={isSelected ? "#ffffff" : "#08223d"}
-                  strokeWidth={isSelected ? 3.5 : 2.5}
-                  style={{ filter: `drop-shadow(0 0 7px ${colour.glow})` }}
-                />
-                <text
-                  x={c.cx}
-                  y={c.cy - 15}
-                  textAnchor="middle"
-                  fontSize={16}
-                  fontWeight={900}
-                  letterSpacing="-0.02em"
-                  fill={colour.text}
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  {c.survival.toFixed(1)}%
-                </text>
-                <text
-                  x={c.cx}
-                  y={height - 14}
-                  textAnchor="middle"
-                  fontSize={13}
-                  fontWeight={800}
-                  letterSpacing="0.1em"
-                  fill="var(--dim)"
-                >
-                  {c.label.toUpperCase()}
-                </text>
-              </g>
-            );
-          })}
-    </svg>
-  );
-}
-
-/**
- * One type scale for every panel:
- * - section titles: Archivo black uppercase, 24px phone / 30px up
- * - intros (SectionTitle sub): 16px medium dim, full panel width,
- *   flush left with panel content (never indented under the icon)
- * - punchy lines (verdicts, readouts): 16px / 18px semibold white
- * - body copy: 16px medium dim; small notes 13-14px medium
- * - club names: Archivo black uppercase, 17px everywhere
- * - card titles (Latest/Pundits): Archivo black, 17px / 18px
- * - micro-labels: 12px system-sans extrabold uppercase, wide tracking
- * - numerals: Archivo black, colour-coded where they carry meaning
- * - nested meta inside display type resets to system sans (font-sans),
- *   never inherits Archivo at a lighter weight
- */
 const PUNCHY = "text-base font-semibold leading-snug text-white/95 sm:text-lg";
 const BODY = "text-base font-medium leading-relaxed text-[var(--dim)] sm:text-base";
 const MICRO = "break-words text-[12px] font-extrabold uppercase tracking-[0.05em] text-[var(--dim)] sm:tracking-[0.12em]";
@@ -1524,7 +1330,6 @@ function useSimulations(
 
 export function App() {
   const query = useQuery({ queryKey: ["snapshot"], queryFn: () => api.getSnapshot({}) });
-  const [estimate, setEstimate] = useState<"opta" | "model" | "bookies">("opta");
   const [scenario, setScenario] = useState<Record<number, Result>>({});
   const [cityDeducted, setCityDeducted] = useState(false);
   const [fixtureFilter, setFixtureFilter] = useState<"all" | "six" | "home" | "away">("all");
@@ -1580,19 +1385,19 @@ export function App() {
   // Scroll-spy for the sticky mini-nav (23 Dec 2026): the section
   // currently under the sticky bar gets the highlighted pill, and
   // the nav row auto-scrolls sideways to keep it in view on mobile.
-  const [activeNav, setActiveNav] = useState("#chance");
+  const [activeNav, setActiveNav] = useState("#weekend");
   const navRef = useRef<HTMLElement | null>(null);
   const hasSnap = Boolean(snap);
   useEffect(() => {
     if (!hasSnap) return;
-    const ids = ["chance", "weekend", "rivals", "table", "pace", "fixtures", "simulator", "latest", "pundits", "wildcard", "method"];
+    const ids = ["weekend", "rivals", "table", "pace", "fixtures", "simulator", "latest", "pundits", "wildcard", "method"];
     let raf = 0;
     const update = () => {
       raf = 0;
       // Sticky bar sits ~84px tall incl. offset; a section counts as
       // current once its top passes just under the bar. Last match
       // wins, so Table (nested beside Rivals) takes over correctly.
-      let current = "#chance";
+      let current = "#weekend";
       for (const id of ids) {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= 110) current = `#${id}`;
@@ -1708,12 +1513,6 @@ export function App() {
   const bookiesRelegation = fair.fairRelegation;
   const bookiesSurvival = fair.fairSurvival;
 
-  const estimates = {
-    opta: { survival: optaSurvival, label: "Opta: our survival chance" },
-    model: { survival: baseSim?.survivalPct ?? null, label: "Site model: our survival chance" },
-    bookies: { survival: bookiesSurvival, label: "Bookmakers: our survival chance" },
-  } as const;
-
   // Display only the last three snapshots (full history stays stored),
   // so this panel carries the same amount of content as Survival Chance.
   // Single source of truth: the latest mood point IS the current Opta
@@ -1729,13 +1528,8 @@ export function App() {
   );
   const moodLatest = moodPoints[moodPoints.length - 1];
   const moodPrevious = moodPoints[moodPoints.length - 2];
-  const moodLow = moodPoints.reduce<MoodPoint | undefined>(
-    (low, p) => (!low || p.survival < low.survival ? p : low),
-    undefined,
-  );
   const moodSelectedIndex = Math.min(moodSelected ?? moodPoints.length - 1, moodPoints.length - 1);
   const moodPoint = moodPoints[moodSelectedIndex];
-  const moodPointPrevious = moodPoints[moodSelectedIndex - 1];
 
   // Hero verdict: generated from live data on every render, so it
   // updates hourly and straight after a result (never stale copy).
@@ -1947,7 +1741,7 @@ export function App() {
                   {"positionFill" in stat && stat.positionFill && (
                     /* Balances the cushion fill
                        beside it so neither top tile ends in dead space. */
-                    <div className="mt-3 border-t border-white/10 pt-2.5">
+                    <div data-hero-fill className="mt-3 hidden border-t border-white/10 pt-2.5 lg:block">
                       {positionTile.form.length > 0 && (
                         <span
                           className="flex gap-1"
@@ -1983,7 +1777,7 @@ export function App() {
                     /* Mini cushion bar (same scale
                        and zones as Rival Risk) fills the dead space
                        beside the two-line Position label. */
-                    <div className="mt-3 border-t border-white/10 pt-2.5">
+                    <div data-hero-fill className="mt-3 hidden border-t border-white/10 pt-2.5 lg:block">
                       <div
                         className="relative"
                         role="img"
@@ -2019,7 +1813,7 @@ export function App() {
                     /* This tile is stretched by the countdown tile
                        beside it, so fill the dead space with points
                        pace to 36 at every width. */
-                    <div className="mt-3 border-t border-white/10 pt-2.5">
+                    <div data-hero-fill className="mt-3 hidden border-t border-white/10 pt-2.5 lg:block">
                       <div
                         className="h-2 overflow-hidden rounded-full bg-white/12"
                         role="img"
@@ -2045,9 +1839,33 @@ export function App() {
               ))}
             </div>
 
+
+            {/* Mood strip (Batch C): the old Mood panel compressed to
+                one selectable strip inside the hero. */}
+            <div data-mood-strip className="mt-3 rounded-xl border border-white/10 bg-[var(--hero-chip)] px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-[var(--hero-dim)]">Mood</span>
+                {moodPoint ? <span aria-live="polite" className="whitespace-nowrap text-[13px] font-semibold text-white sm:text-sm">{Math.round(moodPoint.survival)}% safe{moodPoint.predictedPoints != null ? ` · predicted ${moodPoint.predictedPoints.toFixed(1)} pts` : ""}</span> : null}
+              </div>
+              <span className="mt-2 grid w-full grid-cols-3 gap-1.5" role="group" aria-label="Opta mood snapshots">
+                {moodPoints.map((pt, i) => (
+                  <button key={`${pt.label}-${i}`} type="button" aria-pressed={i === moodSelectedIndex}
+                    onClick={() => { setMoodSelected(i); track("mood-snapshot-select"); }}
+                    className={`flex min-h-11 flex-col items-center justify-center whitespace-nowrap rounded-2xl border px-1 py-1.5 leading-tight transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] sm:px-3 ${i === moodSelectedIndex ? "border-[var(--sky)] bg-[rgba(108,180,228,0.22)] text-white" : "border-white/15 text-[var(--hero-dim)] hover:text-white"}`}>
+                    <span className="text-[12px] font-bold uppercase tracking-wide opacity-80">{pt.label.replace(/^After /, "")}</span>
+                    <span className="text-base font-extrabold">{Math.round(pt.survival)}%</span>
+                  </button>
+                ))}
+              </span>
+              <details className="w-full text-sm font-medium leading-relaxed text-[var(--hero-dim)]">
+                <summary className="min-h-11 cursor-pointer py-2 font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">Why three numbers?</summary>
+                <p>Opta trust the numbers ({optaCov?.predictedPoints?.toFixed(1)} predicted points). Our model trusts current form most{baseSim ? ` (median ${baseSim.medianPoints} points, 6,000 seasons)` : ""}. Bookies price us at {snap.odds.coventry} to go down, margin included — they still price the badge, not the table. Truth's somewhere in there.</p>
+              </details>
+            </div>
+
             <div className="mt-4 flex flex-col items-center gap-1.5">
               <ShareCardButton card={shareCard} />
-              <p className="text-center text-[12px] font-medium text-[var(--hero-dim)]">
+              <p className="hidden text-center text-[12px] font-medium text-[var(--hero-dim)] sm:block">
                 One tap — drop it in the group chat, watch them squirm.
               </p>
             </div>
@@ -2084,7 +1902,6 @@ export function App() {
           >
             <span aria-hidden="true" className="w-2 shrink-0" />
             {[
-              ["Chance", "#chance"],
               [timing.nav, "#weekend"],
               ["Rivals", "#rivals"],
               ["Table", "#table"],
@@ -2123,232 +1940,6 @@ export function App() {
             every hour; treat the percentages as the last confirmed picture, not live.
           </p>
         ) : null}
-
-        {/* Gauge + three estimates */}
-        <section id="chance" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.1fr_1fr]">
-          <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
-            <SectionTitle tight icon="gauge">Survival chance</SectionTitle>
-            <Gauge survivalPct={estimates[estimate].survival} label={estimates[estimate].label} />
-            <p className="mt-6 flex items-center justify-center gap-2 text-center text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
-              <span aria-hidden="true" className="inline-block h-px w-6 bg-[var(--sky)]/60" />
-              Tap an estimate to compare
-              <span aria-hidden="true" className="inline-block h-px w-6 bg-[var(--sky)]/60" />
-            </p>
-            <div className="mt-2.5 grid grid-cols-3 gap-1.5 sm:gap-2" role="group" aria-label="Choose survival estimate">
-              {(
-                [
-                  ["opta", "Opta", optaSurvival],
-                  ["model", "Site model", baseSim?.survivalPct ?? null],
-                  ["bookies", "Bookmakers", bookiesSurvival],
-                ] as const
-              ).map(([key, name, value]) => {
-                const c = survivalColour(value ?? 50);
-                const selected = estimate === key;
-                return (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => { setEstimate(key); track(`estimate-${key}`); }}
-                  className="min-h-11 cursor-pointer rounded-xl border-2 px-0 py-3 text-center sm:px-2 transition duration-150 hover:-translate-y-0.5 hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky)] active:translate-y-0 active:scale-[0.97]"
-                  style={{
-                    borderColor: selected ? c.borderStrong : c.border,
-                    background: selected ? c.bgStrong : c.bg,
-                    boxShadow: selected
-                      ? `0 0 20px ${c.glow}, inset 0 0 0 1.5px ${c.borderStrong}, 0 8px 20px rgba(0,0,0,0.4)`
-                      : "0 6px 16px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.14)",
-                    opacity: selected ? 1 : 0.82,
-                  }}
-                >
-                  <span className="block whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[-0.06em] text-[var(--dim)] sm:tracking-[0.14em]">{name}</span>
-                  <span
-                    className="block whitespace-nowrap font-[family-name:var(--font-display)] text-2xl font-black tracking-tight sm:text-3xl"
-                    style={value == null
-                      ? { color: "var(--dim)" }
-                      : { color: c.text, textShadow: selected ? `0 0 18px ${c.glow}` : undefined }}
-                  >
-                    {pct1(value)}
-                  </span>
-                  <span
-                    className="mt-1 block whitespace-nowrap text-[12px] font-extrabold uppercase tracking-[-0.03em] sm:tracking-[0.12em]"
-                    style={{ color: selected ? c.text : "var(--sky)" }}
-                  >
-                    {selected ? <span className="inline-flex items-center gap-1.5"><InlineIcon name="dot" />Viewing</span> : "Tap to view ›"}
-                  </span>
-                </button>
-                );
-              })}
-            </div>
-            {/* Selected estimate's line, bigger and punchier. All three
-                lines share one grid cell (unselected ones invisible), so
-                the area always reserves the tallest line's height and
-                switching estimates never resizes this panel — or the
-                How the mood panel beside it. */}
-            <div aria-live="polite" className="mt-auto grid justify-items-center pt-5">
-              {(["opta", "model", "bookies"] as const).map((key) => (
-              <p
-                key={key}
-                aria-hidden={key !== estimate}
-                className={`col-start-1 row-start-1 max-w-md self-center text-center ${PUNCHY} ${key === estimate ? "visible" : "invisible"}`}
-              >
-                {key === "opta" ? (
-                  <>
-                    Opta has us finishing on{" "}
-                    <strong
-                      className="whitespace-nowrap font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl"
-                      style={{ color: survivalColour(optaSurvival).text }}
-                    >
-                      {optaCov?.predictedPoints?.toFixed(1)} points
-                    </strong>
-                    . That&apos;s a {optaCov?.relegationPct.toFixed(1)}% chance of going down —{" "}
-                    {optaSurvival >= 60
-                      ? "favourites to stay up. Not safe. Not yet."
-                      : optaSurvival >= 40
-                        ? "basically a coin flip."
-                        : "we need a turnaround, fast."}
-                  </>
-                ) : key === "model" ? (
-                  baseSim ? (
-                    <>
-                      {baseSim.survivalPct >= optaSurvival && baseSim.survivalPct >= bookiesSurvival
-                        ? "The rosiest of the three. "
-                        : baseSim.survivalPct <= optaSurvival && baseSim.survivalPct <= bookiesSurvival
-                          ? "The gloomiest of the three. "
-                          : "Between Opta and the bookies. "}
-                      It trusts our current form most, with a median finish of{" "}
-                      <strong
-                        className="whitespace-nowrap font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl"
-                        style={{ color: survivalColour(baseSim.survivalPct).text }}
-                      >
-                        {baseSim.medianPoints} points
-                      </strong>{" "}
-                      across 6,000 simulated seasons.
-                    </>
-                  ) : (
-                    <>Crunching 6,000 simulated seasons — the site model lands in a moment.</>
-                  )
-                ) : (
-                  <>
-                    The bookies price us at{" "}
-                    <strong
-                      className="whitespace-nowrap font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl"
-                      style={{ color: survivalColour(bookiesSurvival).text }}
-                    >
-                      {snap.odds.coventry}
-                    </strong>{" "}
-                    to go down — {fair.rawRelegation.toFixed(1)}% raw
-                    {fair.bookTotal != null
-                      ? `, ${bookiesRelegation.toFixed(1)}% after scaling the priced book (which sums to ${fair.bookTotal.toFixed(0)}% across ${Object.keys(snap.odds.rivals ?? {}).length} clubs, best prices from several books) to the three places, less Opta's ${fair.residual.toFixed(1)}% for unpriced clubs`
-                      : ""}.{" "}
-                    {bookiesSurvival >= 60
-                      ? "They make us favourites to stay up"
-                      : bookiesSurvival >= 40
-                        ? "Basically a coin flip"
-                        : "They make us underdogs to survive"}
-                    , and their prices include a margin.
-                  </>
-                )}
-              </p>
-              ))}
-            </div>
-            <p className="mt-3 border-t border-white/10 pt-3 text-center text-[13px] font-medium leading-relaxed text-[var(--dim)]">
-              Why the gap? Bookies still price the badge, not the table. A possible Man City deduction
-              actually helps us in their prices — it would take a relegation place and make our price longer —
-              so on merit alone they are gloomier still. Opta trust the numbers. We trust the lads.
-              Truth&apos;s somewhere in there.
-            </p>
-          </div>
-
-          {/* Trend: last three Opta snapshots only, no scrolling */}
-          <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
-            <SectionTitle tight oneLine icon="trend">How the mood has swung</SectionTitle>
-            <MoodChart points={moodPoints} selectedIndex={moodSelectedIndex} />
-            {moodPoint ? (
-              <p className={`mt-3 text-center ${PUNCHY}`} aria-live="polite">
-                {moodSelectedIndex === moodPoints.length - 1 ? "Latest" : moodPoint.label}:{" "}
-                <strong
-                  className="whitespace-nowrap font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl"
-                  style={{
-                    color: survivalColour(moodPoint.survival).text,
-                    textShadow: `0 0 18px ${survivalColour(moodPoint.survival).glow}`,
-                  }}
-                >
-                  {moodPoint.survival.toFixed(1)}% safe
-                </strong>
-                .{" "}
-                {moodPointPrevious
-                  ? Math.abs(moodPoint.survival - moodPointPrevious.survival) < 0.05
-                    ? `Level with the previous snapshot (${moodPointPrevious.label}) — `
-                    : `${moodPoint.survival > moodPointPrevious.survival ? "Up" : "Down"} ${Math.abs(moodPoint.survival - moodPointPrevious.survival).toFixed(1)} points on the previous snapshot (${moodPointPrevious.label}) — `
-                  : "Earliest of the three snapshots — "}
-                {moodPoint.survival >= 60
-                  ? "favourites to stay up. Not safe. Not yet."
-                  : moodPoint.survival >= 40
-                    ? "coin-flip territory. Every point is a punch."
-                    : "backs to the wall. We need wins, fast."}
-                {moodLow && moodLow.label !== moodPoint.label
-                  ? ` Lowest of the three: ${moodLow.survival.toFixed(1)}% (${moodLow.label}).`
-                  : ""}
-              </p>
-            ) : null}
-            {/* The same three snapshots as rows, newest first. Rows grow
-                to fill the panel height (matching Survival chance) so
-                there is never a dead gap above them. */}
-            <ul aria-label="Last three Opta snapshots, newest first" className="flex flex-1 flex-col gap-2 pt-4">
-              {[...moodPoints].reverse().map((p, i) => {
-                const colour = survivalColour(p.survival);
-                const isLatest = i === 0;
-                const pointIndex = moodPoints.length - 1 - i;
-                const isSelected = pointIndex === moodSelectedIndex;
-                return (
-                  <li key={`${p.label}-${i}`} className="flex flex-1">
-                  <button
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => { setMoodSelected(pointIndex); track("mood-snapshot-select"); }}
-                    className="flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition hover:border-white/30 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
-                    style={{
-                      borderColor: isSelected ? colour.borderStrong : "rgba(255,255,255,0.1)",
-                      background: isSelected ? colour.bgStrong : "var(--hero-chip)",
-                      boxShadow: isSelected ? `0 0 16px ${colour.glow}` : undefined,
-                    }}
-                  >
-                    <span className="min-w-0">
-                      <span className="block truncate font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-wide text-white">
-                        {p.label}
-                        {isLatest ? (
-                          <span className="ml-2 align-middle font-sans text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
-                            Latest
-                          </span>
-                        ) : null}
-                      </span>
-                      <span className={`mt-0.5 block ${MICRO}`}>
-                        {p.predictedPoints != null
-                          ? `Predicted ${p.predictedPoints.toFixed(1)} pts`
-                          : "No points prediction"}
-                      </span>
-                      <span className="mt-2 block h-2 w-40 max-w-full overflow-hidden rounded-full bg-white/12" role="img" aria-label={`${p.label}: ${p.survival.toFixed(1)} percent safe`}>
-                        <span className="block h-full rounded-full" style={{ width: `${Math.min(100, Math.max(0, p.survival))}%`, background: colour.text }} />
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-right">
-                      <span
-                        className="block font-[family-name:var(--font-display)] text-2xl font-black leading-none tracking-tight"
-                        style={{ color: colour.text, textShadow: isLatest ? `0 0 16px ${colour.glow}` : undefined }}
-                      >
-                        {p.survival.toFixed(1)}%
-                      </span>
-                      <span className="mt-1 block text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--dim)]">
-                        safe
-                      </span>
-                    </span>
-                  </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
 
         {/* What matters (weekend/midweek/matchweek) + magic number / safe by Easter */}
         <section id="weekend" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.25fr_1fr]">

@@ -323,10 +323,7 @@ const INTERACTIONS_JS = `(async () => {
   res.punditTiles = document.querySelectorAll('#pundits ol > li').length;
   res.latestTiles = document.querySelectorAll('#latest ol > li').length;
   // Estimate tab, simulator pick, wildcard switch
-  const before = document.querySelector('#chance')?.innerText.match(/\\d+\\.\\d+%/)?.[0];
-  [...document.querySelectorAll('#chance button')].find(b => /bookmakers/i.test(b.innerText))?.click();
-  await sleep(150);
-  res.estimateChanged = document.querySelector('#chance')?.innerText.match(/\\d+\\.\\d+%/)?.[0] !== before;
+  res.estimateChanged = !document.querySelector('#chance') && !!document.querySelector('[data-mood-strip]');
   // Simulations run in a Web Worker: wait for the baseline figure to
   // land (placeholder is ––.–%), pick, then poll for the new figure.
   const simPct = () => document.querySelector('#simulator')?.innerText.match(/\\d+\\.\\d+%/)?.[0];
@@ -340,17 +337,17 @@ const INTERACTIONS_JS = `(async () => {
   sw?.click(); await sleep(150);
   res.wildcardToggled = sw?.getAttribute('aria-checked') !== swBefore;
   sw?.click(); await sleep(100);
-  const moodBtns = [...document.querySelectorAll('#chance ul button')];
+  const moodBtns = [...document.querySelectorAll('[data-mood-strip] button')];
   res.moodButtons = moodBtns.length;
-  const moodSummaryEl = [...document.querySelectorAll('#chance [aria-live]')].find(e => /safe/i.test(e.innerText));
+  const moodSummaryEl = [document.querySelector('[data-mood-strip] [aria-live]')].find(e => /safe/i.test(e.innerText));
   const moodSummaryBefore = moodSummaryEl?.innerText;
-  moodBtns[moodBtns.length - 1]?.click();
+  moodBtns[0]?.click();
   res.moodSelectedPressed = false; res.moodSummaryChanged = false;
   for (let i = 0; i < 30; i++) { await sleep(100);
-    res.moodSelectedPressed = moodBtns[moodBtns.length - 1]?.getAttribute('aria-pressed') === 'true';
+    res.moodSelectedPressed = moodBtns[0]?.getAttribute('aria-pressed') === 'true';
     res.moodSummaryChanged = !!moodSummaryBefore && moodSummaryEl.innerText !== moodSummaryBefore;
     if (res.moodSelectedPressed && res.moodSummaryChanged) break; }
-  moodBtns[0]?.click(); await sleep(150);
+  moodBtns[moodBtns.length - 1]?.click(); await sleep(150);
   res.analyticsEvents = window.__gcEvents ?? [];
   return res;
 })()`;

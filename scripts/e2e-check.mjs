@@ -258,7 +258,7 @@ async function main() {
     });
     cdp.events.length = 0;
     await cdp.send("Page.navigate", { url: baseUrl });
-    await waitFor(`function() { return /survival chance/i.test(document.body.innerText) && !!document.querySelector('#chance [aria-label="Choose survival estimate"]'); }`,
+    await waitFor(`function() { return /survival chance/i.test(document.body.innerText) && !!document.querySelector('[data-mood-strip]') && !document.querySelector('#chance'); }`,
       "page load (survival chance + estimate tabs)", 15000);
     await ev(`document.fonts.ready.then(() => true)`).catch(() => {});
     await sleep(250);
@@ -283,16 +283,12 @@ async function main() {
       ?? e.params.args?.map((a) => a.value ?? a.description).join(" ") ?? "console error");
 
   // ----- state extractors -----
-  const estimateState = () => ev(`(() => {
-    const group = document.querySelector('#chance [aria-label="Choose survival estimate"]');
-    const btns = [...group.querySelectorAll('button')].map(b => ({
-      text: b.innerText.trim().replace(/\\s+/g, " "),
-      pressed: b.getAttribute("aria-pressed") === "true",
-      pct: parseFloat(b.innerText.match(/([\\d.]+)%/)?.[1]),
-      viewing: /viewing/i.test(b.innerText),
-    }));
-    return { btns, gauge: document.querySelector('#chance svg[aria-label*="survival chance"]')?.getAttribute("aria-label") ?? null };
-  })()`);
+  const estimateState = () => ev(`(() => { const hero = document.querySelector('header')?.innerText ?? "";
+    const m = hero.match(/SITE MODEL\\s+([\\d.]+)%/i);
+    return { btns: [{ text: "Site model", pct: m ? parseFloat(m[1]) : null }], gauge: null, hero,
+      chance: !!document.querySelector('#chance'), mood: !!document.querySelector('[data-mood-strip]'),
+      fillsVisible: [...document.querySelectorAll('[data-hero-fill]')].filter(e => e.offsetParent !== null).length,
+      heroH: document.querySelector('header')?.getBoundingClientRect().height ?? 0, w: innerWidth }; })()`);
   const tileState = (id) => cdp.call(`function(id) {
     const sec = document.querySelector('#' + id);
     const group = sec.querySelector('[role="group"]');
@@ -350,10 +346,10 @@ async function main() {
       nav: [...document.querySelectorAll(".sticky-nav a")].map((a) => a.getAttribute("href")),
     }))()`);
     check("section order: core before Latest/Pundits feeds",
-      JSON.stringify(order.sections) === JSON.stringify(["chance","weekend","rivals","pace","fixtures","simulator","latest","pundits","wildcard","method"]),
+      JSON.stringify(order.sections) === JSON.stringify(["weekend","rivals","pace","fixtures","simulator","latest","pundits","wildcard","method"]),
       order.sections.join(" > "));
     check("nav order matches section order",
-      JSON.stringify(order.nav) === JSON.stringify(["#chance","#weekend","#rivals","#table","#pace","#fixtures","#simulator","#latest","#pundits","#wildcard","#method"]),
+      JSON.stringify(order.nav) === JSON.stringify(["#weekend","#rivals","#table","#pace","#fixtures","#simulator","#latest","#pundits","#wildcard","#method"]),
       order.nav.join(" > "));
     // Regression (23 Dec 2026): sticky nav had no active pill. Scroll
     // Pundits under the bar; exactly that pill must light up
@@ -378,46 +374,35 @@ async function main() {
   }
 
   async function flowEstimates() {
-    for (const name of ["Site model", "Bookmakers", "Opta"]) {
-      await click(btnIn("chance", name), `estimate tab ${name}`);
-      await waitFor(`function(name) { return [...document.querySelectorAll('#chance [aria-label="Choose survival estimate"] button')]
-        .some(b => new RegExp(name, "i").test(b.innerText) && b.getAttribute("aria-pressed") === "true"); }`,
-        `${name} tab pressed`, 4000, [name]);
-      const s = await estimateState();
-      const pressed = s.btns.filter((b) => b.pressed);
-      const mine = s.btns.find((b) => new RegExp(name, "i").test(b.text));
-      const gaugePct = parseFloat(s.gauge?.match(/([\d.]+)%/)?.[1]);
-      check(`estimate tab ${name} selected alone`, pressed.length === 1 && mine?.pressed && mine?.viewing,
-        s.btns.map((b) => `${b.text} pressed=${b.pressed}`).join(" | "));
-      check(`estimate tab ${name} drives gauge`, s.gauge?.toLowerCase().includes(name.toLowerCase())
-        && Math.abs(gaugePct - mine.pct) < 0.05,
-        `gauge "${s.gauge}" vs button ${mine?.pct}%`);
-    }
+    const s = await estimateState();
+    check("Batch C: Chance panel merged into hero (no #chance)", !s.chance && s.mood, `chance=${s.chance} moodStrip=${s.mood}`);
+    check("Batch C: hero carries all three estimates", /Opta/i.test(s.hero) && /Site model/i.test(s.hero) && /Bookmakers/i.test(s.hero), s.hero.slice(0,120));
+    check("Batch C: hero fills match viewport (trimmed mobile)", s.w >= 1024 ? s.fillsVisible === 3 : s.fillsVisible === 0, `fillsVisible=${s.fillsVisible} heroH=${Math.round(s.heroH)}`);
   }
-
   async function flowMood() {
     const moodState = () => ev(`(() => {
-      const btns = [...document.querySelectorAll('#chance ul button')];
-      const summary = [...document.querySelectorAll('#chance p[aria-live]')]
-        .find(p => /% safe/.test(p.innerText))?.innerText.trim().replace(/\\s+/g, " ") ?? null;
+      const btns = [...document.querySelectorAll('[data-mood-strip] button')];
+      const summary = document.querySelector('[data-mood-strip] [aria-live]')?.innerText.trim() ?? null;
       return { count: btns.length,
+        tops: btns.map(b => Math.round(b.getBoundingClientRect().top)),
         pressedIdx: btns.findIndex(b => b.getAttribute("aria-pressed") === "true"),
         labels: btns.map(b => b.innerText.trim().replace(/\\s+/g, " ").slice(0, 40)), summary };
     })()`);
     const before = await moodState();
     if (!check("mood snapshots present", before.count >= 2, `${before.count} snapshot button(s)`)) return;
+    check("mood chips one row", Math.max(...before.tops) - Math.min(...before.tops) <= 2, `tops=${before.tops.join(",")}`);
     // Oldest snapshot is last in the DOM (newest first); it is not the
     // default selection, so clicking it must move selection + summary.
-    await click({ selector: "#chance ul button", index: -1 }, "oldest mood snapshot");
-    await waitFor(`function() { return [...document.querySelectorAll('#chance ul button')].at(-1).getAttribute("aria-pressed") === "true"; }`,
+    await click({ selector: "[data-mood-strip] button", index: 0 }, "oldest mood snapshot");
+    await waitFor(`function() { return [...document.querySelectorAll('[data-mood-strip] button')][0].getAttribute("aria-pressed") === "true"; }`,
       "mood snapshot pressed");
     const after = await moodState();
-    check("mood snapshot click selects it", after.pressedIdx === after.count - 1,
+    check("mood snapshot click selects it", after.pressedIdx === 0,
       `pressed index ${after.pressedIdx} of ${after.count} (${after.labels[after.pressedIdx]})`);
     check("mood summary updates", after.summary && after.summary !== before.summary,
       `"${before.summary}" → "${after.summary}"`);
-    await click({ selector: "#chance ul button", index: 0 }, "latest mood snapshot");
-    await waitFor(`function() { return [...document.querySelectorAll('#chance ul button')][0].getAttribute("aria-pressed") === "true"; }`,
+    await click({ selector: "[data-mood-strip] button", index: -1 }, "latest mood snapshot");
+    await waitFor(`function() { return [...document.querySelectorAll('[data-mood-strip] button')].at(-1).getAttribute("aria-pressed") === "true"; }`,
       "latest mood snapshot pressed");
     const restored = await moodState();
     check("mood latest snapshot restores summary", restored.summary === before.summary,
@@ -522,8 +507,8 @@ async function main() {
         visible: box ? getComputedStyle(box).display !== "none" : false,
         text: box?.innerText.replace(/\\s+/g, " ") ?? "", innerWidth };
     })()`);
-    check("games-left pace fill shows at every width (UI17 desktop dead space)",
-      Boolean(pace.label) && pace.visible
+    check("games-left pace fill large-screen only (Batch C mobile trim)",
+      Boolean(pace.label) && pace.visible === (pace.innerWidth >= 1024)
         && (!pace.visible || /more to 36 pts|banked\\. Feet up|short of 36/.test(pace.text)),
       `${pace.innerWidth}px visible=${pace.visible} "${pace.text}"`);
     // Cushion + position tile fills: every width (UI17 #1).
@@ -532,23 +517,23 @@ async function main() {
         .find(e => re.test(e.getAttribute("aria-label") ?? ""));
       const cushionEl = find(/^Cushion: /);
       const formEl = find(/^Form, last /);
-      const box = (el) => el?.closest('div[class*="lg:hidden"]') ?? el?.parentElement?.parentElement;
+      const box = (el) => el?.closest('[data-hero-fill]') ?? el?.parentElement?.parentElement;
       const info = (el) => { const b = box(el); return {
         label: el?.getAttribute("aria-label") ?? null,
         visible: b ? getComputedStyle(b).display !== "none" : false,
         text: b?.innerText.replace(/\\s+/g, " ") ?? "" }; };
       return { cushion: info(cushionEl), form: info(formEl), innerWidth };
     })()`);
-    check("cushion tile fill shows at every width",
+    check("cushion tile fill large-screen only (Batch C)",
       Boolean(heroFills.cushion.label)
-        && heroFills.cushion.visible
+        && heroFills.cushion.visible === (heroFills.innerWidth >= 1024)
         && (!heroFills.cushion.visible
           || /clear, not safe|result from trouble|breathing room|in the drop|level|safe|down/i.test(heroFills.cushion.text))
         && (!heroFills.cushion.visible || /clubs? below us|nobody below us/i.test(heroFills.cushion.text)),
       `${heroFills.innerWidth}px visible=${heroFills.cushion.visible} "${heroFills.cushion.text}"`);
-    check("position tile fill shows at every width",
+    check("position tile fill large-screen only (Batch C)",
       Boolean(heroFills.form.label)
-        && heroFills.form.visible
+        && heroFills.form.visible === (heroFills.innerWidth >= 1024)
         && (!heroFills.form.visible || /pts? from last/i.test(heroFills.form.text)),
       `${heroFills.innerWidth}px visible=${heroFills.form.visible} "${heroFills.form.text}"`);
     // Method/history titles top-align icon with multi-line title.
@@ -1258,7 +1243,7 @@ async function main() {
       `${wn.cards} cards, bullets=${wn.bullets.join("/")}, bodyParas=${wn.bodyParas.join("/")}`);
     await cdp.send("Page.navigate", { url: baseUrl });
     await waitFor(`function() { return /survival chance/i.test(document.body.innerText)
-      && !!document.querySelector('#chance [aria-label="Choose survival estimate"]'); }`,
+      && !!document.querySelector('[data-mood-strip]') && !document.querySelector('#chance'); }`,
       "return to homepage after what's new", 15000);
   }
 
@@ -1290,7 +1275,7 @@ async function main() {
     await ev(`localStorage.removeItem("skipgc")`);
     await cdp.send("Page.navigate", { url: baseUrl });
     await waitFor(`function() { return /survival chance/i.test(document.body.innerText)
-      && !!document.querySelector('#chance [aria-label="Choose survival estimate"]'); }`,
+      && !!document.querySelector('[data-mood-strip]') && !document.querySelector('#chance'); }`,
       "return to homepage after opt-out", 15000);
   }
 
