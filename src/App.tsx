@@ -930,11 +930,15 @@ function DistributionChart({ sim, points, played, predicted, optaSurvival }: Dis
         </p>
       </div>
 
-      <div className="mb-4 flex flex-wrap gap-x-4 gap-y-2" role="group" aria-label="Bar colour legend">
+      {/* Even grid, not a wrapping flex row (Kevin, 24 Dec 2026:
+          legend key alignment looked ragged on PC and mobile —
+          unequal label lengths put the keys at uneven intervals).
+          2x2 on mobile, four equal columns on PC. */}
+      <div className="mb-4 grid grid-cols-2 gap-x-3 gap-y-2 xl:grid-cols-4" role="group" aria-label="Bar colour legend">
         {DISTRIBUTION_BANDS.map((band) => (
-          <span key={band.key} data-distribution-legend={band.key} className="inline-flex items-center gap-2 text-sm font-semibold text-white/90">
-            <span aria-hidden="true" className="h-3 w-5 rounded" style={{ background: band.colour }} />
-            {band.label}
+          <span key={band.key} data-distribution-legend={band.key} className="flex min-w-0 items-center gap-2 text-sm font-semibold text-white/90">
+            <span aria-hidden="true" className="h-3 w-5 shrink-0 rounded" style={{ background: band.colour }} />
+            <span className="whitespace-nowrap">{band.label}</span>
           </span>
         ))}
       </div>

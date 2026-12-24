@@ -5,6 +5,17 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.8.3 distribution legend alignment
+- Kevin, reviewing on PC: the Likely final total legend keys
+  (Likely down / Coin flip / Likely safe / Very likely safe) were
+  ragged, and the same on mobile. Cause: a wrapping flex row, so
+  unequal label lengths put the keys at uneven intervals. The
+  legend is now an even grid — 2x2 on mobile, four equal columns
+  on PC — with fixed swatches and one-line labels. No new What's
+  new card — polish only.
+- Tests: tests/ui-v183.test.mjs + E2E rendered check (legend key
+  positions evenly spaced, PC + mobile).
+
 ## 24 December 2026 — v1.8.2 distribution PC gap, centred BACK, PTS label
 - Kevin, reviewing on PC: the Likely final total panel had a huge
   empty gap between the bars and the Most likely / Coin flip /

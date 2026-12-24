@@ -731,6 +731,13 @@ async function main() {
         title: sec?.querySelector('h2')?.innerText.trim() ?? null,
         nav: document.querySelector('.sticky-nav a[href="#pace"]')?.innerText.trim() ?? null,
         legend: [...document.querySelectorAll('[data-distribution-legend]')].map(e => e.dataset.distributionLegend),
+        // v1.8.3: legend keys in an even grid (Kevin: ragged on PC
+        // and mobile as a wrapping flex row).
+        legendBoxes: [...document.querySelectorAll('[data-distribution-legend]')].map(e => {
+          const r = e.getBoundingClientRect();
+          return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width) };
+        }),
+        innerWidth,
         tiles: [...document.querySelectorAll('[data-distribution-tile]')].map(e => e.innerText.replace(/\\s+/g, " ").trim()),
         mean: !!document.querySelector('[data-distribution-mean]'),
         opta: !!document.querySelector('[data-distribution-opta]'),
@@ -757,6 +764,18 @@ async function main() {
     check("v1.8.2: distribution plot fills card, no gap above tiles",
       d.plotH >= 170 && d.tileGap >= 0 && d.tileGap <= 64,
       JSON.stringify({ plotH: d.plotH, tileGap: d.tileGap }));
+    // v1.8.3: keys evenly spaced — PC one row of four equal
+    // columns; mobile 2x2 with aligned columns and rows.
+    const lb = d.legendBoxes;
+    const legendEven = lb.length === 4 && (d.innerWidth >= 1280
+      ? lb.every(b => Math.abs(b.y - lb[0].y) <= 1)
+        && Math.abs((lb[1].x - lb[0].x) - (lb[2].x - lb[1].x)) <= 2
+        && Math.abs((lb[2].x - lb[1].x) - (lb[3].x - lb[2].x)) <= 2
+      : Math.abs(lb[0].x - lb[2].x) <= 1 && Math.abs(lb[1].x - lb[3].x) <= 1
+        && Math.abs(lb[0].y - lb[1].y) <= 1 && Math.abs(lb[2].y - lb[3].y) <= 1
+        && lb[2].y > lb[0].y);
+    check("v1.8.3: distribution legend keys evenly aligned (PC + mobile)",
+      legendEven, JSON.stringify({ innerWidth: d.innerWidth, legendBoxes: lb }));
     check("v1.6.0: distribution legend, lines and tiles",
       JSON.stringify(d.legend) === JSON.stringify(["likely-down", "coin-flip", "likely-safe", "very-likely-safe"])
         && d.mean && d.opta && d.tiles.length === 3
