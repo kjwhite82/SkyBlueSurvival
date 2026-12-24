@@ -416,7 +416,7 @@ describe("model sanity", () => {
     const base = { points: 16, gamesLeft: 22, optaSurvival: 60.8, bookiesSurvival: 49, bookiesOdds: "10/11" };
     expect(computedVerdict({ ...base, pos: 19, cushion: -2 }).lead).toContain("In the drop");
     expect(computedVerdict({ ...base, pos: 15, cushion: 4, nextOpponent: "Chelsea", nextVenue: "H", nextDate: "Sun 27 Dec", lastResult: "D", daysToNext: 4 }).lead)
-      .toBe("Four clear, doubters rattled — Chelsea,\u00a0you're\u00a0next.");
+      .toBe("Four clear, doubters rattled — Chelsea,\u00a0you're\u00a0next!");
     expect(computedVerdict({ ...base, pos: 15, cushion: 4 }).rest).toContain("60.8%");
     expect(computedVerdict({ ...base, pos: 15, cushion: 4, nextOpponent: "Chelsea", nextVenue: "H", nextDate: "Sun 27 Dec", daysToNext: 4 }).rest).toContain("Chelsea at home Sunday. Beat them, and watch them panic\u00a0below\u00a0us.");
     expect(computedVerdict({ ...base, pos: 15, cushion: 7, nextOpponent: "Brentford", daysToNext: 1, lastResult: "W" }).rest).toContain("tomorrow. Beat them, and watch them panic\u00a0below\u00a0us.");
@@ -425,7 +425,7 @@ describe("model sanity", () => {
   test("share card model carries live figures and UTM share link", () => {
     const card = shareCardModel({
       season: "2026/27 Premier League",
-      lead: "Four clear, doubters rattled — Chelsea, you're next.",
+      lead: "Four clear, doubters rattled — Chelsea, you're next!",
       optaSurvival: 60.8, modelSurvival: 53.4, bookiesSurvival: 50.6,
       bookiesOdds: "10/11", pos: 15, points: 16, cushion: 4, gamesLeft: 22,
       nextOpponent: "Chelsea", nextVenue: "H", nextDate: "Sun 27 Dec",

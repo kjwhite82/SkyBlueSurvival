@@ -5,6 +5,24 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.4.4 fixtures Reset scrolls back to All
+- Kevin screenshot: filter bar scrolled sideways to Winnable/Scrap,
+  pressing Reset cleared the filters but left the bar scrolled over
+  with "All" off-screen. Reset now smooth-scrolls the bar back to
+  the start (instant under prefers-reduced-motion), so All is
+  visible and selected, and focus lands on All since Reset itself
+  unmounts.
+- Share-card text centred throughout (header beside the badge,
+  lead/strap/Opta figure/stat boxes on centre); bookies column
+  label now "STILL 10/11 TO DROP" centred over its figure.
+- Headline "Chelsea, you're next!" — one exclamation, as Kevin
+  asked (v1.4.3 only changed PUSB!).
+- Filter bar edge padding 2px -> 20px so All and Free hit clear
+  the 18px edge fade at both ends instead of looking clipped.
+- Tests: fixtures-reset static checks + E2E scrolls the bar fully
+  right, presses Reset, asserts scrollLeft back to 0, All visible,
+  pressed and focused.
+
 ## 24 December 2026 — v1.4.3 filter fit + preset highlight
 - Sparkline value labels clamped with headroom so they no longer
   overlap the mood chips; hero frequency/delta centred on mobile;

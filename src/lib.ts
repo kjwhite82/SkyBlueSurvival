@@ -1098,10 +1098,10 @@ export function computedVerdict(args: {
   const gapWord = NUMBER_WORDS[Math.abs(cushion)] ?? `${Math.abs(cushion)}`;
   const lead =
     pos >= 18
-      ? `In the drop, doubters circling${nextName ? ` — ${nextName}, you're next` : ""}.`
+      ? `In the drop, doubters circling${nextName ? ` — ${nextName}, you're next!` : "."}`
       : cushion === 0
-        ? `Level with the drop, doubters rattled${nextName ? ` — ${nextName}, you're next` : ""}.`
-        : `${gapWord} clear, doubters rattled${nextName ? ` — ${nextName}, you're next` : ""}.`;
+        ? `Level with the drop, doubters rattled${nextName ? ` — ${nextName}, you're next!` : "."}`
+        : `${gapWord} clear, doubters rattled${nextName ? ` — ${nextName}, you're next!` : "."}`;
   const last =
     args.lastResult === "W" ? "Last time out: a win. "
     : args.lastResult === "D" ? "Last time out: a point banked. "

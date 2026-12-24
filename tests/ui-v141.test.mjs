@@ -17,7 +17,7 @@ describe("v1.4.1 remaining UI recommendations", () => {
   test("verdict orphan: tail words bound with nbsp", () => {
     const v = computedVerdict({ pos:15, points:16, cushion:4, gamesLeft:22, optaSurvival:60.8, bookiesSurvival:53, bookiesOdds:"10/11", nextOpponent:"Chelsea", nextVenue:"H", nextDate:"Sun 27 Dec", daysToNext:3 });
     expect(v.rest).toContain("panic\u00a0below\u00a0us.");
-    expect(v.lead).toContain("you're\u00a0next.");
+    expect(v.lead).toContain("you're\u00a0next!");
     expect(v.rest).not.toContain("below us.");
   });
   test("feed de-emphasis: smaller title/icon than core panels", () => {

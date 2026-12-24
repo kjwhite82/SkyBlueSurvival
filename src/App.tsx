@@ -342,19 +342,23 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
   // Header: badge + season eyebrow + two-line title.
   if (badge) ctx.drawImage(badge, PAD, 62, 131, 168);
   const titleX = badge ? PAD + 164 : PAD;
+  // Share-card text is centred (Kevin, 24 Dec 2026): header centred
+  // in the space beside the badge, everything below centred on W/2.
+  const headerX = (titleX + (W - PAD)) / 2;
+  ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#6cb4e4";
   ctx.font = sans(27, 800);
   spaced("4px");
-  ctx.fillText(`${card.season} · the scrap`.toUpperCase(), titleX, 108);
+  ctx.fillText(`${card.season} · the scrap`.toUpperCase(), headerX, 108);
   spaced("0px");
   ctx.font = display(63);
   ctx.fillStyle = "#ffffff";
-  ctx.fillText("COVENTRY CITY", titleX, 178);
+  ctx.fillText("COVENTRY CITY", headerX, 178);
   ctx.fillStyle = "#6cb4e4";
   ctx.shadowColor = "rgba(108,180,228,0.45)";
   ctx.shadowBlur = 26;
-  ctx.fillText("SURVIVAL TRACKER", titleX, 246);
+  ctx.fillText("SURVIVAL TRACKER", headerX, 246);
   ctx.shadowBlur = 0;
 
   // Verdict lead, wrapped; shrink a step if it runs past three lines.
@@ -368,7 +372,7 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
     verdictLines = wrap(card.lead, W - PAD * 2);
   }
   verdictLines.slice(0, 3).forEach((line, i) => {
-    ctx.fillText(line, PAD, 348 + i * (verdictPx + 12));
+    ctx.fillText(line, W / 2, 348 + i * (verdictPx + 12));
   });
   // Punchy strap in sky under the lead, clear of the metrics panel
   // (panelY 540) whether the lead runs to one, two or three lines.
@@ -379,7 +383,7 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
   ctx.fillStyle = "#6cb4e4";
   ctx.font = sans(36, 800);
   if (ctx.measureText(card.strap).width > W - PAD * 2) ctx.font = sans(31, 800);
-  ctx.fillText(card.strap, PAD, strapY);
+  ctx.fillText(card.strap, W / 2, strapY);
 
   // Metrics panel: Opta headline with bar, model + bookies beneath.
   const panelY = 540;
@@ -395,7 +399,7 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
   ctx.fillStyle = "#c4def2";
   ctx.font = sans(27, 800);
   spaced("4px");
-  ctx.fillText(card.chanceHeading.toUpperCase(), innerX, panelY + 58);
+  ctx.fillText(card.chanceHeading.toUpperCase(), W / 2, panelY + 58);
   spaced("0px");
   const optaColour = survivalColour(card.optaValue);
   // No "Opta's call" label: the heading above already says Opta back
@@ -405,7 +409,7 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
   ctx.fillStyle = optaColour.text;
   ctx.shadowColor = optaColour.glow;
   ctx.shadowBlur = 38;
-  ctx.fillText(card.optaPct, innerX - 4, panelY + 232);
+  ctx.fillText(card.optaPct, W / 2, panelY + 232);
   ctx.shadowBlur = 0;
   // Survival bar under the headline figure.
   const barY = panelY + 272;
@@ -419,10 +423,10 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
   const rowY = panelY + panelH - 28;
   const halves: [string, string][] = [
     ["OUR MODEL", card.modelPct],
-    ["THE BOOKIES", card.bookiesPct],
+    [`STILL ${card.bookiesOdds} TO DROP`, card.bookiesPct],
   ];
   halves.forEach(([name, value], i) => {
-    const x = innerX + i * (innerW / 2);
+    const x = innerX + innerW / 4 + i * (innerW / 2);
     ctx.fillStyle = "#c4def2";
     ctx.font = sans(24, 800);
     spaced("3px");
@@ -432,10 +436,6 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
     ctx.fillStyle = "#ffffff";
     ctx.fillText(value, x, rowY);
   });
-  ctx.fillStyle = "#c4def2";
-  ctx.font = sans(25, 600);
-  const oddsNote = `still ${card.bookiesOdds} to drop`;
-  ctx.fillText(oddsNote, innerX + innerW - ctx.measureText(oddsNote).width, rowY);
 
   // Stat boxes: position, cushion, next fixture.
   const stats: [string, string][] = [
@@ -463,7 +463,7 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
       valuePx -= 4;
       ctx.font = display(valuePx);
     }
-    ctx.fillText(value.toUpperCase(), x + 26, boxY + 76);
+    ctx.fillText(value.toUpperCase(), x + boxW / 2, boxY + 76);
     ctx.fillStyle = "#c4def2";
     spaced("2px");
     // Never orphan a single word ("CLEAR OF THE / DROP"): shrink a
@@ -477,7 +477,7 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
       labelLines = wrap(label.toUpperCase(), boxW - 48);
     }
     labelLines.slice(0, 2).forEach((line, j) => {
-      ctx.fillText(line, x + 26, boxY + 116 + j * 30);
+      ctx.fillText(line, x + boxW / 2, boxY + 116 + j * 30);
     });
     spaced("0px");
   });
@@ -1340,6 +1340,7 @@ export function App() {
   // UI17 #7: fixtures default to the next five; show-all expands.
   // Filtering is an explicit search, so it shows every match.
   const [fixturesExpanded, setFixturesExpanded] = useState(false);
+  const fixtureFilterBarRef = useRef<HTMLDivElement | null>(null);
 
   const rawSnap = query.data?.snapshot;
   // Fixtures arrive rated by the server from bookmakers' odds / market
@@ -2738,11 +2739,23 @@ export function App() {
               setDifficultyFilter(null);
               setFixturesExpanded(false);
               track("fixtures-filter-reset");
+              // Kevin (24 Dec): Reset should also take the sideways
+              // filter bar back to the start, so "All" is visible and
+              // selected — not left scrolled over at Winnable/Scrap.
+              // Focus follows to All (Reset unmounts, focus would
+              // otherwise drop to the page body).
+              const bar = fixtureFilterBarRef.current;
+              const allBtn = bar?.querySelector<HTMLButtonElement>('[data-fixture-filter="all"]');
+              requestAnimationFrame(() => {
+                const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                bar?.scrollTo({ left: 0, behavior: reduced ? "auto" : "smooth" });
+                allBtn?.focus({ preventScroll: true });
+              });
             };
             return (
               <div className="mb-3.5">
               <div className="flex items-center gap-2">
-              <div className="filter-scroll flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 lg:gap-1" role="group" aria-label="Filter remaining fixtures">
+              <div ref={fixtureFilterBarRef} data-fixtures-filter-bar className="filter-scroll flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 lg:gap-1" role="group" aria-label="Filter remaining fixtures">
                 {(
                   [
                     ["all", "All"],
@@ -2754,6 +2767,7 @@ export function App() {
                   <button
                     key={key}
                     type="button"
+                    data-fixture-filter={key}
                     aria-pressed={fixtureFilter === key}
                     onClick={() => { setFixtureFilter(key); track(`fixtures-filter-${key}`); }}
                     className="min-h-11 shrink-0 whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] lg:px-1.5"
