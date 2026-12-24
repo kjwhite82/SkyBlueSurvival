@@ -421,6 +421,11 @@ async function main() {
       && spark.area && spark.dot >= 13 && /scale \d+ to \d+ percent/.test(spark.label ?? ""),
       JSON.stringify(spark));
     const rivalPanelH = () => ev(`Math.round(document.querySelector('[data-rival-panel]').getBoundingClientRect().height)`);
+    // v1.5.5: row tops must be evenly spaced in every lens (equal
+    // grid tracks; justify-between + a moving red-line slot + a
+    // two-line note made bigger gaps whose place changed by lens).
+    const rivalRowTops = () => ev(`[...document.querySelectorAll('[data-rival-row]')].map(e => Math.round(e.getBoundingClientRect().top))`);
+    const rivalGaps = { risk: await rivalRowTops() };
     const rivalHeights = { risk: await rivalPanelH() };
     await click({ selector: "[data-rival-lens] button", index: 1 }, "rival table lens");
     await waitFor(`function(){ return document.querySelectorAll('[data-rival-lens] button')[1].getAttribute("aria-pressed")==="true"; }`, "table lens pressed");
@@ -438,10 +443,12 @@ async function main() {
       JSON.stringify(sparkOverlap.freq));
     check("Batch F: table lens shows red line", await ev(`!!document.querySelector('[data-red-line]')`), "");
     rivalHeights.table = await rivalPanelH();
+    rivalGaps.table = await rivalRowTops();
     await click({ selector: "[data-rival-lens] button", index: 2 }, "rival form lens");
     await waitFor(`function(){ return /form pts/i.test(document.querySelector('#rivals').innerText); }`, "form lens metric");
     check("Batch F: form lens metric", true, "");
     rivalHeights.form = await rivalPanelH();
+    rivalGaps.form = await rivalRowTops();
     await click({ selector: "[data-rival-lens] button", index: 0 }, "rival risk lens");
     await waitFor(`function(){ return document.querySelectorAll('[data-rival-lens] button')[0].getAttribute("aria-pressed")==="true"; }`, "risk lens pressed");
     rivalHeights.riskAgain = await rivalPanelH();
@@ -450,6 +457,11 @@ async function main() {
     const rh = Object.values(rivalHeights);
     check("v1.5.2: rival panel height stable across lenses",
       Math.max(...rh) - Math.min(...rh) <= 1, JSON.stringify(rivalHeights));
+    const gapSpread = (tops) => { const d = tops.slice(1).map((t, i) => t - tops[i]);
+      return d.length ? Math.max(...d) - Math.min(...d) : 999; };
+    check("v1.5.5: rival row gaps even in every lens",
+      Object.values(rivalGaps).every(t => t.length >= 5 && gapSpread(t) <= 2),
+      JSON.stringify(rivalGaps));
   }
 
   async function flowTiles(id, label) {
@@ -757,6 +769,27 @@ async function main() {
         && before.mwHeadings === nextFive
         && (before.total <= 5 || /^show all/i.test(before.expandBtn ?? "")),
       `Showing ${before.showing} of ${before.total}, ${before.cards} card(s), ${before.mwHeadings} MW heading(s), expand=${before.expandBtn}`);
+    // v1.5.5: card height + details font must not jump on filter
+    // (odds/six-pointer lines sized cards to content; lg:text-sm
+    // shrank details at laptop widths).
+    const cardUniform = () => ev(`(() => { const cards=[...document.querySelectorAll('[data-fixture-card]')];
+      const hs=cards.map(e=>Math.round(e.getBoundingClientRect().height));
+      const fs=[...document.querySelectorAll('[data-fixture-details]')].map(e=>parseFloat(getComputedStyle(e).fontSize));
+      return { n: cards.length, hSpread: hs.length?Math.max(...hs)-Math.min(...hs):999,
+        fonts:[...new Set(fs)] }; })()`);
+    const cardsAll = await cardUniform();
+    await click({ selector: '[data-fixture-filter="six"]' }, "fixtures Six-pointers filter");
+    await waitFor(`function(){ return document.querySelector('[data-fixture-filter="six"]').getAttribute("aria-pressed")==="true"; }`,
+      "six-pointers pressed", 4000);
+    const cardsSix = await cardUniform();
+    check("v1.5.5: fixture card height/font stable across filters",
+      cardsAll.n >= 3 && cardsSix.n >= 3 && cardsAll.hSpread <= 1 && cardsSix.hSpread <= 1
+        && cardsAll.fonts.length === 1 && cardsSix.fonts.length === 1
+        && cardsAll.fonts[0] === cardsSix.fonts[0] && cardsAll.fonts[0] >= 16,
+      JSON.stringify({ cardsAll, cardsSix }));
+    await click({ selector: '[data-fixture-filter="all"]' }, "fixtures All filter restore");
+    await waitFor(`function(n) { return document.querySelector('#fixtures').querySelectorAll('[data-fixture-date]').length === n; }`,
+      "fixtures restored next five", 4000, [nextFive]);
     if (before.total > 5) {
       await click(btnIn("fixtures", "^show all"), "fixtures Show all");
       await waitFor(`function(n) { return document.querySelector('#fixtures').querySelectorAll('[data-fixture-date]').length === n; }`,
