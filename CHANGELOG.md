@@ -5,6 +5,27 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.5.9 mood predicted points + table position colour
+- Mood snapshots: predicted points on ALL snapshots (Kevin).
+  Backfilled the two missing Opta totals from dated sources:
+  13 Dec 39.65 pts (38.47% down, LiveScore/SI table) and
+  After MW15 38.42 pts (15 Dec predicted table). Chips show
+  "39.7 pts" etc under the survival %; sparkline aria-label
+  includes predicted points per snapshot. Refresh prompt now
+  requires predictedPoints on every new optaTrend snapshot.
+- Rival Risk Table lens: position coloured by zone (Kevin) —
+  red 18th-20th, amber 15th-17th, green 14th or above, bold.
+  Risk/Form lenses keep the plain position.
+- Rival Risk Form lens: form points shown as x/15 and coloured
+  by strength (Kevin) — green 10+, amber 6-9, red 5 or fewer;
+  metric and bar.
+- "Opta total not published" label fixed (Kevin): Everton
+  46.75 pts and Tottenham 50.05 pts / 1.99% down (21 Dec Opta
+  tables) added, so every rival row shows a real Opta total.
+  Fallback wording now distinguishes site-model-only rows.
+- Tests: tests/ui-v159.test.mjs + E2E rendered checks (every
+  chip predicted pts; table positions zoned/coloured).
+
 ## 24 December 2026 — v1.5.8 before-Chelsea fixes (deep dive)
 - X follow link: footer + share-card modal, UTM-tracked
   (`utm_source=site`, footer/share mediums), `x-follow-click`

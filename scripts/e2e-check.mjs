@@ -391,6 +391,9 @@ async function main() {
     const before = await moodState();
     if (!check("mood snapshots present", before.count >= 2, `${before.count} snapshot button(s)`)) return;
     check("mood chips one row", Math.max(...before.tops) - Math.min(...before.tops) <= 2, `tops=${before.tops.join(",")}`);
+    // v1.5.9 (Kevin): predicted points on ALL mood snapshots.
+    const moodPred = await ev(`[...document.querySelectorAll('[data-mood-predicted]')].map(e => e.innerText.trim())`);
+    check("v1.5.9: every mood chip shows predicted pts", moodPred.length === before.count && moodPred.every(v => /^\d+\.\d pts$/.test(v)), moodPred.join(" | "));
     // Oldest snapshot is last in the DOM (newest first); it is not the
     // default selection, so clicking it must move selection + summary.
     await click({ selector: "[data-mood-strip] button", index: 0 }, "oldest mood snapshot");
@@ -449,12 +452,18 @@ async function main() {
       sparkOverlap.freq.length > 0 && sparkOverlap.freq.every(f => f.innerWidth >= 1024 || (f.align === "center" && f.justify === "center")),
       JSON.stringify(sparkOverlap.freq));
     check("Batch F: table lens shows red line", await ev(`!!document.querySelector('[data-red-line]')`), "");
+    // v1.5.9 (Kevin): Table lens position coloured by zone.
+    const posZones = await ev(`[...document.querySelectorAll('[data-table-pos]')].map(e => e.dataset.posZone + ":" + getComputedStyle(e).color)`);
+    check("v1.5.9: table lens positions coloured by zone", posZones.length >= 5 && posZones.every(z => /^(drop|danger|clear):rgb/.test(z)) && new Set(posZones.map(z => z.split(":")[1])).size >= 2, posZones.join(" | "));
     redLabels.table = await redLabel();
     rivalHeights.table = await rivalPanelH();
     rivalGaps.table = await rivalRowTops();
     await click({ selector: "[data-rival-lens] button", index: 2 }, "rival form lens");
     await waitFor(`function(){ return /form pts/i.test(document.querySelector('#rivals').innerText); }`, "form lens metric");
     check("Batch F: form lens metric", true, "");
+    // v1.5.9 (Kevin): form pts shown x/15, coloured by strength.
+    const formMetrics = await ev(`[...document.querySelectorAll('[data-form-zone]')].map(e => e.innerText.trim().replace(/\\s+/g," ") + " " + e.dataset.formZone + ":" + getComputedStyle(e).color)`);
+    check("v1.5.9: form lens x/15 coloured", formMetrics.length >= 5 && formMetrics.every(m => /^\d+\/15\s*form pts (strong|mixed|poor):rgb/i.test(m)), formMetrics.join(" | "));
     redLabels.form = await redLabel();
     rivalHeights.form = await rivalPanelH();
     rivalGaps.form = await rivalRowTops();

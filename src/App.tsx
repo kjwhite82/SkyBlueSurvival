@@ -1905,11 +1905,12 @@ export function App() {
                     className={`flex min-h-11 flex-col items-center justify-center whitespace-nowrap rounded-2xl border px-1 py-1.5 leading-tight transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] sm:px-3 ${i === moodSelectedIndex ? "border-[var(--sky)] bg-[var(--sky-28)] text-white" : "border-[var(--border)] text-[var(--hero-dim)] hover:text-white"}`}>
                     <span className="text-xs font-semibold uppercase tracking-wide opacity-80">{pt.label.replace(/^After /, "")}</span>
                     <span className="text-base font-semibold">{Math.round(pt.survival)}%</span>
+                    <span data-mood-predicted className="text-xs font-semibold opacity-80">{pt.predictedPoints != null ? `${pt.predictedPoints.toFixed(1)} pts` : "— pts"}</span>
                   </button>
                 ))}
               </span>
               {(() => { const vals = snap.optaTrend.map((t) => 100 - t.relegationPct); const sp = sparklineModel(vals, 100, 100); return vals.length >= 2 ? (
-                <div data-survival-sparkline className="mt-7 pt-1" role="img" aria-label={`Survival chance over time, scale ${sp.domainMin} to ${sp.domainMax} percent: ${snap.optaTrend.map((t,i)=>`${t.label} ${Math.round(vals[i]!)} percent`).join(", ")}`}>
+                <div data-survival-sparkline className="mt-7 pt-1" role="img" aria-label={`Survival chance over time, scale ${sp.domainMin} to ${sp.domainMax} percent: ${snap.optaTrend.map((t,i)=>`${t.label} ${Math.round(vals[i]!)} percent${t.predictedPoints != null ? `, predicted ${t.predictedPoints.toFixed(1)} points` : ""}`).join(", ")}`}>
                   <div className="flex items-stretch gap-2">
                     <div aria-hidden="true" className="relative w-9 shrink-0 text-xs font-semibold text-[var(--hero-dim)]">
                       <span data-sparkline-axis-max className="absolute right-0 top-0 -translate-y-1/2">{sp.domainMax}%</span>
@@ -2391,7 +2392,12 @@ export function App() {
                   const isCov = o.team === "Coventry City";
                   const c = survivalColour(100 - (o.relegationPct ?? 50));
                   const fp = formPoints(row?.form);
-                  const metric = rivalLens === "table" ? `${row?.points ?? "—"}` : rivalLens === "form" ? `${fp}` : pctWhole(o.relegationPct);
+                  const metric = rivalLens === "table" ? `${row?.points ?? "—"}` : rivalLens === "form" ? `${fp}/15` : pctWhole(o.relegationPct);
+                  // Form lens colour (Kevin, 24 Dec): form points
+                  // coloured by strength — green 10+, amber 6-9,
+                  // red 5 or fewer (of 15). Metric + bar.
+                  const formColour = fp >= 10 ? "#4ade80" : fp >= 6 ? "#fbbf24" : "var(--danger)";
+                  const formZone = fp >= 10 ? "strong" : fp >= 6 ? "mixed" : "poor";
                   const metricLabel = rivalLens === "table" ? "pts" : rivalLens === "form" ? "form pts" : "down";
                   const barPct = rivalLens === "table" ? Math.min(100, ((row?.points ?? 0) / 40) * 100) : rivalLens === "form" ? (fp / 15) * 100 : rivalBarFill(o.relegationPct).widthPct;
                   return (
@@ -2401,9 +2407,9 @@ export function App() {
                           <span className={`${CLUB_NAME} ${isCov ? "text-[var(--sky)]" : "text-white"}`}>
                             {isCov ? "Us" : shortTeam(o.team)}
                           </span>
-                          {row ? <span className="whitespace-nowrap font-sans text-sm font-medium normal-case tracking-normal text-[var(--dim)]">{ordinal(row.pos)} · {row.points} pts</span> : null}
+                          {row ? <span className="whitespace-nowrap font-sans text-sm font-medium normal-case tracking-normal text-[var(--dim)]">{rivalLens === "table" ? <span data-table-pos data-pos-zone={row.pos >= 18 ? "drop" : row.pos >= 15 ? "danger" : "clear"} className="font-black" style={{ color: row.pos >= 18 ? "var(--danger)" : row.pos >= 15 ? "#fbbf24" : "#4ade80" }}>{ordinal(row.pos)}</span> : ordinal(row.pos)} · {row.points} pts</span> : null}
                         </span>
-                        <span className="min-w-[7.5rem] shrink-0 whitespace-nowrap text-right font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" style={{ color: o.relegationPct == null ? "var(--dim)" : c.text }}>{metric}<span className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">{metricLabel}</span></span>
+                        <span className="min-w-[7.5rem] shrink-0 whitespace-nowrap text-right font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" data-form-zone={rivalLens === "form" ? formZone : undefined} style={{ color: rivalLens === "form" ? formColour : o.relegationPct == null ? "var(--dim)" : c.text }}>{metric}<span className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">{metricLabel}</span></span>
                       </div>
                       <div className="mt-1.5 h-4 overflow-hidden pill bg-[var(--white-08)]" role="img" aria-label={o.relegationPct == null ? `${o.team} relegation probability calculating` : `${o.team} relegation probability ${o.relegationPct.toFixed(1)} percent`}>
                         <div
@@ -2411,7 +2417,7 @@ export function App() {
                           style={{
                             width: `${barPct}%`,
                             minWidth: barPct > 0 ? rivalBarFill(barPct).minWidthPx || undefined : undefined,
-                            background: c.text,
+                            background: rivalLens === "form" ? formColour : c.text,
                             boxShadow: isCov ? "0 0 0 1.5px #ffffff" : undefined,
                           }}
                         />
@@ -2424,7 +2430,7 @@ export function App() {
                       <p data-rival-note className="mt-1 whitespace-nowrap text-sm font-medium text-[var(--dim)]">
                         {o.predictedPoints != null
                           ? `Opta predicted final total: ${o.predictedPoints.toFixed(1)} pts`
-                          : "Opta total not published — site model %"}
+                          : (o as { siteModelOnly?: boolean }).siteModelOnly ? "Site model % — no Opta figure yet" : "Opta predicted total unavailable"}
                       </p>
                     </div>
                   );
