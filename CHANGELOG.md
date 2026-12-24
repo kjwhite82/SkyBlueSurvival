@@ -5,6 +5,16 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.8.1 Weekend shirt removed
+- Kevin, reviewing v1.8.0 on mobile: the Chelsea shirt on the
+  Weekend Coventry card looked odd as the only shirt in that
+  section beside bare rival cards, while the hero next-fixture
+  tile looked right. Weekend shirt removed; hero, Rival risk,
+  Fixtures and Simulator shirts unchanged. What's new v1.8.0
+  card wording corrected to match (no new card — polish only).
+- Tests: tests/ui-v181.test.mjs + E2E rendered check (exactly one
+  next-fixture shirt, zero shirts inside the Weekend panel).
+
 ## 24 December 2026 — v1.8.0 shirts in Fixtures, Simulator, next fixture
 - Kevin chose the recommended preview option A: opponent-only
   muted generic shirt beside the opponent name on every Fixtures

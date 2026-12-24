@@ -2051,7 +2051,6 @@ export function App() {
                       <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center self-start pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
                       <span className="min-w-[min(100%,12rem)] flex-1 sm:min-w-0">
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          {ours ? <ShirtIcon team={f.home === "Coventry City" ? f.away : f.home} context="next-fixture" /> : null}
                           <span className={`${CLUB_NAME} text-white`}>
                             {shortTeam(f.home)} v {shortTeam(f.away)}
                           </span>
