@@ -23,6 +23,21 @@ describe("ui v1.8.2 distribution PC gap", () => {
     expect(app).not.toContain("mt-auto grid grid-cols-3");
   });
 
+  test("weekend BACK labels centred on PC and mobile", () => {
+    const app = read("src/App.tsx");
+    const centred = app.match(/data-weekend-label[^>]*text-center|text-center[^>]*data-weekend-label/g) ?? [];
+    // Both faces (rooting + verdict) share the centred label class.
+    expect(app.split("border-l-4 py-1 text-center").length - 1).toBe(2);
+    expect(app).not.toContain("border-l-4 py-1 pl-3 text-left");
+    expect(centred.length).toBeGreaterThan(0);
+  });
+
+  test("form lens metric reads PTS, no FORM word", () => {
+    const app = read("src/App.tsx");
+    expect(app).toContain('const metricLabel = rivalLens === "risk" ? "down" : "pts"');
+    expect(app).not.toContain('"form pts"');
+  });
+
   test("what's new gains no card — polish only", () => {
     expect(read("whats-new.html")).not.toContain("v1.8.2");
   });

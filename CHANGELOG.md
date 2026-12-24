@@ -5,7 +5,7 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
-## 24 December 2026 — v1.8.2 distribution PC gap fixed
+## 24 December 2026 — v1.8.2 distribution PC gap, centred BACK, PTS label
 - Kevin, reviewing on PC: the Likely final total panel had a huge
   empty gap between the bars and the Most likely / Coin flip /
   Likely safe tiles. Cause: the plot was fixed-height and the
@@ -14,8 +14,14 @@ here and a release-highlights pack (see README, "Release highlights").
   plot now stretches to fill the card (old heights kept as
   min-height, so mobile is unchanged) and the tiles sit directly
   under the axis. No new What's new card — polish only.
-- Tests: tests/ui-v182.test.mjs + E2E rendered check (plot height
-  and bar-to-tiles gap measured on PC + mobile).
+- Weekend BACK labels (and the Verdict face) centred in their
+  column on PC and mobile (Kevin follow-up).
+- Rival Form lens metric label drops the word FORM: "4/15 PTS"
+  (Kevin follow-up; the lens tab already says Form). Colour rule
+  unchanged.
+- Tests: tests/ui-v182.test.mjs + E2E rendered checks (plot height
+  and bar-to-tiles gap, centred labels, PTS-only metric — PC +
+  mobile).
 
 ## 24 December 2026 — v1.8.1 Weekend shirt removed
 - Kevin, reviewing v1.8.0 on mobile: the Chelsea shirt on the

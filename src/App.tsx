@@ -1956,7 +1956,7 @@ export function App() {
                           </span>
                           {/* Label, not a button (v1.5.8): plain text with
                               a rule, no pill fill / tap-target height. */}
-                          <span data-weekend-label className="ml-12 w-[calc(100%-3rem)] shrink-0 self-center border-l-4 py-1 pl-3 text-left leading-tight sm:ml-0 sm:w-40 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]" style={{ borderColor: c.border, color: c.text }}>
+                          <span data-weekend-label className="ml-12 w-[calc(100%-3rem)] shrink-0 self-center border-l-4 py-1 text-center leading-tight sm:ml-0 sm:w-40 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]" style={{ borderColor: c.border, color: c.text }}>
                             {wantedLabel} · {gotLabel}
                           </span>
                         </li>
@@ -2065,10 +2065,11 @@ export function App() {
                       </span>
                       {/* Label, not a button (v1.5.8): BACK… reads as
                           an instruction, so no pill fill or 44px height
-                          inviting a tap that does nothing. */}
+                          inviting a tap that does nothing. Centred in
+                          its column on PC and mobile (Kevin, v1.8.2). */}
                       <span
                         data-weekend-label
-                        className="ml-12 w-[calc(100%-3rem)] shrink-0 self-center border-l-4 py-1 pl-3 text-left leading-tight sm:ml-0 sm:w-40 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]"
+                        className="ml-12 w-[calc(100%-3rem)] shrink-0 self-center border-l-4 py-1 text-center leading-tight sm:ml-0 sm:w-40 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]"
                         style={ours ? { borderColor: "var(--sky)", color: "var(--sky)" } : { borderColor: c.border, color: c.text }}
                       >
                         {root}
@@ -2282,7 +2283,7 @@ export function App() {
                   // exactly the ~38-pt survival pace — so 5-7 is
                   // amber, 8+ (pulling clear) green, 4 or fewer
                   // (below survival pace) red. Metric + bar. The metric
-                  // label ("down" / "pts" / "form pts") takes the
+                  // label ("down" / "pts") takes the
                   // same colour in every lens (Kevin, 24 Dec:
                   // "4/15 PTS same colour", then DOWN and Table
                   // PTS too — labels stayed grey).
@@ -2301,7 +2302,9 @@ export function App() {
                   const lensColour = rivalLens === "form" ? formColour
                     : rivalLens === "table" ? tableColour
                     : o.relegationPct == null ? "var(--dim)" : c.text;
-                  const metricLabel = rivalLens === "table" ? "pts" : rivalLens === "form" ? "form pts" : "down";
+                  // "pts" in Table and Form alike (Kevin, v1.8.2: drop the
+                  // word FORM, the lens tab already says it).
+                  const metricLabel = rivalLens === "risk" ? "down" : "pts";
                   const barPct = rivalLens === "table" ? Math.min(100, ((row?.points ?? 0) / 40) * 100) : rivalLens === "form" ? (fp / 15) * 100 : rivalBarFill(o.relegationPct).widthPct;
                   return (
                     <div key={o.team} data-rival-row={o.team}>
