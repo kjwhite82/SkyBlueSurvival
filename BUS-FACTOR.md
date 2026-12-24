@@ -17,7 +17,7 @@ they live.
 | Email | `hello@skybluesurvival.co.uk` forwards to Kevin's Gmail (Porkbun MX) | Gmail label "Sky Blue Survival" |
 | Analytics | GoatCounter `skybluesurvival.goatcounter.com` | No cookies; custom events incl. sanitised `js-error-*` events; login in Secure Vault / Kevin's password manager |
 | Social | X @skybluesurvival, Reddit u/sky-blue-survival, Sky Blues Talk sky-blue-survival | `skybluesurvival@gmail.com` is the site Google account; Kevin's Gmail is its recovery |
-| Search | Google Search Console + Bing Webmaster (verified 22 Dec 2026) | Sitemap: `/sitemap.xml` (4 public pages; staging excluded) |
+| Search | Google Search Console + Bing Webmaster (verified 22 Dec 2026) | Sitemap: `/sitemap.xml` (5 public pages incl. What's new; staging excluded) |
 
 Unused domains `stilltoplayfor.co.uk/.com` (Porkbun) are not part of
 this site.
@@ -39,13 +39,21 @@ this site.
 5. **Gate**: `bun run test:all` — build, typecheck, unit/pipeline/
    data/SEO/security/perf tests, fail-closed validator, headless visual
    check at PC/tablet/mobile widths. Serious issue = no publish.
-6. **Publish**: push changed text files to `main` (never binaries via
-   push-files — it corrupts PNGs; binary assets such as the favicon /
-   touch / manifest icons, badge and OG image go up through the GitHub
-   web UI, Add file → Upload files, keeping the same paths); every push
-   needs Kevin's approval tap. GitHub Pages redeploys in ~1 minute. CI
-   (`.github/workflows/
-   test.yml`) re-runs tests on every push/PR.
+6. **Publish**: `scripts/publish.mjs` — full gate first, then push
+   changed text files to `main` via the fine-grained PAT
+   `sky-blue-publisher` (single-repo Contents write, created
+   23 Dec 2026, ~1-year expiry: confirm the exact date in GitHub
+   Settings → Developer settings and renew before Dec 2027; no
+   approval tap for gated publishes). Never binaries via the helper
+   (it refuses them); binary assets such as icons/badge/OG go up
+   through the GitHub web UI, Add file → Upload files, same paths.
+   The hero badge WebPs are the exception: they travel as base64
+   text (`src/assets/badge-responsive.json`) and `build.mjs`
+   materialises them. Workflow files Kevin pastes via the UI.
+   Deploy is the gated Actions workflow; `check-deploy-stage.mjs`
+   guards its stage list (What's new/opt-out 404ed when missing).
+   The unused deploy key "Muse Survival Tracker refresh" should
+   be deleted in repo Settings → Deploy keys (Kevin-only step).
 7. **Watch**: hourly uptime check (silent while healthy), weekly
    traffic digest, monthly dependency/security review (silent unless
    a vulnerability or breaking major appears).
@@ -99,9 +107,10 @@ backwards — fix forward and let the merge guard do its job.
 
 - Unofficial fan site: original badge only, never the official crest;
   attribution for Opta/bookmakers; not betting advice.
-- Helps/Hurts tagging only for results, confirmed signings/sales,
-  injuries/suspensions, deductions. Manager changes and rumours are
-  always Watch; rumours labelled.
+- Exactly one Helps/Hurts/Watch per story; tags (£ Money, Pressure,
+  Local, Club) stack. Helps/Hurts needs a concrete survival
+  consequence; unclear is Watch. Pressure is incumbent-only.
+  Rumours labelled.
 - Fractional odds everywhere; honest hedging ("could", "~"); no
   orphaned single word on a line; mobile text easy to read.
 - Spend nothing, cancel nothing, send nothing, push nothing without

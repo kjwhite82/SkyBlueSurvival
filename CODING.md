@@ -87,7 +87,7 @@ the GitHub Actions deploy gate re-runs tests before Pages updates.
   dev-quality test and this file in the same change.
 - What's new is functionality only; full detail goes in
   `CHANGELOG.md`. Version bumps via `scripts/bump-version.mjs`;
-  hourly data refreshes never bump.
+  hourly data checks never bump.
 
 ## Monitoring
 

@@ -39,5 +39,5 @@
     "visual": "node scripts/visual-check.mjs"
   },
   "type": "module",
-  "version": "1.5.7"
+  "version": "1.5.8"
 }

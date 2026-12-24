@@ -21,7 +21,9 @@ This is a **static site** — no server, no database, no API keys:
 index.html          page shell (GitHub Pages entry point)
 assets/app.js       React bundle (built from src/, minified)
 assets/app.css      Tailwind CSS (compiled from src/theme.css)
-assets/badge.png    original badge artwork (tall shield, 512x656)
+assets/badge.png    original badge artwork (tall shield, 512x656;
+                    share card only — hero uses badge-160/352.webp,
+                    decoded at build from src/assets/badge-responsive.json)
 favicon.ico/.svg    square icons from the badge (scripts/generate-icons.py);
 apple-touch-icon.png  also assets/favicon-*.png, assets/icon-*.png and
 site.webmanifest    the web app manifest pointing at them
@@ -31,18 +33,18 @@ build.mjs           bun build script
 ```
 
 - The front end (`src/App.tsx`) fetches `./data.json` on load and does
-  everything else in the browser: the gauge, the 6,000-season Monte Carlo
+  everything else in the browser: the hero estimates, the 6,000-season Monte Carlo
   simulator, filters, charts and the rooting guide are all client-side.
-- **`data.json` is refreshed every hour by Muse** (Kevin's AI assistant),
-  which re-reads the live sources — league table, Opta probabilities,
-  bookmaker prices, fixtures, results, transfer/injury news and pundit
-  sentiment — runs
-  `scripts/compute-form-xpts.mjs`, then validates the new snapshot
-  (complete 20-team table, full fixture list, dated and sourced news
-  items, sane market/form/blended xPts) and pushes an updated
-  `data.json` to this repo.
-  GitHub Pages then serves the new numbers. If a refresh fails validation,
-  the last good `data.json` stays live and the page shows a stale-data note.
+- **`data.json` is checked every hour by Muse** (Kevin's AI assistant)
+  and republished only when something material changes — the page
+  shows "checked every hour · last change …", never a faked fresh
+  timestamp. Sources: league table, Opta probabilities, bookmaker
+  prices, fixtures, results, transfer/injury news and pundit
+  sentiment. New snapshots run `scripts/compute-form-xpts.mjs`, then
+  validate (complete 20-team table, full fixture list, dated and
+  sourced news items, sane market/form/blended xPts) before pushing.
+  If a refresh fails validation, the last good `data.json` stays live
+  and the page shows a stale-data note.
 - Because the page is static, it works from any subpath (relative URLs
   throughout), which is what GitHub Pages project sites need.
 
@@ -120,10 +122,13 @@ build.mjs           bun build script
 }
 ```
 
-Impact tagging rules: Helps/Hurts only for results, confirmed signings/sales,
-confirmed injuries/suspensions and confirmed points deductions. Manager
-changes and transfer rumours are always Watch, and rumours are labelled as
-rumours in the headline.
+Impact tagging rules: exactly one of Helps/Hurts/Watch per story;
+tags (£ Money, Pressure, Local, Club) can stack. Helps/Hurts needs a
+concrete survival consequence (results, confirmed signings/sales,
+injuries/suspensions, deductions, directional odds/congestion,
+money/pressure with a confirmed consequence); no clear direction is
+Watch. Pressure is incumbent-only — candidate rumours never count.
+Rumours are labelled as rumours in the headline.
 
 ## Developing
 
@@ -133,8 +138,9 @@ bun run build        # rebuilds assets/ from src/
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-Edit `src/`, rebuild, and commit both `src/` and the built `assets/` —
-GitHub Pages serves the repo as-is, with no build step. Data-only refreshes
+Edit `src/`, rebuild, and publish both `src/` and the built `assets/`
+(the deploy workflow rebuilds too, so served assets match `src/`).
+Data-only refreshes
 must still run `bun run build` after replacing `data.json` (it prerenders
 the hero into `index.html` and regenerates `staging/`) and push
 `data.json`, `index.html`, `staging/index.html`, `staging/data.json`,
@@ -149,7 +155,7 @@ Coding standards, lint/format, strict TypeScript, pinned toolchain
 and monitoring: see `CODING.md`.
 
 ```bash
-bun test            # 62 unit/pipeline/data/SEO/security/perf tests (~4s)
+bun test            # unit/pipeline/data/SEO/security/perf tests
 bun run test:all    # full gate: build, typecheck, tests, validator,
                     # headless-Chromium visual check, dependency audit
 bun run visual      # visual check only (add --quick for 3 widths)
@@ -201,8 +207,17 @@ node scripts/release-highlights.mjs "Title" "highlight one" "highlight two"
 
 ## Hosting
 
-GitHub Pages, served from the root of the `main` branch of the public repo.
-Every push to `main` (code or `data.json`) redeploys automatically.
+GitHub Pages via the gated Actions deploy workflow (`.github/workflows/
+deploy.yml`, pasted by Kevin — the agent has no workflow scope): the
+test job must pass, then only the staged site tree is deployed.
+`scripts/check-deploy-stage.mjs` guards the stage list so no public
+page (What's new, analytics opt-out included) can silently 404.
+Publishing from here is `scripts/publish.mjs` (full gate first, then
+the fine-grained PAT `sky-blue-publisher`, single-repo Contents
+write, created 23 Dec 2026 with ~1-year expiry — confirm the exact
+date in GitHub Settings → Developer settings and renew before
+Dec 2027; no approval tap for gated publishes). Workflow files are
+the exception: Kevin pastes those via the GitHub UI.
 
 ## Refresh reliability: monotonic merge
 
@@ -222,7 +237,7 @@ Last good core always stays live; validation remains fail-closed.
 
 ## Pundit sentiment refresh
 
-Every 6-hour editorial refresh also searches for new dated pundit
+Every hourly editorial refresh also searches for new dated pundit
 takes on Coventry's survival (named pundits/journalists, credible
 outlets — no content-farm rewrites or unattributed quote pieces).
 Add only genuinely new, sourced takes as one-line paraphrases in our
@@ -245,12 +260,12 @@ link itself carries the exact source). Attribution always renders in
 one standard format — "Outlet · 18 Dec 2026" — with no trailing note;
 fold any context (e.g. pre-season) into the kicker or paraphrase.
 Dedupe on pundit + date + source, order newest first, retrieve/store
-up to the newest 30. If nothing credible and new has appeared, add nothing —
+up to the newest 100. If nothing credible and new has appeared, add nothing —
 never force a card, and never drop or quietly re-tag an older take;
 a pundit changing their mind is a new dated entry. The section shows
 the most recent four tiles by default on mobile and nine on wider
 screens; Show more reveals the rest of the filtered stored set
-(up to 30), Show fewer collapses back to the default count.
+(up to 100), Show fewer collapses back to the default count.
 Filter counts cover the full stored set. "Latest in the relegation
 battle" (23 Dec 2026, replacing What's Changed + January Window,
 which were duplicating each other) uses the same tile format and
@@ -272,7 +287,7 @@ Kelleher x2, Mateta x3 on 23 Dec 2026) runs at display
 (`isSameStory`), in merge-snapshot (storage, newest wins) and in
 the validator, which fails closed on stored duplicates.
 Extraction prompt: LATEST-PANEL-REFRESH-PROMPT.md. Local press angle: both
-Latest and Doubters and believers carry a ⌂ Local filter and pill
+Latest and Doubters and believers carry a Local filter and pill
 for Coventry Telegraph / CoventryLive and BBC Coventry &
 Warwickshire items (`isLocalSource` in src/lib.ts, detected from
 outlet label / source URL, no schema change); extraction prefers
@@ -282,7 +297,7 @@ Foster, Turner, Jim Brown, Gould, Quinn, Dublin, Morrison,
 Hartson, McAllister, Strachan, Kilbane) count as local in
 Doubters and believers even in national outlets (`isLocalPundit`).
 Club voices — Lampard, Doug King, Dean Austin, players — go in
-Latest only, category `Club voice`, with a ⚽ Club filter/pill
+Latest only, category `Club voice`, with a Club filter/pill
 (`isClubVoice`); they are never pundits.
 Fixture filters sit on one scrollable line: All / Six-pointers /
 Home / Away combinable with difficulty 1 Banker · 2 Winnable ·
@@ -290,8 +305,8 @@ Home / Away combinable with difficulty 1 Banker · 2 Winnable ·
 active difficulty off or use Reset to clear both
 (`fixtures-filter-*`, `fixtures-difficulty-*`,
 `fixtures-filter-reset` events). Page order runs frequent
-first, rare last — Chance, Latest, Weekend, Rivals/Table, Pundits,
-Simulator, Pace, Fixtures, Wildcard, Method — and the sticky
+first, rare last — Weekend, Rivals/Table, Pace, Fixtures,
+Simulator, Latest, Pundits, Wildcard, Method — and the sticky
 nav mirrors it (#changed/#window kept as anchor aliases to Latest). Pundit filter, Show more/fewer
 and source clicks fire GoatCounter events (`pundits-filter-*`,
 `pundits-show-more`/`pundits-show-fewer`, `pundit-source-click`). Pundit

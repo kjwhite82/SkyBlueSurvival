@@ -1,5 +1,11 @@
 # Sky Blue Survival — testing, deployment & product review
 
+> Superseded in part (24 Dec 2026): gated publishes now push via the
+> fine-grained PAT with no approval tap, deploy is the gated Actions
+> workflow with a guarded stage list, and data is checked hourly /
+> republished on material change. See README.md + BUS-FACTOR.md for
+> current process; approval-tap wording below is historical.
+
 22 December 2026. Written for Kevin after the styling audit. Honest version:
 what exists, what was actually run, what is still a gap, and what a
 commercial product would have that this (deliberately £0, one-person,
@@ -128,7 +134,7 @@ inline JSON-LD — documented accepted risk for a read-only fan site.
 | Security | See above; monthly review cron | No CSP headers possible on Pages; GoatCounter trust; FPL API unofficial | Medium | Cloudflare free tier in front would add headers/WAF: ~1h + DNS change |
 | Privacy/legal | No cookies, disclaimer, original badge, attribution, not betting advice | Opta/odds systematic reuse is the legal grey area; no privacy page (arguably fine, no personal data) | Medium | One-paragraph privacy note in footer/method: 15m |
 | Accessibility | axe-core in gate (0 violations mobile), Lighthouse a11y 100, 44px targets, contrast, keyboard focus | Screen-reader pass never done | Low | One NVDA/VoiceOver pass: 1h |
-| Performance | Budgets tested; sim dedupe done | Unhashed assets + Pages caching can serve stale bundle vs fresh data; badge 127KB | Medium | Cache-bust query on app.js/css per build: 30m |
+| Performance | Budgets tested; cache-busted assets; hero badge WebP 6.6/16KB (v1.5.8); font link/preconnect | Long page + Monte Carlo on load | Low | Perf budget ratchet if traffic holds |
 | Analytics | Events + weekly digest | Referrer attribution needs UTM discipline | Low | Keep using UTM links |
 | Release notes | CHANGELOG.md + footer "What's new" + highlights packs | New process, needs habit | Done | — |
 | Support/contact | hello@ forwards to Kevin; X/Reddit | No response-time promise (fine for fan site) | Low | — |
@@ -142,14 +148,11 @@ inline JSON-LD — documented accepted risk for a read-only fan site.
 Implemented locally in this batch: pure-logic extraction (`src/lib.ts`)
 enabling unit tests; visual regression + baseline; publish gate;
 changelog/release process; sim dedupe; validator/SEO hardening.
-Planned, not implemented (risky or needs Kevin): CI workflow, staging,
-error monitoring, cache-busting, service worker (offline shell — value
-low, stale-data risk real; recommend skip), split data.json (61KB, 11KB
-gz — not yet a problem; skip), prerender hero/SEO (index is a JS shell;
-baked SEO pages partially cover it — prerendering the hero figure into
-index.html at publish is the cheap win, ~1h), feature flags (a
-`snapshot.flags` object read by App would do; only when a risky feature
-needs it).
+Implemented since (22-24 Dec 2026): CI + gated deploy workflows,
+staging mirror, error monitoring, cache-busting, prerendered hero.
+Still parked: service worker (offline shell — value low, stale-data
+risk real), split data.json (not yet a problem), feature flags
+(only when a risky feature needs them).
 
 ## Rollback runbook
 

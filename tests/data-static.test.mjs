@@ -200,7 +200,7 @@ describe("security basics", () => {
   test("target=_blank links carry rel=noreferrer in source", () => {
     const app = read("src/App.tsx");
     const blanks = app.match(/target="_blank"/g)?.length ?? 0;
-    const rels = app.match(/rel="noreferrer"/g)?.length ?? 0;
+    const rels = app.match(/rel="(?:noopener )?noreferrer"/g)?.length ?? 0;
     expect(rels).toBeGreaterThanOrEqual(blanks);
   });
 });
@@ -214,8 +214,10 @@ describe("performance budgets (static, no Lighthouse in sandbox)", () => {
     expect(statSync(join(root, "assets/badge.png")).size).toBeLessThan(250_000);
     expect(statSync(join(root, "assets/og.png")).size).toBeLessThan(400_000);
   });
-  test("no render-blocking external fonts stylesheet beyond the one import", () => {
-    const css = read("src/theme.css");
-    expect(css.match(/@import url/g)).toHaveLength(1);
+  test("fonts load via link/preconnect, no @import chain (v1.5.8)", () => {
+    expect(read("src/theme.css")).not.toContain("@import url");
+    const html = read("index.html");
+    expect(html).toContain('rel="preconnect" href="https://fonts.googleapis.com"');
+    expect(html.match(/family=Archivo/g)).toHaveLength(1);
   });
 });

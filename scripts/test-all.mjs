@@ -57,6 +57,7 @@ if (existsSync(join(root, "node_modules", ".bin", "tsc")))
     ["--noEmit", "-p", "tsconfig.json"]);
 else console.warn("WARN: tsc not installed, typecheck skipped");
 step("Unit + pipeline + data + SEO + security + perf tests", "bun", ["test", "tests/"]);
+step("Deploy stage list (all public pages)", "node", [join(root, "scripts", "check-deploy-stage.mjs")]);
 step("lib.ts coverage threshold", "node", [join(root, "scripts", "coverage-check.mjs")]);
 step("Data validator (fail-closed)", "node",
   [join(root, "scripts", "validate-data.mjs"), dataPath, join(root, "data.json")]);

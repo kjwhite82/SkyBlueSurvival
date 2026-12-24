@@ -1,5 +1,11 @@
 # Hardening — Coventry City Survival Tracker
 
+> Superseded in part (24 Dec 2026): gated publishes now push via the
+> fine-grained PAT with no approval tap, deploy is the gated Actions
+> workflow with a guarded stage list, and data is checked hourly /
+> republished on material change. See README.md + BUS-FACTOR.md for
+> current process; approval-tap wording below is historical.
+
 Repo: `kjwhite82/SkyBlueSurvival` · Live: https://skybluesurvival.co.uk/
 (GitHub Pages, branch `main`, root). Written 22 Dec 2026.
 
@@ -426,22 +432,22 @@ publishes: `--quick` is enough):
 | Monthly | Dependency/security review, full visual contact sheet, check token/rule settings still as documented here | Hugo reports, Kevin decides |
 | Quarterly | Re-run the rollback drill (`ROLLBACK.md`) and update its timings | Hugo |
 
-## 11. Kevin's one-time checklist (in order)
+## 11. Kevin's one-time checklist (done 22-23 Dec 2026; kept for reference)
 
-- [ ] Settings → Advanced Security: Dependency graph, Dependabot
+- [x] Settings → Advanced Security: Dependency graph, Dependabot
       alerts, Dependabot security updates (+ grouped) **Enable** (§2)
-- [ ] Same page: Private vulnerability reporting, Secret scanning,
+- [x] Same page: Private vulnerability reporting, Secret scanning,
       Push protection **Enable** (§3)
-- [ ] Same page: CodeQL default setup **off** if it was on (§4 step 1)
-- [ ] Add file `.github/workflows/codeql.yml`, paste local copy,
+- [x] Same page: CodeQL default setup **off** if it was on (§4 step 1)
+- [x] Add file `.github/workflows/codeql.yml`, paste local copy,
       commit to `main`; confirm both Analyze jobs green (§4)
-- [ ] Settings → Rules → Rulesets: create `main-protection` exactly as
+- [x] Settings → Rules → Rulesets: create `main-protection` exactly as
       §6a (deletions + force pushes blocked, linear history, admin
       bypass, nothing else ticked)
-- [ ] GoatCounter read-only API token → Secure Vault as
+- [x] GoatCounter read-only API token → Secure Vault as
       `GOATCOUNTER_API_TOKEN` (§7)
-- [ ] Approve Hugo pushing the non-workflow hardening files, and
+- [x] Approve Hugo pushing the non-workflow hardening files, and
       merging the Dependabot `actions/checkout` v5 bump when it lands
       (§5)
-- [ ] Tell Hugo when done, so the daily error-alert cron gets scheduled
+- [x] Tell Hugo when done, so the daily error-alert cron gets scheduled
       and CodeQL/Dependabot join the weekly digest

@@ -34,9 +34,18 @@ if (!data?.snapshot || !Array.isArray(data.snapshot.table))
 // references it as ./assets/badge.png (../ on staging); rewrite both.
 const badge = "data:image/png;base64,"
   + readFileSync(join(siteDir, "assets/badge.png")).toString("base64");
+const badge160 = "data:image/webp;base64,"
+  + readFileSync(join(siteDir, "assets/badge-160.webp")).toString("base64");
+const badge352 = "data:image/webp;base64,"
+  + readFileSync(join(siteDir, "assets/badge-352.webp")).toString("base64");
 const js = read("assets/app.js")
   .replaceAll("./assets/badge.png", badge)
-  .replaceAll("../assets/badge.png", badge);
+  .replaceAll("../assets/badge.png", badge)
+  // Hero WebP variants (v1.5.8): preview has no assets/, inline them.
+  .replaceAll("./assets/badge-160.webp", badge160)
+  .replaceAll("./assets/badge-352.webp", badge352)
+  .replaceAll("../assets/badge-160.webp", badge160)
+  .replaceAll("../assets/badge-352.webp", badge352);
 
 // Escape anything that would close the host tag early. In JS/JSON string
 // contexts "<\/script" is equivalent to "</script>".
