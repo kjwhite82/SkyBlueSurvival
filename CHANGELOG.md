@@ -5,6 +5,20 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.0.0 site version
+- The site now carries a version (Kevin, before the UI-17 batches):
+  footer shows `v1.0.0`, What's new header shows the version + date.
+  Everything shipped up to 23 December is the v1.0.0 baseline.
+- Semver bump per release batch from here: `patch` for bug-fix/copy
+  batches, `minor` for feature/layout batches, `major` for a redesign
+  or new season. Hourly data refreshes never bump the version.
+- `package.json` is the single source of truth;
+  `node scripts/bump-version.mjs patch|minor|major` syncs it into
+  `index.html` and `whats-new.html`. Tests enforce footer, What's new
+  header and newest changelog entry all match `package.json`, and
+  exercise the bump script (patch + minor) on a temp tree. E2E checks
+  the rendered footer/What's new versions agree.
+
 ## 23 December 2026 — congestion Helps/Hurts, Latest dedupe audit
 - Directional fixture congestion now Helps/Hurts (Kevin: Palace's
   14 games in 45 days favours us) — whitelist updated in

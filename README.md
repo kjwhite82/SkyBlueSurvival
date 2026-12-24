@@ -175,9 +175,16 @@ TESTING-AND-DEPLOYMENT.md).
 ## Changelog and release highlights
 
 `CHANGELOG.md` records features/fixes/methodology (not hourly data
-refreshes), linked from the site footer as "What's new". Every code or
-methodology publish: add a changelog entry, then generate a highlights
-pack for social/forum posts:
+refreshes), linked from the site footer as "What's new". The site
+carries a semver version (footer + What's new header; `package.json`
+is the source of truth, v1.0.0 = everything shipped to 23 Dec 2026).
+Bump once per release batch — `node scripts/bump-version.mjs patch`
+for bug-fix/copy batches, `minor` for feature/layout batches, `major`
+for a redesign/new season; hourly data never bumps it — then add the
+changelog entry (naming the new version) and What's new card. Tests
+enforce footer, What's new and changelog agree with `package.json`.
+Every code or methodology publish: bump, changelog entry, then
+generate a highlights pack for social/forum posts:
 
 ```bash
 bun run visual

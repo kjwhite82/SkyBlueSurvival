@@ -4,7 +4,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
-  "description": "Coventry City Survival Tracker — unofficial fan site, static front end driven by data.json",
+  "description": "Coventry City Survival Tracker \u2014 unofficial fan site, static front end driven by data.json",
   "devDependencies": {
     "axe-core": "4.14.1",
     "bun-plugin-tailwind": "0.1.2",
@@ -13,6 +13,7 @@
     "typescript": "5.9.3"
   },
   "name": "sky-blue-survival-tracker",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "build": "bun ./build.mjs",

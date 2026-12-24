@@ -768,6 +768,7 @@ async function main() {
     const copy = await ev(`(() => ({
       body: document.body.innerText,
       optOut: document.querySelector('a[href$="analytics-opt-out.html"]')?.innerText.trim() ?? null,
+      siteVersion: document.querySelector('footer [data-site-version]')?.innerText.trim() ?? null,
       og: document.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? null,
     }))()`);
     check("hourly copy, no stale 6-hour claim",
@@ -775,6 +776,10 @@ async function main() {
       `og:image=${copy.og}`);
     check("analytics opt-out footer link present", /opt out of analytics/i.test(copy.optOut ?? ""),
       `"${copy.optOut}"`);
+    // Site version in the footer (Kevin, 24 Dec 2026): semver, and
+    // the What's new flow below asserts the two pages agree.
+    check("footer site version is semver", /^v\d+\.\d+\.\d+$/.test(copy.siteVersion ?? ""),
+      `"${copy.siteVersion}"`);
 
     // Latest attribution on EVERY tile, not just the first page:
     // plain "Outlet · 22 Dec 2026", Source line agrees, no
@@ -1196,6 +1201,7 @@ async function main() {
           return { text: h.innerText.trim(), height: h.getBoundingClientRect().height,
             fontSize: parseFloat(cs.fontSize), nowrap: cs.whiteSpace,
             overflow: h.scrollWidth - h.clientWidth }; }),
+        siteVersion: document.querySelector('[data-site-version]')?.innerText.trim() ?? null,
         bullets: cards.map(c => c.querySelectorAll('ul > li').length),
         bodyParas: cards.map(c => c.querySelectorAll('p:not(.date)').length),
         docOverflow: document.documentElement.scrollWidth - innerWidth,
@@ -1205,6 +1211,9 @@ async function main() {
       wn.titles.every(t => t.nowrap === "nowrap" && t.height <= t.fontSize * 1.35 && t.overflow <= 1)
         && wn.docOverflow <= 1,
       wn.titles.map(t => `"${t.text}" ${Math.round(t.height)}/${Math.round(t.fontSize)}px ov=${t.overflow}`).join("; "));
+    check("what's new version header is semver with date",
+      /^Version \d+\.\d+\.\d+ · \d{1,2} \w+ \d{4}$/i.test(wn.siteVersion ?? ""),
+      `"${wn.siteVersion}"`);
     check("what's new every card bulleted, no body paragraphs",
       wn.bullets.every(n => n >= 2) && wn.bodyParas.every(n => n === 0),
       `${wn.cards} cards, bullets=${wn.bullets.join("/")}, bodyParas=${wn.bodyParas.join("/")}`);
