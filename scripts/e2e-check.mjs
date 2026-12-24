@@ -1031,6 +1031,12 @@ async function main() {
       optOut: document.querySelector('a[href$="analytics-opt-out.html"]')?.innerText.trim() ?? null,
       siteVersion: document.querySelector('footer [data-site-version]')?.innerText.trim() ?? null,
       og: document.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? null,
+      xFollow: document.querySelector('footer a[href^="https://x.com/skybluesurvival"]')?.href ?? null,
+      badge: (() => { const img = [...document.querySelectorAll("header img")]
+        .find(i => i.getBoundingClientRect().width > 0);
+        return img ? { src: img.currentSrc, w: img.getAttribute("width"),
+          h: img.getAttribute("height") } : null; })(),
+      metaDesc: document.querySelector('meta[name="description"]')?.getAttribute("content") ?? "",
     }))()`);
     check("freshness wording: checked hourly, last change timestamp",
       /checked every hour/i.test(copy.body) && /last change (today|\d)/i.test(copy.body)
@@ -1040,6 +1046,15 @@ async function main() {
       `"${copy.optOut}"`);
     // Site version in the footer (Kevin, 24 Dec 2026): semver, and
     // the What's new flow below asserts the two pages agree.
+    check("v1.5.8: X follow link footer + share modal",
+      /utm_source=site&utm_medium=footer/.test(copy.xFollow ?? ""), copy.xFollow ?? "missing");
+    check("v1.5.8: hero badge webp with dimensions",
+      /badge-(160|352)\.webp/.test(copy.badge?.src ?? "")
+        && Boolean(copy.badge?.w) && Boolean(copy.badge?.h),
+      JSON.stringify(copy.badge));
+    check("v1.5.8: metadata checked hourly, not updated hourly",
+      /Checked every hour/.test(copy.metaDesc) && !/Updated every hour/.test(copy.metaDesc),
+      copy.metaDesc);
     check("footer site version is semver", /^v\d+\.\d+\.\d+$/.test(copy.siteVersion ?? ""),
       `"${copy.siteVersion}"`);
 
@@ -1351,6 +1366,11 @@ async function main() {
         titleLineH: cs ? parseFloat(cs.lineHeight) : null,
         text: sec.innerText, tileCount: tiles.length,
         pills: tiles.map(li => li.lastElementChild?.innerText.trim().replace(/\\s+/g, " ") ?? ""),
+        labelStyles: [...sec.querySelectorAll("[data-weekend-label]")].map(el => {
+          const cs = getComputedStyle(el);
+          return { radius: cs.borderRadius, bg: cs.backgroundColor,
+            tag: el.tagName, role: el.getAttribute("role") };
+        }),
         clubWeight: clubCs?.fontWeight ?? null, clubFont: clubCs?.fontFamily ?? null,
         innerWidth };
     })()`);
@@ -1376,6 +1396,11 @@ async function main() {
         wk.pills.length > 0 && wk.pills.every((p) => /^(Back .+|PUSB!!!|No dog in this fight)$/i.test(p)),
         wk.pills.join(" | "));
     }
+    check("v1.5.8: weekend labels not button pills",
+      wk.labelStyles.length > 0 && wk.labelStyles.every(st =>
+        st.tag === "SPAN" && !st.role && st.radius === "0px"
+        && (st.bg === "rgba(0, 0, 0, 0)" || st.bg === "transparent")),
+      JSON.stringify(wk.labelStyles));
     check("club names Archivo black (typography system)",
       wk.clubWeight === "900" && /Archivo/i.test(wk.clubFont ?? ""),
       `weight=${wk.clubWeight}, font=${wk.clubFont}`);
@@ -1443,6 +1468,9 @@ async function main() {
       card.btns.some((b) => /^share it$/i.test(b.text) && !b.disabled)
         && card.btns.some((b) => /^save it$/i.test(b.text) && !b.disabled),
       card.btns.map((b) => `${b.text}${b.disabled ? " (disabled)" : ""}`).join(", "));
+    const xModal = await ev(`document.querySelector('[role="dialog"] a[href^="https://x.com/skybluesurvival"]')?.href ?? null`);
+    check("v1.5.8: X follow link footer + share modal (modal)",
+      /utm_medium=share/.test(xModal ?? ""), xModal ?? "missing");
     check("share-card-open analytics event fired", card.events.includes("share-card-open"),
       card.events.join(", ") || "none");
     await click({ selector: '[role="dialog"] button', textRe: "^save it$" }, "share card Save it");

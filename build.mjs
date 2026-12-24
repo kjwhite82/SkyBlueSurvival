@@ -2,8 +2,12 @@
 //   index.html          (asset refs cache-busted + hero prerendered here)
 //   assets/app.js|css   (React bundle + Tailwind, minified)
 //   assets/sim-worker.js (Monte Carlo Web Worker, minified)
-//   assets/badge.png    (copied from src/assets)
-//   data.json           (refreshed separately, every hour)
+//   assets/badge.png    (copied from src/assets; share card only)
+//   assets/badge-*.webp (responsive hero badge, decoded from
+//                        src/assets/badge-responsive.json — the
+//                        publish helper refuses binaries, so the
+//                        WebP bytes travel as base64 text)
+//   data.json           (checked hourly, republished on change)
 //   staging/            (noindex mirror for real-device checks, £0)
 // Run: bun install && bun run build
 import tailwind from "bun-plugin-tailwind";
@@ -53,6 +57,8 @@ if (!result.success) {
 }
 
 copyFileSync("./src/assets/badge.png", "./assets/badge.png");
+for (const v of JSON.parse(readFileSync("./src/assets/badge-responsive.json", "utf8")).variants)
+  writeFileSync(`./assets/${v.file}`, Buffer.from(v.base64, "base64"));
 
 // --- Cache-busting: content hash in asset URLs so a publish can never
 // serve a stale bundle against fresh data (GitHub Pages caching). ---
@@ -114,6 +120,7 @@ const stagingIndex = index
   // origins the live CSP allows (v1.5.7).
   .replaceAll(" https://gc.zgo.at", "")
   .replaceAll(" https://skybluesurvival.goatcounter.com", "")
+  .replaceAll("./assets/badge-", "../assets/badge-")
   .replaceAll("./assets/badge.png", "../assets/badge.png")
   // Icons/manifest live at the live root / assets, shared with staging.
   .replaceAll('href="./favicon', 'href="../favicon')

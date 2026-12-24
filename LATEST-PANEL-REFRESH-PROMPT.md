@@ -1,11 +1,9 @@
 # Refresh extraction prompt — "Latest in the relegation battle"
 
-Status: applied 23 Dec 2026 to the Space on Kevin approval
-(`sky-blue-survival-tracker`). Apply on Kevin's approval of the
-preview, in the same publish as the panel, so live data collection
-and the live page change together. Until then the hourly refresh
-keeps emitting `updates`/`tracker` and merge builds `latest` from
-them, so nothing breaks either way.
+Status: live since 23 Dec 2026; Money/Pressure added 24 Dec
+(v1.5.0), Pressure incumbent-only clarified same day (v1.5.3).
+This file is the repo copy of the extraction rules — keep the
+Space refresh prompt in sync with it.
 
 ## Prompt text to use in the editorial (news) extraction layer
 
@@ -106,7 +104,7 @@ tracker" instructions with one feed:
 > report the same story (one tile per story, most local credible
 > source wins). Keep `sourceLabel` the plain outlet name
 > ("Coventry Telegraph", "BBC Coventry & Warwickshire") so the
-> site's ⌂ Local filter and pill tag it automatically. Likewise
+> site's Local filter and pill tag it automatically. Likewise
 > hunt local pundit voices by name for the pundits feed when they
 > give an explicit dated survival verdict — Steve Ogrizovic, Rob
 > Gurney, Clive Eakin, Dave Bennett, Danny Fox, Geoff Foster,
@@ -121,7 +119,7 @@ tracker" instructions with one feed:
 > player speaks out on the survival fight, January, ambition or
 > the run-in, add it as category `Club voice`, impact `watch`,
 > paraphrased with attribution (no invented quotes). The site
-> tags it with the ⚽ Club filter/pill from the category alone, so
+> tags it with the Club filter/pill from the category alone, so
 > use that exact category — a rumour merely mentioning Lampard is
 > not a club voice.
 >
@@ -146,8 +144,9 @@ tracker" instructions with one feed:
 - `src/lib.ts` `latestBattleItems()` dedupes across fields,
   windows to 14 days, caps 100, and re-applies the impact
   whitelist at display time (defence in depth).
-- Panel defaults unchanged: 4 tiles mobile / 9 desktop, filters
-  All / Helps us / Hurts us / Watch with counts, Show more/fewer.
+- Panel defaults: 4 tiles mobile / 9 desktop, filters All /
+  Helps us / Hurts us / Watch / £ Money / Pressure / Local / Club
+  with counts, Show more/fewer. Tags stack; impact never does.
 
 ## Money + Pressure (Kevin, 24 Dec 2026, v1.5.0)
 

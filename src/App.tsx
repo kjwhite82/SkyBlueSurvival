@@ -22,9 +22,17 @@ const PENDING_PCT = "––.–%";
 const pct1 = (value: number | null | undefined) =>
   value == null ? PENDING_PCT : `${value.toFixed(1)}%`;
 
-const badgeUrl = typeof window !== "undefined" && window.location.pathname.includes("/staging/")
-  ? "../assets/badge.png" // staging mirror shares the live badge; see build.mjs
-  : "./assets/badge.png";
+const onStaging = typeof window !== "undefined" && window.location.pathname.includes("/staging/");
+// Share-card canvas keeps the full PNG (drawn at 131x168 on a 1080px
+// card, fetched only when the card opens). The hero uses responsive
+// WebP (v1.5.8): 160w phone/tablet, 352w desktop, ~6.6/16KB instead
+// of the 512px/127KB PNG at 44-137px display width. Literal paths
+// (not a template base) so make-preview can inline them.
+const badgeUrl = onStaging ? "../assets/badge.png" : "./assets/badge.png";
+const badge160 = onStaging ? "../assets/badge-160.webp" : "./assets/badge-160.webp";
+const badge352 = onStaging ? "../assets/badge-352.webp" : "./assets/badge-352.webp";
+const badgeSrcSet = `${badge160} 160w, ${badge352} 352w`;
+const X_FOLLOW_URL = "https://x.com/skybluesurvival?utm_source=site&utm_medium=share&utm_campaign=follow";
 
 const SafeAreaTopScrim = (_: { backgroundColor?: string }) => null;
 const RefreshStatusLine = ({ status }: { status: unknown; text?: unknown }) => {
@@ -689,6 +697,17 @@ function ShareCardButton({ card }: { card: ShareCardModel }) {
             </div>
             <p aria-live="polite" className="mt-2 min-h-5 text-center text-sm font-medium text-[var(--dim)]">
               {status}
+            </p>
+            <p className="mt-1 text-center">
+              <a
+                href={X_FOLLOW_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => track("x-follow-click")}
+                className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-[var(--sky)] underline decoration-dotted underline-offset-4"
+              >
+                Follow @skybluesurvival on X
+              </a>
             </p>
           </div>
         </div>
@@ -1658,16 +1677,24 @@ export function App() {
                 metrics stacked full-width below the verdict.
                 Desktop: badge | title | three metrics top-right. */}
             <img
-              src={badgeUrl}
+              src={badge160}
+              srcSet={badgeSrcSet}
+              sizes="(min-width: 640px) 62px, 44px"
+              width={160}
+              height={205}
               alt="Sky Blues fan badge: a sky-blue elephant facing right with trunk raised and a football under its front foot, a white castle turret and star above, inside a sky-blue shield outline"
-              className="absolute right-4 top-4 h-14 w-auto sm:right-8 sm:top-8 sm:h-20 lg:hidden drop-"
+              className="absolute right-4 top-4 h-14 w-auto sm:right-8 sm:top-8 sm:h-20 lg:hidden"
             />
             <div className="lg:flex lg:items-center lg:gap-6">
               <img
-                src={badgeUrl}
+                src={badge352}
+                srcSet={badgeSrcSet}
+                sizes="137px"
+                width={352}
+                height={451}
                 alt=""
                 aria-hidden="true"
-                className="hidden h-44 w-auto shrink-0 drop- lg:block"
+                className="hidden h-44 w-auto shrink-0 lg:block"
               />
               <div className="min-w-0 flex-1">
                 <p className="mr-16 inline-block pill sm:mr-24 lg:mr-0 border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--sky)]">
@@ -1984,7 +2011,7 @@ export function App() {
           <p role="alert" className="mt-4 text-balance rounded-xl border px-4 py-3 text-base font-semibold leading-relaxed text-white" style={{ borderColor: survivalColour(32).borderStrong, background: survivalColour(32).bgStrong }}>
             Heads up: this data may be stale — last verified as of {snap.asOf}
             {refreshStatus?.error ? ", and the latest automatic refresh didn't complete" : ""}. It retries
-            every hour; treat the percentages as the last confirmed picture, not live.
+            every hour, and only republishes when something material changes; treat the percentages as the last confirmed picture, not live.
           </p>
         ) : null}
 
@@ -2043,7 +2070,9 @@ export function App() {
                             </span>
                             <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-semibold text-white" : "font-medium text-[var(--dim)]"}`}>{f.verdict}</span>
                           </span>
-                          <span className="inline-flex min-h-11 w-full shrink-0 items-center justify-center pill px-2.5 py-1.5 text-center leading-tight sm:w-[15rem] font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]" style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}>
+                          {/* Label, not a button (v1.5.8): plain text with
+                              a rule, no pill fill / tap-target height. */}
+                          <span data-weekend-label className="w-full shrink-0 border-l-4 py-1 pl-3 text-left leading-tight sm:w-[15rem] font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]" style={{ borderColor: c.border, color: c.text }}>
                             {wantedLabel} · {gotLabel}
                           </span>
                         </li>
@@ -2149,9 +2178,13 @@ export function App() {
                         </span>
                         <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-semibold text-white" : "font-medium text-[var(--dim)]"}`}>{why}</span>
                       </span>
+                      {/* Label, not a button (v1.5.8): BACK… reads as
+                          an instruction, so no pill fill or 44px height
+                          inviting a tap that does nothing. */}
                       <span
-                        className="inline-flex min-h-11 w-full shrink-0 items-center justify-center pill px-2.5 py-1.5 text-center leading-tight sm:w-[15rem] font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]"
-                        style={ours ? { background: "var(--sky)", color: "#05182b" } : { background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
+                        data-weekend-label
+                        className="w-full shrink-0 border-l-4 py-1 pl-3 text-left leading-tight sm:w-[15rem] font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]"
+                        style={ours ? { borderColor: "var(--sky)", color: "var(--sky)" } : { borderColor: c.border, color: c.text }}
                       >
                         {root}
                       </span>
@@ -2949,6 +2982,7 @@ export function App() {
                           {f.leverage ? (
                             <p
                               data-fixture-swing
+                              className="whitespace-nowrap tracking-[-0.08em]"
                               aria-label={`Swing approximately ${f.leverage.swingPp.toFixed(1)} percentage points, ${ordinal(f.leverage.rank)} biggest of ${snap.fixtures.length}, ${f.leverage.label.replace(/ swing$/, "")}`}
                               title={`${f.leverage.label}: model survival ${f.leverage.winSurvivalPct.toFixed(1)}% if we win, ${f.leverage.drawSurvivalPct.toFixed(1)}% if we draw, ${f.leverage.lossSurvivalPct.toFixed(1)}% if we lose`}
                             >
@@ -3787,7 +3821,7 @@ export function App() {
             </ul>
             <p className="mt-3.5 text-sm font-medium leading-relaxed text-[var(--dim)]">
               Odds as quoted {snap.odds.asOf}; prices move and include bookmaker margin. Probabilities are
-              model estimates, not guarantees. Data refreshes automatically every hour.
+              model estimates, not guarantees. Checked every hour; the page shows the last change.
               Unofficial fan site — not affiliated with or endorsed by Coventry City Football Club, the Premier
               League, Opta or any bookmaker. The badge is original artwork drawn for this page; the official
               club crest is copyrighted, so it is not used here. Probabilities attributed to Opta and prices
