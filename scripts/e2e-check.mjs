@@ -420,6 +420,8 @@ async function main() {
       && /^\d+%$/.test(spark.axisMax ?? "") && /^\d+%$/.test(spark.axisMin ?? "")
       && spark.area && spark.dot >= 13 && /scale \d+ to \d+ percent/.test(spark.label ?? ""),
       JSON.stringify(spark));
+    const rivalPanelH = () => ev(`Math.round(document.querySelector('[data-rival-panel]').getBoundingClientRect().height)`);
+    const rivalHeights = { risk: await rivalPanelH() };
     await click({ selector: "[data-rival-lens] button", index: 1 }, "rival table lens");
     await waitFor(`function(){ return document.querySelectorAll('[data-rival-lens] button')[1].getAttribute("aria-pressed")==="true"; }`, "table lens pressed");
     const sparkOverlap = await ev(`(() => {
@@ -435,10 +437,19 @@ async function main() {
       sparkOverlap.freq.length > 0 && sparkOverlap.freq.every(f => f.innerWidth >= 1024 || (f.align === "center" && f.justify === "center")),
       JSON.stringify(sparkOverlap.freq));
     check("Batch F: table lens shows red line", await ev(`!!document.querySelector('[data-red-line]')`), "");
+    rivalHeights.table = await rivalPanelH();
     await click({ selector: "[data-rival-lens] button", index: 2 }, "rival form lens");
     await waitFor(`function(){ return /form pts/i.test(document.querySelector('#rivals').innerText); }`, "form lens metric");
     check("Batch F: form lens metric", true, "");
+    rivalHeights.form = await rivalPanelH();
     await click({ selector: "[data-rival-lens] button", index: 0 }, "rival risk lens");
+    await waitFor(`function(){ return document.querySelectorAll('[data-rival-lens] button')[0].getAttribute("aria-pressed")==="true"; }`, "risk lens pressed");
+    rivalHeights.riskAgain = await rivalPanelH();
+    // v1.5.2: switching lens must not change panel height (red-line
+    // slot reserved in every lens), PC and mobile alike.
+    const rh = Object.values(rivalHeights);
+    check("v1.5.2: rival panel height stable across lenses",
+      Math.max(...rh) - Math.min(...rh) <= 1, JSON.stringify(rivalHeights));
   }
 
   async function flowTiles(id, label) {
