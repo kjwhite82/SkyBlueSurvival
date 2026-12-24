@@ -5,6 +5,21 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.5.1 CodeQL + staging tests fix
+- CodeQL #10 (High, "Incomplete string escaping or encoding",
+  src/App.tsx cushion aria-label): `.replace("\n", ". ")` only
+  replaced the first newline; now `replaceAll`, same for the two
+  BBC Coventry & Warwickshire outlet-label replaces.
+- Staging tests #147/#149 red while main green: code publishes
+  pushed data.json (asOf 24 Dec) to staging without the SEO pages
+  (still baked 23 Dec there — hourly data publishes sync main
+  only), failing "baked SEO figures match data.json".
+  scripts/publish.mjs now refuses a data.json publish that does
+  not also include the three SEO pages, and this release syncs
+  data.json + SEO pages to staging as well as main.
+- Tests: ui-v151 (replaceAll regression, publish refusal,
+  baked-SEO asOf match) incl. UI gate.
+
 ## 24 December 2026 — v1.5.0 money + pressure in Latest
 - Kevin approved the local preview: club financials and pressure
   stories join Latest as £ Money / Pressure tag filters alongside
