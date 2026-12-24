@@ -1987,7 +1987,7 @@ export function App() {
 
         {/* What matters (weekend/midweek/matchweek) + magic number / safe by Easter */}
         <section id="weekend" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[1.25fr_1fr]">
-          <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
+          <div data-rival-panel className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
             <SectionTitle icon="calendar" oneLineDesktop={panelPhase === "results" && !!panelWeekend}
               sub={
                 panelPhase === "results" && panelWeekend
@@ -2335,7 +2335,15 @@ export function App() {
                   const barPct = rivalLens === "table" ? Math.min(100, ((row?.points ?? 0) / 40) * 100) : rivalLens === "form" ? (fp / 15) * 100 : rivalBarFill(o.relegationPct).widthPct;
                   return (
                     <div key={o.team} data-rival-row={o.team}>
-                      {rivalLens === "table" && row?.pos === 18 ? <p data-red-line className="mb-2 border-t-[3px] border-t-[var(--danger)] pt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--danger)]">Red line — drop below</p> : null}
+                      {row?.pos === 18 ? (
+                        /* Reserve the red-line slot in every lens (v1.5.2):
+                           rendering it only in Table lens grew the panel
+                           ~31px on switch, PC and mobile. Invisible +
+                           aria-hidden outside Table lens, same height. */
+                        <p {...(rivalLens === "table" ? { "data-red-line": true } : { "aria-hidden": true })}
+                          data-red-line-slot
+                          className={`mb-2 border-t-[3px] border-t-[var(--danger)] pt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--danger)] ${rivalLens === "table" ? "" : "invisible"}`}>Red line — drop below</p>
+                      ) : null}
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="flex flex-wrap items-baseline gap-x-2">
                           <span className={`${CLUB_NAME} ${isCov ? "text-[var(--sky)]" : "text-white"}`}>
@@ -2343,7 +2351,7 @@ export function App() {
                           </span>
                           {row ? <span className="whitespace-nowrap font-sans text-sm font-medium normal-case tracking-normal text-[var(--dim)]">{ordinal(row.pos)} · {row.points} pts</span> : null}
                         </span>
-                        <span className="font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" style={{ color: o.relegationPct == null ? "var(--dim)" : c.text }}>{metric}<span className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">{metricLabel}</span></span>
+                        <span className="min-w-[7.5rem] shrink-0 whitespace-nowrap text-right font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" style={{ color: o.relegationPct == null ? "var(--dim)" : c.text }}>{metric}<span className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">{metricLabel}</span></span>
                       </div>
                       <div className="mt-1.5 h-4 overflow-hidden pill bg-[var(--white-08)]" role="img" aria-label={o.relegationPct == null ? `${o.team} relegation probability calculating` : `${o.team} relegation probability ${o.relegationPct.toFixed(1)} percent`}>
                         <div
@@ -2699,7 +2707,7 @@ export function App() {
                     </div>
                   ))}
                 </div>
-                <p className="mt-2.5 text-base font-medium leading-relaxed text-[var(--dim)] sm:text-base">
+                <p data-market-paragraph className="mt-5 text-base font-medium leading-relaxed text-[var(--dim)] sm:mt-2.5 sm:text-base">
                   Market ≈{marketTotalXPts.toFixed(1)} · Form {formTotalXPts != null ? `≈${formTotalXPts.toFixed(1)}` : "unavailable"} ·
                   Blend ≈{totalXPts.toFixed(1)}. The blended view expects ≈{homeXPts.toFixed(1)} of those points
                   at home and ≈{awayXPts.toFixed(1)} away — our home form has to carry us.

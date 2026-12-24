@@ -5,6 +5,18 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.5.2 rival lens panel height stable
+- Switching Rival Risk lens (Risk/Table/Form) changed the panel
+  height: the Table lens "Red line — drop below" label only
+  rendered in that lens, growing the panel ~31px, PC and mobile.
+  The red-line slot is now reserved in every lens (invisible +
+  aria-hidden outside Table), and the metric column has a fixed
+  min-width so "form pts" vs "down" cannot rewrap a row header.
+- More spacing before the Fixtures "Market ≈…" run-in paragraph
+  on mobile (mt-2.5 -> mt-5 below sm).
+- Tests: ui-v152 static + E2E measures panel height across
+  risk/table/form/risk at PC 1440 and mobile 390 (<=1px spread).
+
 ## 24 December 2026 — v1.5.1 CodeQL + staging tests fix
 - CodeQL #10 (High, "Incomplete string escaping or encoding",
   src/App.tsx cushion aria-label): `.replace("\n", ". ")` only

@@ -1,0 +1,40 @@
+// v1.5.2 rival lens panel height stable (Kevin, 24 Dec 2026)
+// Table lens rendered the "Red line" label only in that lens, so
+// switching Risk/Form -> Table grew the Rival Risk panel ~31px
+// (and shrank it back), PC and mobile. The slot is now reserved
+// in every lens (invisible + aria-hidden outside Table), and the
+// metric column has a fixed min-width so "form pts" vs "down"
+// cannot rewrap a row header. E2E measures panel height across
+// risk/table/form/risk at PC 1440 + mobile 390 (<=1px spread).
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (p) => readFileSync(join(root, p), "utf8");
+
+describe("ui v1.5.2 rival lens height", () => {
+  test("red-line slot reserved in every lens, visible only in Table", () => {
+    const app = read("src/App.tsx");
+    expect(app).toContain("data-rival-panel");
+    expect(app).toContain("data-red-line-slot");
+    expect(app).toContain('rivalLens === "table" ? "" : "invisible"');
+    expect(app).toContain('"aria-hidden": true');
+    // Old conditional render (height jump) is gone.
+    expect(app).not.toContain('rivalLens === "table" && row?.pos === 18 ? <p data-red-line');
+  });
+  test("metric column fixed width, no rewrap between lenses", () => {
+    const app = read("src/App.tsx");
+    expect(app).toContain("min-w-[7.5rem] shrink-0 whitespace-nowrap text-right");
+  });
+  test("spacing before Market paragraph on mobile", () => {
+    const app = read("src/App.tsx");
+    expect(app).toContain('data-market-paragraph className="mt-5');
+    expect(app).toContain("sm:mt-2.5");
+  });
+  test("E2E measures panel height across all lenses", () => {
+    const e2e = read("scripts/e2e-check.mjs");
+    expect(e2e).toContain("v1.5.2: rival panel height stable across lenses");
+    expect(e2e).toContain("data-rival-panel");
+  });
+});
