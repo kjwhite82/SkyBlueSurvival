@@ -422,6 +422,18 @@ async function main() {
       JSON.stringify(spark));
     await click({ selector: "[data-rival-lens] button", index: 1 }, "rival table lens");
     await waitFor(`function(){ return document.querySelectorAll('[data-rival-lens] button')[1].getAttribute("aria-pressed")==="true"; }`, "table lens pressed");
+    const sparkOverlap = await ev(`(() => {
+      const chips=[...document.querySelectorAll('[data-mood-strip] button')].map(e=>e.getBoundingClientRect());
+      const vals=[...document.querySelectorAll('[data-sparkline-value]')].map(e=>e.getBoundingClientRect());
+      const freq=[...document.querySelectorAll('[data-hero-frequency]')]
+        .filter(e=>e.getBoundingClientRect().width>0)
+        .map(e=>({align:getComputedStyle(e).textAlign,justify:getComputedStyle(e).justifyContent,innerWidth}));
+      return { overlap: vals.some(v=>chips.some(c=>v.left<c.right&&v.right>c.left&&v.top<c.bottom&&v.bottom>c.top)), freq };
+    })()`);
+    check("v1.4.3: sparkline value labels clear of mood chips", !sparkOverlap.overlap, JSON.stringify(sparkOverlap));
+    check("v1.4.3: hero frequency/delta centred on mobile",
+      sparkOverlap.freq.length > 0 && sparkOverlap.freq.every(f => f.innerWidth >= 1024 || (f.align === "center" && f.justify === "center")),
+      JSON.stringify(sparkOverlap.freq));
     check("Batch F: table lens shows red line", await ev(`!!document.querySelector('[data-red-line]')`), "");
     await click({ selector: "[data-rival-lens] button", index: 2 }, "rival form lens");
     await waitFor(`function(){ return /form pts/i.test(document.querySelector('#rivals').innerText); }`, "form lens metric");
@@ -437,7 +449,12 @@ async function main() {
       initial.filters.map((f) => f.text).join(", ") || "no filter group")) return;
     const allCount = countOf(all.text);
     const grid = await ev(`(() => { const g=document.querySelector('#${id} [data-filter-grid]'); if(!g) return null;
-      const btns=[...g.querySelectorAll('button')].map(b=>{const r=b.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),overflow:b.scrollWidth>b.clientWidth+1};});
+      const btns=[...g.querySelectorAll('button')].map(b=>{const r=b.getBoundingClientRect();const s=b.querySelector('span')?.getBoundingClientRect();
+        // Text must sit inside the pill with breathing room, not just
+        // avoid scroll overflow: v1.4.2 3-col Latest squeezed
+        // "Helps us · 11" edge-to-edge at 360px (Kevin, 24 Dec).
+        const inset=s?Math.min(s.left-r.left,r.right-s.right):0;
+        return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),text:b.innerText.trim(),inset:Math.round(inset),overflow:b.scrollWidth>b.clientWidth+1||inset<4};});
       return { display:getComputedStyle(g).display, innerWidth, btns }; })()`);
     if (grid && grid.innerWidth < 1024) {
       const cols = [...new Set(grid.btns.map(b=>b.x))];
@@ -446,7 +463,8 @@ async function main() {
         && Math.max(...grid.btns.map(b=>b.w)) - Math.min(...grid.btns.map(b=>b.w)) <= 2,
         JSON.stringify(grid));
     } else {
-      check(`${label}: filter buttons flex row desktop`, !!grid && grid.display === "flex", JSON.stringify(grid?.display));
+      check(`${label}: filter buttons flex row desktop, text fits`, !!grid && grid.display === "flex"
+        && grid.btns.every(b=>!b.overflow), JSON.stringify(grid));
     }
     check(`${label}: All shows first page`, initial.tileCount === Math.min(allCount, tilePage),
       `${initial.tileCount} tile(s), All · ${allCount}, page ${tilePage}`);
@@ -646,6 +664,30 @@ async function main() {
     const restored = await simState();
     check("simulator Reset restores baseline", restored.pct === before.pct && !restored.delta,
       `${restored.pct}% vs baseline ${before.pct}%`);
+    // Preset highlight persists until picks change / Reset (24 Dec):
+    // derived from scenario, aria-pressed + filled background.
+    const presetState = () => ev(`(() => [...document.querySelectorAll('[data-simulator-preset]')]
+      .map(b => ({ preset:b.dataset.simulatorPreset, pressed:b.getAttribute("aria-pressed")==="true",
+        bg:getComputedStyle(b).backgroundColor })))()`);
+    await click(btnIn("simulator", "^win all five$"), "simulator Win all five preset");
+    await waitFor(`function() { return document.querySelector('[data-simulator-preset="W"]')?.getAttribute("aria-pressed")==="true"; }`,
+      "win preset highlighted");
+    const winPreset = await presetState();
+    check("v1.4.3: Win-all preset stays highlighted",
+      winPreset.filter(p=>p.pressed).length === 1 && winPreset.find(p=>p.pressed)?.preset === "W",
+      JSON.stringify(winPreset));
+    await click({ selector: '#simulator button[aria-label*="against"]', ariaRe: "^D — Draw against" },
+      "simulator change one pick to Draw");
+    await waitFor(`function() { return [...document.querySelectorAll('[data-simulator-preset]')]
+      .every(b => b.getAttribute("aria-pressed") !== "true"); }`, "preset highlight cleared on pick change");
+    check("v1.4.3: changing a pick clears preset highlight", true, "");
+    await click(btnIn("simulator", "^draw all five$"), "simulator Draw all five preset");
+    await waitFor(`function() { return document.querySelector('[data-simulator-preset="D"]')?.getAttribute("aria-pressed")==="true"; }`,
+      "draw preset highlighted");
+    await click(btnIn("simulator", "^reset$"), "simulator Reset after preset");
+    await waitFor(`function() { return [...document.querySelectorAll('[data-simulator-preset]')]
+      .every(b => b.getAttribute("aria-pressed") !== "true"); }`, "preset highlight cleared on Reset");
+    check("v1.4.3: Reset clears preset highlight", true, "");
   }
 
   async function flowFixtures() {

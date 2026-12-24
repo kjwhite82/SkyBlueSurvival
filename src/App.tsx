@@ -239,10 +239,10 @@ function HeroMetrics({
           );
         })}
       </div>
-      <p data-hero-frequency className="mt-2.5 text-sm font-semibold leading-snug text-white">
+      <p data-hero-frequency className={`mt-2.5 text-sm font-semibold leading-snug text-white ${variant === "mobile" ? "flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-center" : ""}`}>
         {frequencyLine(opta)}
         {deltaPp != null && Math.abs(deltaPp) >= 0.05 ? (
-          <span data-hero-delta className="ml-2 inline-flex items-center gap-1 pill border border-[var(--border)] bg-[var(--white-08)] px-2 py-0.5 align-middle text-xs font-semibold uppercase tracking-wide text-[var(--sky)]">
+          <span data-hero-delta className={`${variant === "mobile" ? "" : "ml-2"} inline-flex items-center gap-1 pill border border-[var(--border)] bg-[var(--white-08)] px-2 py-0.5 align-middle text-xs font-semibold uppercase tracking-wide text-[var(--sky)]`}>
             <InlineIcon name={deltaPp > 0 ? "up" : "down"} />
             {deltaPp > 0 ? "Up" : "Down"} {Math.abs(deltaPp).toFixed(1)} pts{deltaLabel ? ` since ${deltaLabel}` : ""}
           </span>
@@ -497,7 +497,7 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
   ctx.font = display(48);
   ctx.fillText("skybluesurvival.co.uk", W / 2, H - 114);
   ctx.fillStyle = "#c4def2";
-  const small = `Updated hourly · ${card.asOf} · Unofficial fan site · PUSB!!!`;
+  const small = `Updated hourly · ${card.asOf} · Unofficial fan site · PUSB!`;
   let smallPx = 25;
   ctx.font = sans(smallPx, 600);
   while (ctx.measureText(small).width > W - PAD * 2 && smallPx > 19) {
@@ -1875,7 +1875,7 @@ export function App() {
                 ))}
               </span>
               {(() => { const vals = snap.optaTrend.map((t) => 100 - t.relegationPct); const sp = sparklineModel(vals, 100, 100); return vals.length >= 2 ? (
-                <div data-survival-sparkline className="mt-4 pt-1" role="img" aria-label={`Survival chance over time, scale ${sp.domainMin} to ${sp.domainMax} percent: ${snap.optaTrend.map((t,i)=>`${t.label} ${Math.round(vals[i]!)} percent`).join(", ")}`}>
+                <div data-survival-sparkline className="mt-7 pt-1" role="img" aria-label={`Survival chance over time, scale ${sp.domainMin} to ${sp.domainMax} percent: ${snap.optaTrend.map((t,i)=>`${t.label} ${Math.round(vals[i]!)} percent`).join(", ")}`}>
                   <div className="flex items-stretch gap-2">
                     <div aria-hidden="true" className="relative w-9 shrink-0 text-xs font-semibold text-[var(--hero-dim)]">
                       <span data-sparkline-axis-max className="absolute right-0 top-0 -translate-y-1/2">{sp.domainMax}%</span>
@@ -1891,7 +1891,7 @@ export function App() {
                       {sp.markers.map((m,i)=>(
                         <span key={i} aria-hidden="true">
                           <span data-sparkline-marker className={`absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 pill border-[3px] ${i === sp.markers.length - 1 ? "border-white bg-[var(--sky)]" : "border-[var(--sky)] bg-[var(--hero-chip)]"}`} style={{ left: `${m.x}%`, top: `${m.y}%` }} />
-                          <span data-sparkline-value className="absolute -translate-y-[160%] whitespace-nowrap text-xs font-semibold text-white" style={{ left: `${m.x}%`, top: `${m.y}%`, transform: `translate(${i === 0 ? "-10%" : i === sp.markers.length - 1 ? "-90%" : "-50%"}, -160%)` }}>{Math.round(m.value)}%</span>
+                          <span data-sparkline-value className="absolute -translate-y-[160%] whitespace-nowrap text-xs font-semibold text-white" style={{ left: `${m.x}%`, top: `max(${m.y}%, 30px)`, transform: `translate(${i === 0 ? "-10%" : i === sp.markers.length - 1 ? "-90%" : "-50%"}, -160%)` }}>{Math.round(m.value)}%</span>
                         </span>
                       ))}
                     </div>
@@ -3033,27 +3033,31 @@ export function App() {
                 </div>
               ))}
               <div data-simulator-presets className="flex flex-wrap justify-center gap-2 pt-1 lg:justify-start">
-                <button
-                  type="button"
-                  onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "W" as Result]))); track("simulator-win-all"); }}
-                  className="min-h-11 pill border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
-                >
-                  Win all five
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "D" as Result]))); track("simulator-draw-all"); }}
-                  className="min-h-11 pill border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
-                >
-                  Draw all five
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, "L" as Result]))); track("simulator-lose-all"); }}
-                  className="min-h-11 pill border border-[var(--sky)]/50 bg-[var(--hero-chip)] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] text-[var(--sky)]"
-                >
-                  Lose all five
-                </button>
+                {(
+                  [
+                    { result: "W" as Result, label: "Win all five", track: "simulator-win-all", activeClass: "border-[var(--safe)] bg-[var(--safe)] text-[#07182c]" },
+                    { result: "D" as Result, label: "Draw all five", track: "simulator-draw-all", activeClass: "border-[var(--amber)] bg-[var(--amber)] text-[#07182c]" },
+                    { result: "L" as Result, label: "Lose all five", track: "simulator-lose-all", activeClass: "border-[var(--danger)] bg-[var(--danger)] text-[#07182c]" },
+                  ] as const
+                ).map((preset) => {
+                  // Active state is derived from the picks, so the
+                  // highlight persists until a pick changes or Reset
+                  // clears them (Kevin, 24 Dec) — no separate state
+                  // to drift out of sync.
+                  const active = nextFive.length > 0 && nextFive.every((f) => scenario[f.matchweek] === preset.result);
+                  return (
+                    <button
+                      key={preset.result}
+                      type="button"
+                      data-simulator-preset={preset.result}
+                      aria-pressed={active}
+                      onClick={() => { setScenario(Object.fromEntries(nextFive.map((f) => [f.matchweek, preset.result]))); track(preset.track); }}
+                      className={`min-h-11 pill border px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.14em] transition ${active ? preset.activeClass : "border-[var(--sky)]/50 bg-[var(--hero-chip)] text-[var(--sky)]"}`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
                 <button
                   type="button"
                   onClick={() => { setScenario({}); track("simulator-reset"); }}
@@ -3113,7 +3117,7 @@ export function App() {
           <span id="window" aria-hidden="true" className="absolute -top-20" />
           <FilterSectionTitle icon="flame"
             filters={
-              <div data-filter-grid className="grid w-full grid-cols-3 gap-2 sm:grid-cols-6 xl:flex xl:w-auto xl:flex-wrap xl:gap-1" role="group" aria-label="Filter latest in the relegation battle">
+              <div data-filter-grid className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 xl:flex xl:w-auto xl:flex-wrap xl:gap-1" role="group" aria-label="Filter latest in the relegation battle">
               {(
                 [
                   { key: "all", label: "All", icon: null, colour: null },
@@ -3135,7 +3139,7 @@ export function App() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => { setLatestFilter(f.key); setLatestExpanded(false); track(`latest-filter-${f.key}`); }}
-                    className="flex min-h-11 w-full items-center justify-center whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition xl:w-auto xl:px-2.5 xl:tracking-normal"
+                    className="flex min-h-11 w-full items-center justify-center whitespace-nowrap pill px-1.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition xl:w-auto xl:px-2.5"
                     style={
                       f.colour
                         ? {
@@ -3151,7 +3155,7 @@ export function App() {
                           }
                     }
                   >
-                    <span className="inline-flex items-center gap-1.5">{f.icon ? <InlineIcon name={f.icon} /> : null}{f.label} · {count}</span>
+                    <span className="inline-flex items-center gap-1">{f.icon ? <InlineIcon name={f.icon} /> : null}{f.label} · {count}</span>
                   </button>
                 );
               })}
@@ -3291,7 +3295,7 @@ export function App() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => { setPunditFilter(f.key); setPunditExpanded(false); track(`pundits-filter-${f.key}`); }}
-                      className="flex min-h-11 w-full items-center justify-center whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide transition xl:w-auto xl:px-2.5 xl:tracking-normal focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                      className="flex min-h-11 w-full items-center justify-center whitespace-nowrap pill px-1.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition xl:w-auto xl:px-2.5 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                       style={
                         f.colour
                           ? {
@@ -3307,7 +3311,7 @@ export function App() {
                             }
                       }
                     >
-                      <span className="inline-flex items-center gap-1.5">{f.icon ? <InlineIcon name={f.icon} /> : null}{f.label} · {count}</span>
+                      <span className="inline-flex items-center gap-1">{f.icon ? <InlineIcon name={f.icon} /> : null}{f.label} · {count}</span>
                     </button>
                   );
                 })}
