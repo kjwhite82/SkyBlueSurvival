@@ -5,6 +5,31 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.5.11 table/form colours + weekend rank layout
+- Rival Risk Table lens: position, points metric AND bar now all
+  coloured by table zone (Kevin: "Man Utd still the wrong
+  colour") — red 18th-20th, amber 15th-17th, green 14th or
+  above. v1.5.9 coloured only the position label; the metric/bar
+  kept the Opta survival colour, so bottom-placed Man Utd (Opta
+  38% down) showed yellow. Risk lens keeps the Opta colour,
+  where probability is the meaning.
+- Rival Risk Form lens colours retuned to survival pace:
+  8+/15 green (pulling clear), 5-7 amber (5/15 = 1.0 pts/game,
+  exactly the ~38-pt survival pace), 4 or fewer red (below
+  pace). Was green 10+, amber 6-9, red 5 or fewer, which painted
+  survival-pace form red. Metric and bar match.
+- Rival bar aria-label now matches the lens (position/points in
+  Table, form points in Form, relegation % in Risk).
+- Weekend rank layout (Kevin, PC + mobile): rank badge
+  top-aligned with the fixture title instead of floating
+  mid-card; BACK/verdict label is a right-hand column on PC
+  (was wrapping underneath) and aligns under the fixture text
+  on mobile. Both faces (rooting + Verdict).
+- Tests: tests/ui-v1511.test.mjs + E2E rendered checks (every
+  Table row pos/metric/bar same zone colour, drop rows red;
+  Form zone matches x/15 thresholds, bar matches metric).
+- What's new unchanged: fix/polish only, no new functionality.
+
 ## 24 December 2026 — v1.5.10 weekend rank numbers
 - Weekend rooting + Verdict cards numbered #1, #2, #3… in
   swing order (Kevin), sky-blue rank badge on both faces.

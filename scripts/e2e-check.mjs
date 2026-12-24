@@ -453,8 +453,37 @@ async function main() {
       JSON.stringify(sparkOverlap.freq));
     check("Batch F: table lens shows red line", await ev(`!!document.querySelector('[data-red-line]')`), "");
     // v1.5.9 (Kevin): Table lens position coloured by zone.
-    const posZones = await ev(`[...document.querySelectorAll('[data-table-pos]')].map(e => e.dataset.posZone + ":" + getComputedStyle(e).color)`);
-    check("v1.5.9: table lens positions coloured by zone", posZones.length >= 5 && posZones.every(z => /^(drop|danger|clear):rgb/.test(z)) && new Set(posZones.map(z => z.split(":")[1])).size >= 2, posZones.join(" | "));
+    // v1.5.11 (Kevin): points metric + bar must carry the SAME zone
+    // colour — bottom-placed Man Utd showed yellow because they
+    // kept the Opta survival colour. Drop = red, danger = amber,
+    // clear = green, identical across pos/metric/bar in a row.
+    const tableRows = await ev(`[...document.querySelectorAll('[data-rival-row]')].map(r => {
+      const pos = r.querySelector('[data-table-pos]');
+      const metric = r.querySelector('[data-table-zone]');
+      const bar = r.querySelector('[data-rival-bar]');
+      return { team: r.getAttribute('data-rival-row'),
+        zone: pos?.dataset.posZone, metricZone: metric?.dataset.tableZone,
+        barZone: bar?.dataset.barZone,
+        posColour: pos && getComputedStyle(pos).color,
+        metricColour: metric && getComputedStyle(metric).color,
+        barColour: bar && getComputedStyle(bar).backgroundColor };
+    })`);
+    const zoneColourOk = (zone, colour) => {
+      const m = /rgb\((\d+), (\d+), (\d+)\)/.exec(colour ?? "");
+      if (!m) return false;
+      const [r, g, b] = m.slice(1).map(Number);
+      if (zone === "drop") return r > g && r > b; // red family
+      if (zone === "danger") return r > b && g > b && r >= g; // amber
+      if (zone === "clear") return g > r && g > b; // green
+      return false;
+    };
+    check("v1.5.11: table lens pos/metric/bar all zone-coloured (drop=red)",
+      tableRows.length >= 5
+        && tableRows.every(x => x.zone && x.zone === x.metricZone && x.zone === x.barZone
+          && x.posColour === x.metricColour && x.metricColour === x.barColour
+          && zoneColourOk(x.zone, x.metricColour))
+        && tableRows.some(x => x.zone === "drop"),
+      JSON.stringify(tableRows));
     redLabels.table = await redLabel();
     rivalHeights.table = await rivalPanelH();
     rivalGaps.table = await rivalRowTops();
@@ -463,9 +492,48 @@ async function main() {
     check("Batch F: form lens metric", true, "");
     const ranks = await ev(`[...document.querySelectorAll('[data-weekend-rank]')].map(e => e.innerText.trim())`);
     check("v1.5.10: weekend rank numbers sequential", ranks.length >= 2 && ranks.every((r, i) => r === "#" + (i + 1)), ranks.join(" "));
+    // v1.5.11 (Kevin): rank layout PC + mobile — rank top-aligned
+    // with the fixture title (not floating mid-card); BACK label
+    // is a right column on PC and aligned under the content on
+    // mobile, never wrapping raggedly beneath on PC.
+    const rankLayout = await ev(`[...document.querySelectorAll('[data-weekend-rank]')].map(rank => {
+      const li = rank.closest('li');
+      const label = li.querySelector('[data-weekend-label]');
+      const content = rank.nextElementSibling;
+      const r = rank.getBoundingClientRect(), l = li.getBoundingClientRect();
+      const b = label.getBoundingClientRect(), c = content.getBoundingClientRect();
+      return { innerWidth, rankTopGap: Math.round(r.top - l.top),
+        labelLeft: Math.round(b.left), contentLeft: Math.round(c.left),
+        labelTop: Math.round(b.top), contentBottom: Math.round(c.bottom),
+        labelRight: Math.round(b.right), liRight: Math.round(l.right) };
+    })`);
+    check("v1.5.11: weekend rank top-aligned, label placed PC/mobile",
+      rankLayout.length >= 2 && rankLayout.every(x => x.rankTopGap <= 16
+        && (x.innerWidth >= 640
+          ? x.labelLeft > x.contentLeft && x.labelTop < x.contentBottom
+          : Math.abs(x.labelLeft - x.contentLeft) <= 2)),
+      JSON.stringify(rankLayout));
     // v1.5.9 (Kevin): form pts shown x/15, coloured by strength.
-    const formMetrics = await ev(`[...document.querySelectorAll('[data-form-zone]')].map(e => e.innerText.trim().replace(/\\s+/g," ") + " " + e.dataset.formZone + ":" + getComputedStyle(e).color)`);
-    check("v1.5.9: form lens x/15 coloured", formMetrics.length >= 5 && formMetrics.every(m => /^\d+\/15\s*form pts (strong|mixed|poor):rgb/i.test(m)), formMetrics.join(" | "));
+    // v1.5.11: thresholds follow survival pace — 8+ strong/green,
+    // 5-7 mixed/amber (5/15 = 1.0 pts/game = survival pace),
+    // 4 or fewer poor/red — and the bar matches the metric.
+    const formRows = await ev(`[...document.querySelectorAll('[data-rival-row]')].map(r => {
+      const metric = r.querySelector('[data-form-zone]');
+      const bar = r.querySelector('[data-rival-bar]');
+      return { team: r.getAttribute('data-rival-row'),
+        text: metric?.innerText.trim().replace(/\\s+/g, " "),
+        zone: metric?.dataset.formZone, barZone: bar?.dataset.barZone,
+        metricColour: metric && getComputedStyle(metric).color,
+        barColour: bar && getComputedStyle(bar).backgroundColor };
+    })`);
+    const formZoneFor = (fp) => (fp >= 8 ? "strong" : fp >= 5 ? "mixed" : "poor");
+    check("v1.5.11: form lens x/15 survival-pace colours, bar matches",
+      formRows.length >= 5 && formRows.every(x => {
+        const m = /^(\d+)\/15\s*form pts$/i.exec(x.text ?? "");
+        return m && x.zone === formZoneFor(Number(m[1])) && x.barZone === x.zone
+          && x.metricColour === x.barColour
+          && zoneColourOk(x.zone === "strong" ? "clear" : x.zone === "mixed" ? "danger" : "drop", x.metricColour);
+      }), JSON.stringify(formRows));
     redLabels.form = await redLabel();
     rivalHeights.form = await rivalPanelH();
     rivalGaps.form = await rivalRowTops();
