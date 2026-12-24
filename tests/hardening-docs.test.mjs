@@ -1,5 +1,5 @@
 // Hardening docs/config batch (22 Dec 2026): Dependabot + CodeQL config,
-// HARDENING.md / ROLLBACK.md runbooks, GoatCounter error-alert script.
+// docs/HARDENING.md / docs/ROLLBACK.md runbooks, GoatCounter error-alert script.
 // These files are local-only until Kevin publishes / pastes via the UI;
 // the tests pin the contract so a careless edit cannot silently weaken
 // them (e.g. dropping security-events: write, or checkout back to v4).
@@ -66,7 +66,7 @@ describe(".github/workflows/codeql.yml", () => {
   const present = existsSync(join(root, ".github/workflows/codeql.yml"));
   const text = present ? read(".github/workflows/codeql.yml") : "";
   test("absent only with documented Kevin paste step", () => {
-    if (!present) expect(read("HARDENING.md")).toContain(".github/workflows/codeql.yml");
+    if (!present) expect(read("docs/HARDENING.md")).toContain(".github/workflows/codeql.yml");
   });
 
   test("exists, no tabs, parses with triggers and least-privilege permissions", () => {
@@ -111,7 +111,7 @@ describe(".github/workflows/dependabot-auto-merge.yml", () => {
   const present = existsSync(join(root, ".github/workflows/dependabot-auto-merge.yml"));
   const text = present ? read(".github/workflows/dependabot-auto-merge.yml") : "";
   test("absent only with documented Kevin paste step", () => {
-    if (!present) expect(read("HARDENING.md")).toContain("dependabot-auto-merge.yml");
+    if (!present) expect(read("docs/HARDENING.md")).toContain("dependabot-auto-merge.yml");
   });
   test("patch-only, waits for test check, no bare --auto", () => {
     if (!present) return;
@@ -124,8 +124,8 @@ describe(".github/workflows/dependabot-auto-merge.yml", () => {
   });
 });
 
-describe("HARDENING.md", () => {
-  const doc = read("HARDENING.md");
+describe("docs/HARDENING.md", () => {
+  const doc = read("docs/HARDENING.md");
 
   test("covers every required topic with exact UI settings", () => {
     for (const needle of [
@@ -152,8 +152,8 @@ describe("HARDENING.md", () => {
   });
 });
 
-describe("ROLLBACK.md", () => {
-  const doc = read("ROLLBACK.md");
+describe("docs/ROLLBACK.md", () => {
+  const doc = read("docs/ROLLBACK.md");
 
   test("runbook + recorded drill with timings and verification", () => {
     for (const needle of [
@@ -278,7 +278,7 @@ describe("scripts/error-alert-check.mjs (CLI exit codes)", () => {
 describe("deploy gate (live only replaced on green)", () => {
   test("deploy workflow: test job gates deploy job, least privilege", () => {
     if (!existsSync(join(root, ".github/workflows/deploy.yml"))) {
-      expect(readFileSync(join(root, "HARDENING.md"), "utf8")).toContain(".github/workflows/deploy.yml");
+      expect(readFileSync(join(root, "docs/HARDENING.md"), "utf8")).toContain(".github/workflows/deploy.yml");
       return;
     }
     const y = readFileSync(join(root, ".github/workflows/deploy.yml"), "utf8");

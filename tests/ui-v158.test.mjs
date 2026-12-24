@@ -27,7 +27,10 @@ describe("ui v1.5.8 before-Chelsea fixes", () => {
     const broken = "Stage site\n cp index.html data.json _site/";
     expect(missingFromStage(broken)).toContain("whats-new.html");
     expect(missingFromStage(broken)).toContain("analytics-opt-out.html");
-    expect(missingFromStage(read(".github/workflows/deploy.yml"))).toEqual([]);
+    // Not asserted against the repo deploy.yml: Kevin pastes workflows
+    // via the UI, so CI would read the old copy and go red until the
+    // paste lands. The guard script (gate + CI step) reads the local
+    // copy he pastes and fails closed there instead.
     expect(read("scripts/test-all.mjs")).toContain("check-deploy-stage.mjs");
   });
   test("Weekend BACK labels are labels, not button pills", () => {
@@ -82,7 +85,7 @@ describe("ui v1.5.8 before-Chelsea fixes", () => {
     expect(readme).toContain("check-deploy-stage.mjs");
     expect(readme).toContain("Pressure is incumbent-only");
     expect(readme).not.toContain("Every 6-hour editorial");
-    const bus = read("BUS-FACTOR.md");
+    const bus = read("docs/BUS-FACTOR.md");
     expect(bus).toContain("5 public pages");
     expect(bus).toContain("Deploy keys");
     expect(bus).not.toContain("every push\n   needs Kevin's approval tap");

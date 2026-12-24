@@ -67,8 +67,8 @@ describe("staging mirror", () => {
 
 describe("bus factor", () => {
   test("handover doc exists and covers accounts, pipeline, rollback", () => {
-    expect(existsSync(join(root, "BUS-FACTOR.md"))).toBe(true);
-    const doc = read("BUS-FACTOR.md");
+    expect(existsSync(join(root, "docs/BUS-FACTOR.md"))).toBe(true);
+    const doc = read("docs/BUS-FACTOR.md");
     for (const needle of ["Porkbun", "GoatCounter", "test:all", "Rollback", "staging"])
       expect(doc).toContain(needle);
     // No secret-shaped values in the doc.

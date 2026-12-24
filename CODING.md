@@ -88,6 +88,14 @@ the GitHub Actions deploy gate re-runs tests before Pages updates.
 - What's new is functionality only; full detail goes in
   `CHANGELOG.md`. Version bumps via `scripts/bump-version.mjs`;
   hourly data checks never bump.
+- **All docs human-legible** (Kevin, 24 Dec 2026): every Markdown
+  doc (README, CODING, BUS-FACTOR, HARDENING, TESTING, ROLLBACK,
+  ROADMAP, refresh prompt, changelog) must read clearly to a human
+  picking the project up cold — plain English, current process,
+  no stale instructions, no unexplained jargon or agent shorthand.
+  When process changes, update the docs in the same change; mark
+  historical docs superseded rather than leaving them to mislead.
+  ROADMAP is the merged to-do: done items are removed, not ticked.
 
 ## Monitoring
 
