@@ -5,6 +5,18 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.3.0 UI17 Batch D (item 7, length)
+- Fixtures default to the next five with a "Show all N fixtures" /
+  "Show next five only" toggle; filtering shows every match, Reset
+  returns to the next five.
+- Fixtures grouped by matchweek (Matchweek headings) instead of
+  month.
+- Method and History/sources are collapsed accordions by default;
+  titles and as-of pills stay visible.
+- Tests: tests/ui17-batch-d.test.mjs (next-five default, matchweek
+  grouping, collapsed accordions) + E2E baseline/expand/collapse,
+  MW headings and accordion state PC+mobile.
+
 ## 24 December 2026 — v1.2.0 UI17 Batch C (items 2, 5, hero)
 - Survival chance gauge panel and How the mood has swung panel
   merged into the hero: Opta / Site model / Bookmakers bars,

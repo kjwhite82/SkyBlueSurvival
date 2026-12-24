@@ -1336,6 +1336,9 @@ export function App() {
   // Difficulty facet (1 Banker … 5 Free hit), combinable with the
   // All / Six-pointers / Home / Away facet above; null = any difficulty.
   const [difficultyFilter, setDifficultyFilter] = useState<number | null>(null);
+  // UI17 #7: fixtures default to the next five; show-all expands.
+  // Filtering is an explicit search, so it shows every match.
+  const [fixturesExpanded, setFixturesExpanded] = useState(false);
 
   const rawSnap = query.data?.snapshot;
   // Fixtures arrive rated by the server from bookmakers' odds / market
@@ -2571,7 +2574,8 @@ export function App() {
           </div>
         </section>
 
-        {/* Fixtures: run-in summary first, filters, grouped by month.
+        {/* Fixtures: run-in summary first, filters, next five by default,
+            grouped by matchweek (UI17 #7).
             Bookmaker prices stay listed wherever we have them. */}
         <section id="fixtures" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
           <SectionTitle icon="fixtures" sub={`${snap.fixtures.length} games left. Five will define us. Difficulty and swing: see Method.`}>
@@ -2679,13 +2683,16 @@ export function App() {
               snap.fixtures.filter((f) => matchesPrimary(f, key)).length;
             const difficultyCount = (n: number) =>
               snap.fixtures.filter((f) => f.fdr === n).length;
-            const showing = snap.fixtures.filter(
+            const matched = snap.fixtures.filter(
               (f) => matchesPrimary(f, fixtureFilter) && (difficultyFilter == null || f.fdr === difficultyFilter),
             ).length;
+            const showing = fixtureFilter === "all" && difficultyFilter == null && !fixturesExpanded
+              ? Math.min(5, matched) : matched;
             const anyFilter = fixtureFilter !== "all" || difficultyFilter != null;
             const resetFilters = () => {
               setFixtureFilter("all");
               setDifficultyFilter(null);
+              setFixturesExpanded(false);
               track("fixtures-filter-reset");
             };
             return (
@@ -2781,28 +2788,24 @@ export function App() {
                       : f.venue === "A") &&
                 (difficultyFilter == null || f.fdr === difficultyFilter),
             );
-            const monthName = (date: string) => {
-              const word = date.split(/\s+/).find((w) => MONTHS[w.toLowerCase()] !== undefined);
-              const idx = word ? MONTHS[word.toLowerCase()] : undefined;
-              const names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-              return idx !== undefined ? (names[idx] ?? "Fixtures") : "Fixtures";
-            };
-            const groups: { month: string; items: Fixture[] }[] = [];
-            for (const f of visible) {
-              const month = monthName(f.date);
+            const anyFilter = fixtureFilter !== "all" || difficultyFilter != null;
+            const displayed = anyFilter || fixturesExpanded ? visible : visible.slice(0, 5);
+            const groups: { matchweek: number; items: Fixture[] }[] = [];
+            for (const f of displayed) {
               const last = groups[groups.length - 1];
-              if (last && last.month === month) last.items.push(f);
-              else groups.push({ month, items: [f] });
+              if (last && last.matchweek === f.matchweek) last.items.push(f);
+              else groups.push({ matchweek: f.matchweek, items: [f] });
             }
             if (visible.length === 0)
               // No second Reset here: the filter bar above already shows
               // its Reset whenever a filter is active (Kevin spotted both
               // at once, 23 Dec 2026). One reset, in one place.
               return <p className={BODY}>No fixtures match that combination.</p>;
-            return groups.map((group) => (
-              <div key={group.month} className="mb-4 last:mb-0">
+            return (<>
+              {groups.map((group) => (
+              <div key={group.matchweek} data-fixture-matchweek={group.matchweek} className="mb-4 last:mb-0">
                 <h3 className="mb-2.5 font-[family-name:var(--font-display)] text-[17px] font-black uppercase tracking-[0.12em] text-[#8fd0ff]">
-                  {group.month}
+                  Matchweek {group.matchweek}
                 </h3>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {group.items.map((f) => {
@@ -2879,7 +2882,20 @@ export function App() {
                   })}
                 </div>
               </div>
-            ));
+              ))}
+              {!anyFilter && snap.fixtures.length > 5 ? (
+                <button
+                  type="button"
+                  data-fixtures-expand
+                  aria-expanded={fixturesExpanded}
+                  onClick={() => { setFixturesExpanded(!fixturesExpanded); track(fixturesExpanded ? "fixtures-show-next-five" : "fixtures-show-all"); }}
+                  className="mt-1 min-h-11 w-full rounded-full px-4 py-2.5 font-[family-name:var(--font-display)] text-[13px] font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                  style={{ background: "rgba(108,180,228,0.18)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
+                >
+                  {fixturesExpanded ? "Show next five only" : `Show all ${snap.fixtures.length} fixtures`}
+                </button>
+              ) : null}
+            </>);
           })()}
           <p className={`mt-3.5 ${BODY}`}>
             {(() => {
@@ -3543,9 +3559,10 @@ export function App() {
             <p className="mb-3 inline-block rounded-full border border-[var(--border)] bg-[var(--hero-chip)] px-3 py-1 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
               Data as of {snap.asOf}
             </p>
-            <h3 className="font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-wide text-[var(--sky)]">
-              The model, in plain English
-            </h3>
+            <details data-method-accordion>
+              <summary className="min-h-11 cursor-pointer py-2 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-wide text-[var(--sky)]">
+                The model, in plain English
+              </summary>
             <ul className={`mt-3 list-disc space-y-2.5 pl-5 marker:text-[var(--sky)] ${BODY}`}>
               <li>
                 <strong className="text-[var(--text)]">6,000 simulated seasons.</strong> Our remaining fixtures are simulated
@@ -3621,15 +3638,17 @@ export function App() {
               </li>
               <li>Same inputs always give the same answer (fixed random seed), so scenario comparisons are fair.</li>
             </ul>
+            </details>
           </div>
           <div className={CARD}>
             <SectionTitle tight alignStart icon="history">History, briefly</SectionTitle>
             <p className="mb-3 inline-block rounded-full border border-[var(--border)] bg-[var(--hero-chip)] px-3 py-1 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[var(--sky)]">
               Odds as of {snap.odds.asOf}
             </p>
-            <h3 className="font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-wide text-[var(--sky)]">
-              Survival totals through history
-            </h3>
+            <details data-method-accordion>
+              <summary className="min-h-11 cursor-pointer py-2 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-wide text-[var(--sky)]">
+                Survival totals through history
+              </summary>
             <ul className={`mt-3 list-disc space-y-2.5 pl-5 marker:text-[var(--sky)] ${BODY}`}>
               <li>18th place has averaged <strong className="text-[var(--text)]">35.2 points</strong> across the 20-team era, so 36 has usually been enough.</li>
               <li>40 points has failed only three times — Sunderland (1996/97), Bolton (1997/98) and West Ham&apos;s 42 (2002/03). We ourselves survived with 41 in 1996/97.</li>
@@ -3655,6 +3674,7 @@ export function App() {
               attributed to bookmakers are quoted for commentary with sources linked above; everything else
               is our own estimate. Nothing here is betting advice.
             </p>
+            </details>
           </div>
         </section>
       </main>
