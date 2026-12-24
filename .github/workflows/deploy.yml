@@ -1,3 +1,13 @@
+# Gated GitHub Pages deploy — Kevin pastes this via the GitHub web UI
+# (the agent GitHub integration has no workflow scope), then switches
+# Settings -> Pages -> Build and deployment -> Source to
+# "GitHub Actions". See HARDENING.md "Deploy gate".
+#
+# Why: Pages-from-branch serves every push to main immediately, before
+# CI finishes — a red commit is live until fixed. With this workflow
+# the test job must pass first; if it fails, the deploy job never runs
+# and the previous green deployment stays live. No auto-rollback is
+# needed because a bad build never replaces the good one.
 name: deploy
 on:
   push:
@@ -12,11 +22,15 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
       - run: bun run build
       - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run format:check
       - run: bun test tests/
       - run: node scripts/validate-data.mjs data.json data.json --allow-stale
       - run: node scripts/visual-check.mjs --quick
@@ -36,50 +50,32 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url || steps.deployment_retry_2.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
+      # Rebuild so served assets always match src/, even if a commit
+      # forgot the built bundle. Same build the test job just gated.
       - run: bun run build
+      # Stage only the publishable site tree (no tests/scripts/src).
       - name: Stage site
         run: |
           mkdir -p _site/staging
-          cp index.html data.json robots.txt sitemap.xml site.webmanifest favicon.ico favicon.svg apple-touch-icon.png analytics-opt-out.html whats-new.html coventry-relegation-odds.html will-coventry-stay-up.html premier-league-relegation-predictor.html _site/
+          cp index.html data.json robots.txt sitemap.xml site.webmanifest \
+             favicon.ico favicon.svg apple-touch-icon.png \
+             coventry-relegation-odds.html will-coventry-stay-up.html \
+             premier-league-relegation-predictor.html _site/
           cp -R assets _site/assets
           cp staging/index.html staging/data.json _site/staging/
           cp -R staging/assets _site/staging/assets
           test -f _site/assets/sim-worker.js
           test -f _site/staging/assets/sim-worker.js
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-      # deploy-pages occasionally fails transiently with
-      # "No artifacts named github-pages were found" seconds after
-      # upload-pages-artifact succeeded (artifact metadata not yet
-      # visible via the API). The previous deployment stays live.
-      # Retry the deploy step twice with a wait; only fail the job
-      # if all three attempts fail.
       - id: deployment
-        uses: actions/deploy-pages@v5
-        continue-on-error: true
-      - name: Wait before deploy retry
-        if: steps.deployment.outcome == 'failure'
-        run: sleep 30
-      - id: deployment_retry
-        if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v5
-        continue-on-error: true
-      - name: Wait before second deploy retry
-        if: steps.deployment.outcome == 'failure' && steps.deployment_retry.outcome == 'failure'
-        run: sleep 60
-      - id: deployment_retry_2
-        if: steps.deployment.outcome == 'failure' && steps.deployment_retry.outcome == 'failure'
-        uses: actions/deploy-pages@v5
-        continue-on-error: true
-      - name: Fail if every deploy attempt failed
-        if: steps.deployment.outcome == 'failure' && steps.deployment_retry.outcome == 'failure' && steps.deployment_retry_2.outcome == 'failure'
-        run: |
-          echo "::error::deploy-pages failed three times; previous deployment remains live."
-          exit 1
+        uses: actions/deploy-pages@v4
