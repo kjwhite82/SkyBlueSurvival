@@ -344,6 +344,17 @@ async function main() {
   }
 
   async function flowScrollSpy() {
+    // UI17 Batch B (24 Dec 2026): analytical core before feeds.
+    const order = await ev(`(() => ({
+      sections: [...document.querySelectorAll("main section[id]")].map((e) => e.id),
+      nav: [...document.querySelectorAll(".sticky-nav a")].map((a) => a.getAttribute("href")),
+    }))()`);
+    check("section order: core before Latest/Pundits feeds",
+      JSON.stringify(order.sections) === JSON.stringify(["chance","weekend","rivals","pace","fixtures","simulator","latest","pundits","wildcard","method"]),
+      order.sections.join(" > "));
+    check("nav order matches section order",
+      JSON.stringify(order.nav) === JSON.stringify(["#chance","#weekend","#rivals","#table","#pace","#fixtures","#simulator","#latest","#pundits","#wildcard","#method"]),
+      order.nav.join(" > "));
     // Regression (23 Dec 2026): sticky nav had no active pill. Scroll
     // Pundits under the bar; exactly that pill must light up
     // (aria-current + sky background) and sit inside the nav row.
