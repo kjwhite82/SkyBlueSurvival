@@ -1,7 +1,7 @@
 # Gated GitHub Pages deploy — Kevin pastes this via the GitHub web UI
 # (the agent GitHub integration has no workflow scope), then switches
 # Settings -> Pages -> Build and deployment -> Source to
-# "GitHub Actions". See HARDENING.md "Deploy gate".
+# "GitHub Actions". See docs/HARDENING.md "Deploy gate".
 #
 # Why: Pages-from-branch serves every push to main immediately, before
 # CI finishes — a red commit is live until fixed. With this workflow
@@ -32,6 +32,7 @@ jobs:
       - run: bun run lint
       - run: bun run format:check
       - run: bun test tests/
+      - run: node scripts/check-deploy-stage.mjs
       - run: node scripts/validate-data.mjs data.json data.json --allow-stale
       - run: node scripts/visual-check.mjs --quick
         env:
@@ -64,7 +65,8 @@ jobs:
       - name: Stage site
         run: |
           mkdir -p _site/staging
-          cp index.html data.json robots.txt sitemap.xml site.webmanifest \
+          cp index.html whats-new.html analytics-opt-out.html \
+             data.json robots.txt sitemap.xml site.webmanifest \
              favicon.ico favicon.svg apple-touch-icon.png \
              coventry-relegation-odds.html will-coventry-stay-up.html \
              premier-league-relegation-predictor.html _site/
