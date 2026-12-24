@@ -13,6 +13,9 @@ Probabilities attributed to Opta and prices attributed to bookmakers are
 quoted for commentary with sources linked on the page; everything else is our
 own estimate. Nothing here is betting advice.
 
+New here? Start with [PROJECT.md](PROJECT.md) — the project overview
+and document map.
+
 ## Architecture
 
 This is a **static site** — no server, no database, no API keys:

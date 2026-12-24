@@ -43,6 +43,9 @@ here and a release-highlights pack (see README, "Release highlights").
   the rest is fixes/plumbing and stays here.
 - Fixture swing line nowrap/tighter tracking: with Archivo loading
   via <link> it wrapped at 1024px (visual gate caught it).
+- CODING.md: all-docs-human-legible standing rule (Kevin).
+- PROJECT.md added: human-legible overview + document map;
+  all Markdown docs audited for stale process wording.
 - Tests: ui-v158 static (X link, stage guard incl. the exact
   broken-list regression, de-buttoned labels, WebP manifest/sizes,
   font links, metadata, docs) + E2E label style / X links /
