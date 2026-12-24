@@ -425,6 +425,13 @@ async function main() {
     // grid tracks; justify-between + a moving red-line slot + a
     // two-line note made bigger gaps whose place changed by lens).
     const rivalRowTops = () => ev(`[...document.querySelectorAll('[data-rival-row]')].map(e => Math.round(e.getBoundingClientRect().top))`);
+    const redLabel = () => ev(`(() => { const el=document.querySelector('[data-red-line]');
+      if(!el) return null; const r=el.getBoundingClientRect();
+      const rows=[...document.querySelectorAll('[data-rival-row]')].map(e=>{const b=e.getBoundingClientRect();
+        return { team:e.getAttribute('data-rival-row'), text:e.innerText, top:b.top, bottom:b.bottom };});
+      return { text: el.innerText.trim(), weight: Number(getComputedStyle(el).fontWeight),
+        visible: r.width > 0 && r.height > 0, centre: r.top + r.height/2, rows }; })()`);
+    const redLabels = { risk: await redLabel() };
     const rivalGaps = { risk: await rivalRowTops() };
     const rivalHeights = { risk: await rivalPanelH() };
     await click({ selector: "[data-rival-lens] button", index: 1 }, "rival table lens");
@@ -442,11 +449,13 @@ async function main() {
       sparkOverlap.freq.length > 0 && sparkOverlap.freq.every(f => f.innerWidth >= 1024 || (f.align === "center" && f.justify === "center")),
       JSON.stringify(sparkOverlap.freq));
     check("Batch F: table lens shows red line", await ev(`!!document.querySelector('[data-red-line]')`), "");
+    redLabels.table = await redLabel();
     rivalHeights.table = await rivalPanelH();
     rivalGaps.table = await rivalRowTops();
     await click({ selector: "[data-rival-lens] button", index: 2 }, "rival form lens");
     await waitFor(`function(){ return /form pts/i.test(document.querySelector('#rivals').innerText); }`, "form lens metric");
     check("Batch F: form lens metric", true, "");
+    redLabels.form = await redLabel();
     rivalHeights.form = await rivalPanelH();
     rivalGaps.form = await rivalRowTops();
     await click({ selector: "[data-rival-lens] button", index: 0 }, "rival risk lens");
@@ -459,6 +468,19 @@ async function main() {
       Math.max(...rh) - Math.min(...rh) <= 1, JSON.stringify(rivalHeights));
     const gapSpread = (tops) => { const d = tops.slice(1).map((t, i) => t - tops[i]);
       return d.length ? Math.max(...d) - Math.min(...d) : 999; };
+    const redPosOk = (l, lens) => {
+      if (!l || l.weight < 900 || !l.visible) return false;
+      if (lens === "risk") return /predicted down/i.test(l.text)
+        && l.centre > l.rows[2].bottom && l.centre < l.rows[3].top;
+      const i = l.rows.findIndex(r => /\b18th\b/.test(r.text));
+      return /red line — drop below/i.test(l.text) && i > 0
+        && l.centre > l.rows[i-1].bottom && l.centre < l.rows[i].top;
+    };
+    check("v1.5.6: red line bold, Risk after top 3, Table/Form above 18th",
+      redPosOk(redLabels.risk, "risk") && redPosOk(redLabels.table, "table") && redPosOk(redLabels.form, "form"),
+      JSON.stringify(Object.fromEntries(Object.entries(redLabels).map(([k,l]) =>
+        [k, l && { text:l.text, weight:l.weight, centre:Math.round(l.centre),
+          rows:l.rows.map(r=>({team:r.team, top:Math.round(r.top), bottom:Math.round(r.bottom)})) }]))));
     check("v1.5.5: rival row gaps even in every lens",
       Object.values(rivalGaps).every(t => t.length >= 5 && gapSpread(t) <= 2),
       JSON.stringify(rivalGaps));
@@ -776,7 +798,8 @@ async function main() {
       const hs=cards.map(e=>Math.round(e.getBoundingClientRect().height));
       const fs=[...document.querySelectorAll('[data-fixture-details]')].map(e=>parseFloat(getComputedStyle(e).fontSize));
       return { n: cards.length, hSpread: hs.length?Math.max(...hs)-Math.min(...hs):999,
-        fonts:[...new Set(fs)] }; })()`);
+        fonts:[...new Set(fs)],
+        bgs:[...new Set(cards.map(e=>getComputedStyle(e).backgroundColor))] }; })()`);
     const cardsAll = await cardUniform();
     await click({ selector: '[data-fixture-filter="six"]' }, "fixtures Six-pointers filter");
     await waitFor(`function(){ return document.querySelector('[data-fixture-filter="six"]').getAttribute("aria-pressed")==="true"; }`,
@@ -787,6 +810,9 @@ async function main() {
         && cardsAll.fonts.length === 1 && cardsSix.fonts.length === 1
         && cardsAll.fonts[0] === cardsSix.fonts[0] && cardsAll.fonts[0] >= 16,
       JSON.stringify({ cardsAll, cardsSix }));
+    check("v1.5.6: fixture card background shade uniform",
+      cardsAll.bgs.length === 1 && cardsSix.bgs.length === 1 && cardsAll.bgs[0] === cardsSix.bgs[0],
+      JSON.stringify({ all: cardsAll.bgs, six: cardsSix.bgs }));
     await click({ selector: '[data-fixture-filter="all"]' }, "fixtures All filter restore");
     await waitFor(`function(n) { return document.querySelector('#fixtures').querySelectorAll('[data-fixture-date]').length === n; }`,
       "fixtures restored next five", 4000, [nextFive]);

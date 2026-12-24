@@ -2325,19 +2325,24 @@ export function App() {
                 .map((team) => snap.opta.find((o) => o.team === team) ?? { team, predictedPoints: null, relegationPct: baseSim?.relegatedPctByTeam[team] ?? null, siteModelOnly: true })
                 // UI17 #12 lens ordering (risk/table/form).
                 , rivalLens, (o) => ({ ...(snap.table.find((t) => t.team === o.team) ?? {}), risk: snap.odds.rivals?.[o.team] ? impliedPct(snap.odds.rivals[o.team]!) : 0 }));
-              const redIdx = rivalRows.findIndex((o) => snap.table.find((t) => t.team === o.team)?.pos === 18);
+              // Risk is ordered by relegation probability, so its red
+              // line sits below the three predicted down (Kevin,
+              // 24 Dec); Table/Form keep it above 18th.
+              const redIdx = rivalLens === "risk"
+                ? Math.min(3, rivalRows.length)
+                : rivalRows.findIndex((o) => snap.table.find((t) => t.team === o.team)?.pos === 18);
               return (
             <div data-rival-rows className="relative grid flex-1 gap-4 [grid-auto-rows:1fr]">
               {/* Red line overlays the gap above 18th (v1.5.5): as a
                   flow slot it moved with the lens order and made the
                   gap before 18th bigger than every other gap. Overlay
-                  = zero layout height in every lens; label in Table. */}
+                  = zero layout height. Label bold in every lens
+                  (v1.5.6, Kevin): Risk below the top three predicted
+                  down, Table/Form above 18th. */}
               {redIdx > 0 ? (
-                <div aria-hidden={rivalLens !== "table"} className="pointer-events-none absolute left-0 right-0 z-10 border-t-[3px] border-t-[var(--danger)]"
+                <div className="pointer-events-none absolute left-0 right-0 z-10 border-t-[3px] border-t-[var(--danger)]"
                   style={{ top: `calc(${redIdx} * ((100% - ${(rivalRows.length - 1) * 16}px) / ${rivalRows.length} + 16px) - 8px)` }}>
-                  {rivalLens === "table" ? (
-                    <span data-red-line className="absolute right-0 top-0 -translate-y-1/2 bg-[#0b2a4a] pl-2 text-xs font-semibold uppercase leading-none tracking-[0.12em] text-[var(--danger)]">Red line — drop below</span>
-                  ) : null}
+                  <span data-red-line className="absolute right-0 top-0 -translate-y-1/2 whitespace-nowrap bg-[#0b2a4a] pl-2 text-xs font-black uppercase leading-none tracking-[0.12em] text-[var(--danger)]">{rivalLens === "risk" ? "Predicted down — above line" : "Red line — drop below"}</span>
                 </div>
               ) : null}
               {rivalRows.map((o) => {
@@ -2900,10 +2905,11 @@ export function App() {
                       <div
                         key={f.matchweek}
                         data-fixture-card
-                        className={`flex h-full min-h-[16rem] flex-col rounded-xl border px-4 py-3.5 ${
-                          sixPointer
-                            ? "border-[var(--sky)]/70 bg-[var(--hero-chip)]"
-                            : "border-[var(--border)] bg-[var(--white-04)]"
+                        // One background shade for every fixture card
+                        // (v1.5.6, Kevin): six-pointers keep the sky
+                        // border + star label, not a different fill.
+                        className={`flex h-full min-h-[16rem] flex-col rounded-xl border bg-[var(--white-04)] px-4 py-3.5 ${
+                          sixPointer ? "border-[var(--sky)]/70" : "border-[var(--border)]"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">

@@ -13,7 +13,7 @@
     "typescript": "5.9.3"
   },
   "name": "sky-blue-survival-tracker",
-  "version": "1.5.5",
+  "version": "1.5.6",
   "private": true,
   "scripts": {
     "build": "bun ./build.mjs",
