@@ -6,7 +6,7 @@ import {
   cleanSourceLabel, computedVerdict, isClubVoice, isLocalPundit, isLocalSource, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   frequencyLine, latestBattleItems, matchweekPhase, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
-  survivalColour, swingSignificance, type Fixture, type Pundit, type Result,
+  survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, type RivalLens, type Fixture, type Pundit, type Result,
   type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type WeekendRound,
 } from "./lib";
 
@@ -1351,6 +1351,7 @@ export function App() {
   const [latestFilter, setLatestFilter] = useState<"all" | "helps" | "hurts" | "watch" | "local" | "club">("all");
   const [latestExpanded, setLatestExpanded] = useState(false);
   const [moodSelected, setMoodSelected] = useState<number | null>(null);
+  const [rivalLens, setRivalLens] = useState<RivalLens>("risk");
   const filteredLatest = useMemo(
     () => (latestFilter === "all" ? latestItems
       : latestFilter === "local" ? latestItems.filter((u) => isLocalSource(u.sourceLabel, u.sourceUrl))
@@ -1858,6 +1859,12 @@ export function App() {
                   </button>
                 ))}
               </span>
+              {(() => { const vals = snap.optaTrend.map((t) => 100 - t.relegationPct); const sp = sparklineModel(vals, 100, 32); return vals.length >= 2 ? (
+                <svg data-survival-sparkline viewBox="0 0 100 32" preserveAspectRatio="none" className="mt-2 h-8 w-full" role="img" aria-label={`Survival chance over time: ${snap.optaTrend.map((t,i)=>`${t.label} ${Math.round(vals[i]!)} percent`).join(", ")}`}>
+                  <line x1="0" x2="100" y1={sp.midY} y2={sp.midY} stroke="var(--border)" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+                  <polyline points={sp.points} fill="none" stroke="var(--sky)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                  {sp.markers.map((m,i)=>(<circle key={i} cx={m.x} cy={m.y} r="2.2" fill="var(--sky)" />))}
+                </svg>) : null; })()}
               <details className="w-full text-sm font-medium leading-relaxed text-[var(--hero-dim)]">
                 <summary className="min-h-11 cursor-pointer py-2 font-semibold uppercase tracking-[0.12em] text-[var(--sky)]">Why three numbers?</summary>
                 <p>Opta trust the numbers ({optaCov?.predictedPoints?.toFixed(1)} predicted points). Our model trusts current form most{baseSim ? ` (median ${baseSim.medianPoints} points, 6,000 seasons)` : ""}. Bookies price us at {snap.odds.coventry} to go down, margin included — they still price the badge, not the table. Truth's somewhere in there.</p>
@@ -2271,20 +2278,28 @@ export function App() {
                 </div>
               );
             })()}
+            <div data-rival-lens className="mb-4 grid grid-cols-3 gap-1.5" role="group" aria-label="Rival risk lens">
+              {(["risk","table","form"] as RivalLens[]).map((lens) => (
+                <button key={lens} type="button" aria-pressed={rivalLens===lens} onClick={() => { setRivalLens(lens); track("rival-lens-select"); }}
+                  className={`min-h-11 pill border px-2 text-xs font-semibold uppercase tracking-[0.12em] transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] ${rivalLens===lens ? "border-[var(--sky)] bg-[var(--sky)] text-[#07182c]" : "border-[var(--border)] text-[var(--dim)] hover:text-white"}`}>{lens}</button>
+              ))}
+            </div>
             <div className="flex flex-1 flex-col justify-between gap-3">
-              {scrapTeams(snap)
+              {sortRivals(scrapTeams(snap)
                 .map((team) => snap.opta.find((o) => o.team === team) ?? { team, predictedPoints: null, relegationPct: baseSim?.relegatedPctByTeam[team] ?? null, siteModelOnly: true })
-                // Pending site-model rows sort by their bookmakers' price
-                // meanwhile, so the list barely moves when figures land.
-                .sort((a, b) =>
-                  (b.relegationPct ?? (snap.odds.rivals?.[b.team] ? impliedPct(snap.odds.rivals[b.team]!) : 0)) -
-                  (a.relegationPct ?? (snap.odds.rivals?.[a.team] ? impliedPct(snap.odds.rivals[a.team]!) : 0)))
+                // UI17 #12 lens ordering (risk/table/form).
+                , rivalLens, (o) => ({ ...(snap.table.find((t) => t.team === o.team) ?? {}), risk: snap.odds.rivals?.[o.team] ? impliedPct(snap.odds.rivals[o.team]!) : 0 }))
                 .map((o) => {
                   const row = snap.table.find((t) => t.team === o.team);
                   const isCov = o.team === "Coventry City";
                   const c = survivalColour(100 - (o.relegationPct ?? 50));
+                  const fp = formPoints(row?.form);
+                  const metric = rivalLens === "table" ? `${row?.points ?? "—"}` : rivalLens === "form" ? `${fp}` : pctWhole(o.relegationPct);
+                  const metricLabel = rivalLens === "table" ? "pts" : rivalLens === "form" ? "form pts" : "down";
+                  const barPct = rivalLens === "table" ? Math.min(100, ((row?.points ?? 0) / 40) * 100) : rivalLens === "form" ? (fp / 15) * 100 : rivalBarFill(o.relegationPct).widthPct;
                   return (
-                    <div key={o.team}>
+                    <div key={o.team} data-rival-row={o.team}>
+                      {rivalLens === "table" && row?.pos === 18 ? <p data-red-line className="mb-2 border-t-[3px] border-t-[var(--danger)] pt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--danger)]">Red line — drop below</p> : null}
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="flex flex-wrap items-baseline gap-x-2">
                           <span className={`${CLUB_NAME} ${isCov ? "text-[var(--sky)]" : "text-white"}`}>
@@ -2292,14 +2307,14 @@ export function App() {
                           </span>
                           {row ? <span className="whitespace-nowrap font-sans text-sm font-medium normal-case tracking-normal text-[var(--dim)]">{ordinal(row.pos)} · {row.points} pts</span> : null}
                         </span>
-                        <span className="font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" style={{ color: o.relegationPct == null ? "var(--dim)" : c.text }}>{pctWhole(o.relegationPct)}<span className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">down</span></span>
+                        <span className="font-[family-name:var(--font-display)] text-2xl font-black tracking-tight" style={{ color: o.relegationPct == null ? "var(--dim)" : c.text }}>{metric}<span className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">{metricLabel}</span></span>
                       </div>
                       <div className="mt-1.5 h-4 overflow-hidden pill bg-[var(--white-08)]" role="img" aria-label={o.relegationPct == null ? `${o.team} relegation probability calculating` : `${o.team} relegation probability ${o.relegationPct.toFixed(1)} percent`}>
                         <div
                           className="h-full pill"
                           style={{
-                            width: `${rivalBarFill(o.relegationPct).widthPct}%`,
-                            minWidth: rivalBarFill(o.relegationPct).minWidthPx || undefined,
+                            width: `${barPct}%`,
+                            minWidth: barPct > 0 ? rivalBarFill(barPct).minWidthPx || undefined : undefined,
                             background: c.text,
                             boxShadow: isCov ? "0 0 0 1.5px #ffffff" : undefined,
                           }}

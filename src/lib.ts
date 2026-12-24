@@ -1352,3 +1352,33 @@ export function positionTileModel(args: {
       : "";
   return { form, formPoints, headline, sub };
 }
+
+/** UI17 #14: survival-over-time sparkline geometry. Values are
+ * survival %; y scaled to a fixed 0-100 so the 50% line is honest
+ * and movement isn't exaggerated by auto-zoom. */
+export function sparklineModel(values: number[], width = 100, height = 32) {
+  const pts = values.filter((v) => Number.isFinite(v));
+  if (pts.length < 2) return { points: "", markers: [] as {x:number;y:number;value:number}[], midY: height / 2 };
+  const markers = pts.map((value, i) => ({
+    x: Math.round((i / (pts.length - 1)) * width * 10) / 10,
+    y: Math.round((height - (Math.max(0, Math.min(100, value)) / 100) * height) * 10) / 10,
+    value,
+  }));
+  return { points: markers.map((m) => `${m.x},${m.y}`).join(" "), markers, midY: height / 2 };
+}
+
+/** UI17 #12: Rival Risk lens ordering. */
+export type RivalLens = "risk" | "table" | "form";
+export function formPoints(form?: string[]): number {
+  return (form ?? []).reduce((s, r) => s + (r === "W" ? 3 : r === "D" ? 1 : 0), 0);
+}
+export function sortRivals<T extends { relegationPct: number | null }>(
+  rows: T[], lens: RivalLens,
+  meta: (row: T) => { pos?: number; points?: number; form?: string[]; risk?: number },
+): T[] {
+  const sorted = [...rows];
+  if (lens === "table") sorted.sort((a, b) => (meta(a).pos ?? 99) - (meta(b).pos ?? 99));
+  else if (lens === "form") sorted.sort((a, b) => formPoints(meta(b).form) - formPoints(meta(a).form) || (meta(a).pos ?? 99) - (meta(b).pos ?? 99));
+  else sorted.sort((a, b) => (b.relegationPct ?? meta(b).risk ?? 0) - (a.relegationPct ?? meta(a).risk ?? 0));
+  return sorted;
+}

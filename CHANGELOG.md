@@ -5,6 +5,13 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 24 December 2026 — v1.4.0 UI17 Batch F (items 12, 14, viz)
+- Rival Risk lens switch [Risk|Table|Form]: ordering, metric and
+  in-cell bars follow the lens; Table lens labels the red line.
+- Survival-over-time sparkline in hero mood strip (fixed 0-100
+  scale, 50% dashed line, snapshot markers).
+- Tests: tests/ui17-batch-f.test.mjs + E2E lens/sparkline checks.
+
 ## 24 December 2026 — v1.3.1 UI17 Batch E (items 8-11, polish sweep)
 - Type scale enforced (12/14/16/18/20/24/30/36/48): arbitrary
   11/13/15/17/19/21/22/26px sizes and headline shrink steps gone.
