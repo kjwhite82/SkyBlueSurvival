@@ -2871,17 +2871,22 @@ export function App() {
               // at once, 23 Dec 2026). One reset, in one place.
               return <p className={BODY}>No fixtures match that combination.</p>;
             return (<>
+              {/* PC: matchweek groups flow 3-across (v1.5.3). Each group
+                  is one Coventry fixture, so a per-group 3-col grid left
+                  every card at 1/3 width with 2/3 dead space beside it. */}
+              <div data-fixtures-grid className="grid lg:grid-cols-3 lg:gap-x-2 lg:gap-y-4">
               {groups.map((group) => (
-              <div key={group.matchweek} data-fixture-matchweek={group.matchweek} className="mb-4 last:mb-0">
+              <div key={group.matchweek} data-fixture-matchweek={group.matchweek} className="mb-4 flex flex-col last:mb-0 lg:mb-0">
                 <h3 className="mb-2.5 font-[family-name:var(--font-display)] text-lg font-black uppercase tracking-[0.12em] text-[#8fd0ff]">
                   Matchweek {group.matchweek}
                 </h3>
-                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid flex-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
                   {group.items.map((f) => {
                     const sixPointer = isSixPointer(snap, f.opponent);
                     return (
                       <div
                         key={f.matchweek}
+                        data-fixture-card
                         className={`flex h-full flex-col rounded-xl border px-4 py-3.5 ${
                           sixPointer
                             ? "border-[var(--sky)]/70 bg-[var(--hero-chip)]"
@@ -2952,6 +2957,7 @@ export function App() {
                 </div>
               </div>
               ))}
+              </div>
               {!anyFilter && snap.fixtures.length > 5 ? (
                 <button
                   type="button"

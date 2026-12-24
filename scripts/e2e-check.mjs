@@ -733,6 +733,17 @@ async function main() {
     })()`);
     const before = await fixState();
     const nextFive = Math.min(5, before.total);
+    // v1.5.3 PC fixtures grid: matchweek groups flow 3-across on lg
+    // (first three cards share a row top), stacked on mobile.
+    const fixGrid = await ev(`(() => { const cards=[...document.querySelectorAll('[data-fixture-card]')]
+      .slice(0,3).map(e=>{const r=e.getBoundingClientRect();return {top:Math.round(r.top),left:Math.round(r.left),w:Math.round(r.width)};});
+      return { innerWidth, cards }; })()`);
+    check("v1.5.3: PC fixtures grid 3-across, mobile stacked",
+      fixGrid.cards.length === 3 && (fixGrid.innerWidth >= 1024
+        ? Math.max(...fixGrid.cards.map(c=>c.top)) - Math.min(...fixGrid.cards.map(c=>c.top)) <= 1
+          && fixGrid.cards[1].left > fixGrid.cards[0].left && fixGrid.cards[2].left > fixGrid.cards[1].left
+        : fixGrid.cards[1].top > fixGrid.cards[0].top && fixGrid.cards[2].top > fixGrid.cards[1].top),
+      JSON.stringify(fixGrid));
     check("fixtures baseline shows next five, grouped by matchweek (UI17 #7)",
       before.showing === nextFive && before.cards === nextFive && !before.hasReset
         && before.mwHeadings === nextFive
