@@ -2061,9 +2061,9 @@ export function App() {
                         : "No dog in this fight";
                       const gotLabel = resultOutcomeLabel(impact, outcomeOccurrence);
                       return (
-                        <li key={`${f.home}-${f.away}`} className="flex min-h-[5.25rem] flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5" style={{ borderColor: c.border, background: c.bg }}>
-                          <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="flex h-9 w-9 shrink-0 items-center justify-center pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
-                          <span className="min-w-[min(100%,12rem)] flex-1">
+                        <li key={`${f.home}-${f.away}`} className="flex min-h-[5.25rem] flex-wrap items-start gap-x-3 sm:flex-nowrap gap-y-2 rounded-xl border px-3.5 py-2.5" style={{ borderColor: c.border, background: c.bg }}>
+                          <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center self-start pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
+                          <span className="min-w-[min(100%,12rem)] flex-1 sm:min-w-0">
                             <span className="flex flex-wrap items-baseline gap-x-2">
                               <span className={`${CLUB_NAME} text-white`}>
                                 {shortTeam(f.home)} {f.homeGoals}–{f.awayGoals} {shortTeam(f.away)}
@@ -2074,7 +2074,7 @@ export function App() {
                           </span>
                           {/* Label, not a button (v1.5.8): plain text with
                               a rule, no pill fill / tap-target height. */}
-                          <span data-weekend-label className="w-full shrink-0 border-l-4 py-1 pl-3 text-left leading-tight sm:w-[15rem] font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]" style={{ borderColor: c.border, color: c.text }}>
+                          <span data-weekend-label className="ml-12 w-[calc(100%-3rem)] shrink-0 self-center border-l-4 py-1 pl-3 text-left leading-tight sm:ml-0 sm:w-40 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]" style={{ borderColor: c.border, color: c.text }}>
                             {wantedLabel} · {gotLabel}
                           </span>
                         </li>
@@ -2170,9 +2170,9 @@ export function App() {
                   }
                   const c = survivalColour(ours ? 72 : root === "Back a draw" ? 55 : 82);
                   return (
-                    <li key={`${f.home}-${f.away}`} className={`flex min-h-[5.25rem] flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5 ${ours ? "border-[var(--sky)]/70 bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--white-04)]"}`}>
-                      <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="flex h-9 w-9 shrink-0 items-center justify-center pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
-<span className="min-w-[min(100%,12rem)] flex-1">
+                    <li key={`${f.home}-${f.away}`} className={`flex min-h-[5.25rem] flex-wrap items-start gap-x-3 sm:flex-nowrap gap-y-2 rounded-xl border px-3.5 py-2.5 ${ours ? "border-[var(--sky)]/70 bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--white-04)]"}`}>
+                      <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center self-start pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
+                      <span className="min-w-[min(100%,12rem)] flex-1 sm:min-w-0">
                         <span className="flex flex-wrap items-baseline gap-x-2">
                           <span className={`${CLUB_NAME} text-white`}>
                             {shortTeam(f.home)} v {shortTeam(f.away)}
@@ -2186,7 +2186,7 @@ export function App() {
                           inviting a tap that does nothing. */}
                       <span
                         data-weekend-label
-                        className="w-full shrink-0 border-l-4 py-1 pl-3 text-left leading-tight sm:w-[15rem] font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]"
+                        className="ml-12 w-[calc(100%-3rem)] shrink-0 self-center border-l-4 py-1 pl-3 text-left leading-tight sm:ml-0 sm:w-40 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]"
                         style={ours ? { borderColor: "var(--sky)", color: "var(--sky)" } : { borderColor: c.border, color: c.text }}
                       >
                         {root}

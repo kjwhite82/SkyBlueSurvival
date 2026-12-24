@@ -5,7 +5,7 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
-## 24 December 2026 — v1.5.11 table/form lens colours fixed
+## 24 December 2026 — v1.5.11 table/form colours + weekend rank layout
 - Rival Risk Table lens: position, points metric AND bar now all
   coloured by table zone (Kevin: "Man Utd still the wrong
   colour") — red 18th-20th, amber 15th-17th, green 14th or
@@ -20,6 +20,11 @@ here and a release-highlights pack (see README, "Release highlights").
   survival-pace form red. Metric and bar match.
 - Rival bar aria-label now matches the lens (position/points in
   Table, form points in Form, relegation % in Risk).
+- Weekend rank layout (Kevin, PC + mobile): rank badge
+  top-aligned with the fixture title instead of floating
+  mid-card; BACK/verdict label is a right-hand column on PC
+  (was wrapping underneath) and aligns under the fixture text
+  on mobile. Both faces (rooting + Verdict).
 - Tests: tests/ui-v1511.test.mjs + E2E rendered checks (every
   Table row pos/metric/bar same zone colour, drop rows red;
   Form zone matches x/15 thresholds, bar matches metric).

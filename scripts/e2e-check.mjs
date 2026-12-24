@@ -492,6 +492,27 @@ async function main() {
     check("Batch F: form lens metric", true, "");
     const ranks = await ev(`[...document.querySelectorAll('[data-weekend-rank]')].map(e => e.innerText.trim())`);
     check("v1.5.10: weekend rank numbers sequential", ranks.length >= 2 && ranks.every((r, i) => r === "#" + (i + 1)), ranks.join(" "));
+    // v1.5.11 (Kevin): rank layout PC + mobile — rank top-aligned
+    // with the fixture title (not floating mid-card); BACK label
+    // is a right column on PC and aligned under the content on
+    // mobile, never wrapping raggedly beneath on PC.
+    const rankLayout = await ev(`[...document.querySelectorAll('[data-weekend-rank]')].map(rank => {
+      const li = rank.closest('li');
+      const label = li.querySelector('[data-weekend-label]');
+      const content = rank.nextElementSibling;
+      const r = rank.getBoundingClientRect(), l = li.getBoundingClientRect();
+      const b = label.getBoundingClientRect(), c = content.getBoundingClientRect();
+      return { innerWidth, rankTopGap: Math.round(r.top - l.top),
+        labelLeft: Math.round(b.left), contentLeft: Math.round(c.left),
+        labelTop: Math.round(b.top), contentBottom: Math.round(c.bottom),
+        labelRight: Math.round(b.right), liRight: Math.round(l.right) };
+    })`);
+    check("v1.5.11: weekend rank top-aligned, label placed PC/mobile",
+      rankLayout.length >= 2 && rankLayout.every(x => x.rankTopGap <= 16
+        && (x.innerWidth >= 640
+          ? x.labelLeft > x.contentLeft && x.labelTop < x.contentBottom
+          : Math.abs(x.labelLeft - x.contentLeft) <= 2)),
+      JSON.stringify(rankLayout));
     // v1.5.9 (Kevin): form pts shown x/15, coloured by strength.
     // v1.5.11: thresholds follow survival pace — 8+ strong/green,
     // 5-7 mixed/amber (5/15 = 1.0 pts/game = survival pace),
