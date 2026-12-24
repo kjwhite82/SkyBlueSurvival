@@ -541,6 +541,11 @@ async function main() {
       .map(t => { const icon = t.firstElementChild, h2 = t.querySelector('h2');
         return { dTop: Math.abs(Math.round(icon.getBoundingClientRect().top - h2.getBoundingClientRect().top)),
           align: getComputedStyle(t).alignItems }; }))()`);
+    const methodAcc = await ev(`(() => [...document.querySelectorAll('#method details[data-method-accordion]')]
+      .map(d => ({ open: d.open, summary: d.querySelector('summary')?.innerText.trim() ?? "" })))()`);
+    check("method/history collapsed accordions (UI17 #7)",
+      methodAcc.length === 2 && methodAcc.every(d => !d.open && d.summary.length > 0),
+      JSON.stringify(methodAcc));
     check("method/history title icons top-aligned",
       methodAlign.length === 2 && methodAlign.every(m => ["flex-start","start","flow-start"].includes(m.align) && m.dTop <= 2),
       JSON.stringify(methodAlign));
@@ -613,13 +618,31 @@ async function main() {
       }));
       return { showing: showing ? +showing[1] : null, total: showing ? +showing[2] : null,
         cards: sec.querySelectorAll('[data-fixture-date]').length, btns,
+        mwHeadings: sec.querySelectorAll('[data-fixture-matchweek]').length,
+        expandBtn: btns.find(b => /^show (all|next)/i.test(b.text))?.text ?? null,
         hasReset: btns.some(b => /^Reset — clear/.test(b.aria ?? "")),
         resetCount: btns.filter(b => /^reset/i.test(b.text)).length,
         empty: /No fixtures match/.test(sec.innerText) };
     })()`);
     const before = await fixState();
-    check("fixtures baseline shows all", before.showing === before.total && before.cards === before.total && !before.hasReset,
-      `Showing ${before.showing} of ${before.total}, ${before.cards} card(s)`);
+    const nextFive = Math.min(5, before.total);
+    check("fixtures baseline shows next five, grouped by matchweek (UI17 #7)",
+      before.showing === nextFive && before.cards === nextFive && !before.hasReset
+        && before.mwHeadings === nextFive
+        && (before.total <= 5 || /^show all/i.test(before.expandBtn ?? "")),
+      `Showing ${before.showing} of ${before.total}, ${before.cards} card(s), ${before.mwHeadings} MW heading(s), expand=${before.expandBtn}`);
+    if (before.total > 5) {
+      await click(btnIn("fixtures", "^show all"), "fixtures Show all");
+      await waitFor(`function(n) { return document.querySelector('#fixtures').querySelectorAll('[data-fixture-date]').length === n; }`,
+        "fixtures expanded cards", 4000, [before.total]);
+      let ex = await fixState();
+      check("fixtures Show all expands to every fixture",
+        ex.cards === before.total && ex.showing === before.total && /^show next/i.test(ex.expandBtn ?? ""),
+        `${ex.cards} card(s), expand=${ex.expandBtn}`);
+      await click(btnIn("fixtures", "^show next"), "fixtures Show next five");
+      await waitFor(`function(n) { return document.querySelector('#fixtures').querySelectorAll('[data-fixture-date]').length === n; }`,
+        "fixtures collapsed cards", 4000, [nextFive]);
+    }
     const home = before.btns.find((b) => /^home\b/i.test(b.text));
     const homeCount = countOf(home.text);
     await click(btnIn("fixtures", "^home\\b"), "fixtures Home filter");
@@ -650,11 +673,11 @@ async function main() {
       check("fixtures difficulty facet stocked", false, "every difficulty count is 0");
     }
     await click({ selector: "#fixtures button", ariaRe: "^Reset — clear" }, "fixtures Reset");
-    await waitFor(`function(n) { return document.querySelector('#fixtures').textContent.includes("Showing " + n + " of " + n); }`,
-      "fixtures reset count", 4000, [before.total]);
+    await waitFor(`function(n) { return document.querySelector('#fixtures').querySelectorAll('[data-fixture-date]').length === n; }`,
+      "fixtures reset cards", 4000, [nextFive]);
     s = await fixState();
-    check("fixtures Reset restores all",
-      s.showing === before.total && s.cards === before.total && !s.hasReset
+    check("fixtures Reset restores next five",
+      s.showing === nextFive && s.cards === nextFive && !s.hasReset
         && s.btns.find((b) => /^all\b/i.test(b.text))?.pressed,
       `Showing ${s.showing} of ${s.total}, Reset ${s.hasReset ? "still present" : "gone"}`);
     // Empty combination: exactly ONE Reset (Kevin screenshot 23 Dec
@@ -684,8 +707,8 @@ async function main() {
         s.empty && s.showing === 0 && s.cards === 0 && s.resetCount === 1 && s.hasReset,
         `${combo.primary} x difficulty ${combo.n}: Showing ${s.showing}, reset buttons=${s.resetCount}`);
       await click({ selector: "#fixtures button", ariaRe: "^Reset — clear" }, "fixtures Reset (empty state)");
-      await waitFor(`function(n) { return document.querySelector('#fixtures').textContent.includes("Showing " + n + " of " + n); }`,
-        "fixtures reset from empty state", 4000, [before.total]);
+      await waitFor(`function(n) { return document.querySelector('#fixtures').querySelectorAll('[data-fixture-date]').length === n; }`,
+        "fixtures reset from empty state", 4000, [nextFive]);
     } else {
       check("fixtures empty state has exactly one Reset", true,
         "no empty combination in current data; static test guards the duplicate");
