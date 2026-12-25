@@ -5,6 +5,19 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 25 December 2026 — v1.11.1 Sentry error monitoring
+- Kevin signed up for Sentry (org skybluesurvival, EU). @sentry/react
+  11.29.0 exact-pinned, errors only: no replay/tracing/logs, no
+  breadcrumbs (integrations: []), PII collection all off
+  (dataCollection; v11 replacement for sendDefaultPii), beforeSend
+  scrubs user/breadcrumbs/request. Live hostname only — staging,
+  preview and localhost never send; skipgc opt-out silences it.
+  Existing sanitised GoatCounter js-error slugs kept as backup.
+- CSP connect-src adds the EU ingest host. Footer/opt-out page
+  disclose error monitoring. Bundle 403KB -> 499KB raw (~156KB gzip).
+- Tests: tests/ui-v1111.test.mjs. No What's new card (internal
+  monitoring, not user functionality).
+
 ## 25 December 2026 — v1.11.0 Ko-fi tip link
 - Kevin set up Ko-fi (ko-fi.com/skybluesurvival, Stripe
   connected). Subtle "Buy us a coffee" link in the footer next

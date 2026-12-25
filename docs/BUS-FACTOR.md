@@ -93,9 +93,10 @@ backwards — fix forward and let the merge guard do its job.
 - **Data stale**: the page shows a stale banner by design; last good
   data keeps serving. Check the FPL API is up; core refresh retries
   hourly.
-- **JS errors**: GoatCounter events named `js-error-*` (sanitised, no
-  personal data). A render crash shows a plain fallback, not a blank
-  page.
+- **JS errors**: Sentry project `javascript-react` (org
+  `skybluesurvival`, EU; Kevin's account) for full stack traces, plus
+  GoatCounter `js-error-*` slugs. Errors only, no PII/replay/tracing.
+  A render crash shows a plain fallback, not a blank page.
 - **Domain/DNS**: Porkbun account (Kevin's). Records: apex ALIAS to
   GitHub Pages, `www` CNAME to `kjwhite82.github.io`, MX for email
   forwarding, TXT for SPF + Search Console — export these to the
