@@ -1,6 +1,6 @@
 {
   "snapshot": {
-    "asOf": "24 December 2026",
+    "asOf": "25 December 2026",
     "cumulativePoints": [
       {
         "matchweek": 1,
@@ -640,7 +640,7 @@
     },
     "marketStrengthAsOf": "22 December 2026",
     "odds": {
-      "asOf": "24 December 2026",
+      "asOf": "25 December 2026",
       "coventry": "10/11",
       "ipswich": "2/5",
       "manCity": "4/6",
@@ -1093,7 +1093,7 @@
         "url": "https://matchdaynightly.com/desk/coventry-city-coventrys-16-points-are-almost-exactly-what-their-chances"
       },
       {
-        "label": "Premier League relegation odds rechecked 24 December 2026 (Ipswich 2/5, Coventry 10/11, Man City 4/6, Crystal Palace 11/8, Sunderland 5/2, Fulham 11/4)",
+        "label": "Premier League relegation odds rechecked 25 December 2026 (Ipswich 2/5, Coventry 10/11, Man City 4/6, Crystal Palace 11/8, Sunderland 5/2, Fulham 11/4)",
         "url": "https://gg.co.uk/football/premier-league-relegation-betting-odds-2026-27/"
       },
       {
@@ -1554,6 +1554,15 @@
     "tracker": [
       {
         "category": "Transfer rumour",
+        "date": "25 Dec 2026",
+        "detail": "ESPN say Pochettino hopes bottom United sign ex-Liverpool forward Darwin Núñez in January. Unconfirmed — that kind of firepower below us could quickly eat our four-point cushion.",
+        "headline": "Bottom United eye Darwin Núñez",
+        "impact": "watch",
+        "sourceLabel": "ESPN",
+        "sourceUrl": "https://www.espn.ph/football/story/_/id/50871858/transfer-rumors-news-manchester-united-nunez-pochettino"
+      },
+      {
+        "category": "Transfer rumour",
         "date": "23 Dec 2026",
         "detail": "Leeds want Rudoni. Football Insider reckon we'd sell for silly money. Unconfirmed — lose him and survival gets a lot harder.",
         "headline": "Rudoni could leave us for Leeds",
@@ -1716,6 +1725,15 @@
       }
     ],
     "updates": [
+      {
+        "category": "Transfer rumour",
+        "date": "25 Dec 2026",
+        "detail": "ESPN say Pochettino hopes bottom United sign ex-Liverpool forward Darwin Núñez in January. Unconfirmed — that kind of firepower below us could quickly eat our four-point cushion.",
+        "headline": "Bottom United eye Darwin Núñez",
+        "impact": "watch",
+        "sourceLabel": "ESPN",
+        "sourceUrl": "https://www.espn.ph/football/story/_/id/50871858/transfer-rumors-news-manchester-united-nunez-pochettino"
+      },
       {
         "category": "Team news",
         "date": "24 Dec 2026",
@@ -2117,14 +2135,14 @@
     },
     "leverageModel": {
       "available": true,
-      "asOf": "24 December 2026",
+      "asOf": "25 December 2026",
       "runs": 50000,
       "seed": 20261221,
       "baselineSurvivalPct": 55,
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-24T16:44:04.967Z",
+      "mergedAt": "2026-12-25T06:46:23.388753Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "16-16",
@@ -2150,12 +2168,21 @@
         "Crystal Palace v Arsenal: incoming date \"Sun 27 Dec · 19:00\" differs from published verified \"Sun 27 Dec\" 19:00; published date and time preserved"
       ],
       "optaAsOf": null,
-      "oddsAsOf": "24 December 2026",
-      "editorialNewestDate": "2026-12-24",
+      "oddsAsOf": "25 December 2026",
+      "editorialNewestDate": "2026-12-25",
       "sourcesDated": 25,
       "sourcesUndated": 5
     },
     "latest": [
+      {
+        "category": "Transfer rumour",
+        "date": "25 Dec 2026",
+        "detail": "ESPN say Pochettino hopes bottom United sign ex-Liverpool forward Darwin Núñez in January. Unconfirmed — that kind of firepower below us could quickly eat our four-point cushion.",
+        "headline": "Bottom United eye Darwin Núñez",
+        "impact": "watch",
+        "sourceLabel": "ESPN",
+        "sourceUrl": "https://www.espn.ph/football/story/_/id/50871858/transfer-rumors-news-manchester-united-nunez-pochettino"
+      },
       {
         "date": "24 Dec 2026",
         "headline": "Fulham over the line",
@@ -2625,8 +2652,8 @@
     ]
   },
   "status": {
-    "asOf": "2026-12-24T16:30:20.494Z",
-    "attemptedAt": "2026-12-24T16:29:12.668Z",
+    "asOf": "2026-12-25T06:27:37.217Z",
+    "attemptedAt": "2026-12-25T06:25:25.190Z",
     "error": null,
     "items": {},
     "key": "league-snapshot",
