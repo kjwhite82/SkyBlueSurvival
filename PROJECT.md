@@ -42,8 +42,9 @@ who stays up until it happens.
 - **Versioned.** The footer and What's new page show the version
   (`package.json` is the source of truth). What's new lists new
   functionality only; the full history is in the changelog.
-- **Privacy-friendly.** GoatCounter analytics, no cookies, an
-  opt-out page, and the owner's own visits excluded.
+- **Privacy-friendly.** GoatCounter analytics and Sentry error
+  monitoring (errors only, EU, no PII), no cookies, an opt-out
+  page that silences both, owner's own visits excluded.
 
 ## Repository layout
 

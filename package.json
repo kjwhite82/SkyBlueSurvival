@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@sentry/react": "11.29.0",
     "@tanstack/react-query": "5.108.9",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -39,5 +40,5 @@
     "visual": "node scripts/visual-check.mjs"
   },
   "type": "module",
-  "version": "1.11.0"
+  "version": "1.11.1"
 }
