@@ -5,6 +5,23 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 25 December 2026 — v1.12.0 floating fixtures pill, Sentry trim
+- Kevin: floating "Show next five only" pill in Fixtures, like the
+  Latest/Pundits Show fewer pill. Appears only when all fixtures are
+  shown (no filter) and the reader has scrolled into the list; hides
+  near the section top/bottom; tapping collapses to next five and
+  scrolls back to the Fixtures top. GoatCounter event
+  fixtures-show-next-five-floating.
+- Sentry trim: full @sentry/react SDK removed, replaced with a
+  hand-rolled minimal envelope sender in src/error-monitor.ts (same
+  DSN/EU ingest, live-hostname + staging + skipgc guards, errors
+  only, no PII/cookies/query/headers, stack frames parsed Chrome +
+  Firefox, capped/de-duplicated, GoatCounter slug backup kept).
+  Bundle 499KB -> 405KB raw, 156KB -> 124KB gzip. No test error sent to live; envelope
+  shape pinned by unit tests.
+- Tests: tests/ui-v1120.test.mjs, ui-v1111 updated, E2E rendered
+  floating-pill check in Fixtures.
+
 ## 25 December 2026 — v1.11.1 Sentry error monitoring
 - Kevin signed up for Sentry (org skybluesurvival, EU). @sentry/react
   11.29.0 exact-pinned, errors only: no replay/tracing/logs, no

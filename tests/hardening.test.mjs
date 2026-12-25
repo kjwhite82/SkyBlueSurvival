@@ -19,8 +19,8 @@ describe("error monitoring (privacy-friendly)", () => {
     expect(src).toContain("unhandledrejection");
     expect(read("src/main.tsx")).toContain("installErrorMonitor()");
     expect(read("src/main.tsx")).toContain("ErrorBoundary");
-    // No stack traces or cookies sent anywhere.
-    expect(src).not.toContain(".stack");
+    // Stack frames go to Sentry only (v1.11.1+); never cookies.
+    expect(src).toContain("parseStack(err.stack)");
     expect(src).not.toContain("document.cookie");
   });
 });

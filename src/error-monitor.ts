@@ -1,15 +1,17 @@
 // JS error monitoring: Sentry (errors only, EU ingest) plus a sanitised
-// GoatCounter slug event. No cookies, no PII (dataCollection all off, request
-// data scrubbed in beforeSend), no replay/tracing/logs/breadcrumbs.
-// Sentry only initialises on the live hostname, never staging/preview/
-// localhost, and the analytics opt-out (skipgc) silences both channels.
-// Capped and de-duplicated so a render loop cannot flood either service.
-import * as Sentry from "@sentry/react";
+// GoatCounter slug event. No cookies, no PII, no replay/tracing/logs/
+// breadcrumbs. A hand-rolled minimal Sentry envelope replaces the full
+// Sentry React SDK (v1.12.0 trim: it added ~96KB to the bundle for a
+// handful of error events). Only fires on the live hostname, never
+// staging/preview/localhost, and the analytics opt-out (skipgc)
+// silences both channels. Capped and de-duplicated so a render loop
+// cannot flood either service.
 
 const SENTRY_DSN =
   "https://7043b69be40c5a71c330e6feac50097f@o4512661251424256.ingest.de.sentry.io/4512661259223120";
-
-let sentryReady = false;
+const SENTRY_ENVELOPE_URL =
+  "https://o4512661251424256.ingest.de.sentry.io/api/4512661259223120/envelope/" +
+  "?sentry_key=7043b69be40c5a71c330e6feac50097f&sentry_version=7";
 
 function sentryAllowed(): boolean {
   return (
@@ -19,34 +21,75 @@ function sentryAllowed(): boolean {
   );
 }
 
-function initSentry(): void {
-  if (sentryReady || !sentryAllowed()) return;
-  Sentry.init({
-    dsn: SENTRY_DSN,
-    environment: "production",
-    // v11 replacement for sendDefaultPii:false — collect nothing personal.
-    dataCollection: {
-      userInfo: false, cookies: false, httpHeaders: false, httpBodies: [],
-      urlQueryParams: false, graphQL: { document: false, variables: false },
-      genAI: { inputs: false, outputs: false },
-      mcp: { inputs: false, outputs: false },
-      databaseQueryData: false, queues: false,
-      stackFrameVariables: false, frameContextLines: 0,
-    },
-    tracesSampleRate: 0,
-    sampleRate: 1.0,
-    integrations: [],
-    beforeSend(event) {
-      delete event.user;
-      delete event.breadcrumbs;
-      if (event.request) {
-        event.request = { url: event.request.url?.split(/[?#]/)[0] };
-      }
-      return event;
-    },
-  });
-  sentryReady = true;
+type Frame = { filename: string; function: string; lineno?: number; colno?: number };
+
+/** Parse Chrome ("at fn (url:line:col)") and Firefox ("fn@url:line:col")
+ * stack lines into Sentry frames, oldest first. Query/hash stripped. */
+export function parseStack(stack: string | undefined): Frame[] {
+  if (!stack) return [];
+  const frames: Frame[] = [];
+  for (const line of stack.split("\n").slice(1, 21)) {
+    const chrome = line.match(/at\s+(.+?)\s+\((.+?):(\d+):(\d+)\)/);
+    const firefox = line.match(/^([^@]*)@(.+?):(\d+):(\d+)$/);
+    const m = chrome ?? firefox;
+    if (!m) continue;
+    frames.push({
+      filename: m[2].split(/[?#]/)[0],
+      function: m[1].trim() || "?",
+      lineno: Number(m[3]),
+      colno: Number(m[4]),
+    });
+  }
+  return frames.reverse();
 }
+
+/** Minimal Sentry envelope body (header, item header, event). Pure so
+ * tests can pin the shape without sending a test error to live. */
+export function buildSentryEnvelope(
+  raw: unknown,
+  pageUrl: string,
+  eventId: string,
+  timestamp: number,
+): string {
+  const err = raw instanceof Error ? raw : new Error(String(raw ?? "unknown"));
+  const frames = parseStack(err.stack);
+  const event = {
+    event_id: eventId,
+    timestamp,
+    platform: "javascript",
+    level: "error",
+    environment: "production",
+    exception: {
+      values: [{
+        type: err.name || "Error",
+        value: String(err.message || "unknown").slice(0, 500),
+        ...(frames.length ? { stacktrace: { frames } } : {}),
+      }],
+    },
+    // Path only: no query, hash, headers, cookies or user data.
+    request: { url: pageUrl.split(/[?#]/)[0] },
+    sdk: { name: "sky-blue-survival.minimal", version: "1.0.0" },
+  };
+  return [
+    JSON.stringify({ event_id: eventId, sent_at: new Date(timestamp * 1000).toISOString(), dsn: SENTRY_DSN }),
+    JSON.stringify({ type: "event" }),
+    JSON.stringify(event),
+  ].join("\n");
+}
+
+function sendToSentry(raw: unknown): void {
+  const eventId = crypto.randomUUID().replaceAll("-", "");
+  const body = buildSentryEnvelope(raw, window.location.href, eventId, Date.now() / 1000);
+  // keepalive so an error during unload still lands; failures ignored.
+  void fetch(SENTRY_ENVELOPE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-sentry-envelope" },
+    body,
+    keepalive: true,
+    credentials: "omit",
+  }).catch(() => { /* monitoring must never break the page */ });
+}
+
 type GoatCounter = { count?: (o: { path: string; event: boolean }) => void };
 
 const sent = new Set<string>();
@@ -72,20 +115,16 @@ export function reportError(raw: unknown): void {
   try {
     if (typeof window === "undefined") return;
     if (window.location.pathname.includes("/staging/")) return;
-    // Analytics opt-out (skipgc) also silences error events from
-    // Kevin/Hugo browsers; real visitors are unaffected.
     if (window.localStorage.getItem("skipgc") === "t") return;
     if (!sentryAllowed()) return;
     const slug = errorSlug(raw);
     if (sent.has(slug) || sent.size >= 5) return;
-    initSentry();
-    if (sentryReady) Sentry.captureException(raw instanceof Error ? raw : new Error(String(raw ?? "unknown")));
     sent.add(slug);
+    sendToSentry(raw);
     const sendSlug = () => {
       const gc = (window as unknown as { goatcounter?: GoatCounter }).goatcounter;
       if (gc?.count) gc.count({ path: slug, event: true });
       else if (attempts < 10) {
-        // GoatCounter loads async; retry the slug only, never Sentry.
         attempts += 1;
         window.setTimeout(sendSlug, 1000);
       }
@@ -96,7 +135,6 @@ export function reportError(raw: unknown): void {
 
 export function installErrorMonitor(): void {
   if (typeof window === "undefined") return;
-  try { initSentry(); } catch { /* monitoring must never break the page */ }
   window.addEventListener("error", (e) => reportError(e.error ?? e.message));
   window.addEventListener("unhandledrejection", (e) => reportError(e.reason));
 }

@@ -841,6 +841,29 @@ async function main() {
     }
   }
 
+  async function flowFixturesFloating() {
+    // v1.12.0: floating Show next five only while scrolled in expanded fixtures.
+    await ev(`document.querySelector('#fixtures')?.scrollIntoView()`);
+    await ev(`new Promise(r=>setTimeout(r,300))`);
+    const expanded = await ev(`(() => { const b=document.querySelector('[data-fixtures-expand]');
+      if (b && /show all/i.test(b.innerText)) { b.click(); return true; } return !!b; })()`);
+    await ev(`new Promise(r=>setTimeout(r,300))`);
+    await ev(`(() => { const el=document.querySelector('#fixtures');
+      window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top + 1200); })()`);
+    await ev(`new Promise(r=>setTimeout(r,400))`);
+    const shown = await ev(`(() => { const b=document.querySelector('[data-floating-show-fewer="fixtures"]');
+      return b ? b.innerText.trim() : null; })()`);
+    check("v1.12.0: floating Show next five only appears in expanded fixtures",
+      expanded === true && /show next five only/i.test(shown ?? ""), `shown=${shown}`);
+    if (shown) {
+      await ev(`document.querySelector('[data-floating-show-fewer="fixtures"]').click()`);
+      await ev(`new Promise(r=>setTimeout(r,600))`);
+      const collapsed = await ev(`(() => { const b=document.querySelector('[data-fixtures-expand]');
+        return b ? /show all/i.test(b.innerText) : false; })()`);
+      check("v1.12.0: floating pill collapses fixtures to next five", collapsed === true, `collapsed=${collapsed}`);
+    }
+  }
+
   async function flowSimulator() {
     const simState = () => ev(`(() => {
       const sec = document.querySelector('#simulator');
@@ -1858,6 +1881,7 @@ async function main() {
       ["batch v1.9.0", flowBatch190],
       ["simulator", flowSimulator],
       ["fixtures", flowFixtures],
+      ["fixtures floating pill v1.12.0", flowFixturesFloating],
       ["wildcard", flowWildcard],
       ["today panels", flowTodayPanels],
       ["share card", flowShareCard],
