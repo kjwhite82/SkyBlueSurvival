@@ -815,7 +815,7 @@ async function main() {
       m.dist.length === 3 && m.dist.every(x => x.align === "center" && x.h <= 40),
       JSON.stringify(m.dist));
     check("v1.9.0: icons eye/pressure/shield/pundits, H/A, copy",
-      m.latestIcons.includes("eye") && m.latestIcons.includes("shield")
+      m.latestIcons.includes("eye") && m.latestIcons.includes("shield") && !m.latestIcons.includes("money")
         && m.punditIcons.some(i => ["thumbs-up", "worried", "thumbs-down"].includes(i))
         && m.rivalSub && m.simHA && !m.simLong && m.sixHA && m.perGame,
       JSON.stringify(m));

@@ -5,6 +5,13 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 25 December 2026 — v1.9.1 £ Money coin icon removed
+- Latest £ Money filter and tile tag pills showed a coin icon
+  plus the £ sign — two money symbols (Kevin spotted it).
+  Coin removed, "£ Money" kept. Polish only, no What's new
+  card. Tests: tests/ui-v191.test.mjs + E2E rendered check
+  (no "money" inline icon in Latest).
+
 ## 25 December 2026 — v1.9.0 queued batch: honest refresh wording, icons, floating Show fewer
 - Kevin queued this batch on 24 Dec and approved it on 25 Dec.
   Refresh schedule is now editorial 06:30/12:30/18:30, publish

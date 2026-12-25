@@ -55,7 +55,7 @@ function track(event: string) {
 
 /** One inline-SVG icon set for pills/filters (UI17 #15): same 1.9
  * stroke as section icons, no OS-font glyphs (arrows/home/ball/star). */
-type InlineIconName = "up" | "down" | "dot" | "home" | "ball" | "star" | "chevron-down" | "chevron-up" | "eye" | "pressure" | "shield" | "thumbs-up" | "worried" | "thumbs-down" | "money";
+type InlineIconName = "up" | "down" | "dot" | "home" | "ball" | "star" | "chevron-down" | "chevron-up" | "eye" | "pressure" | "shield" | "thumbs-up" | "worried" | "thumbs-down";
 const INLINE_ICON_PATHS: Record<InlineIconName, ReactNode> = {
   up: <path d="M12 19V5M5 12l7-7 7 7" />,
   down: <path d="M12 5v14M19 12l-7 7-7-7" />,
@@ -71,7 +71,6 @@ const INLINE_ICON_PATHS: Record<InlineIconName, ReactNode> = {
   "thumbs-up": <path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.3 2.5L12.5 10H20l-1.2 8.2A2 2 0 0 1 16.8 20H7" />,
   worried: <><circle cx="12" cy="12" r="9" /><path d="M8.5 16.5c1-1.2 2.2-1.8 3.5-1.8s2.5.6 3.5 1.8M8.5 9.5h.01M15.5 9.5h.01" /></>,
   "thumbs-down": <path d="M17 13V4h3v9zM17 13l-4 7c-1.5 0-2.5-1-2.3-2.5l.8-3.5H4l1.2-8.2A2 2 0 0 1 7.2 4H17" />,
-  money: <><circle cx="12" cy="12" r="9" /><path d="M15 8.5c-.7-1-1.8-1.5-3-1.5-1.7 0-3 1-3 2.4 0 3.4 6 1.8 6 4.6 0 1.4-1.3 2.4-3 2.4-1.2 0-2.3-.5-3-1.5M12 5v14" /></>,
 };
 /** Pundit background tags read as tags, not sentences (Kevin,
  * 24 Dec 2026): capitalise each word, keeping acronyms (PL) and
@@ -3218,7 +3217,7 @@ export function App() {
                   { key: "helps", label: "Helps us", icon: "up" as const, colour: survivalColour(85) },
                   { key: "hurts", label: "Hurts us", icon: "down" as const, colour: survivalColour(15) },
                   { key: "watch", label: "Watch", icon: "eye" as const, colour: survivalColour(50) },
-                  { key: "money", label: "£ Money", icon: "money" as const, colour: MONEY_COLOUR },
+                  { key: "money", label: "£ Money", icon: null, colour: MONEY_COLOUR },
                   { key: "pressure", label: "Pressure", icon: "pressure" as const, colour: PRESSURE_COLOUR },
                   { key: "local", label: "Local", icon: "home" as const, colour: LOCAL_COLOUR },
                   { key: "club", label: "Club", icon: "shield" as const, colour: CLUB_COLOUR },
@@ -3294,7 +3293,7 @@ export function App() {
                         <span className="inline-flex items-center gap-1.5"><InlineIcon name={u.impact === "helps" ? "up" : u.impact === "hurts" ? "down" : "eye"} />{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
                       </span>
                       {latestTags(u).map((tag) => { const tc = tag === "money" ? MONEY_COLOUR : PRESSURE_COLOUR; return (
-                        <span key={tag} data-tag-pill={tag} className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide" style={{ background: tc.bg, color: tc.text, boxShadow: `inset 0 0 0 1px ${tc.border}` }}><span className="inline-flex items-center gap-1.5"><InlineIcon name={tag === "money" ? "money" : "pressure"} />{tag === "money" ? "£ Money" : "Pressure"}</span></span> ); })}
+                        <span key={tag} data-tag-pill={tag} className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide" style={{ background: tc.bg, color: tc.text, boxShadow: `inset 0 0 0 1px ${tc.border}` }}><span className="inline-flex items-center gap-1.5">{tag === "pressure" ? <InlineIcon name="pressure" /> : null}{tag === "money" ? "£ Money" : "Pressure"}</span></span> ); })}
                       {isClubVoice(u.category) ? (
                         <span
                           data-club-pill
