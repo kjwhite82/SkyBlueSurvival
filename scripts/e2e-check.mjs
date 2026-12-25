@@ -1293,6 +1293,7 @@ async function main() {
       siteVersion: document.querySelector('footer [data-site-version]')?.innerText.trim() ?? null,
       og: document.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? null,
       xFollow: document.querySelector('footer a[href^="https://x.com/skybluesurvival"]')?.href ?? null,
+      kofi: document.querySelector('footer a[href="https://ko-fi.com/skybluesurvival"]')?.innerText.trim() ?? null,
       badge: (() => { const img = [...document.querySelectorAll("header img")]
         .find(i => i.getBoundingClientRect().width > 0);
         return img ? { src: img.currentSrc, w: img.getAttribute("width"),
@@ -1309,6 +1310,8 @@ async function main() {
     // the What's new flow below asserts the two pages agree.
     check("v1.5.8: X follow link footer + share modal",
       /utm_source=site&utm_medium=footer/.test(copy.xFollow ?? ""), copy.xFollow ?? "missing");
+    check("v1.11.0: Ko-fi footer link beside Follow on X",
+      /buy us a coffee/i.test(copy.kofi ?? ""), copy.kofi ?? "missing");
     check("v1.5.8: hero badge webp with dimensions",
       /badge-(160|352)\.webp/.test(copy.badge?.src ?? "")
         && Boolean(copy.badge?.w) && Boolean(copy.badge?.h),
@@ -1736,6 +1739,9 @@ async function main() {
     const xModal = await ev(`document.querySelector('[role="dialog"] a[href^="https://x.com/skybluesurvival"]')?.href ?? null`);
     check("v1.5.8: X follow link footer + share modal (modal)",
       /utm_medium=share/.test(xModal ?? ""), xModal ?? "missing");
+    const kofiModal = await ev(`document.querySelector('[role="dialog"] a[href="https://ko-fi.com/skybluesurvival"]')?.innerText.trim() ?? null`);
+    check("v1.11.0: Ko-fi link on share card screen",
+      /buy us a coffee/i.test(kofiModal ?? ""), kofiModal ?? "missing");
     check("share-card-open analytics event fired", card.events.includes("share-card-open"),
       card.events.join(", ") || "none");
     await click({ selector: '[role="dialog"] button', textRe: "^save it$" }, "share card Save it");

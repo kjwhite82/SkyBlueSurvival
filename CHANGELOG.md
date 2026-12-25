@@ -5,6 +5,18 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 25 December 2026 — v1.11.0 Ko-fi tip link
+- Kevin set up Ko-fi (ko-fi.com/skybluesurvival, Stripe
+  connected). Subtle "Buy us a coffee" link in the footer next
+  to Follow on X, and beside the X link on the share card
+  screen. No popup/widget/clutter; external link, no UTM
+  (Ko-fi is the destination, not a channel back to us).
+- GoatCounter `kofi-click` event on both links (footer via
+  click delegation, since it is static index.html; respects
+  skipgc opt-out like other events).
+- Tests: tests/ui-v1110.test.mjs + E2E rendered checks
+  (footer + share modal links present, exact URL).
+
 ## 25 December 2026 — v1.10.0 no frequency text, share-card handle
 - Kevin: drop update-frequency wording across the site, keep
   only the last-change timestamp. Removed from hero freshness
