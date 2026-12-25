@@ -48,7 +48,7 @@ const pages = [
   {
     file: "coventry-relegation-odds.html",
     title: `Coventry City Relegation Odds — ${survival}% Survival Chance`,
-    desc: `Coventry City relegation odds as of ${asOf}: Opta gives a ${survival}% survival chance, bookmakers ${odds} to go down. ${pos} on ${pts} points.${marketDesc} Checked through the day, hourly on matchdays; republished on material change.`,
+    desc: `Coventry City relegation odds as of ${asOf}: Opta gives a ${survival}% survival chance, bookmakers ${odds} to go down. ${pos} on ${pts} points.${marketDesc}`,
   },
   {
     file: "will-coventry-stay-up.html",

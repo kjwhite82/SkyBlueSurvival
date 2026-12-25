@@ -19,7 +19,7 @@ describe("ui v1.9.0 queued batch", () => {
       "PROJECT.md", "README.md", "docs/BUS-FACTOR.md"]) {
       expect(read(f)).not.toMatch(/checked every hour|Updated hourly|refreshes every hour/i);
     }
-    expect(app).toContain("checked through the");
+    expect(app).not.toMatch(/checked through the|hourly on/i);
     expect(read("PROJECT.md")).toContain("06:30, 12:30 and 18:30");
     expect(read("PROJECT.md")).toContain("nothing 23:00–06:00");
     // OG image travels as base64 text and is materialised by build.
@@ -58,8 +58,7 @@ describe("ui v1.9.0 queued batch", () => {
   test("wildcard and Method text accurate, no gauge", () => {
     expect(app).not.toContain("The gauge");
     expect(app).toContain("Every site-model figure now uses that higher number");
-    expect(app).toContain("Checked through the day —");
-    expect(app).toContain("nothing\n                overnight");
+    expect(app).toContain("Last change.");
   });
   test("what's new has the functionality card", () => {
     expect(read("whats-new.html")).toContain("v1.9.0");

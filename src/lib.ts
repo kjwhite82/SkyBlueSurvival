@@ -1236,7 +1236,7 @@ export function countdownState(
   // Kicked off: "live" for a normal match duration, then honest
   // "result pending" until the hourly refresh rolls fixtures[0] on.
   if (diff > -2.25 * 3_600_000) return { phase: "live", text: "Live now — come on, City" };
-  return { phase: "pending", text: "Result pending · checked through the day" };
+  return { phase: "pending", text: "Result pending" };
 }
 
 /**

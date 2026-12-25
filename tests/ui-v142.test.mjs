@@ -11,8 +11,8 @@ describe("v1.4.2 simulator presets + filter grids", () => {
     expect(app).toContain("h-3.5 w-3.5");
     expect(app).not.toContain("ml-11 mt-1.5 flex justify-between");
   });
-  test("freshness wording: checked through the day, timestamp is last change", () => {
-    expect(app).toContain("checked through the");
+  test("freshness wording: no frequency text, timestamp is last change", () => {
+    expect(app).not.toMatch(/checked through the|hourly on/i);
     expect(app).not.toContain("checked every hour");
     expect(app).toContain("last change {updatedLabel}");
     expect(app).not.toContain("refreshes every hour</span>");

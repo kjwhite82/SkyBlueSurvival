@@ -71,13 +71,13 @@ describe("ui v1.5.8 before-Chelsea fixes", () => {
     expect(app).toContain("width={352}");
     expect(read("index.html")).toContain("min-height:100svh");
   });
-  test("metadata freshness honest: checked through the day, last change", () => {
+  test("metadata: no update-frequency wording", () => {
     for (const f of ["index.html", "coventry-relegation-odds.html",
       "will-coventry-stay-up.html", "premier-league-relegation-predictor.html",
       "scripts/update-seo-pages.mjs", "src/App.tsx", "src/lib.ts"]) {
       expect(read(f)).not.toMatch(/[Uu]pdated every hour|[Rr]efreshes every hour/);
     }
-    expect(read("index.html")).toContain("Checked through the day, hourly on matchdays; republished when something material changes.");
+    expect(read("index.html")).not.toMatch(/checked through the day|hourly on matchdays|republished when/i);
   });
   test("docs truth: PAT, deploy guard, tagging, no approval tap", () => {
     const readme = read("README.md");
