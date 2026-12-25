@@ -86,13 +86,13 @@ function capitaliseTag(tag: string): string {
 const PUNDIT_ICONS: Record<string, InlineIconName> = {
   backing: "thumbs-up", worried: "worried", "writing-off": "thumbs-down",
 };
-/** Floating Show fewer (Kevin, 24 Dec 2026): once a Latest/Pundits
+/** Floating collapse pill (Kevin, 24-25 Dec 2026): once a Latest/Pundits/Fixtures
  * list is expanded and the reader has scrolled into it, a small
  * pill stays reachable at the bottom instead of forcing a scroll
  * to the end. It hides again near the section top/bottom (where
  * the normal button is) so it never covers the end of the list. */
-function FloatingShowFewer({ sectionId, expanded, onCollapse, label }: {
-  sectionId: string; expanded: boolean; onCollapse: () => void; label: string;
+function FloatingShowFewer({ sectionId, expanded, onCollapse, label, text = "Show fewer" }: {
+  sectionId: string; expanded: boolean; onCollapse: () => void; label: string; text?: string;
 }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -133,7 +133,7 @@ function FloatingShowFewer({ sectionId, expanded, onCollapse, label }: {
       className="fixed bottom-5 left-1/2 z-30 flex min-h-11 -translate-x-1/2 items-center gap-1.5 pill px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
       style={{ background: "rgba(8,34,61,0.95)", boxShadow: "inset 0 0 0 1px var(--sky), var(--shadow-pop)" }}
     >
-      Show fewer <InlineIcon name="chevron-up" />
+      {text} <InlineIcon name="chevron-up" />
     </button>
   );
 }
@@ -3065,6 +3065,9 @@ export function App() {
                   {fixturesExpanded ? "Show next five only" : `Show all ${snap.fixtures.length} fixtures`}
                 </button>
               ) : null}
+              <FloatingShowFewer sectionId="fixtures" expanded={fixturesExpanded && !anyFilter}
+                label="Show next five fixtures only" text="Show next five only"
+                onCollapse={() => { track("fixtures-show-next-five-floating"); setFixturesExpanded(false); }} />
             </>);
           })()}
           <p className={`mt-3.5 ${BODY}`}>

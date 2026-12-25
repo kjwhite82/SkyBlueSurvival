@@ -95,7 +95,8 @@ backwards — fix forward and let the merge guard do its job.
   hourly.
 - **JS errors**: Sentry project `javascript-react` (org
   `skybluesurvival`, EU; Kevin's account) for full stack traces, plus
-  GoatCounter `js-error-*` slugs. Errors only, no PII/replay/tracing.
+  GoatCounter `js-error-*` slugs. Errors only, no PII/replay/tracing;
+  sent by a minimal hand-rolled envelope (no Sentry SDK in bundle).
   A render crash shows a plain fallback, not a blank page.
 - **Domain/DNS**: Porkbun account (Kevin's). Records: apex ALIAS to
   GitHub Pages, `www` CNAME to `kjwhite82.github.io`, MX for email
