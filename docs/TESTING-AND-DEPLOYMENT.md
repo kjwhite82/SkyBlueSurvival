@@ -2,7 +2,7 @@
 
 > Superseded in part (24 Dec 2026): gated publishes now push via the
 > fine-grained PAT with no approval tap, deploy is the gated Actions
-> workflow with a guarded stage list, and data is checked hourly /
+> workflow with a guarded stage list, and data is checked through the day, hourly on matchdays /
 > republished on material change. See ../README.md + BUS-FACTOR.md for
 > current process; approval-tap wording below is historical.
 

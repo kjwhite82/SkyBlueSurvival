@@ -7,7 +7,7 @@
 //                        src/assets/badge-responsive.json — the
 //                        publish helper refuses binaries, so the
 //                        WebP bytes travel as base64 text)
-//   data.json           (checked hourly, republished on change)
+//   data.json           (checked through the day, republished on change)
 //   staging/            (noindex mirror for real-device checks, £0)
 // Run: bun install && bun run build
 import tailwind from "bun-plugin-tailwind";
@@ -59,6 +59,9 @@ if (!result.success) {
 copyFileSync("./src/assets/badge.png", "./assets/badge.png");
 for (const v of JSON.parse(readFileSync("./src/assets/badge-responsive.json", "utf8")).variants)
   writeFileSync(`./assets/${v.file}`, Buffer.from(v.base64, "base64"));
+// OG share image likewise travels as base64 text (src/assets/og.json)
+// so its wording can change without a binary publish.
+writeFileSync("./assets/og.png", Buffer.from(JSON.parse(readFileSync("./src/assets/og.json", "utf8")).base64, "base64"));
 
 // --- Cache-busting: content hash in asset URLs so a publish can never
 // serve a stale bundle against fresh data (GitHub Pages caching). ---

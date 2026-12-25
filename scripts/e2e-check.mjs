@@ -783,6 +783,64 @@ async function main() {
       JSON.stringify({ legend: d.legend, mean: d.mean, opta: d.opta, tiles: d.tiles }));
   }
 
+
+  async function flowBatch190() {
+    // v1.9.0 rendered checks: aligned stat tiles, coloured form
+    // letters, centred distribution values, H/A, icons, and the
+    // floating Show fewer pill while scrolled in an expanded list.
+    const m = await ev(`(() => {
+      const tiles = [...document.querySelectorAll('[data-table-stat-tile]')];
+      const values = tiles.map(e => e.querySelectorAll('p')[1]?.getBoundingClientRect().top ?? 0);
+      const letters = [...document.querySelectorAll('[data-form-letter]')].map(e => ({
+        r: e.dataset.formLetter, colour: getComputedStyle(e).color }));
+      const dist = [...document.querySelectorAll('[data-distribution-tile]')].map(e => {
+        const v = e.querySelectorAll('p')[1]; const r = v?.getBoundingClientRect();
+        return { text: v?.innerText.trim(), h: r?.height ?? 0, align: getComputedStyle(e).textAlign }; });
+      const icons = (id) => [...document.querySelectorAll('#' + id + ' [data-inline-icon]')]
+        .map(e => e.dataset.inlineIcon);
+      return { values, letters, dist,
+        latestIcons: icons('latest'), punditIcons: icons('pundits'),
+        rivalSub: document.querySelector('#rivals')?.innerText.includes('go down with us') ?? false,
+        simHA: /\\(H\\)|\\(A\\)/.test(document.querySelector('#simulator')?.innerText ?? ''),
+        simLong: /\\(home\\)|\\(away\\)/.test(document.querySelector('#simulator')?.innerText ?? ''),
+        sixHA: [...document.querySelectorAll('#fixtures div')].some(e => /six-pointers left/i.test(e.innerText ?? '') && /\([HA]\)/.test(e.innerText ?? '') && (e.innerText ?? '').length < 220),
+        perGame: document.querySelector('#pace')?.textContent.includes('per\\u00a0game') ?? false };
+    })()`);
+    check("v1.9.0: table stat values aligned, form letters coloured",
+      m.values.length === 3 && Math.max(...m.values) - Math.min(...m.values) <= 2
+        && m.letters.length >= 3
+        && new Set(m.letters.map(l => l.colour)).size >= 2,
+      JSON.stringify(m));
+    check("v1.9.0: distribution tiles centred, values one line",
+      m.dist.length === 3 && m.dist.every(x => x.align === "center" && x.h <= 40),
+      JSON.stringify(m.dist));
+    check("v1.9.0: icons eye/pressure/shield/pundits, H/A, copy",
+      m.latestIcons.includes("eye") && m.latestIcons.includes("shield")
+        && m.punditIcons.some(i => ["thumbs-up", "worried", "thumbs-down"].includes(i))
+        && m.rivalSub && m.simHA && !m.simLong && m.sixHA && m.perGame,
+      JSON.stringify(m));
+    // Floating Show fewer: expand Latest, scroll into the list.
+    for (const id of ["latest", "pundits"]) {
+      await ev(`document.querySelector('#${id}')?.scrollIntoView()`);
+      const btn = await ev(`(() => { const b=[...document.querySelectorAll('#${id} button')]
+        .find(x=>/^show \\d+ more$/i.test(x.innerText.trim())); if(b){b.click(); return true;} return false; })()`);
+      if (!btn) { check(`v1.9.0: floating Show fewer (${id})`, false, "no Show more button"); continue; }
+      await ev(`new Promise(r=>setTimeout(r,300))`);
+      await ev(`(() => { const el=document.querySelector('#${id}');
+        window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top + 900); })()`);
+      await ev(`new Promise(r=>setTimeout(r,400))`);
+      const shown = await ev(`!!document.querySelector('[data-floating-show-fewer="${id}"]')`);
+      check(`v1.9.0: floating Show fewer appears in expanded ${id}`, shown === true, `shown=${shown}`);
+      if (shown) {
+        await ev(`document.querySelector('[data-floating-show-fewer="${id}"]').click()`);
+        await ev(`new Promise(r=>setTimeout(r,500))`);
+        const collapsed = await ev(`![...document.querySelectorAll('#${id} button')]
+          .some(x=>/^show fewer$/i.test(x.innerText.trim()))`);
+        check(`v1.9.0: floating Show fewer collapses ${id}`, collapsed === true, `collapsed=${collapsed}`);
+      }
+    }
+  }
+
   async function flowSimulator() {
     const simState = () => ev(`(() => {
       const sec = document.querySelector('#simulator');
@@ -1228,7 +1286,7 @@ async function main() {
         `next=${cd.nextOpponent}, kickoff=${cd.nextKickoff}, phase=${cd.phase}`);
     }
 
-    // Hourly copy + opt-out link (23 Dec: footer said 6 hours, OG too).
+    // Freshness copy + opt-out link (schedule: through the day, hourly on matchdays).
     const copy = await ev(`(() => ({
       body: document.body.innerText,
       optOut: document.querySelector('a[href$="analytics-opt-out.html"]')?.innerText.trim() ?? null,
@@ -1241,9 +1299,9 @@ async function main() {
           h: img.getAttribute("height") } : null; })(),
       metaDesc: document.querySelector('meta[name="description"]')?.getAttribute("content") ?? "",
     }))()`);
-    check("freshness wording: checked hourly, last change timestamp",
-      /checked every hour/i.test(copy.body) && /last change (today|\d)/i.test(copy.body)
-        && !/refreshes every hour/i.test(copy.body) && !/every 6 hours/i.test(copy.body),
+    check("freshness wording: checked through the day, last change timestamp",
+      /checked through the[\s\u00a0]+day, hourly on[\s\u00a0]+matchdays/i.test(copy.body) && /last change (today|\d)/i.test(copy.body)
+        && !/checked every hour/i.test(copy.body) && !/every 6 hours/i.test(copy.body),
       `og:image=${copy.og}`);
     check("analytics opt-out footer link present", /opt out of analytics/i.test(copy.optOut ?? ""),
       `"${copy.optOut}"`);
@@ -1255,8 +1313,8 @@ async function main() {
       /badge-(160|352)\.webp/.test(copy.badge?.src ?? "")
         && Boolean(copy.badge?.w) && Boolean(copy.badge?.h),
       JSON.stringify(copy.badge));
-    check("v1.5.8: metadata checked hourly, not updated hourly",
-      /Checked every hour/.test(copy.metaDesc) && !/Updated every hour/.test(copy.metaDesc),
+    check("metadata checked through the day, not updated hourly",
+      /Checked through the day, hourly on matchdays/.test(copy.metaDesc) && !/Updated every hour/.test(copy.metaDesc),
       copy.metaDesc);
     check("footer site version is semver", /^v\d+\.\d+\.\d+$/.test(copy.siteVersion ?? ""),
       `"${copy.siteVersion}"`);
@@ -1791,6 +1849,7 @@ async function main() {
       ["latest tiles", () => flowTiles("latest", "Latest")],
       ["pundits tiles", () => flowTiles("pundits", "Pundits")],
       ["distribution", flowDistribution],
+      ["batch v1.9.0", flowBatch190],
       ["simulator", flowSimulator],
       ["fixtures", flowFixtures],
       ["wildcard", flowWildcard],

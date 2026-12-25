@@ -24,10 +24,11 @@ this site.
 
 ## The data pipeline (agent-run today)
 
-1. **Hourly core**: table/fixtures/rooting computed deterministically
+1. **Core**: table/fixtures/rooting computed deterministically
    from the Fantasy Premier League API (unofficial, no SLA), with
    retries and a never-go-backwards guard.
-2. **hourly editorial**: Opta, bookmaker odds, news, January window
+2. **Editorial** (editorial checks at 06:30, 12:30 and 18:30, publishing at 06:45, 12:45 and 18:45 on non-matchdays; hourly 06:45–22:45 on matchdays; nothing 23:00–06:00, Europe/London): Opta, bookmaker odds,
+   news, January window
    and pundit sentiment extracted from search; isolated so one failing
    source cannot freeze the page. Pundits: max 100 stored, dated
    paraphrases only, opinion never feeds the model.
@@ -47,14 +48,15 @@ this site.
    approval tap for gated publishes). Never binaries via the helper
    (it refuses them); binary assets such as icons/badge/OG go up
    through the GitHub web UI, Add file → Upload files, same paths.
-   The hero badge WebPs are the exception: they travel as base64
-   text (`src/assets/badge-responsive.json`) and `build.mjs`
-   materialises them. Workflow files Kevin pastes via the UI.
+   The hero badge WebPs and the OG image are the exceptions: they
+   travel as base64 text (`src/assets/badge-responsive.json`,
+   `src/assets/og.json`) and `build.mjs` materialises them. Workflow files Kevin pastes via the UI.
    Deploy is the gated Actions workflow; `check-deploy-stage.mjs`
    guards its stage list (What's new/opt-out 404ed when missing).
-   The unused deploy key "Muse Survival Tracker refresh" should
-   be deleted in repo Settings → Deploy keys (Kevin-only step).
-7. **Watch**: hourly uptime check (silent while healthy), weekly
+   The unused deploy key was deleted by Kevin on 24 Dec 2026
+   (Settings → Deploy keys is now empty).
+7. **Watch**: daytime hourly uptime/smoke checks, paused
+   23:00–06:00 (silent while healthy), weekly
    traffic digest, monthly dependency/security review (silent unless
    a vulnerability or breaking major appears).
 

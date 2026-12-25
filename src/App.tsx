@@ -55,7 +55,7 @@ function track(event: string) {
 
 /** One inline-SVG icon set for pills/filters (UI17 #15): same 1.9
  * stroke as section icons, no OS-font glyphs (arrows/home/ball/star). */
-type InlineIconName = "up" | "down" | "dot" | "home" | "ball" | "star" | "chevron-down" | "chevron-up";
+type InlineIconName = "up" | "down" | "dot" | "home" | "ball" | "star" | "chevron-down" | "chevron-up" | "eye" | "pressure" | "shield" | "thumbs-up" | "worried" | "thumbs-down" | "money";
 const INLINE_ICON_PATHS: Record<InlineIconName, ReactNode> = {
   up: <path d="M12 19V5M5 12l7-7 7 7" />,
   down: <path d="M12 5v14M19 12l-7 7-7-7" />,
@@ -65,7 +65,78 @@ const INLINE_ICON_PATHS: Record<InlineIconName, ReactNode> = {
   star: <path d="M12 3l2.2 5.3L20 9l-4.2 3.9 1.1 5.8L12 15.8l-4.9 2.9 1.1-5.8L4 9l5.8-.7z" />,
   "chevron-down": <path d="M5 9l7 7 7-7" />,
   "chevron-up": <path d="M5 15l7-7 7 7" />,
+  eye: <><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
+  pressure: <><path d="M4 14a8 8 0 1 1 16 0" /><path d="M12 14l4-5" /><path d="M3 18h18" /></>,
+  shield: <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />,
+  "thumbs-up": <path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.3 2.5L12.5 10H20l-1.2 8.2A2 2 0 0 1 16.8 20H7" />,
+  worried: <><circle cx="12" cy="12" r="9" /><path d="M8.5 16.5c1-1.2 2.2-1.8 3.5-1.8s2.5.6 3.5 1.8M8.5 9.5h.01M15.5 9.5h.01" /></>,
+  "thumbs-down": <path d="M17 13V4h3v9zM17 13l-4 7c-1.5 0-2.5-1-2.3-2.5l.8-3.5H4l1.2-8.2A2 2 0 0 1 7.2 4H17" />,
+  money: <><circle cx="12" cy="12" r="9" /><path d="M15 8.5c-.7-1-1.8-1.5-3-1.5-1.7 0-3 1-3 2.4 0 3.4 6 1.8 6 4.6 0 1.4-1.3 2.4-3 2.4-1.2 0-2.3-.5-3-1.5M12 5v14" /></>,
 };
+/** Pundit background tags read as tags, not sentences (Kevin,
+ * 24 Dec 2026): capitalise each word, keeping acronyms (PL) and
+ * numbers as written. */
+function capitaliseTag(tag: string): string {
+  return tag.split(" ").map((w) =>
+    /^[A-Z]{2,}$/.test(w.replace(/[^A-Za-z]/g, "")) || /\d/.test(w)
+      ? w
+      : w.charAt(0).toUpperCase() + w.slice(1),
+  ).join(" ");
+}
+const PUNDIT_ICONS: Record<string, InlineIconName> = {
+  backing: "thumbs-up", worried: "worried", "writing-off": "thumbs-down",
+};
+/** Floating Show fewer (Kevin, 24 Dec 2026): once a Latest/Pundits
+ * list is expanded and the reader has scrolled into it, a small
+ * pill stays reachable at the bottom instead of forcing a scroll
+ * to the end. It hides again near the section top/bottom (where
+ * the normal button is) so it never covers the end of the list. */
+function FloatingShowFewer({ sectionId, expanded, onCollapse, label }: {
+  sectionId: string; expanded: boolean; onCollapse: () => void; label: string;
+}) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (!expanded) { setShow(false); return; }
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = document.getElementById(sectionId);
+      if (!el) { setShow(false); return; }
+      const r = el.getBoundingClientRect();
+      // In the expanded list: section top scrolled past, and its
+      // bottom (with the normal Show fewer) not yet on screen.
+      setShow(r.top < -240 && r.bottom > window.innerHeight + 120);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [expanded, sectionId]);
+  if (!expanded || !show) return null;
+  return (
+    <button
+      type="button"
+      data-floating-show-fewer={sectionId}
+      aria-label={label}
+      onClick={() => {
+        onCollapse();
+        document.getElementById(sectionId)?.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          block: "start",
+        });
+      }}
+      className="fixed bottom-5 left-1/2 z-30 flex min-h-11 -translate-x-1/2 items-center gap-1.5 pill px-4 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+      style={{ background: "rgba(8,34,61,0.95)", boxShadow: "inset 0 0 0 1px var(--sky), var(--shadow-pop)" }}
+    >
+      Show fewer <InlineIcon name="chevron-up" />
+    </button>
+  );
+}
 function InlineIcon({ name }: { name: InlineIconName }) {
   return (
     <svg aria-hidden="true" data-inline-icon={name} viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{INLINE_ICON_PATHS[name]}</svg>
@@ -529,7 +600,7 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
   ctx.font = display(48);
   ctx.fillText("skybluesurvival.co.uk", W / 2, H - 114);
   ctx.fillStyle = "#c4def2";
-  const small = `Updated hourly · ${card.asOf} · Unofficial fan site · PUSB!`;
+  const small = `Checked through the day · ${card.asOf} · Unofficial fan site · PUSB!`;
   let smallPx = 25;
   ctx.font = sans(smallPx, 600);
   while (ctx.measureText(small).width > W - PAD * 2 && smallPx > 19) {
@@ -995,9 +1066,9 @@ function DistributionChart({ sim, points, played, predicted, optaSurvival }: Dis
           { label: "Coin flip", value: coinFlip != null ? `${coinFlip}` : "––", note: "points to stay up", colour: { text: distributionBand(50).colour, border: "rgba(240,192,106,.45)", bg: "rgba(240,192,106,.12)" } },
           { label: "Likely safe", value: likelySafe != null ? `${likelySafe}` : "––", note: "points to stay up", colour: { text: distributionBand(75).colour, border: "rgba(74,222,128,.45)", bg: "rgba(74,222,128,.12)" } },
         ].map((tile) => (
-          <div key={tile.label} data-distribution-tile={tile.label} className="rounded-xl border px-2 py-3 text-center" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
-            <p className={MICRO}>{tile.label}</p>
-            <p className="mt-1 font-[family-name:var(--font-display)] text-3xl font-black leading-none tracking-tight" style={{ color: tile.colour.text }}>{tile.value}</p>
+          <div key={tile.label} data-distribution-tile={tile.label} className="flex flex-col items-center rounded-xl border px-2 py-3 text-center" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
+            <p className={`${MICRO} flex h-12 items-start justify-center leading-tight`}>{tile.label}</p>
+            <p className="mt-1 whitespace-nowrap font-[family-name:var(--font-display)] text-2xl font-black leading-none tracking-tight min-[430px]:text-3xl" style={{ color: tile.colour.text }}>{tile.value}</p>
             <p className="mt-1 break-words text-xs font-semibold text-[var(--dim)]">{tile.note}</p>
           </div>
         ))}
@@ -1845,7 +1916,7 @@ export function App() {
                   />
                 </>
               )}
-              <span> · checked every hour</span>
+              <span> · checked through the&nbsp;day, hourly on&nbsp;matchdays</span>
             </div>
           </div>
         </header>
@@ -1898,7 +1969,7 @@ export function App() {
           <p role="alert" className="mt-4 text-balance rounded-xl border px-4 py-3 text-base font-semibold leading-relaxed text-white" style={{ borderColor: survivalColour(32).borderStrong, background: survivalColour(32).bgStrong }}>
             Heads up: this data may be stale — last verified as of {snap.asOf}
             {refreshStatus?.error ? ", and the latest automatic refresh didn't complete" : ""}. It retries
-            every hour, and only republishes when something material changes; treat the percentages as the last confirmed picture, not live.
+            through the day (hourly on matchdays), and only republishes when something material changes; treat the percentages as the last confirmed picture, not live.
           </p>
         ) : null}
 
@@ -2083,7 +2154,7 @@ export function App() {
                 })}
               </ul>
             ) : (
-              <p className={BODY}>No rival fixtures yet. The hourly refresh will fill this in.</p>
+              <p className={BODY}>No rival fixtures yet. The next refresh will fill this in.</p>
             )}
           </div>
 
@@ -2207,7 +2278,7 @@ export function App() {
             the shared height so neither ends in dead space. */}
         <section id="rivals" className="mt-4 grid scroll-mt-20 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-2">
           <div data-rival-panel className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
-            <SectionTitle icon="shield" sub="The clubs who can drag us down — or down with us.">
+            <SectionTitle icon="shield" sub="The clubs who can drag us down — or go down with us.">
               Rival risk
             </SectionTitle>
             {(() => {
@@ -2453,7 +2524,7 @@ export function App() {
                     {
                       label: "Points from last five",
                       value: cov.form ? `${cov.form.reduce((sum, r) => sum + (r === "W" ? 3 : r === "D" ? 1 : 0), 0)}` : "—",
-                      note: cov.form ? cov.form.join(" · ") : "form unavailable",
+                      note: cov.form ?? "form unavailable",
                       colour: survivalColour(cov.form ? 30 + cov.form.reduce((sum, r) => sum + (r === "W" ? 3 : r === "D" ? 1 : 0), 0) * 5 : 50),
                     },
                     {
@@ -2470,12 +2541,22 @@ export function App() {
                     },
                   ];
                   return tiles.map((tile) => (
-                    <div key={tile.label} className="rounded-xl border px-2 py-3 text-center sm:px-3" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
-                      <p className={MICRO}>{tile.label}</p>
+                    <div key={tile.label} data-table-stat-tile className="flex flex-col items-center rounded-xl border px-2 py-3 text-center sm:px-3" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
+                      <p className={`${MICRO} flex h-12 items-start justify-center leading-tight`}>{tile.label}</p>
                       <p className="mt-1 font-[family-name:var(--font-display)] text-3xl font-black leading-none tracking-tight sm:text-4xl" style={{ color: tile.colour.text }}>
                         {tile.value}
                       </p>
-                      <p className="mt-1 break-words text-xs font-semibold text-[var(--dim)]">{tile.note}</p>
+                      {Array.isArray(tile.note) ? (
+                        <p data-form-letters className="mt-1.5 flex items-center justify-center gap-1 text-xs font-black" role="img" aria-label={`Form, oldest to newest: ${tile.note.join(", ")}`}>
+                          {tile.note.map((r, i) => (
+                            <span key={i} aria-hidden="true" data-form-letter={r} style={{ color: survivalColour(r === "W" ? 82 : r === "D" ? 50 : 14).text }}>
+                              {r}{i < tile.note.length - 1 ? <span className="ml-1 font-semibold text-[var(--dim)]">·</span> : null}
+                            </span>
+                          ))}
+                        </p>
+                      ) : (
+                        <p className="mt-1 break-words text-xs font-semibold text-[var(--dim)]">{tile.note}</p>
+                      )}
                     </div>
                   ));
                 })()}
@@ -2515,7 +2596,7 @@ export function App() {
           </div>
 
           <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex flex-col`}>
-            <SectionTitle icon="checklist" sub={`${gamesLeft} games left. Current rate: ${(cov.points / cov.played).toFixed(2)} points per game.`}>
+            <SectionTitle icon="checklist" sub={`${gamesLeft} games left. Current rate: ${(cov.points / cov.played).toFixed(2)} points per\u00a0game.`}>
               What we need
             </SectionTitle>
             <div className="flex flex-1 flex-col gap-2.5">
@@ -2594,8 +2675,8 @@ export function App() {
                   return tiles.map((tile) => {
                     const c = survivalColour(50 + (tile.value - 38) * 9);
                     return (
-                      <div key={tile.label} className="rounded-xl border px-1.5 py-2.5 text-center sm:px-2" style={{ borderColor: c.border, background: c.bg }}>
-                        <p className={MICRO}>{tile.label}</p>
+                      <div key={tile.label} data-outlook-tile className="flex flex-col items-center rounded-xl border px-1.5 py-2.5 text-center sm:px-2" style={{ borderColor: c.border, background: c.bg }}>
+                        <p className={`${MICRO} flex h-12 items-start justify-center leading-tight`}>{tile.label}</p>
                         <p className="mt-1 font-[family-name:var(--font-display)] text-2xl font-black leading-none tracking-tight sm:text-3xl" style={{ color: c.text }}>
                           {tile.value.toFixed(1)}
                         </p>
@@ -2652,7 +2733,7 @@ export function App() {
               {
                 label: "Six-pointers left",
                 value: `${sixPointers.length}`,
-                note: sixPointers.map((f) => shortTeam(f.opponent)).join(" · ") || "none",
+                note: sixPointers.map((f) => `${shortTeam(f.opponent)} (${f.venue})`).join(" · ") || "none",
                 colour: survivalColour(68),
               },
               ...(hardest
@@ -3006,7 +3087,7 @@ export function App() {
                   <div className="min-w-0">
                     <span className={`flex items-center gap-2 text-pretty ${CLUB_NAME} text-white`}>
                       <ShirtIcon team={f.opponent} context="simulator" />
-                      <span className="min-w-0">{shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-semibold normal-case tracking-normal text-[var(--sky)]">({f.venue === "H" ? "home" : "away"})</span></span>
+                      <span className="min-w-0 whitespace-nowrap">{shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-semibold normal-case tracking-normal text-[var(--sky)]">({f.venue})</span></span>
                     </span>
                     <span className="mt-1 block text-pretty text-sm font-medium leading-snug text-[var(--dim)] sm:text-sm">
                       {f.date}{f.kickoff ? ` · ${f.kickoff}` : ""} · MW{f.matchweek}
@@ -3113,7 +3194,7 @@ export function App() {
                 {(() => {
                   const six = nextFive.filter((f) => isSixPointer(snap, f.opponent));
                   return six.length > 0
-                    ? ` The six-pointer${six.length === 1 ? "" : "s"} in this run (${six.map((f) => `${shortTeam(f.opponent)} ${f.venue === "H" ? "home" : "away"}`).join(", ")}) move${six.length === 1 ? "s" : ""} the number most.`
+                    ? ` The six-pointer${six.length === 1 ? "" : "s"} in this run (${six.map((f) => `${shortTeam(f.opponent)} (${f.venue})`).join(", ")}) move${six.length === 1 ? "s" : ""} the number most.`
                     : " No six-pointers here. Just bank the points and move on.";
                 })()}
               </p>
@@ -3136,11 +3217,11 @@ export function App() {
                   { key: "all", label: "All", icon: null, colour: null },
                   { key: "helps", label: "Helps us", icon: "up" as const, colour: survivalColour(85) },
                   { key: "hurts", label: "Hurts us", icon: "down" as const, colour: survivalColour(15) },
-                  { key: "watch", label: "Watch", icon: "dot" as const, colour: survivalColour(50) },
-                  { key: "money", label: "£ Money", icon: null, colour: MONEY_COLOUR },
-                  { key: "pressure", label: "Pressure", icon: null, colour: PRESSURE_COLOUR },
+                  { key: "watch", label: "Watch", icon: "eye" as const, colour: survivalColour(50) },
+                  { key: "money", label: "£ Money", icon: "money" as const, colour: MONEY_COLOUR },
+                  { key: "pressure", label: "Pressure", icon: "pressure" as const, colour: PRESSURE_COLOUR },
                   { key: "local", label: "Local", icon: "home" as const, colour: LOCAL_COLOUR },
-                  { key: "club", label: "Club", icon: "ball" as const, colour: CLUB_COLOUR },
+                  { key: "club", label: "Club", icon: "shield" as const, colour: CLUB_COLOUR },
                 ] as const
               ).map((f) => {
                 const count = f.key === "all" ? latestItems.length
@@ -3210,17 +3291,17 @@ export function App() {
                         className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide"
                         style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
                       >
-                        <span className="inline-flex items-center gap-1.5"><InlineIcon name={u.impact === "helps" ? "up" : u.impact === "hurts" ? "down" : "dot"} />{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
+                        <span className="inline-flex items-center gap-1.5"><InlineIcon name={u.impact === "helps" ? "up" : u.impact === "hurts" ? "down" : "eye"} />{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
                       </span>
                       {latestTags(u).map((tag) => { const tc = tag === "money" ? MONEY_COLOUR : PRESSURE_COLOUR; return (
-                        <span key={tag} data-tag-pill={tag} className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide" style={{ background: tc.bg, color: tc.text, boxShadow: `inset 0 0 0 1px ${tc.border}` }}>{tag === "money" ? "£ Money" : "Pressure"}</span> ); })}
+                        <span key={tag} data-tag-pill={tag} className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide" style={{ background: tc.bg, color: tc.text, boxShadow: `inset 0 0 0 1px ${tc.border}` }}><span className="inline-flex items-center gap-1.5"><InlineIcon name={tag === "money" ? "money" : "pressure"} />{tag === "money" ? "£ Money" : "Pressure"}</span></span> ); })}
                       {isClubVoice(u.category) ? (
                         <span
                           data-club-pill
                           className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide"
                           style={{ background: CLUB_COLOUR.bg, color: CLUB_COLOUR.text, boxShadow: `inset 0 0 0 1px ${CLUB_COLOUR.border}` }}
                         >
-                          <span className="inline-flex items-center gap-1.5"><InlineIcon name="ball" />Club</span>
+                          <span className="inline-flex items-center gap-1.5"><InlineIcon name="shield" />Club</span>
                         </span>
                       ) : null}
                       {isLocalSource(u.sourceLabel, u.sourceUrl) ? (
@@ -3292,6 +3373,9 @@ export function App() {
             ) : null}
             </>
           )}
+          <FloatingShowFewer sectionId="latest" expanded={latestExpanded}
+            label="Show fewer latest stories"
+            onCollapse={() => { track("latest-show-fewer-floating"); setLatestExpanded(false); }} />
         </section>
 
         {/* Pundit sentiment: opinion only, never a model input */}
@@ -3303,7 +3387,7 @@ export function App() {
                 {(
                   [
                     { key: "all", label: "All", icon: null, colour: null },
-                    ...PUNDIT_SENTIMENTS.map((s) => ({ key: s.key, label: s.label, icon: null, colour: survivalColour(s.colourPct) })),
+                    ...PUNDIT_SENTIMENTS.map((s) => ({ key: s.key, label: s.label, icon: PUNDIT_ICONS[s.key] ?? null, colour: survivalColour(s.colourPct) })),
                     { key: "local", label: "Local", icon: "home" as const, colour: LOCAL_COLOUR },
                   ] as const
                 ).map((f) => {
@@ -3375,7 +3459,7 @@ export function App() {
                           className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide"
                           style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}
                         >
-                          {meta.label}
+                          <span className="inline-flex items-center gap-1.5">{PUNDIT_ICONS[p.sentiment] ? <InlineIcon name={PUNDIT_ICONS[p.sentiment]!} /> : null}{meta.label}</span>
                         </span>
                         {isLocalPundit(p.pundit, p.outlet, p.sourceUrl) ? (
                           <span
@@ -3408,7 +3492,7 @@ export function App() {
                             title={p.background}
                             className="min-w-0 pill border border-[var(--border)] bg-[var(--white-08)] px-1.5 py-1 font-sans text-xs font-semibold leading-tight tracking-normal text-[var(--dim)]"
                           >
-                            {p.background}
+                            {capitaliseTag(p.background)}
                           </span>
                         ) : null}
                       </h3>
@@ -3467,7 +3551,7 @@ export function App() {
                                       className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide"
                                       style={{ background: oc.bgStrong, color: oc.text, boxShadow: `inset 0 0 0 1px ${oc.border}` }}
                                     >
-                                      Before: {oldMeta.label.charAt(0).toLowerCase() + oldMeta.label.slice(1)}
+                                      <span className="inline-flex items-center gap-1.5">{PUNDIT_ICONS[old.sentiment] ? <InlineIcon name={PUNDIT_ICONS[old.sentiment]!} /> : null}Before: {oldMeta.label.charAt(0).toLowerCase() + oldMeta.label.slice(1)}</span>
                                     </span>
                                     <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">
                                       {punditOutletLabel(old.outlet)} · {punditDateLabel(old)}
@@ -3529,6 +3613,9 @@ export function App() {
               )}
             </>
           )}
+          <FloatingShowFewer sectionId="pundits" expanded={punditExpanded}
+            label="Show fewer pundits"
+            onCollapse={() => { track("pundits-show-fewer-floating"); setPunditExpanded(false); }} />
         </section>
 
         {/* Man City wildcard */}
@@ -3575,7 +3662,7 @@ export function App() {
                 <span className="whitespace-nowrap font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl" style={{ color: citySim ? survivalColour(citySim.survivalPct).text : "var(--dim)" }}>
                   {pct1(citySim?.survivalPct)}
                 </span>{" "}
-                (+{citySim && noCitySim ? (citySim.survivalPct - noCitySim.survivalPct).toFixed(1) : "––.–"} percentage points). The gauge&apos;s “Site model” figure and the scenario simulator above now use the higher number; Opta and the bookmakers are unchanged.
+                (+{citySim && noCitySim ? (citySim.survivalPct - noCitySim.survivalPct).toFixed(1) : "––.–"} percentage points). Every site-model figure now uses that higher number — the hero “Our model”, the likely-final-total chart, the scenario simulator and the share card. Opta, the bookmakers, the table and fixture difficulty are unchanged.
               </p>
             ) : (
               <p className={PUNCHY}>
@@ -3644,12 +3731,20 @@ export function App() {
                 fixture by fixture from market expected points. Market xPts are
                 odds-implied — bookmakers&apos; match odds where a game is priced (the price stays listed),
                 otherwise market-implied opponent strength from the title and relegation odds.
+                The same 6,000 seasons drive the hero “Our model”, the likely-final-total
+                distribution and the scenario simulator; the Man City wildcard re-runs them
+                with only two other relegation places, so every site-model figure moves together.
+              </li>
+              <li>
+                <strong className="text-[var(--text)]">Refresh.</strong> Checked through the day —
+                morning, lunchtime and early evening — and hourly on matchdays, with nothing
+                overnight. The page only republishes when something material changes, and the
+                timestamp shown is the last change, never a faked fresh time.
               </li>
               <li>
                 <strong className="text-[var(--text)]">Form xPts</strong> are our own Poisson estimate from goals
                 scored and conceded this season. Each club gets an attack rating and a defence-leak rating,
-                shrunk toward the league average with an eight-game prior, plus home advantage. Form xPts are
-                goals scored/conceded this season, shrunk toward the average — <strong className="text-[var(--text)]">not xG</strong>.
+                shrunk toward the league average with an eight-game prior, plus home advantage — <strong className="text-[var(--text)]">not xG</strong>.
                 They answer the fair criticism that odds partly price reputation and punter sentiment, but they
                 have their own limits: a small sample, no proper schedule-strength adjustment, and goals can be
                 lucky or unlucky. For now, form and the 50/50 market/form blend are shown only as a comparison
@@ -3742,7 +3837,7 @@ export function App() {
             </ul>
             <p className="mt-3.5 text-sm font-medium leading-relaxed text-[var(--dim)]">
               Odds as quoted {snap.odds.asOf}; prices move and include bookmaker margin. Probabilities are
-              model estimates, not guarantees. Checked every hour; the page shows the last change.
+              model estimates, not guarantees. Checked through the day, hourly on matchdays; the page shows the last change.
               Unofficial fan site — not affiliated with or endorsed by Coventry City Football Club, the Premier
               League, Opta or any bookmaker. The badge is original artwork drawn for this page; the official
               club crest is copyrighted, so it is not used here. Probabilities attributed to Opta and prices

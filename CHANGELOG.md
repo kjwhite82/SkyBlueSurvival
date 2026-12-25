@@ -1,9 +1,45 @@
 # Changelog
 
 All notable changes to the Coventry City Survival Tracker. Data refreshes
-(hourly) are not listed; this is for features, fixes and methodology.
+(routine refreshes) are not listed; this is for features, fixes and methodology.
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
+
+## 25 December 2026 — v1.9.0 queued batch: honest refresh wording, icons, floating Show fewer
+- Kevin queued this batch on 24 Dec and approved it on 25 Dec.
+  Refresh schedule is now editorial 06:30/12:30/18:30, publish
+  06:45/12:45/18:45 non-matchdays, hourly 06:45–22:45 matchdays,
+  nothing 23:00–06:00. All "checked every hour" wording removed
+  site-wide (hero, share card, Method/disclaimer, What's new,
+  meta/SEO/FAQ, docs) in favour of "checked through the day,
+  hourly on matchdays". OG image regenerated with the new wording
+  and now travels as base64 text (`src/assets/og.json`), decoded
+  by build.mjs like the badge WebPs.
+- Rival Risk subtitle: "or go down with us".
+- W/D/L letters in Points from last five colour-coded
+  green/amber/red; table stat tiles, Outlook tiles and
+  distribution tiles aligned in rows and centred (37–39 no
+  longer wraps); "per game" orphan bound in What we need.
+- H/A: six-pointers-left list gains (H)/(A); Simulator rows use
+  short (H)/(A) after the team name like Fixtures cards.
+- Icons: Watch is an eye, Pressure gets a gauge icon, Club a
+  shield, £ Money a coin; pundit filters and tiles get
+  thumbs-up/worried/thumbs-down icons; All stays bare. Pundit
+  background tags capitalised word by word (acronyms kept).
+- Floating "Show fewer" pill in Latest and Pundits: appears
+  while scrolled inside an expanded list, hides near the
+  section ends, collapses and returns to the section top.
+- Man City wildcard text fixed: no dated "gauge" wording; it
+  now states every site-model figure moves (hero Our model,
+  distribution, simulator, share card) and Opta/bookmakers/
+  table/difficulty do not — verified against the code.
+- Method reviewed: 6,000 seasons/market+form xPts verified,
+  duplicated form-xPts sentence trimmed, refresh cadence and
+  wildcard scope added.
+- Tests: tests/ui-v190.test.mjs, ui-v142/ui-v158 updated, E2E
+  rendered checks (tile alignment, coloured letters, centred
+  distribution values, icons, H/A, floating pill expand/
+  collapse in Latest + Pundits, PC + mobile).
 
 ## 24 December 2026 — v1.8.3 distribution legend alignment
 - Kevin, reviewing on PC: the Likely final total legend keys

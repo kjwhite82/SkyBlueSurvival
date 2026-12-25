@@ -38,9 +38,10 @@ build.mjs           bun build script
 - The front end (`src/App.tsx`) fetches `./data.json` on load and does
   everything else in the browser: the hero estimates, the 6,000-season Monte Carlo
   simulator, filters, charts and the rooting guide are all client-side.
-- **`data.json` is checked every hour by Muse** (Kevin's AI assistant)
-  and republished only when something material changes — the page
-  shows "checked every hour · last change …", never a faked fresh
+- **`data.json` is checked through the day by Muse** (Kevin's AI
+  assistant): editorial checks at 06:30, 12:30 and 18:30, publishing at 06:45, 12:45 and 18:45 on non-matchdays; hourly 06:45–22:45 on matchdays; nothing 23:00–06:00 (Europe/London). It is republished only when
+  something material changes — the page shows the last change,
+  never a faked fresh
   timestamp. Sources: league table, Opta probabilities, bookmaker
   prices, fixtures, results, transfer/injury news and pundit
   sentiment. New snapshots run `scripts/compute-form-xpts.mjs`, then
@@ -186,13 +187,13 @@ docs/TESTING-AND-DEPLOYMENT.md).
 
 ## Changelog and release highlights
 
-`CHANGELOG.md` records features/fixes/methodology (not hourly data
+`CHANGELOG.md` records features/fixes/methodology (not routine data
 refreshes), linked from the site footer as "What's new". The site
 carries a semver version (footer + What's new header; `package.json`
 is the source of truth, v1.0.0 = everything shipped to 23 Dec 2026).
 Bump once per release batch — `node scripts/bump-version.mjs patch`
 for bug-fix/copy batches, `minor` for feature/layout batches, `major`
-for a redesign/new season; hourly data never bumps it — then add the
+for a redesign/new season; routine data never bumps it — then add the
 changelog entry (naming the new version). What's new is
 functionality only (Kevin, 24 Dec 2026): add a card only for a
 new feature fans can use — bug fixes, polish and layout tweaks
@@ -240,7 +241,7 @@ Last good core always stays live; validation remains fail-closed.
 
 ## Pundit sentiment refresh
 
-Every hourly editorial refresh also searches for new dated pundit
+Every editorial refresh also searches for new dated pundit
 takes on Coventry's survival (named pundits/journalists, credible
 outlets — no content-farm rewrites or unattributed quote pieces).
 Add only genuinely new, sourced takes as one-line paraphrases in our
