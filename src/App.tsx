@@ -33,6 +33,7 @@ const badge160 = onStaging ? "../assets/badge-160.webp" : "./assets/badge-160.we
 const badge352 = onStaging ? "../assets/badge-352.webp" : "./assets/badge-352.webp";
 const badgeSrcSet = `${badge160} 160w, ${badge352} 352w`;
 const X_FOLLOW_URL = "https://x.com/skybluesurvival?utm_source=site&utm_medium=share&utm_campaign=follow";
+const KOFI_URL = "https://ko-fi.com/skybluesurvival";
 
 const SafeAreaTopScrim = (_: { backgroundColor?: string }) => null;
 const RefreshStatusLine = ({ status }: { status: unknown; text?: unknown }) => {
@@ -817,6 +818,15 @@ function ShareCardButton({ card }: { card: ShareCardModel }) {
               >
                 Follow @skybluesurvival on X
               </a>
+              <a
+                href={KOFI_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => track("kofi-click")}
+                className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-[var(--sky)] underline decoration-dotted underline-offset-4"
+              >
+                Buy us a coffee
+              </a>
             </p>
           </div>
         </div>
@@ -1334,6 +1344,16 @@ export function App() {
   // Filtering is an explicit search, so it shows every match.
   const [fixturesExpanded, setFixturesExpanded] = useState(false);
   const fixtureFilterBarRef = useRef<HTMLDivElement | null>(null);
+
+  // Static footer Ko-fi link (index.html) has no React handler;
+  // delegate its click for the same GoatCounter event as the modal.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as HTMLElement).closest?.("a[data-kofi-link]")) track("kofi-click");
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
 
   const rawSnap = query.data?.snapshot;
   // Fixtures arrive rated by the server from bookmakers' odds / market

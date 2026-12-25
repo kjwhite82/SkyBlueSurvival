@@ -25,8 +25,8 @@ CHANGELOG.md.
 - [ ] Season-arc pivot plan if safe/relegated early
 
 ## Later / parked
-- Pundit receipts / schadenfreude meter, Ko-fi if sustained
-  engaged traffic, X API auto-post if draft-and-tap proves value
+- Pundit receipts / schadenfreude meter, X API auto-post if
+  draft-and-tap proves value
 - PWA, email alerts, Elo, Man Utd clone, Still To Play For domains
 - Sister tribal sites only if Coventry proves commercial model
 
