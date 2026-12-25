@@ -1286,7 +1286,7 @@ async function main() {
         `next=${cd.nextOpponent}, kickoff=${cd.nextKickoff}, phase=${cd.phase}`);
     }
 
-    // Freshness copy + opt-out link (schedule: through the day, hourly on matchdays).
+    // Freshness copy + opt-out link (last change only, no frequency text).
     const copy = await ev(`(() => ({
       body: document.body.innerText,
       optOut: document.querySelector('a[href$="analytics-opt-out.html"]')?.innerText.trim() ?? null,
@@ -1299,9 +1299,9 @@ async function main() {
           h: img.getAttribute("height") } : null; })(),
       metaDesc: document.querySelector('meta[name="description"]')?.getAttribute("content") ?? "",
     }))()`);
-    check("freshness wording: checked through the day, last change timestamp",
-      /checked through the[\s\u00a0]+day, hourly on[\s\u00a0]+matchdays/i.test(copy.body) && /last change (today|\d)/i.test(copy.body)
-        && !/checked every hour/i.test(copy.body) && !/every 6 hours/i.test(copy.body),
+    check("freshness wording: last change only, no frequency text",
+      /last change (today|\d)/i.test(copy.body)
+        && !/checked through the day|hourly on matchdays|checked every hour/i.test(copy.body),
       `og:image=${copy.og}`);
     check("analytics opt-out footer link present", /opt out of analytics/i.test(copy.optOut ?? ""),
       `"${copy.optOut}"`);
@@ -1313,8 +1313,8 @@ async function main() {
       /badge-(160|352)\.webp/.test(copy.badge?.src ?? "")
         && Boolean(copy.badge?.w) && Boolean(copy.badge?.h),
       JSON.stringify(copy.badge));
-    check("metadata checked through the day, not updated hourly",
-      /Checked through the day, hourly on matchdays/.test(copy.metaDesc) && !/Updated every hour/.test(copy.metaDesc),
+    check("metadata has no update-frequency wording",
+      !/checked through the day|hourly on matchdays|updated every hour/i.test(copy.metaDesc),
       copy.metaDesc);
     check("footer site version is semver", /^v\d+\.\d+\.\d+$/.test(copy.siteVersion ?? ""),
       `"${copy.siteVersion}"`);

@@ -5,6 +5,19 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 25 December 2026 — v1.10.0 no frequency text, share-card handle
+- Kevin: drop update-frequency wording across the site, keep
+  only the last-change timestamp. Removed from hero freshness
+  line, share card, stale banner, Method/disclaimer, What's
+  new, meta/OG/Twitter/FAQ (the "How often" FAQ dropped), SEO
+  pages and their generator; OG image regenerated without it
+  (cache-bust ?v=handle). Schedule stays in internal docs only.
+- Share card image now shows "@skybluesurvival" next to
+  skybluesurvival.co.uk in the centred footer, so reposts on
+  X/Instagram can tag and follow. One-exclamation rule intact.
+- Tests: tests/ui-v192.test.mjs, ui-v142/ui-v158/ui-v190 and
+  E2E freshness/metadata checks updated.
+
 ## 25 December 2026 — v1.9.1 £ Money coin icon removed
 - Latest £ Money filter and tile tag pills showed a coin icon
   plus the £ sign — two money symbols (Kevin spotted it).

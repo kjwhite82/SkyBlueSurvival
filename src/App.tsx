@@ -595,11 +595,26 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
   ctx.lineTo(W - PAD, H - 182);
   ctx.stroke();
   ctx.textAlign = "center";
+  // Domain + X handle on one centred line, so reposts can tag us.
+  const domain = "skybluesurvival.co.uk";
+  const handle = " · @skybluesurvival";
+  let domainPx = 48;
+  ctx.font = display(domainPx);
+  while (ctx.measureText(domain + handle).width > W - PAD * 2 && domainPx > 30) {
+    domainPx -= 2;
+    ctx.font = display(domainPx);
+  }
+  const domainW = ctx.measureText(domain).width;
+  const handleW = ctx.measureText(handle).width;
+  const footerX = W / 2 - (domainW + handleW) / 2;
+  ctx.textAlign = "left";
   ctx.fillStyle = "#6cb4e4";
-  ctx.font = display(48);
-  ctx.fillText("skybluesurvival.co.uk", W / 2, H - 114);
+  ctx.fillText(domain, footerX, H - 114);
+  ctx.fillStyle = "#9fc6e4";
+  ctx.fillText(handle, footerX + domainW, H - 114);
+  ctx.textAlign = "center";
   ctx.fillStyle = "#c4def2";
-  const small = `Checked through the day · ${card.asOf} · Unofficial fan site · PUSB!`;
+  const small = `${card.asOf} · Unofficial fan site · PUSB!`;
   let smallPx = 25;
   ctx.font = sans(smallPx, 600);
   while (ctx.measureText(small).width > W - PAD * 2 && smallPx > 19) {
@@ -1915,7 +1930,6 @@ export function App() {
                   />
                 </>
               )}
-              <span> · checked through the&nbsp;day, hourly on&nbsp;matchdays</span>
             </div>
           </div>
         </header>
@@ -1967,8 +1981,8 @@ export function App() {
         {isStale ? (
           <p role="alert" className="mt-4 text-balance rounded-xl border px-4 py-3 text-base font-semibold leading-relaxed text-white" style={{ borderColor: survivalColour(32).borderStrong, background: survivalColour(32).bgStrong }}>
             Heads up: this data may be stale — last verified as of {snap.asOf}
-            {refreshStatus?.error ? ", and the latest automatic refresh didn't complete" : ""}. It retries
-            through the day (hourly on matchdays), and only republishes when something material changes; treat the percentages as the last confirmed picture, not live.
+            {refreshStatus?.error ? ", and the latest automatic refresh didn't complete" : ""}. Treat the
+            percentages as the last confirmed picture, not live.
           </p>
         ) : null}
 
@@ -3735,10 +3749,8 @@ export function App() {
                 with only two other relegation places, so every site-model figure moves together.
               </li>
               <li>
-                <strong className="text-[var(--text)]">Refresh.</strong> Checked through the day —
-                morning, lunchtime and early evening — and hourly on matchdays, with nothing
-                overnight. The page only republishes when something material changes, and the
-                timestamp shown is the last change, never a faked fresh time.
+                <strong className="text-[var(--text)]">Last change.</strong> The timestamp shown is
+                the last change, never a faked fresh time.
               </li>
               <li>
                 <strong className="text-[var(--text)]">Form xPts</strong> are our own Poisson estimate from goals
@@ -3836,7 +3848,7 @@ export function App() {
             </ul>
             <p className="mt-3.5 text-sm font-medium leading-relaxed text-[var(--dim)]">
               Odds as quoted {snap.odds.asOf}; prices move and include bookmaker margin. Probabilities are
-              model estimates, not guarantees. Checked through the day, hourly on matchdays; the page shows the last change.
+              model estimates, not guarantees. The page shows the last change.
               Unofficial fan site — not affiliated with or endorsed by Coventry City Football Club, the Premier
               League, Opta or any bookmaker. The badge is original artwork drawn for this page; the official
               club crest is copyrighted, so it is not used here. Probabilities attributed to Opta and prices
