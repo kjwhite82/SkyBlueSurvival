@@ -12,7 +12,7 @@
 // package.json "version" is the single source of truth. This script
 // syncs it into index.html (footer) and whats-new.html (header) so
 // the three can never drift; tests/version.test.mjs enforces the
-// match on every gate. Hourly data refreshes never bump the version.
+// match on every gate. Routine data refreshes never bump the version.
 // Run this as part of a release batch, then add the CHANGELOG entry
 // (full). What's new is functionality only (Kevin, 24 Dec 2026):
 // card only for new features, never fixes/polish.

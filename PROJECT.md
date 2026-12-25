@@ -26,10 +26,11 @@ who stays up until it happens.
 - **Static site, no server.** React + TypeScript in `src/`, built
   with Bun into `assets/`, hosted on GitHub Pages. Everything the
   page shows comes from one file: `data.json`.
-- **Checked every hour, republished on change.** An agent checks
-  the table, Opta, odds, fixtures, news and pundits hourly and
-  only publishes when something material changes. The page says
-  "checked every hour · last change …" — it never fakes freshness.
+- **Checked through the day, republished on change.** An agent
+  checks the table, Opta, odds, fixtures, news and pundits —
+  editorial checks at 06:30, 12:30 and 18:30, publishing at 06:45, 12:45 and 18:45 on non-matchdays; hourly 06:45–22:45 on matchdays; nothing 23:00–06:00 (Europe/London) — and only publishes when something
+  material changes. The page shows the last change; it never
+  fakes freshness.
 - **Never goes backwards.** Incoming data is merged field by field
   (`scripts/merge-snapshot.mjs`); a regressed table is rejected,
   the last good data stays live, and validation fails closed.

@@ -87,7 +87,7 @@ the GitHub Actions deploy gate re-runs tests before Pages updates.
   dev-quality test and this file in the same change.
 - What's new is functionality only; full detail goes in
   `CHANGELOG.md`. Version bumps via `scripts/bump-version.mjs`;
-  hourly data checks never bump.
+  routine data checks never bump.
 - **All docs human-legible** (Kevin, 24 Dec 2026): every Markdown
   doc (README, CODING, BUS-FACTOR, HARDENING, TESTING, ROLLBACK,
   ROADMAP, refresh prompt, changelog) must read clearly to a human
@@ -102,5 +102,6 @@ the GitHub Actions deploy gate re-runs tests before Pages updates.
 - Daily GitHub watch: open PRs, CodeQL alerts, failing Actions
   (including lint/format/typecheck once the workflow update is
   pasted in) — message only when something is new.
-- Hourly uptime/smoke, daily error-alert check, Monday traffic
+- Daytime hourly uptime/smoke (paused 23:00–06:00), daily
+  error-alert check, Monday traffic
   digest. Silence means healthy.
