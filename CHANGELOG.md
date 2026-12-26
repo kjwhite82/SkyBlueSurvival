@@ -5,6 +5,19 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 26 December 2026 — v1.13.2 named X sources, Outlook mobile wrap, run-in chevron
+- Outlook distribution boxes: value (e.g. 37–39) smaller on
+  mobile so it fits its tile on one line; PC unchanged.
+  Test: tests/ui-v1132.test.mjs.
+- Kevin's X list added to docs/LATEST-PANEL-REFRESH-PROMPT.md
+  and the publish cron, categorised: transfers/national news,
+  club beat/local, injuries/team news, data/odds/fixtures,
+  money/governance, official/general. Paul Joyce corrected to
+  @_pauljoyce. Same attribution/paraphrase/corroboration rules;
+  exchange prices and injury accounts are context, never sole
+  source for a directional tile. No What's new card (sources
+  methodology, not new functionality).
+
 ## 26 December 2026 — v1.13.1 hero/fixtures polish batch
 - Kevin batch: Six-pointers filter star icon removed. Our survival
   chance rows equalised PC + mobile (Opta smaller, percentages same

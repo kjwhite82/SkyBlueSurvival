@@ -32,7 +32,7 @@ describe("v1.13.1 polish", () => {
   });
   test("fixtures metrics visible, long text collapsed expandable", () => {
     expect(app).toContain("data-run-in-detail");
-    expect(app).toContain(">Run-in detail</summary>");
+    expect(app).toContain("Run-in detail<span");
     expect(app.indexOf("The run-in at a glance")).toBeLessThan(app.indexOf("data-run-in-detail"));
     expect(app).not.toContain("<details data-run-in-detail open");
   });

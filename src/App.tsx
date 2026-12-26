@@ -1078,9 +1078,9 @@ function DistributionChart({ sim, points, played, predicted, optaSurvival }: Dis
           { label: "Coin flip", value: coinFlip != null ? `${coinFlip}` : "––", note: "points to stay up", colour: { text: distributionBand(50).colour, border: "rgba(240,192,106,.45)", bg: "rgba(240,192,106,.12)" } },
           { label: "Likely safe", value: likelySafe != null ? `${likelySafe}` : "––", note: "points to stay up", colour: { text: distributionBand(75).colour, border: "rgba(74,222,128,.45)", bg: "rgba(74,222,128,.12)" } },
         ].map((tile) => (
-          <div key={tile.label} data-distribution-tile={tile.label} className="flex min-h-28 flex-col items-center justify-center rounded-xl border px-2 py-3.5 text-center sm:min-h-32 sm:px-3" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
+          <div key={tile.label} data-distribution-tile={tile.label} className="flex min-h-28 flex-col items-center justify-center rounded-xl border px-1.5 py-3.5 text-center sm:min-h-32 sm:px-3" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
             <p className="flex min-h-8 items-center justify-center text-xs font-semibold uppercase leading-tight tracking-[0.14em] text-[var(--dim)] sm:text-xs">{tile.label}</p>
-            <p className="mt-1.5 whitespace-nowrap font-[family-name:var(--font-display)] text-3xl font-black leading-none tracking-tight sm:text-4xl" style={{ color: tile.colour.text }}>{tile.value}</p>
+            <p className="mt-1.5 whitespace-nowrap font-[family-name:var(--font-display)] text-2xl font-black leading-none tracking-tight sm:text-4xl" style={{ color: tile.colour.text }}>{tile.value}</p>
             <p className="mt-1.5 text-xs font-semibold leading-tight text-[var(--dim)] sm:text-sm">{tile.note}</p>
           </div>
         ))}
@@ -2790,8 +2790,8 @@ export function App() {
                     </div>
                   ))}
                 </div>
-                <details data-run-in-detail className="mt-3 border-t border-[var(--border)] pt-1">
-                  <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold uppercase tracking-[0.12em] text-[var(--sky)] focus-visible:outline-2 focus-visible:outline-[var(--sky)]">Run-in detail</summary>
+                <details data-run-in-detail className="group mt-3 border-t border-[var(--border)] pt-3">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 pill border border-[var(--border)] bg-[var(--surface-alt)] px-4 text-sm font-semibold uppercase tracking-[0.12em] text-[var(--sky)] focus-visible:outline-2 focus-visible:outline-[var(--sky)] [&::-webkit-details-marker]:hidden">Run-in detail<span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center pill bg-[var(--sky)] text-[var(--on-accent)] transition-transform group-open:rotate-180"><InlineIcon name="chevron-down" /></span></summary>
                 <p data-market-paragraph className="pb-2 text-base font-medium leading-relaxed text-[var(--dim)]">
                   Market ≈{marketTotalXPts.toFixed(1)} · Form {formTotalXPts != null ? `≈${formTotalXPts.toFixed(1)}` : "unavailable"} ·
                   Blend ≈{totalXPts.toFixed(1)}. The blended view expects ≈{homeXPts.toFixed(1)} of those points

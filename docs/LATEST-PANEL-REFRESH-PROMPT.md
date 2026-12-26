@@ -244,3 +244,34 @@ never lift copy, never scrape around a paywall or access control:
 - **Pundits**: named pundits in broadcast/print/X with an explicit
   dated verdict; local voices hunted by name (above). Opinion is
   paraphrased with attribution, never invented or strengthened.
+
+### Named X accounts (Kevin's list, 26 Dec 2026)
+
+Check these by category each refresh; same rules as above
+(paraphrase, attribute the person/account, link the post,
+rumours Watch/unconfirmed, corroborate anything directional).
+Handle note: Paul Joyce is @_pauljoyce (not @PaulJoyce).
+
+- **Transfers / national news**: @David_Ornstein,
+  @FabrizioRomano, @Matt_Law_DT, @JPercyTelegraph,
+  @SamiMokbel_BBC, @RobDorsettSky, @GraemeBailey, @SimonPeach.
+- **Club beat / local**: @AndyTurnerCCFC (Coventry, Local),
+  @JamesPearceLFC and @_pauljoyce (Liverpool/Everton),
+  @AlasdairGold (Spurs).
+- **Injuries / team news**: @BenDinnery, @FFScout,
+  @PhysioScout, @PremierInjuries — leads/context; confirmed
+  absences still need club/manager or credible outlet backing
+  before a Helps/Hurts injury tile.
+- **Data / odds / fixtures**: @OptaAnalyst (probabilities),
+  @BetfairExchange and @Smarkets (exchange prices — context
+  for odds moves, fractional conversion, never sole source),
+  @12Xpert and @InfogolApp (model/xG context),
+  @BenCrellin (fixture scheduling/congestion),
+  @DaleJohnsonESPN (VAR/refereeing/discipline context).
+- **Money / governance**: @KieranMaguire, @SwissRamble,
+  @slbsn, @MattSlater_Auth (finance/SCR/accounts, estimates
+  labelled); @jacobsteinberg and @martynziegler (boardroom,
+  governance, Pressure context).
+- **Official / general**: @PremierLeague (official statements,
+  deductions, postponements — outranks reporting), @ESPNFC,
+  @football_scot (Scottish angle, e.g. cross-border moves).
