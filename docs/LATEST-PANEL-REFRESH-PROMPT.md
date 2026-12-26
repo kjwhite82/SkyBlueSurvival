@@ -15,6 +15,14 @@ finished result (cross-check the score), update the table and
 weekend scores, and never wait for `finished` alone — that left
 the Boxing Day table stale for hours.
 
+Frozen weekend rank (26 Dec 2026): each weekend fixture's
+importance rank (`rank`, #1 matters most) is set once by the merge
+when the round becomes current and never changes mid-round, however
+results move the table. Extraction must never set or change `rank`
+— omit it; the merge assigns it for a new round and preserves the
+published rank within a round, and the validator rejects a changed
+or stripped rank.
+
 ## Prompt text to use in the editorial (news) extraction layer
 
 Replace the separate "what's changed" and "January window / injury

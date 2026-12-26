@@ -151,6 +151,19 @@ for (const f of [...weekendFixtures, ...(plain(snap.weekend?.next) ? arr(snap.we
     errors.push(`weekend fixture ${f.home} v ${f.away} has only one score`);
   if (f.wanted != null && !["home", "draw", "away", "none"].includes(f.wanted))
     errors.push(`weekend fixture ${f.home} v ${f.away} wanted invalid: ${f.wanted}`);
+  if (f.rank != null && (!Number.isInteger(f.rank) || f.rank < 1))
+    errors.push(`weekend fixture ${f.home} v ${f.away} rank invalid: ${f.rank}`);
+}
+// Frozen importance rank (Kevin, 26 Dec 2026): the current round's
+// fixtures all carry a unique rank, set when the round became
+// current; a partial/duplicated set would let the UI fall back to
+// recomputing order from the live table mid-round.
+if (weekendFixtures.length) {
+  const ranks = weekendFixtures.map(f => f.rank);
+  if (ranks.some(r => r == null))
+    errors.push("weekend fixtures missing frozen rank (importance order must be set once, not recomputed)");
+  else if (new Set(ranks).size !== ranks.length)
+    errors.push(`weekend fixture ranks are not unique: ${ranks.join(",")}`);
 }
 // Cumulative points, when present, must be sane and non-decreasing.
 if (snap.cumulativePoints != null) {
@@ -410,6 +423,15 @@ if (pubSnap) for (const r of table) {
   };
   for (const f of fixtures) check(f, pubByMw.get(f.matchweek), `MW${f.matchweek ?? "?"} ${f.opponent ?? "?"}`);
   for (const f of weekendFixtures) check(f, pubByPair.get(`${f.home}|${f.away}`), `${f.home ?? "?"} v ${f.away ?? "?"}`);
+  // Frozen rank regression: same matchweek as published, a fixture's
+  // rank must not change or be stripped (Kevin, 26 Dec 2026).
+  if (plain(pubSnap?.weekend) && plain(snap.weekend) &&
+      pubSnap.weekend.matchweek === snap.weekend.matchweek)
+    for (const f of weekendFixtures) {
+      const old = pubByPair.get(`${f.home}|${f.away}`);
+      if (old && Number.isInteger(old.rank) && f.rank !== old.rank)
+        errors.push(`weekend fixture ${f.home} v ${f.away} frozen rank changed ${old.rank} -> ${f.rank ?? "missing"}; importance order is set once per round`);
+    }
 }
 
 // Market + form xPts layer (scripts/compute-form-xpts.mjs runs first).

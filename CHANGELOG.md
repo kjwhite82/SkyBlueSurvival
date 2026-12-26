@@ -5,6 +5,29 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 26 December 2026 — v1.13.6 frozen weekend ranking, So far polish
+- Kevin: "we shouldn't change the match week game importance once
+  it's been set". It did: the Weekend order was recomputed from the
+  live table on every render, so Boxing Day results swapped #2/#3
+  (Man Utd v Forest / Everton v Sunderland) mid-round, and the
+  Verdict face used raw data order. Now each fixture carries a
+  frozen `rank`, assigned by the merge from the table when the round
+  becomes current and preserved within the round (a refresh can
+  neither change nor strip it; validator enforces unique ranks and
+  no same-matchweek rank change). UI sorts by rank in both rooting
+  and Verdict faces; swing score only ranks a round with no ranks
+  yet (next-round preview). MW17 backfilled with its pre-round
+  order. Refresh prompt updated: extraction never sets `rank`.
+- Partial-round "So far" summary: each count is an unbreakable,
+  colour-coded segment so "hurt us" can no longer orphan onto its
+  own line on mobile; cushion/still-to-play segments likewise, and
+  the summary now ends "All to play for." No What's new card
+  (bug fix/polish).
+- Tests: lib frozen-rank (Boxing Day swap), tests/ui-v1136.test.mjs
+  (pre-round MW17 order, merge round-trip preserving ranks, So far
+  segments), E2E rendered order equals stored rank order and
+  partial-summary segment check.
+
 ## 26 December 2026 — v1.13.5 Opta figure for new scrap teams
 - Kevin: Bournemouth dropped to 12th into Rival Risk showing
   "Site model % — no Opta figure yet" because Opta capture only

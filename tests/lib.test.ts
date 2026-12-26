@@ -742,6 +742,28 @@ describe("UI17 Batch A", () => {
     expect(ordered[1]).toBe("Ipswich Town"); // scrap v scrap, both near drop
     expect(ordered[ordered.length - 1]).toBe("Arsenal");
   });
+  test("frozen rank: order set pre-round survives mid-round table change (v1.13.6)", () => {
+    // Boxing Day MW17: pre-round Man Utd v Forest (266) edged
+    // Everton v Sunderland (264); after Sunderland won, recomputing
+    // from the live table swapped them. Stored ranks must win.
+    const fixtures = [
+      { home: "Everton", away: "Sunderland", date: "Sat", rank: 3, homeGoals: 0, awayGoals: 2 },
+      { home: "Coventry City", away: "Chelsea", date: "Sun", rank: 1 },
+      { home: "Manchester United", away: "Nottingham Forest", date: "Sun", rank: 2 },
+    ];
+    const liveTable = [
+      { team: "Everton", pos: 14, points: 18 },
+      { team: "Sunderland", pos: 15, points: 17 },
+      { team: "Coventry City", pos: 16, points: 16 },
+      { team: "Nottingham Forest", pos: 13, points: 18 },
+      { team: "Manchester United", pos: 20, points: 11 },
+    ];
+    expect(sortRootingFixtures(fixtures, liveTable).map((f) => f.home))
+      .toEqual(["Coventry City", "Manchester United", "Everton"]);
+    // Partial ranks are not trusted: swing fallback for the whole set.
+    const partial = fixtures.map((f, i) => (i === 0 ? { ...f, rank: undefined } : f));
+    expect(sortRootingFixtures(partial, liveTable)[1]?.home).toBe("Everton");
+  });
 });
 
 describe("fixtures filter labels (v1.13.0)", () => {

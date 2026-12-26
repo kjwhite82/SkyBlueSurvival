@@ -2016,7 +2016,11 @@ export function App() {
                 : timing.title}
             </SectionTitle>
             {panelPhase === "results" && panelWeekend ? (() => {
-              const impacts = panelWeekend.fixtures.map((f) => resultImpact(f));
+              // Same frozen importance order as the rooting guide
+              // (Kevin, 26 Dec 2026): the Verdict must not reshuffle
+              // the ranks the round was set with.
+              const verdictFixtures = sortRootingFixtures(panelWeekend.fixtures, panelTable);
+              const impacts = verdictFixtures.map((f) => resultImpact(f));
               const count = (k: string) => impacts.filter((i) => i === k).length;
               return (
                 <>
@@ -2031,7 +2035,7 @@ export function App() {
                     </span>
                   </p>
                   <ul className="flex flex-1 flex-col justify-between gap-2">
-                    {panelWeekend.fixtures.map((f, fi) => {
+                    {verdictFixtures.map((f, fi) => {
                       const impact = resultImpact(f) ?? "neutral";
                       const outcomeOccurrence = impacts.slice(0, fi).filter((i) => (i ?? "neutral") === impact).length;
                       const c = survivalColour(impact === "helps" ? 85 : impact === "hurts" ? 15 : 50);
@@ -2044,7 +2048,7 @@ export function App() {
                         : "No dog in this fight";
                       const gotLabel = resultOutcomeLabel(impact, outcomeOccurrence);
                       return (
-                        <li key={`${f.home}-${f.away}`} className="flex min-h-[5.25rem] flex-wrap items-start gap-x-3 sm:flex-nowrap gap-y-2 rounded-xl border px-3.5 py-2.5" style={{ borderColor: c.border, background: c.bg }}>
+                        <li key={`${f.home}-${f.away}`} data-weekend-home={f.home} className="flex min-h-[5.25rem] flex-wrap items-start gap-x-3 sm:flex-nowrap gap-y-2 rounded-xl border px-3.5 py-2.5" style={{ borderColor: c.border, background: c.bg }}>
                           <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center self-start pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
                           <span className="min-w-[min(100%,12rem)] flex-1 sm:min-w-0">
                             <span className="flex flex-wrap items-baseline gap-x-2">
@@ -2072,14 +2076,27 @@ export function App() {
               return (
               <>
               {panelProgress.partial ? (
-                <p data-weekend-partial-summary className="mb-4 text-pretty text-base font-semibold leading-relaxed text-white sm:text-lg">
-                  So far: {panelProgress.helps} helped us · {panelProgress.neutral} could&apos;ve been worse · {panelProgress.hurts} hurt us
-                  {panelWeekend.cushionBefore != null && panelWeekend.cushionAfter != null
-                    ? <span className="mt-1 block text-sm font-semibold text-[var(--dim)]">Cushion +{panelWeekend.cushionBefore} → +{panelWeekend.cushionAfter} so far · {panelProgress.pending} still to play</span>
-                    : <span className="mt-1 block text-sm font-semibold text-[var(--dim)]">{panelProgress.pending} still to play</span>}
+                // Each count is an unbreakable segment (Kevin, 26 Dec
+                // 2026): the summary used to wrap leaving "hurt us"
+                // orphaned on its own line on mobile. Segments wrap
+                // whole, counts carry the helped/neutral/hurt colours.
+                <p data-weekend-partial-summary className="mb-4 text-base font-semibold leading-relaxed text-white sm:text-lg">
+                  <span className="flex flex-wrap gap-x-2">
+                    <span className="whitespace-nowrap">So far:</span>
+                    <span className="whitespace-nowrap" style={{ color: survivalColour(85).text }}>{panelProgress.helps} helped us ·</span>
+                    <span className="whitespace-nowrap" style={{ color: survivalColour(50).text }}>{panelProgress.neutral} could&apos;ve been worse ·</span>
+                    <span className="whitespace-nowrap" style={{ color: survivalColour(15).text }}>{panelProgress.hurts} hurt us</span>
+                  </span>
+                  <span className="mt-1 flex flex-wrap gap-x-2 text-sm font-semibold text-[var(--dim)]">
+                    {panelWeekend.cushionBefore != null && panelWeekend.cushionAfter != null
+                      ? <span className="whitespace-nowrap">Cushion +{panelWeekend.cushionBefore} → +{panelWeekend.cushionAfter} so far ·</span>
+                      : null}
+                    <span className="whitespace-nowrap">{panelProgress.pending} still to play.</span>
+                    <span className="whitespace-nowrap text-[var(--sky)]">All to play for.</span>
+                  </span>
                 </p>
               ) : null}
-              <ul className="flex flex-1 flex-col justify-between gap-2" data-rooting-order="swing">
+              <ul className="flex flex-1 flex-col justify-between gap-2" data-rooting-order="frozen-rank">
                 {sortedFixtures.map((f, fi) => {
                   const scrap = scrapTeams({ ...snap, table: panelTable }).filter((t) => t !== "Coventry City");
                   const homeScrap = scrap.includes(f.home);
@@ -2182,7 +2199,7 @@ export function App() {
                     ? survivalColour(impact === "helps" ? 85 : impact === "hurts" ? 15 : 50)
                     : survivalColour(ours ? 72 : root === "Back a draw" ? 55 : 82);
                   return (
-                    <li key={`${f.home}-${f.away}`} data-weekend-played={played || undefined} data-weekend-pending={!played || undefined} className={`flex min-h-[5.25rem] flex-wrap items-start gap-x-3 sm:flex-nowrap gap-y-2 rounded-xl border px-3.5 py-2.5 ${played ? "" : ours ? "border-[var(--sky)]/70 bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--white-04)]"}`} style={played ? { borderColor: c.border, background: c.bg } : undefined}>
+                    <li key={`${f.home}-${f.away}`} data-weekend-home={f.home} data-weekend-played={played || undefined} data-weekend-pending={!played || undefined} className={`flex min-h-[5.25rem] flex-wrap items-start gap-x-3 sm:flex-nowrap gap-y-2 rounded-xl border px-3.5 py-2.5 ${played ? "" : ours ? "border-[var(--sky)]/70 bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--white-04)]"}`} style={played ? { borderColor: c.border, background: c.bg } : undefined}>
                       <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center self-start pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
                       <span className="min-w-[min(100%,12rem)] flex-1 sm:min-w-0">
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

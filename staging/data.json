@@ -2078,7 +2078,8 @@
           "wanted": "home",
           "homeGoals": 0,
           "awayGoals": 2,
-          "verdict": "Sunderland leapfrog us — hurts."
+          "verdict": "Sunderland leapfrog us — hurts.",
+          "rank": 3
         },
         {
           "away": "Brighton",
@@ -2088,7 +2089,8 @@
           "wanted": "away",
           "homeGoals": 0,
           "awayGoals": 4,
-          "verdict": "Fulham stay below us — helps."
+          "verdict": "Fulham stay below us — helps.",
+          "rank": 6
         },
         {
           "away": "Brentford",
@@ -2098,7 +2100,8 @@
           "wanted": "away",
           "homeGoals": 0,
           "awayGoals": 0,
-          "verdict": "Ipswich stay in the drop — helps."
+          "verdict": "Ipswich stay in the drop — helps.",
+          "rank": 5
         },
         {
           "away": "AFC Bournemouth",
@@ -2108,28 +2111,32 @@
           "wanted": "away",
           "homeGoals": 1,
           "awayGoals": 0,
-          "verdict": "Spurs pull clear of us."
+          "verdict": "Spurs pull clear of us.",
+          "rank": 7
         },
         {
           "away": "Chelsea",
           "date": "Sun 27 Dec",
           "home": "Coventry City",
           "kickoff": "14:00",
-          "wanted": "home"
+          "wanted": "home",
+          "rank": 1
         },
         {
           "away": "Nottingham Forest",
           "date": "Sun 27 Dec",
           "home": "Manchester United",
           "kickoff": "16:30",
-          "wanted": "away"
+          "wanted": "away",
+          "rank": 2
         },
         {
           "away": "Arsenal",
           "date": "Sun 27 Dec",
           "home": "Crystal Palace",
           "kickoff": "19:00",
-          "wanted": "away"
+          "wanted": "away",
+          "rank": 4
         }
       ],
       "matchweek": 17,

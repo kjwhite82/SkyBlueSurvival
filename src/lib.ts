@@ -266,6 +266,14 @@ export function frequencyLine(survivalPct: number): string {
  * Rooting-guide order by swing (UI17 #13), not kick-off: our game
  * first, then scrap-v-scrap, then games involving the rivals closest
  * to us / the drop, then the rest. Stable for equal scores.
+ *
+ * Frozen once set (Kevin, 26 Dec 2026): when every fixture carries a
+ * stored `rank` (assigned by the merge when the round first becomes
+ * current, from the table at that point), that order is used as-is —
+ * results landing mid-round change the table, and recomputing swing
+ * from the new table reshuffled #2/#3 on Boxing Day. The swing score
+ * is only for a round with no ranks yet (e.g. the next round preview
+ * before it becomes current).
  */
 export function rootingSwingScore(
   f: WeekendFixture,
@@ -289,6 +297,14 @@ export function sortRootingFixtures<T extends WeekendFixture>(
   fixtures: readonly T[],
   table: { team: string; pos: number; points: number }[],
 ): T[] {
+  // Frozen ranks win over the live table, always (see above). A
+  // partial set of ranks is not trusted: fall back to swing for all,
+  // rather than mixing two orderings.
+  if (fixtures.length && fixtures.every((f) => Number.isInteger(f.rank) && (f.rank ?? 0) > 0))
+    return fixtures
+      .map((f, i) => ({ f, i }))
+      .sort((a, b) => (a.f.rank ?? 0) - (b.f.rank ?? 0) || a.i - b.i)
+      .map((x) => x.f);
   return fixtures
     .map((f, i) => ({ f, i, score: rootingSwingScore(f, table) }))
     .sort((a, b) => b.score - a.score || a.i - b.i)
