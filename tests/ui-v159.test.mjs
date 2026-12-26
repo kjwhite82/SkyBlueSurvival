@@ -28,8 +28,8 @@ describe("ui v1.5.9 mood predicted points + table position colour", () => {
     const data = JSON.parse(read("data.json"));
     for (const o of data.snapshot.opta) expect(typeof o.predictedPoints).toBe("number");
     const byTeam = Object.fromEntries(data.snapshot.opta.map((o) => [o.team, o.predictedPoints]));
-    expect(byTeam["Everton"]).toBe(46.75);
-    expect(byTeam["Tottenham Hotspur"]).toBe(50.05);
+    expect(byTeam["Everton"]).toBe(46.58);
+    expect(byTeam["Tottenham Hotspur"]).toBe(50.08);
     expect(read("src/App.tsx")).not.toContain("Opta total not published");
   });
   test("Form lens: pts x/15, coloured by form strength", () => {
@@ -42,7 +42,7 @@ describe("ui v1.5.9 mood predicted points + table position colour", () => {
   });
   test("Table lens position coloured by zone, other lenses plain", () => {
     const app = read("src/App.tsx");
-    expect(app).toContain('rivalLens === "table" ? <span data-table-pos');
+    expect(app).toContain('<span data-table-pos');
     expect(app).toContain('row.pos >= 18 ? "drop" : row.pos >= 15 ? "danger" : "clear"');
   });
 });

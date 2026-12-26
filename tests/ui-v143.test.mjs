@@ -25,7 +25,7 @@ describe("v1.4.3 filter button text fit (Kevin screenshot 24 Dec)", () => {
   test("sparkline labels clamped with headroom, frequency centred mobile, share PUSB!", () => {
     expect(app).toContain('data-survival-sparkline className="mt-7 pt-1"');
     expect(app).toContain("top: `max(${m.y}%, 30px)`");
-    expect(app).toContain('variant === "mobile" ? "flex flex-wrap items-center justify-center');
+    expect(app).toContain('variant === "mobile" ? "justify-center text-center"');
     expect(app).toContain("Unofficial fan site · PUSB!`");
     expect(app).not.toContain("Unofficial fan site · PUSB!!!");
     expect(e2e).toContain("sparkline value labels clear of mood chips");

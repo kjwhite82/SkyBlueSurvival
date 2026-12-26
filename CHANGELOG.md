@@ -5,6 +5,21 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 26 December 2026 — v1.13.1 hero/fixtures polish batch
+- Kevin batch: Six-pointers filter star icon removed. Our survival
+  chance rows equalised PC + mobile (Opta smaller, percentages same
+  size/right-aligned, bars same height), with more space around the
+  "~6 in 10" line and Up-pts chip on PC. Share call-to-action text
+  now shows on mobile, semibold. Rival Risk Table lens meta shows
+  position only (points were duplicated with the metric). Outlook
+  distribution/model boxes centred, equal height, larger values.
+  Fixtures run-in metrics stay visible; long explanatory text is
+  collapsed under an expandable "Run-in detail" (mobile + PC).
+  What's new card for the run-in detail.
+- Tests: tests/ui-v1131.test.mjs, ui-v152 updated, E2E rendered
+  checks (hero % equal/aligned, share CTA, rival meta, collapsed
+  run-in detail, no filter star).
+
 ## 26 December 2026 — v1.13.0 fixture filters five-first, wider sources
 - Kevin: Fixtures filters (Home/Away/Six-pointers/difficulty, and
   combinations) now default to their first five matches like All,

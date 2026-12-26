@@ -39,7 +39,7 @@ describe("ui v1.9.0 queued batch", () => {
     expect(app).toContain("data-table-stat-tile");
     expect(app).toContain("data-outlook-tile");
     expect(app).toContain("flex h-12 items-start justify-center");
-    expect(app).toContain("whitespace-nowrap font-[family-name:var(--font-display)] text-2xl");
+    expect(app).toContain("whitespace-nowrap font-[family-name:var(--font-display)] text-3xl");
   });
   test("icons: eye Watch, pressure, shield Club, pundits, All bare", () => {
     expect(app).toContain('icon: "eye" as const');
