@@ -507,7 +507,25 @@ function mergeItems(pubItems, incItems, cap) {
     ["backing", "worried", "writing-off"].includes(p.sentiment) &&
     typeof p.sourceUrl === "string" && p.sourceUrl.startsWith("https://");
   const key = p => `${p.pundit.toLowerCase().trim()}|${p.date}|${p.sourceUrl}`;
-  const byKey = new Map(arr(pub.pundits).filter(valid).map(p => [key(p), p]));
+  // Tag guard (26 Dec 2026): the Space stored pundits (Mick Brown,
+  // Stuart Pearce, Micah Richards) with kickers over the 24-char
+  // validator limit and kept re-sending them, so fail-closed
+  // validation blocked whole publishes even though published data
+  // already had shortened tags. One overlong tag must hold only that
+  // tag, never the snapshot: keep the published tag when it fits,
+  // otherwise shorten at a word boundary to fit.
+  const fitTag = (value, prevValue) => {
+    if (typeof value !== "string" || !value.trim()) return prevValue;
+    const v = value.trim();
+    if (v.length <= 24) return v;
+    if (typeof prevValue === "string" && prevValue.trim() && prevValue.trim().length <= 24)
+      return prevValue.trim();
+    const cut = v.slice(0, 25);
+    const atWord = cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s·,;:—-]+$/, "");
+    return (atWord || v.slice(0, 24)).slice(0, 24);
+  };
+  const fitTags = (p, prev) => ({ ...p, kicker: fitTag(p.kicker, prev?.kicker), background: fitTag(p.background, prev?.background) });
+  const byKey = new Map(arr(pub.pundits).filter(valid).map(p => [key(p), fitTags(p)]));
   let added = 0;
   for (const p of arr(inc.pundits)) {
     if (!valid(p)) continue;
@@ -515,7 +533,7 @@ function mergeItems(pubItems, incItems, cap) {
     // A refresh that re-sends a take without its kicker/note/background
     // must not strip the published headline/context/tag.
     const prev = byKey.get(key(p));
-    byKey.set(key(p), prev ? { ...prev, ...p, kicker: p.kicker ?? prev.kicker, note: p.note ?? prev.note, background: p.background ?? prev.background } : p);
+    byKey.set(key(p), fitTags(prev ? { ...prev, ...p, note: p.note ?? prev.note } : p, prev));
   }
   const when = p => parseDate(p.sortDate) ?? parseDate(p.date) ?? 0;
   out.pundits = [...byKey.values()].sort((a, b) => when(b) - when(a)).slice(0, 100);

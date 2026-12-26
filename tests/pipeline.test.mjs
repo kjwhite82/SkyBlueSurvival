@@ -115,6 +115,33 @@ describe("merge-snapshot monotonicity", () => {
     expect(run("merge-snapshot.mjs", [incoming.path, join(root, "data.json"), out]).status).toBe(0);
     expect(readJson(out).snapshot.pundits.length).toBe(100);
   });
+  test("overlong pundit kicker/background never blocks merge (26 Dec 2026 Space tags)", () => {
+    // Space re-sent Mick Brown / Stuart Pearce / Micah Richards takes
+    // with kickers over 24 chars; published data had shortened tags.
+    // Merge must keep the published tag, and shorten a brand-new
+    // overlong tag at a word boundary, so validation passes.
+    const published = readJson(join(root, "data.json"));
+    const existing = published.snapshot.pundits[0];
+    const incoming = tmpData((d) => {
+      d.snapshot.pundits = [
+        { ...existing, kicker: "A very long kicker that will not fit", background: "An equally long background tag here" },
+        { ...existing, pundit: "Brand New Pundit", sourceUrl: "https://example.com/new-pundit",
+          kicker: "Writing Coventry off completely now", background: "Former Premier League manager" },
+      ];
+    });
+    const out = join(scratch, `merged-${seq++}.json`);
+    expect(run("merge-snapshot.mjs", [incoming.path, join(root, "data.json"), out]).status).toBe(0);
+    const merged = readJson(out);
+    for (const p of merged.snapshot.pundits) {
+      expect((p.kicker ?? "").length).toBeLessThanOrEqual(24);
+      expect((p.background ?? "").length).toBeLessThanOrEqual(24);
+    }
+    const kept = merged.snapshot.pundits.find((p) => p.pundit === existing.pundit && p.sourceUrl === existing.sourceUrl);
+    expect(kept.kicker).toBe(existing.kicker);
+    const fresh = merged.snapshot.pundits.find((p) => p.pundit === "Brand New Pundit");
+    expect(fresh.kicker).toBe("Writing Coventry off");
+    expect(run("validate-data.mjs", [out, join(root, "data.json"), "--allow-stale", "--allow-spread"]).status).toBe(0);
+  });
   test("editorial source labels normalised to plain outlet on merge", () => {
     const incoming = tmpData((d) => {
       d.snapshot.latest = [{ date: "22 Dec 2026", headline: "Source label merge test story",

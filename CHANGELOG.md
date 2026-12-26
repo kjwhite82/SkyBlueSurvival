@@ -5,6 +5,27 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 26 December 2026 — v1.13.9 Space refresh core/kicker guard
+- Incident: Boxing Day full-times sat in the FPL API as
+  `finished: false, finished_provisional: true, minutes: 90`; the
+  Space refresh core ignored provisional full-times, so its table
+  stayed pre-results (Brighton 16 played vs 17 published) and three
+  publish runs (17:45/18:45/19:45) correctly rejected the regressed
+  core, keeping last-good live. Space refresh fixed to count
+  provisional 90-minute full-times as finished everywhere core is
+  computed, with regression tests.
+- Pundit tags: Space stored Mick Brown / Stuart Pearce / Micah
+  Richards kickers over the 24-char limit and kept re-sending them,
+  failing closed validation. Space now enforces kicker/background
+  ≤24 chars at storage and migrated the stored tags; merge also
+  guards defensively — published fitting tag wins, brand-new
+  overlong tags shorten at a word boundary — so one overlong tag
+  can never block a publish again.
+- Tests: pipeline regression test built from the incident (existing
+  take re-sent with overlong tags keeps published tags; new overlong
+  tags shorten and merged output validates). No What's new card
+  (reliability fix, nothing user-facing changes).
+
 ## 26 December 2026 — v1.13.8 queued polish batch
 - Weekend labels: full-width top rule on mobile (left rule PC),
   centred, tiles taller (h-44) so BACK/Wanted labels never clip;
