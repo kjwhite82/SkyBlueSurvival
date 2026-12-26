@@ -624,15 +624,15 @@
       "Brentford": 1.5,
       "Brighton": 1.85,
       "Chelsea": 1.7,
-      "Coventry City": 1.05,
+      "Coventry City": 1,
       "Crystal Palace": 1.1,
       "Everton": 1.3,
       "Fulham": 1.12,
       "Hull City": 1.3,
-      "Ipswich Town": 0.9,
+      "Ipswich Town": 0.95,
       "Leeds United": 1.5,
-      "Liverpool": 1.95,
-      "Manchester City": 1.9,
+      "Liverpool": 1.9,
+      "Manchester City": 1.95,
       "Manchester United": 1.25,
       "Newcastle United": 1.4,
       "Nottingham Forest": 1.27,
@@ -640,7 +640,7 @@
       "Tottenham Hotspur": 1.4,
       "AFC Bournemouth": 1.53
     },
-    "marketStrengthAsOf": "25 December 2026",
+    "marketStrengthAsOf": "26 December 2026",
     "odds": {
       "asOf": "26 December 2026",
       "coventry": "10/11",
@@ -1065,18 +1065,6 @@
     ],
     "sources": [
       {
-        "label": "Coventry position, points and form, 22 Dec 2026",
-        "url": "https://matchdaynightly.com/desk/coventry-city-coventrys-16-points-are-almost-exactly-what-their-chances"
-      },
-      {
-        "label": "Premier League relegation odds rechecked 26 December 2026 (Ipswich 2/5, Man City 4/6, Coventry 10/11, Crystal Palace 11/8, Sunderland 5/2, Fulham 11/4)",
-        "url": "https://gg.co.uk/football/premier-league-relegation-betting-odds-2026-27/"
-      },
-      {
-        "label": "Coventry v Brentford best draw price 3/1, checked 22 Dec 2026",
-        "url": "https://comparetheodds.com/football/premier-league/coventry-city-v-brentford-2026-12-30"
-      },
-      {
         "label": "Liverpool v Coventry best draw price 17/4 (5.25), checked 22 Dec 2026",
         "url": "https://outmatched.com.au/odds/football/premier-league/liverpool-vs-coventry-city-2027-01-03"
       },
@@ -1101,11 +1089,11 @@
         "url": "https://ohmytip.com/prediction/coventry-vs-brentford-prediction-30-12-2026-1557538"
       },
       {
-        "label": "Opta supercomputer relegation probabilities for the bottom six, 21 December 2026",
+        "label": "Opta supercomputer bottom-six relegation chances including Ipswich Town, Crystal Palace and Sunderland, 21 December 2026",
         "url": "https://thefalse9.com/2026/12/man-utd-relegation-chances-opta-38-percent-fifth-21-december.html"
       },
       {
-        "label": "Best available relegation odds for Coventry City, Manchester City, Ipswich Town and Manchester United, odds correct 21 December 2026",
+        "label": "Best relegation odds for Ipswich Town, Manchester City, Coventry City and Manchester United, 21 December 2026",
         "url": "https://www.oddschecker.com/insight/football/20261221-premier-league-relegation-odds-man-united-5-1-after-arsenal-defeat"
       },
       {
@@ -1161,7 +1149,7 @@
         "url": "https://www.livescore.com/en/news/football/premier-league/supercomputer-predicts-man-utd-final-premier-league-standings-after-big-coventry-win-si/"
       },
       {
-        "label": "Relegation odds including Crystal Palace, 20 December 2026",
+        "label": "Premier League relegation odds including Crystal Palace 11/8, 20 December 2026",
         "url": "https://www.squawka.com/en/outright-markets/premier-league-relegation-odds-20-12-2026/"
       },
       {
@@ -1169,7 +1157,7 @@
         "url": "https://www.squawka.com/en/outright-markets/premier-league-title-odds-21-12-2026/"
       },
       {
-        "label": "Opta supercomputer Everton relegation probability of 6.38%",
+        "label": "Opta supercomputer Everton relegation chance and predicted points",
         "url": "https://www.everton.news/evertons-chance-of-premier-league-relegation-according-to-optas-supercomputer/"
       },
       {
@@ -1183,6 +1171,18 @@
       {
         "label": "Coventry City v Chelsea best match prices checked on 26 December 2026",
         "url": "https://sportsbuddy.ng/match-preview/coventry-city-vs-chelsea-prediction"
+      },
+      {
+        "label": "Opta supercomputer Christmas Day relegation table and predicted points, 25 December 2026",
+        "url": "https://lufcmot.com/news/supercomputer-predicts-final-premier-league-standings-on-christmas-day"
+      },
+      {
+        "label": "Coventry City v Chelsea fixture odds and chances, refreshed 26 December 2026",
+        "url": "https://www.oddvora.com/match/1557528-coventry-vs-chelsea"
+      },
+      {
+        "label": "Coventry City v Brentford fixture odds and chances, updated 26 December 2026",
+        "url": "https://tipskick.com/premier-league/coventry-vs-brentford-2026-12-30/"
       }
     ],
     "table": [
@@ -1814,6 +1814,15 @@
         "sourceUrl": "https://fantasy.premierleague.com/api/fixtures/"
       },
       {
+        "category": "Result",
+        "date": "26 Dec 2026",
+        "detail": "Tottenham ended a four-game winless run by beating Bournemouth, The Times reported. That's a rival above us escaping the pack — one fewer side we can drag into trouble.",
+        "headline": "Spurs beat Bournemouth and pull away from us",
+        "impact": "hurts",
+        "sourceLabel": "The Times",
+        "sourceUrl": "https://www.thetimes.com/sport/football/article/premier-league-live-score-analysis-commentary-leeds-liverpool-manchester-city-tottenham-latest-news-h976cfw3t"
+      },
+      {
         "category": "Transfer rumour",
         "date": "25 Dec 2026",
         "detail": "ESPN say Pochettino hopes bottom United sign ex-Liverpool forward Darwin Núñez in January. Unconfirmed — that kind of firepower below us could quickly eat our four-point cushion.",
@@ -2002,42 +2011,6 @@
         "impact": "helps",
         "sourceLabel": "Oddschecker",
         "sourceUrl": "https://www.oddschecker.com/insight/football/cng103-20261221-coventry-to-be-relegated-from-the-premier-league-odds-drift-to-8-11"
-      },
-      {
-        "category": "Odds move",
-        "date": "21 Dec 2026",
-        "detail": "Oddschecker price Manchester United at a best 5/1 after Arsenal beat them, despite sitting bottom. Bookies expect a climb — somebody above them, maybe us, gets dragged in.",
-        "headline": "Bottom United only 5/1 to go down",
-        "impact": "hurts",
-        "sourceLabel": "Oddschecker",
-        "sourceUrl": "https://www.oddschecker.com/insight/football/20261221-premier-league-relegation-odds-man-united-5-1-after-arsenal-defeat"
-      },
-      {
-        "category": "Result",
-        "date": "20 Dec 2026",
-        "detail": "Bottom at Christmas for the first time since 1936. Only four of the previous 34 Premier League clubs in that position stayed up — history now strongly favours us over United.",
-        "headline": "United bottom at Christmas",
-        "impact": "helps",
-        "sourceLabel": "Reuters",
-        "sourceUrl": "https://www.reuters.com/sports/soccer/leaders-arsenal-hang-win-over-man-utd-leave-visitors-bottom-2026-12-20/"
-      },
-      {
-        "category": "Weekend result",
-        "date": "20 Dec 2026",
-        "detail": "Brighton batter Ipswich 4-0. Direct rival stays 19th, four behind us. Perfect.",
-        "headline": "Brighton 4-0 Ipswich Town",
-        "impact": "helps",
-        "sourceLabel": "deepee.info",
-        "sourceUrl": "https://deepee.info/uk/sports/premier-league-on-tv-this-weekend-19-21-december/"
-      },
-      {
-        "category": "Manager change",
-        "date": "20 Dec 2026",
-        "detail": "Ten league games winless, 19th on 12 points, no successor named yet. We learn nothing until we see the successor and style; our six-pointer at Portman Road on 6 January is the real test.",
-        "headline": "Ipswich sack O'Neil",
-        "impact": "watch",
-        "sourceLabel": "Reuters",
-        "sourceUrl": "https://www.reuters.com/sports/soccer/ipswich-sack-manager-oneil-after-heavy-brighton-defeat-2026-12-20/"
       }
     ],
     "weekend": {
@@ -2262,11 +2235,11 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-26T17:43:42.211468Z",
-      "coreAccepted": true,
-      "coreRejectedReason": null,
+      "mergedAt": "2026-12-26T17:48:02.952Z",
+      "coreAccepted": false,
+      "coreRejectedReason": "Brighton played regressed 17 -> 16",
       "tablePlayed": "16-17",
-      "editorialItemsAdded": 23,
+      "editorialItemsAdded": 18,
       "kickoffWarnings": [
         "MW17 Chelsea: incoming date \"Sun 27 Dec · 14:00\" differs from published verified \"Sun 27 Dec\" 14:00; published date and time preserved",
         "MW18 Brentford: incoming date \"Wed 30 Dec · 19:30\" differs from published verified \"Wed 30 Dec\" 19:30; published date and time preserved",
@@ -2320,6 +2293,15 @@
         "category": "Result",
         "sourceLabel": "Fantasy Premier League API",
         "sourceUrl": "https://fantasy.premierleague.com/api/fixtures/"
+      },
+      {
+        "category": "Result",
+        "date": "26 Dec 2026",
+        "detail": "Tottenham ended a four-game winless run by beating Bournemouth, The Times reported. That's a rival above us escaping the pack — one fewer side we can drag into trouble.",
+        "headline": "Spurs beat Bournemouth and pull away from us",
+        "impact": "hurts",
+        "sourceLabel": "The Times",
+        "sourceUrl": "https://www.thetimes.com/sport/football/article/premier-league-live-score-analysis-commentary-leeds-liverpool-manchester-city-tottenham-latest-news-h976cfw3t"
       },
       {
         "category": "Transfer rumour",
@@ -2871,8 +2853,8 @@
     ]
   },
   "status": {
-    "asOf": "2026-12-26T15:02:54.811Z",
-    "attemptedAt": "2026-12-26T15:02:53.685Z",
+    "asOf": "2026-12-26T17:44:03.387Z",
+    "attemptedAt": "2026-12-26T17:42:59.544Z",
     "error": null,
     "items": {},
     "key": "league-snapshot",
