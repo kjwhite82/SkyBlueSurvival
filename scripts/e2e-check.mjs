@@ -1720,6 +1720,7 @@ async function main() {
         partialSummary: sec.querySelector("[data-weekend-partial-summary]")?.innerText.replace(/\\s+/g, " ") ?? null,
         partialSegments: [...sec.querySelectorAll("[data-weekend-partial-summary] span.whitespace-nowrap")].length,
         homes: tiles.map(li => li.getAttribute("data-weekend-home")),
+        tileHeights: tiles.map(li => Math.round(li.getBoundingClientRect().height)),
         labelStyles: [...sec.querySelectorAll("[data-weekend-label]")].map(el => {
           const cs = getComputedStyle(el);
           return { radius: cs.borderRadius, bg: cs.backgroundColor,
@@ -1747,11 +1748,15 @@ async function main() {
       check("v1.13.6: weekend order is the frozen rank order",
         JSON.stringify(wk.homes) === JSON.stringify(frozenOrder),
         `rendered ${wk.homes.join(",")} vs frozen ${frozenOrder.join(",")}`);
+    if (wk.innerWidth < 640)
+      check("v1.13.7: weekend tile heights consistent mobile",
+        wk.tileHeights.length > 0 && Math.max(...wk.tileHeights) - Math.min(...wk.tileHeights) <= 2,
+        wk.tileHeights.join(","));
     check("weekend panel has no trial/meh/opposite copy",
       !/trial|fictional|\bmeh\b|\bopposite\b/i.test(wk.text),
       wk.pills.slice(0, 3).join(" | "));
     if (isVerdict) {
-      const labels = /^(Got it|Lovely|Perfect|Job done) ✓$|^(Could've been worse|No harm done|Fair enough|We'll take it|Not fatal)$|^(Hurt us|Backfired|Annoying|Bad news|Ouch) ✗$/;
+      const labels = /^(Got it|Lovely|Perfect|Job done|Get in|Beautiful|Buzzing|Magic|Dreamland|Yes, City) ✓$|^(Could've been worse|No harm done|Fair enough|We'll take it|Not fatal|Damage limited|Still breathing|No disaster|Half a favour|Not the worst)$|^(Hurt us|Backfired|Annoying|Bad news|Ouch|Gut punch|Sickener|Painful|Nightmare|Ugh) ✗$/;
       const outcomes = wk.pills.map((p) => p.split(" · ").at(-1));
       check("verdict pills use Kevin's rotating outcome labels",
         wk.pills.length > 0 && wk.pills.every((p) => /^Wanted:/i.test(p))
@@ -1824,6 +1829,23 @@ async function main() {
     check("v1.4.1 hero one-liners mobile only", v141.oneCount === 3 && (mobile ? v141.oneVisible === 3 : v141.oneVisible === 0), JSON.stringify(v141));
     check("v1.4.1 feed title de-emphasised", v141.feedFs > 0 && v141.feedFs <= v141.coreFs, `feed ${v141.feedFs} core ${v141.coreFs}`);
     check("v1.4.1 no unnamed links, verdict orphan bound", v141.unnamed === 0 && v141.verdictNbsp, JSON.stringify(v141));
+    // Hero stat tiles align on mobile (v1.13.7): same-row tiles share
+    // top/bottom, value rows share a baseline row, bottom sections
+    // pinned to the tile foot.
+    const heroAlign = await ev(`(() => {
+      const tiles = [...document.querySelectorAll('[data-hero-stat]')];
+      return tiles.map(t => { const r = t.getBoundingClientRect();
+        const v = t.querySelector('p')?.getBoundingClientRect();
+        return { id: t.getAttribute('data-hero-stat'), top: Math.round(r.top), bottom: Math.round(r.bottom),
+          valueTop: v ? Math.round(v.top) : null, width: innerWidth }; });
+    })()`);
+    if (heroAlign[0]?.width < 1024 && heroAlign.length === 4) {
+      const row = (a, b) => Math.abs(a.top - b.top) <= 2 && Math.abs(a.bottom - b.bottom) <= 2
+        && Math.abs(a.valueTop - b.valueTop) <= 2;
+      check("v1.13.7: hero stat tiles align mobile",
+        row(heroAlign[0], heroAlign[1]) && row(heroAlign[2], heroAlign[3]),
+        JSON.stringify(heroAlign));
+    }
   }
 
   async function flowShareCard() {

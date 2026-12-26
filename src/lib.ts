@@ -244,13 +244,16 @@ export type ResultImpact = "helps" | "neutral" | "hurts";
  * Rotation counts occurrences within the same outcome, so a panel
  * never repeats a label until that outcome's list is exhausted. */
 export const RESULT_OUTCOME_LABELS: Record<ResultImpact, readonly string[]> = {
-  helps: ["Got it", "Lovely", "Perfect", "Job done"],
-  neutral: ["Could've been worse", "No harm done", "Fair enough", "We'll take it", "Not fatal"],
-  hurts: ["Hurt us", "Backfired", "Annoying", "Bad news", "Ouch"],
+  helps: ["Got it", "Lovely", "Perfect", "Job done", "Get in", "Beautiful", "Buzzing", "Magic", "Dreamland", "Yes, City"],
+  neutral: ["Could've been worse", "No harm done", "Fair enough", "We'll take it", "Not fatal", "Damage limited", "Still breathing", "No disaster", "Half a favour", "Not the worst"],
+  hurts: ["Hurt us", "Backfired", "Annoying", "Bad news", "Ouch", "Gut punch", "Sickener", "Painful", "Nightmare", "Ugh"],
 };
-export function resultOutcomeLabel(impact: ResultImpact, occurrence: number): string {
+export function resultOutcomeLabel(impact: ResultImpact, occurrence: number, seed = 0): string {
+  // Seed (the matchweek) shifts where rotation starts each round, so
+  // the first helped/hurt tile is not "Got it"/"Hurt us" every week
+  // (Kevin, 26 Dec 2026: more hyped variety, vary all three lists).
   const labels = RESULT_OUTCOME_LABELS[impact];
-  const label = labels[Math.abs(Math.trunc(occurrence)) % labels.length];
+  const label = labels[Math.abs(Math.trunc(occurrence) + Math.trunc(seed)) % labels.length];
   return impact === "helps" ? `${label} \u2713` : impact === "hurts" ? `${label} \u2717` : label;
 }
 /** Whole-percent display (UI17 #17): hero/rivals round, Method keeps 1dp. */
@@ -348,6 +351,31 @@ export function weekendProgress(fixtures: readonly WeekendFixture[] | undefined 
     neutral: impacts.filter((i) => i === "neutral").length,
     hurts: impacts.filter((i) => i === "hurts").length,
   };
+}
+/**
+ * Dynamic post-results (Kevin, 26 Dec 2026): once Coventry's weekend
+ * fixture has a score, it is no longer "next" — even if the hourly
+ * refresh has not rolled fixtures[0] on yet. Hero verdict, hero
+ * next-fixture tile and share card all read through this, so none of
+ * them can say "Chelsea, you're next" after Chelsea have been played.
+ */
+export function playedCoventryWeekendFixture(
+  weekend: WeekendRound | undefined | null,
+): WeekendFixture | undefined {
+  return weekend?.fixtures.find(
+    (f) => (f.home === "Coventry City" || f.away === "Coventry City")
+      && f.homeGoals != null && f.awayGoals != null,
+  );
+}
+export function effectiveNextFixture(
+  fixtures: readonly Fixture[],
+  weekend: WeekendRound | undefined | null,
+): Fixture | undefined {
+  const played = playedCoventryWeekendFixture(weekend);
+  if (!played) return fixtures[0];
+  const playedOpponent = played.home === "Coventry City" ? played.away : played.home;
+  return fixtures.find((f) => f.opponent !== playedOpponent || f.matchweek > (weekend?.matchweek ?? 0))
+    ?? fixtures[1];
 }
 export type MatchweekPhase = "upcoming" | "results" | "next";
 export function matchweekPhase(
@@ -1350,6 +1378,9 @@ export type ShareCardModel = {
   modelPct: string;
   bookiesPct: string;
   bookiesOdds: string;
+  /** Canvas label over bookiesPct: names whose % it is and carries
+   * the price, so the survival % never reads as a relegation %. */
+  bookiesLabel: string;
   position: string;
   positionLabel: string;
   cushion: string;
@@ -1423,6 +1454,7 @@ export function shareCardModel(args: {
     modelPct: args.modelSurvival == null ? "––.–%" : `${args.modelSurvival.toFixed(1)}%`,
     bookiesPct: `${args.bookiesSurvival.toFixed(1)}%`,
     bookiesOdds: args.bookiesOdds,
+    bookiesLabel: `Bookmakers · ${args.bookiesOdds} to go down`,
     position: ordinal(args.pos),
     positionLabel: `${args.points} pts banked`,
     cushion: `${args.cushion >= 0 ? "+" : ""}${args.cushion}`,

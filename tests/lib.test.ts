@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
-  computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
+  computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, effectiveNextFixture, gamesLeftTileModel, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   fixturesCollapseLabel, fixturesExpandLabel, formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, weekendProgress, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
@@ -466,6 +466,7 @@ describe("model sanity", () => {
     expect(card.chanceHeading).toBe("Opta back us to stay up");
     expect(card.positionLabel).toBe("16 pts banked");
     expect(card.cushionLabel).toBe("Clear of the drop");
+    expect(card.bookiesLabel).toBe("Bookmakers · 10/11 to go down");
     expect(card.shareText).toContain("bookies still price us at 10/11 to go down. PUSB!");
     expect(card.shareText).toContain("60.8% to stay up");
     expect(card.shareUrl).toContain("utm_source=share-card");
@@ -493,6 +494,19 @@ describe("model sanity", () => {
     const safe = shareCardModel({ ...base, optaSurvival: 100, pos: 14, cushion: 10, gamesLeft: 2 });
     expect(safe.state).toBe("safe");
     expect(safe.modalTitle).toBe("Ready to share the survival card?");
+  });
+  test("effective next fixture rolls on once our weekend score lands", () => {
+    const fixtures = [
+      { matchweek: 17, date: "Sun 27 Dec", opponent: "Chelsea", venue: "H" as const, fdr: 4 },
+      { matchweek: 18, date: "Wed 30 Dec", opponent: "Brentford", venue: "H" as const, fdr: 3 },
+    ];
+    const pending = { matchweek: 17, fixtures: [{ home: "Coventry City", away: "Chelsea", date: "Sun 27 Dec" }] };
+    const played = { matchweek: 17, fixtures: [{ home: "Coventry City", away: "Chelsea", date: "Sun 27 Dec", homeGoals: 2, awayGoals: 1 }] };
+    expect(effectiveNextFixture(fixtures, pending)?.opponent).toBe("Chelsea");
+    expect(effectiveNextFixture(fixtures, played)?.opponent).toBe("Brentford");
+    // Refresh already rolled fixtures on: first remaining game wins.
+    expect(effectiveNextFixture(fixtures.slice(1), played)?.opponent).toBe("Brentford");
+    expect(effectiveNextFixture(fixtures, undefined)?.opponent).toBe("Chelsea");
   });
   test("next-fixture countdown phases", () => {
     // Chelsea at home, Sun 27 Dec 2026, 14:00 UK (GMT in December).
@@ -565,13 +579,17 @@ describe("matchweek results verdicts", () => {
     expect(resultImpact(fx("Chelsea", "Coventry City", 2, 0, "away"))).toBe("hurts");
     expect(resultImpact({ home: "Everton", away: "Sunderland", date: "Sat 26 Dec" })).toBeNull();
   });
-  test("outcome labels rotate within each result type", () => {
-    expect([0, 1, 2, 3, 4].map((i) => resultOutcomeLabel("helps", i)))
-      .toEqual(["Got it \u2713", "Lovely \u2713", "Perfect \u2713", "Job done \u2713", "Got it \u2713"]);
-    expect([0, 1, 2, 3, 4, 5].map((i) => resultOutcomeLabel("neutral", i)))
-      .toEqual(["Could've been worse", "No harm done", "Fair enough", "We'll take it", "Not fatal", "Could've been worse"]);
-    expect([0, 1, 2, 3, 4, 5].map((i) => resultOutcomeLabel("hurts", i)))
-      .toEqual(["Hurt us \u2717", "Backfired \u2717", "Annoying \u2717", "Bad news \u2717", "Ouch \u2717", "Hurt us \u2717"]);
+  test("outcome labels rotate within each result type, seeded by round", () => {
+    // Ten hyped variants each (v1.13.7); seed = matchweek shifts the
+    // starting label so rounds do not all open Got it / Hurt us.
+    for (const impact of ["helps", "neutral", "hurts"] as const) {
+      const labels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => resultOutcomeLabel(impact, i));
+      expect(new Set(labels).size).toBe(10);
+      expect(resultOutcomeLabel(impact, 10)).toBe(labels[0]);
+      expect(resultOutcomeLabel(impact, 0, 17)).toBe(labels[7]);
+      expect(resultOutcomeLabel(impact, 0, 17)).not.toBe(labels[0]);
+    }
+    expect(resultOutcomeLabel("neutral", 0, 17)).toBe("No disaster");
   });
   test("partial round: played counted, pending kept, impacts tallied", () => {
     // Boxing Day 26 Dec 2026 regression: 4 played, Coventry/Chelsea
