@@ -519,6 +519,9 @@ async function main() {
           && zoneColourOk(x.zone, x.metricColour))
         && tableRows.some(x => x.zone === "drop"),
       JSON.stringify(tableRows));
+    const tableMeta = await ev(`[...document.querySelectorAll('[data-rival-meta]')].map(e=>e.innerText.trim())`);
+    check("v1.13.1: rival Table lens meta has position only, no duplicate points",
+      tableMeta.length >= 5 && tableMeta.every(t => /^\d+(st|nd|rd|th)$/.test(t)), tableMeta.join(" | "));
     redLabels.table = await redLabel();
     rivalHeights.table = await rivalPanelH();
     rivalGaps.table = await rivalRowTops();
@@ -1062,6 +1065,31 @@ async function main() {
     })()`);
     const before = await fixState();
     const nextFive = Math.min(5, before.total);
+    // v1.13.1: run-in metrics visible, long text collapsed; no star
+    // in Six-pointers filter; share CTA visible; hero % equal size.
+    const polish = await ev(`(() => {
+      const detail=document.querySelector('[data-run-in-detail]');
+      const para=document.querySelector('[data-market-paragraph]');
+      const six=document.querySelector('[data-fixture-filter="six"]');
+      const cta=document.querySelector('[data-share-cta]');
+      const vals=[...document.querySelectorAll('[data-hero-metric-value]')]
+        .filter(e=>e.offsetParent!==null)
+        .map(e=>({fs:parseFloat(getComputedStyle(e).fontSize),right:Math.round(e.getBoundingClientRect().right)}));
+      return { detailOpen: detail?.open ?? null,
+        paraVisible: para ? para.checkVisibility() : null,
+        metricsVisible: /THE RUN-IN AT A GLANCE/i.test(document.querySelector('#fixtures')?.innerText ?? ""),
+        sixHasSvg: !!six?.querySelector('svg'),
+        ctaVisible: cta ? cta.offsetParent!==null && getComputedStyle(cta).display!=="none" : null,
+        ctaWeight: cta ? getComputedStyle(cta).fontWeight : null, vals };
+    })()`);
+    check("v1.13.1: fixtures detail collapsed, metrics visible, no filter star",
+      polish.detailOpen === false && polish.paraVisible === false && polish.metricsVisible && !polish.sixHasSvg,
+      JSON.stringify(polish));
+    check("v1.13.1: share CTA visible semibold, hero percentages equal/aligned",
+      polish.ctaVisible && Number(polish.ctaWeight) >= 600 && polish.vals.length >= 3
+        && new Set(polish.vals.map(v=>v.fs)).size === 1
+        && Math.max(...polish.vals.map(v=>v.right)) - Math.min(...polish.vals.map(v=>v.right)) <= 1,
+      JSON.stringify(polish));
     // v1.5.3 PC fixtures grid: matchweek groups flow 3-across on lg
     // (first three cards share a row top), stacked on mobile.
     const fixGrid = await ev(`(() => { const cards=[...document.querySelectorAll('[data-fixture-card]')]

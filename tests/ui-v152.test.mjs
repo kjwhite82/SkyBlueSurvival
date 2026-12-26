@@ -31,10 +31,10 @@ describe("ui v1.5.2 rival lens height", () => {
     // switching cannot rewrap a row header.
     expect(app).toContain("min-w-[5.2rem] shrink-0 whitespace-nowrap text-right sm:min-w-[7.5rem]");
   });
-  test("spacing before Market paragraph on mobile", () => {
+  test("market paragraph collapsed under run-in detail (v1.13.1)", () => {
     const app = read("src/App.tsx");
-    expect(app).toContain('data-market-paragraph className="mt-5');
-    expect(app).toContain("sm:mt-2.5");
+    expect(app).toContain("data-run-in-detail");
+    expect(app).toContain('data-market-paragraph className="pb-2');
   });
   test("E2E measures panel height across all lenses", () => {
     const e2e = read("scripts/e2e-check.mjs");

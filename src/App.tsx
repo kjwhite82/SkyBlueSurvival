@@ -260,9 +260,10 @@ function NextFixtureCountdown({ date, kickoff }: { date?: string; kickoff?: stri
 }
 
 /**
- * Hero survival metrics: all three estimates stacked, Opta hero-sized as
- * the headline, Site model and Bookmakers smaller beneath. Each is
- * colour-coded on the red-amber-green survival scale with its own bar.
+ * Hero survival metrics: all three estimates as equal rows (Kevin,
+ * 26 Dec 2026 — Opta was oversized and percentages ragged). Same
+ * type size, aligned right, same bar height; colour-coded on the
+ * red-amber-green survival scale.
  */
 function HeroMetrics({
   opta,
@@ -289,32 +290,19 @@ function HeroMetrics({
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--hero-dim)]">
         Our survival chance
       </p>
-      <div className={variant === "desktop" ? "mt-2 space-y-3.5" : "mt-1.5 space-y-2"}>
+      <div data-hero-metrics className="mt-2.5 space-y-3">
         {rows.map((row) => {
           const pending = row.value == null;
           const colour = survivalColour(row.value ?? 50);
           return (
             <div key={row.name}>
               <div className="flex items-baseline justify-between gap-3">
-                <span
-                  className={`font-semibold uppercase text-[var(--hero-dim)] ${
-                    row.headline
-                      ? "text-xs tracking-[0.22em]"
-                      : "text-xs tracking-[0.12em]"
-                  }`}
-                >
+                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--hero-dim)]">
                   {row.name}
                 </span>
                 <span
-                  className={`font-[family-name:var(--font-display)] font-black leading-none tracking-tighter ${
-                    row.headline
-                      ? variant === "desktop"
-                        ? "text-7xl xl:text-8xl"
-                        : "text-5xl"
-                      : variant === "desktop"
-                        ? "text-3xl"
-                        : "text-2xl"
-                  }`}
+                  data-hero-metric-value
+                  className={`min-w-[4.5rem] text-right font-[family-name:var(--font-display)] font-black leading-none tracking-tighter ${variant === "desktop" ? "text-4xl" : "text-3xl"}`}
                   style={pending
                     ? { color: "var(--dim)" }
                     : {
@@ -322,11 +310,11 @@ function HeroMetrics({
                         }}
                 >
                   {pending ? "––" : Math.round(row.value!)}
-                  <span className={row.headline ? "text-[0.55em]" : "text-[0.65em]"}>%</span>
+                  <span className="text-[0.62em]">%</span>
                 </span>
               </div>
               <div
-                className={`mt-1.5 overflow-hidden pill bg-[var(--white-14)] ${row.headline ? "h-2" : "h-1.5"}`}
+                className="mt-1.5 h-2 overflow-hidden pill bg-[var(--white-14)]"
                 role="img"
                 aria-label={pending ? `${row.name} survival chance: calculating` : `${row.name} survival chance: ${Math.round(row.value!)} percent`}
               >
@@ -342,10 +330,10 @@ function HeroMetrics({
           );
         })}
       </div>
-      <p data-hero-frequency className={`mt-2.5 text-sm font-semibold leading-snug text-white ${variant === "mobile" ? "flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-center" : ""}`}>
+      <p data-hero-frequency className={`mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm font-semibold leading-snug text-white ${variant === "mobile" ? "justify-center text-center" : ""}`}>
         {frequencyLine(opta)}
         {deltaPp != null && Math.abs(deltaPp) >= 0.05 ? (
-          <span data-hero-delta className={`${variant === "mobile" ? "" : "ml-2"} inline-flex items-center gap-1 pill border border-[var(--border)] bg-[var(--white-08)] px-2 py-0.5 align-middle text-xs font-semibold uppercase tracking-wide text-[var(--sky)]`}>
+          <span data-hero-delta className="inline-flex items-center gap-1 pill border border-[var(--border)] bg-[var(--white-08)] px-2 py-0.5 align-middle text-xs font-semibold uppercase tracking-wide text-[var(--sky)]">
             <InlineIcon name={deltaPp > 0 ? "up" : "down"} />
             {deltaPp > 0 ? "Up" : "Down"} {Math.abs(deltaPp).toFixed(1)} pts{deltaLabel ? ` since ${deltaLabel}` : ""}
           </span>
@@ -1090,10 +1078,10 @@ function DistributionChart({ sim, points, played, predicted, optaSurvival }: Dis
           { label: "Coin flip", value: coinFlip != null ? `${coinFlip}` : "––", note: "points to stay up", colour: { text: distributionBand(50).colour, border: "rgba(240,192,106,.45)", bg: "rgba(240,192,106,.12)" } },
           { label: "Likely safe", value: likelySafe != null ? `${likelySafe}` : "––", note: "points to stay up", colour: { text: distributionBand(75).colour, border: "rgba(74,222,128,.45)", bg: "rgba(74,222,128,.12)" } },
         ].map((tile) => (
-          <div key={tile.label} data-distribution-tile={tile.label} className="flex flex-col items-center rounded-xl border px-2 py-3 text-center" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
-            <p className={`${MICRO} flex h-12 items-start justify-center leading-tight`}>{tile.label}</p>
-            <p className="mt-1 whitespace-nowrap font-[family-name:var(--font-display)] text-2xl font-black leading-none tracking-tight min-[430px]:text-3xl" style={{ color: tile.colour.text }}>{tile.value}</p>
-            <p className="mt-1 break-words text-xs font-semibold text-[var(--dim)]">{tile.note}</p>
+          <div key={tile.label} data-distribution-tile={tile.label} className="flex min-h-28 flex-col items-center justify-center rounded-xl border px-2 py-3.5 text-center sm:min-h-32 sm:px-3" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
+            <p className="flex min-h-8 items-center justify-center text-xs font-semibold uppercase leading-tight tracking-[0.14em] text-[var(--dim)] sm:text-xs">{tile.label}</p>
+            <p className="mt-1.5 whitespace-nowrap font-[family-name:var(--font-display)] text-3xl font-black leading-none tracking-tight sm:text-4xl" style={{ color: tile.colour.text }}>{tile.value}</p>
+            <p className="mt-1.5 text-xs font-semibold leading-tight text-[var(--dim)] sm:text-sm">{tile.note}</p>
           </div>
         ))}
       </div>
@@ -1933,7 +1921,7 @@ export function App() {
 
             <div className="mt-4 flex flex-col items-center gap-1.5">
               <ShareCardButton card={shareCard} />
-              <p className="hidden text-center text-xs font-medium text-[var(--hero-dim)] sm:block">
+              <p data-share-cta className="text-center text-sm font-semibold text-[var(--hero-dim)]">
                 One tap — drop it in the group chat, watch them squirm.
               </p>
             </div>
@@ -2424,7 +2412,7 @@ export function App() {
                           <span data-rival-name className={`${CLUB_NAME} max-[430px]:text-sm ${isCov ? "text-[var(--sky)]" : "text-white"}`}>
                             {isCov ? "Us" : shortTeam(o.team)}
                           </span>
-                          {row ? <span data-rival-meta className="whitespace-nowrap font-sans text-xs font-medium normal-case tracking-normal text-[var(--dim)] max-[430px]:tracking-[-0.02em] sm:text-sm">{rivalLens === "table" ? <span data-table-pos data-pos-zone={tableZone} className="font-black" style={{ color: tableColour }}>{ordinal(row.pos)}</span> : ordinal(row.pos)} · {row.points} pts</span> : null}
+                          {row ? <span data-rival-meta className="whitespace-nowrap font-sans text-xs font-medium normal-case tracking-normal text-[var(--dim)] max-[430px]:tracking-[-0.02em] sm:text-sm">{rivalLens !== "table" ? <>{ordinal(row.pos)} · {row.points} pts</> : <span data-table-pos data-pos-zone={tableZone} className="font-black" style={{ color: tableColour }}>{ordinal(row.pos)}</span>}</span> : null}
                         </span>
                         <span className="min-w-[5.2rem] shrink-0 whitespace-nowrap text-right sm:min-w-[7.5rem] font-[family-name:var(--font-display)] text-xl font-black tracking-tight sm:text-2xl" data-form-zone={rivalLens === "form" ? formZone : undefined} data-table-zone={rivalLens === "table" ? tableZone : undefined} style={{ color: lensColour }}>{metric}<span data-metric-label className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.04em] sm:tracking-[0.12em]" style={{ color: lensColour }}>{metricLabel}</span></span>
                       </div>
@@ -2710,12 +2698,12 @@ export function App() {
                   return tiles.map((tile) => {
                     const c = survivalColour(50 + (tile.value - 38) * 9);
                     return (
-                      <div key={tile.label} data-outlook-tile className="flex flex-col items-center rounded-xl border px-1.5 py-2.5 text-center sm:px-2" style={{ borderColor: c.border, background: c.bg }}>
-                        <p className={`${MICRO} flex h-12 items-start justify-center leading-tight`}>{tile.label}</p>
-                        <p className="mt-1 font-[family-name:var(--font-display)] text-2xl font-black leading-none tracking-tight sm:text-3xl" style={{ color: c.text }}>
+                      <div key={tile.label} data-outlook-tile className="flex min-h-28 flex-col items-center justify-center rounded-xl border px-1.5 py-3.5 text-center sm:min-h-32 sm:px-3" style={{ borderColor: c.border, background: c.bg }}>
+                        <p className="flex min-h-8 items-center justify-center text-xs font-semibold uppercase leading-tight tracking-[0.14em] text-[var(--dim)] sm:text-xs">{tile.label}</p>
+                        <p className="mt-1.5 font-[family-name:var(--font-display)] text-3xl font-black leading-none tracking-tight sm:text-4xl" style={{ color: c.text }}>
                           {tile.value.toFixed(1)}
                         </p>
-                        <p className="mt-1 break-words text-xs font-semibold text-[var(--dim)]">{tile.note}</p>
+                        <p className="mt-1.5 text-xs font-semibold leading-tight text-[var(--dim)] sm:text-sm">{tile.note}</p>
                       </div>
                     );
                   });
@@ -2802,7 +2790,9 @@ export function App() {
                     </div>
                   ))}
                 </div>
-                <p data-market-paragraph className="mt-5 text-base font-medium leading-relaxed text-[var(--dim)] sm:mt-2.5 sm:text-base">
+                <details data-run-in-detail className="mt-3 border-t border-[var(--border)] pt-1">
+                  <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold uppercase tracking-[0.12em] text-[var(--sky)] focus-visible:outline-2 focus-visible:outline-[var(--sky)]">Run-in detail</summary>
+                <p data-market-paragraph className="pb-2 text-base font-medium leading-relaxed text-[var(--dim)]">
                   Market ≈{marketTotalXPts.toFixed(1)} · Form {formTotalXPts != null ? `≈${formTotalXPts.toFixed(1)}` : "unavailable"} ·
                   Blend ≈{totalXPts.toFixed(1)}. The blended view expects ≈{homeXPts.toFixed(1)} of those points
                   at home and ≈{awayXPts.toFixed(1)} away — our home form has to carry us.
@@ -2818,6 +2808,7 @@ export function App() {
                     </>
                   ) : null}
                 </p>
+                </details>
               </div>
             );
           })()}
@@ -2882,7 +2873,7 @@ export function App() {
                         : { background: "var(--sky-16)", color: "var(--dim)", boxShadow: "inset 0 0 0 1px var(--border)" }
                     }
                   >
-                    <span className="inline-flex items-center gap-1.5">{key === "six" ? <InlineIcon name="star" /> : null}{label} · {primaryCount(key)}</span>
+                    <span>{label} · {primaryCount(key)}</span>
                   </button>
                 ))}
                 <span aria-hidden="true" className="h-6 w-px shrink-0 bg-[var(--white-14)]" />
