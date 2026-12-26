@@ -12,6 +12,7 @@ here and a release-highlights pack (see README, "Release highlights").
   both the partial-round summary and the full Verdict summary.
 - "All to play for." wraps as one unit with the still-to-play
   count, so it no longer orphans alone on mobile.
+- First deploy-pages attempt failed after tests passed; redeployed.
 - Tests: `tests/ui-v11310.test.mjs` plus E2E rendered checks
   (segment weight ≥800, no → in cushion text, pending line single
   line). No What's new card (polish).
