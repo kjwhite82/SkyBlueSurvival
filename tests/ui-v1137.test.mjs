@@ -23,8 +23,8 @@ describe("v1.13.7 hero/share/weekend batch", () => {
     expect(app).toContain("const cardKey = JSON.stringify(card)");
     expect(read("src/lib.ts")).toContain("playedCoventryWeekendFixture");
   });
-  test("share card bookies label names the % and carries the price", () => {
-    expect(read("src/lib.ts")).toContain("Bookmakers · ${args.bookiesOdds} to go down");
+  test("share card bookies label names the % (simplified v1.13.8)", () => {
+    expect(read("src/lib.ts")).toContain('bookiesLabel: "Bookmakers"');
     expect(read("src/App.tsx")).toContain("card.bookiesLabel.toUpperCase()");
     expect(read("src/App.tsx")).not.toContain("TO DROP`, card.bookiesPct");
   });
@@ -36,7 +36,7 @@ describe("v1.13.7 hero/share/weekend batch", () => {
   });
   test("weekend tile heights consistent mobile", () => {
     const app = read("src/App.tsx");
-    expect(app.match(/h-40 flex-wrap content-between/g)?.length).toBe(2);
+    expect(app.match(/h-4[04] flex-wrap content-between/g)?.length).toBe(2);
     expect(read("scripts/e2e-check.mjs")).toContain("v1.13.7: weekend tile heights consistent mobile");
   });
 });

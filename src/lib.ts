@@ -1378,8 +1378,8 @@ export type ShareCardModel = {
   modelPct: string;
   bookiesPct: string;
   bookiesOdds: string;
-  /** Canvas label over bookiesPct: names whose % it is and carries
-   * the price, so the survival % never reads as a relegation %. */
+  /** Canvas label over bookiesPct: just "Bookmakers" (Kevin,
+   * 26 Dec 2026) — word, then the % below it. */
   bookiesLabel: string;
   position: string;
   positionLabel: string;
@@ -1454,7 +1454,7 @@ export function shareCardModel(args: {
     modelPct: args.modelSurvival == null ? "––.–%" : `${args.modelSurvival.toFixed(1)}%`,
     bookiesPct: `${args.bookiesSurvival.toFixed(1)}%`,
     bookiesOdds: args.bookiesOdds,
-    bookiesLabel: `Bookmakers · ${args.bookiesOdds} to go down`,
+    bookiesLabel: "Bookmakers",
     position: ordinal(args.pos),
     positionLabel: `${args.points} pts banked`,
     cushion: `${args.cushion >= 0 ? "+" : ""}${args.cushion}`,

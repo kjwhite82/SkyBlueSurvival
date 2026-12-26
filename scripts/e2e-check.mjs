@@ -540,10 +540,9 @@ async function main() {
     check("Batch F: form lens metric", true, "");
     const ranks = await ev(`[...document.querySelectorAll('[data-weekend-rank]')].map(e => e.innerText.trim())`);
     check("v1.5.10: weekend rank numbers sequential", ranks.length >= 2 && ranks.every((r, i) => r === "#" + (i + 1)), ranks.join(" "));
-    // v1.5.11 (Kevin): rank layout PC + mobile — rank top-aligned
-    // with the fixture title (not floating mid-card); BACK label
-    // is a right column on PC and aligned under the content on
-    // mobile, never wrapping raggedly beneath on PC.
+    // v1.5.11/v1.13.8 (Kevin): rank top-aligned with the fixture
+    // title; BACK label is a right column on PC and a full-width
+    // centred row under the content on mobile (top rule, no clip).
     const rankLayout = await ev(`[...document.querySelectorAll('[data-weekend-rank]')].map(rank => {
       const li = rank.closest('li');
       const label = li.querySelector('[data-weekend-label]');
@@ -558,8 +557,8 @@ async function main() {
     check("v1.5.11: weekend rank top-aligned, label placed PC/mobile",
       rankLayout.length >= 2 && rankLayout.every(x => x.rankTopGap <= 16
         && (x.innerWidth >= 640
-          ? x.labelLeft > x.contentLeft && x.labelTop < x.contentBottom
-          : Math.abs(x.labelLeft - x.contentLeft) <= 2)),
+          ? x.labelLeft > x.contentLeft && x.labelRight <= x.liRight
+          : x.labelLeft < x.contentLeft && x.labelTop >= x.contentBottom - 2)),
       JSON.stringify(rankLayout));
     // v1.5.9 (Kevin): form pts shown x/15, coloured by strength.
     // v1.5.11: thresholds follow survival pace — 8+ strong/green,
@@ -1718,7 +1717,9 @@ async function main() {
         played: [...sec.querySelectorAll("[data-weekend-played]")].map(li => li.innerText.replace(/\\s+/g, " ")),
         pending: [...sec.querySelectorAll("[data-weekend-pending]")].map(li => li.innerText.replace(/\\s+/g, " ")),
         partialSummary: sec.querySelector("[data-weekend-partial-summary]")?.innerText.replace(/\\s+/g, " ") ?? null,
-        partialSegments: [...sec.querySelectorAll("[data-weekend-partial-summary] span.whitespace-nowrap")].length,
+        partialSegments: [...sec.querySelectorAll("[data-partial-segment]")].length,
+        cushionArrow: sec.querySelector("[data-cushion-arrow]")?.getAttribute("data-cushion-arrow") ?? null,
+        labelsInsideTiles: tiles.every(li => { const l = li.querySelector("[data-weekend-label]"); if (!l) return false; const a = li.getBoundingClientRect(), b = l.getBoundingClientRect(); return b.top >= a.top - 1 && b.bottom <= a.bottom + 1 && b.left >= a.left - 1 && b.right <= a.right + 1; }),
         homes: tiles.map(li => li.getAttribute("data-weekend-home")),
         tileHeights: tiles.map(li => Math.round(li.getBoundingClientRect().height)),
         labelStyles: [...sec.querySelectorAll("[data-weekend-label]")].map(el => {
@@ -1771,16 +1772,19 @@ async function main() {
       check("partial weekend: played show verdict, pending keep BACK",
         wk.played.every((x) => /\d–\d/.test(x) && /Wanted:/i.test(x) && !/\bBACK\b/i.test(x))
           && wk.pending.every((x) => /(Back .+|PUSB!!!|No dog in this fight)/i.test(x))
-          && /^So far:/.test(wk.partialSummary ?? "")
-          // v1.13.6: counts are unbreakable segments (no orphaned
-          // "hurt us" line) and the summary ends on the hype line.
-          && wk.partialSegments >= 6 && /All to play for\.$/.test(wk.partialSummary ?? ""),
+          && /^SO FAR/i.test(wk.partialSummary ?? "")
+          // v1.13.8: three equal coloured segments (no orphaned
+          // "hurt us"), cushion direction arrow, hype line ends it.
+          && wk.partialSegments === 3 && ["up","down","sideways"].includes(wk.cushionArrow)
+          && /All to play for\.$/.test(wk.partialSummary ?? ""),
         JSON.stringify({ played: wk.played, pending: wk.pending, partialSummary: wk.partialSummary, partialSegments: wk.partialSegments }));
     } else {
       check("rooting pills back a side / draw / PUSB",
         wk.pills.length > 0 && wk.pills.every((p) => /^(Back .+|PUSB!!!|No dog in this fight)$/i.test(p)),
         wk.pills.join(" | "));
     }
+    check("v1.13.8: weekend labels fully inside tiles (no clipping)",
+      wk.labelsInsideTiles, JSON.stringify(wk.pills));
     check("v1.8.2: weekend BACK labels centred PC/mobile",
       wk.labelStyles.length > 0 && wk.labelStyles.every(st => st.align === "center"),
       JSON.stringify(wk.labelStyles));

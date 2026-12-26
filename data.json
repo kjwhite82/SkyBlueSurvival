@@ -1844,7 +1844,7 @@
       {
         "date": "26 Dec 2026",
         "headline": "Sunderland leapfrog us",
-        "detail": "Everton 0-2 Sunderland. That hurts us: Sunderland move to 17 points and above us, leaving us 16th on 16 before Chelsea.",
+        "detail": "Sunderland win at Everton and jump above us on 17. We're 16th on 16, cushion trimmed — Chelsea tomorrow just got bigger.",
         "impact": "hurts",
         "category": "Result",
         "sourceLabel": "FPL API",
@@ -1853,7 +1853,7 @@
       {
         "date": "26 Dec 2026",
         "headline": "Fulham hammered at home",
-        "detail": "Fulham 0-4 Brighton. That helps us: Fulham stay 17th on 13 points, three behind us.",
+        "detail": "Brighton batter Fulham 4-0 at their place. Fulham stay 17th on 13, three behind us. Lovely stuff.",
         "impact": "helps",
         "category": "Result",
         "sourceLabel": "FPL API",
@@ -1862,7 +1862,7 @@
       {
         "date": "26 Dec 2026",
         "headline": "Ipswich held by Brentford",
-        "detail": "Ipswich Town 0-0 Brentford. That helps us: Ipswich stay in the drop zone on 13 points, three behind us.",
+        "detail": "Ipswich held 0-0 at home. Still in the drop zone on 13, three behind us — no lifeline there.",
         "impact": "helps",
         "category": "Result",
         "sourceLabel": "FPL API",
@@ -2100,7 +2100,7 @@
           "wanted": "away",
           "homeGoals": 0,
           "awayGoals": 0,
-          "verdict": "Ipswich stay in the drop — helps.",
+          "verdict": "Ipswich stay in the drop zone — helps.",
           "rank": 5
         },
         {
@@ -2332,7 +2332,7 @@
       {
         "date": "26 Dec 2026",
         "headline": "Sunderland leapfrog us",
-        "detail": "Everton 0-2 Sunderland. That hurts us: Sunderland move to 17 points and above us, leaving us 16th on 16 before Chelsea.",
+        "detail": "Sunderland win at Everton and jump above us on 17. We're 16th on 16, cushion trimmed — Chelsea tomorrow just got bigger.",
         "impact": "hurts",
         "category": "Result",
         "sourceLabel": "FPL API",
@@ -2341,7 +2341,7 @@
       {
         "date": "26 Dec 2026",
         "headline": "Fulham hammered at home",
-        "detail": "Fulham 0-4 Brighton. That helps us: Fulham stay 17th on 13 points, three behind us.",
+        "detail": "Brighton batter Fulham 4-0 at their place. Fulham stay 17th on 13, three behind us. Lovely stuff.",
         "impact": "helps",
         "category": "Result",
         "sourceLabel": "FPL API",
@@ -2350,7 +2350,7 @@
       {
         "date": "26 Dec 2026",
         "headline": "Ipswich held by Brentford",
-        "detail": "Ipswich Town 0-0 Brentford. That helps us: Ipswich stay in the drop zone on 13 points, three behind us.",
+        "detail": "Ipswich held 0-0 at home. Still in the drop zone on 13, three behind us — no lifeline there.",
         "impact": "helps",
         "category": "Result",
         "sourceLabel": "FPL API",

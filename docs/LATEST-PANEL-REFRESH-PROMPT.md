@@ -86,6 +86,14 @@ tracker" instructions with one feed:
 > matters to us — end on the survival consequence), `impact`,
 > `category`, `sourceLabel` (plain outlet name only — never "X reporting Y", "X via Y", a descriptor or a date; tiles read "Outlet · 22 Dec 2026"), `sourceUrl`
 > (https). Rumours: say unconfirmed in detail, category labels it.
+> Result tiles (Kevin, 26 Dec 2026): detail must be punchy fan
+> voice, never the generic template "X 0-2 Y. That hurts us: ..."
+> / "That helps us: ...". Say what it does to us with bite, e.g.
+> "Sunderland win at Everton and jump above us on 17. We're 16th
+> on 16, cushion trimmed — Chelsea tomorrow just got bigger." /
+> "Brighton batter Fulham 4-0 at their place. Fulham stay 17th on
+> 13, three behind us. Lovely stuff." Always "drop zone", never
+> just "the drop", for a club in 18th-20th.
 > Example detail: "Leeds want Rudoni. Football Insider reckon
 > we'd sell for silly money. Unconfirmed — lose him and survival
 > gets a lot harder."

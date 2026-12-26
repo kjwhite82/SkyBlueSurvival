@@ -27,7 +27,7 @@ describe("ui v1.8.2 distribution PC gap", () => {
     const app = read("src/App.tsx");
     const centred = app.match(/data-weekend-label[^>]*text-center|text-center[^>]*data-weekend-label/g) ?? [];
     // Both faces (rooting + verdict) share the centred label class.
-    expect(app.split("border-l-4 py-1 text-center").length - 1).toBe(2);
+    expect(app.split("border-t-2 px-2 pb-0.5 pt-2 text-center").length - 1).toBe(2);
     expect(app).not.toContain("border-l-4 py-1 pl-3 text-left");
     expect(centred.length).toBeGreaterThan(0);
   });

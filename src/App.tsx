@@ -56,10 +56,11 @@ function track(event: string) {
 
 /** One inline-SVG icon set for pills/filters (UI17 #15): same 1.9
  * stroke as section icons, no OS-font glyphs (arrows/home/ball/star). */
-type InlineIconName = "up" | "down" | "dot" | "home" | "ball" | "star" | "chevron-down" | "chevron-up" | "eye" | "pressure" | "shield" | "thumbs-up" | "worried" | "thumbs-down";
+type InlineIconName = "up" | "down" | "sideways" | "dot" | "home" | "ball" | "star" | "chevron-down" | "chevron-up" | "eye" | "pressure" | "shield" | "thumbs-up" | "worried" | "thumbs-down";
 const INLINE_ICON_PATHS: Record<InlineIconName, ReactNode> = {
   up: <path d="M12 19V5M5 12l7-7 7 7" />,
   down: <path d="M12 5v14M19 12l-7 7-7-7" />,
+  sideways: <path d="M5 12h14M12 5l7 7-7 7" />,
   dot: <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" />,
   home: <path d="M3 11l9-8 9 8M5 10v10h14V10" />,
   ball: <><circle cx="12" cy="12" r="9" /><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2z" /></>,
@@ -335,7 +336,7 @@ function HeroMetrics({
         {deltaPp != null && Math.abs(deltaPp) >= 0.05 ? (
           <span data-hero-delta className="inline-flex items-center gap-1 pill border border-[var(--border)] bg-[var(--white-08)] px-2 py-0.5 align-middle text-xs font-semibold uppercase tracking-wide text-[var(--sky)]">
             <InlineIcon name={deltaPp > 0 ? "up" : "down"} />
-            {deltaPp > 0 ? "Up" : "Down"} {Math.abs(deltaPp).toFixed(1)} pts{deltaLabel ? ` since ${deltaLabel}` : ""}
+            {deltaPp > 0 ? "Up" : "Down"} {Math.abs(deltaPp).toFixed(1)}% pts{deltaLabel ? ` since ${deltaLabel}` : ""}
           </span>
         ) : null}
       </p>
@@ -1747,7 +1748,7 @@ export function App() {
                 kick-off bound to the date, never orphaned. */}
             <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-2.5 lg:grid-cols-4 xl:grid-cols-[0.92fr_0.92fr_0.92fr_1.24fr]" aria-label="Key stats">
               {[
-                { id: "position", value: ordinal(cov.pos), label: `Position · ${cov.points} points`, positionFill: true },
+                { id: "position", value: ordinal(cov.pos), label: `${cov.points} points`, positionFill: true },
                 { id: "cushion", value: `${cushion >= 0 ? "+" : ""}${cushion}`, label: cushion >= 0 ? "Clear of the drop" : "Points from safety", cushionFill: true, tone: survivalColour(Math.min(95, Math.max(5, 50 + cushion * 7))).text },
                 { id: "games-left", value: `${gamesLeft}`, label: "Games left", pace: true },
                 {
@@ -2071,7 +2072,7 @@ export function App() {
                         : "No dog in this fight";
                       const gotLabel = resultOutcomeLabel(impact, outcomeOccurrence, panelWeekend.matchweek);
                       return (
-                        <li key={`${f.home}-${f.away}`} data-weekend-home={f.home} className="flex h-40 flex-wrap content-between items-start gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5 sm:h-auto sm:min-h-[5.25rem] sm:flex-nowrap sm:content-normal" style={{ borderColor: c.border, background: c.bg }}>
+                        <li key={`${f.home}-${f.away}`} data-weekend-home={f.home} className="flex h-44 flex-wrap content-between items-start gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5 sm:min-h-[5.25rem] sm:flex-nowrap sm:content-normal" style={{ borderColor: c.border, background: c.bg }}>
                           <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center self-start pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
                           <span className="min-w-[min(100%,12rem)] flex-1 sm:min-w-0">
                             <span className="flex flex-wrap items-baseline gap-x-2">
@@ -2084,7 +2085,7 @@ export function App() {
                           </span>
                           {/* Label, not a button (v1.5.8): plain text with
                               a rule, no pill fill / tap-target height. */}
-                          <span data-weekend-label className="ml-12 w-[calc(100%-3rem)] shrink-0 self-center border-l-4 py-1 text-center leading-tight sm:ml-0 sm:w-40 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]" style={{ borderColor: c.border, color: c.text }}>
+                          <span data-weekend-label className="w-full shrink-0 self-center border-t-2 px-2 pb-0.5 pt-2 text-center leading-tight sm:w-40 sm:border-l-4 sm:border-t-0 sm:py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]" style={{ borderColor: c.border, color: c.text }}>
                             {wantedLabel} · {gotLabel}
                           </span>
                         </li>
@@ -2103,21 +2104,31 @@ export function App() {
                 // 2026): the summary used to wrap leaving "hurt us"
                 // orphaned on its own line on mobile. Segments wrap
                 // whole, counts carry the helped/neutral/hurt colours.
-                <p data-weekend-partial-summary className="mb-4 text-base font-semibold leading-relaxed text-white sm:text-lg">
-                  <span className="flex flex-wrap gap-x-2">
-                    <span className="whitespace-nowrap">So far:</span>
-                    <span className="whitespace-nowrap" style={{ color: survivalColour(85).text }}>{panelProgress.helps} helped us ·</span>
-                    <span className="whitespace-nowrap" style={{ color: survivalColour(50).text }}>{panelProgress.neutral} could&apos;ve been worse ·</span>
-                    <span className="whitespace-nowrap" style={{ color: survivalColour(15).text }}>{panelProgress.hurts} hurt us</span>
-                  </span>
-                  <span className="mt-1 flex flex-wrap gap-x-2 text-sm font-semibold text-[var(--dim)]">
-                    {panelWeekend.cushionBefore != null && panelWeekend.cushionAfter != null
-                      ? <span className="whitespace-nowrap">Cushion +{panelWeekend.cushionBefore} → +{panelWeekend.cushionAfter} so far ·</span>
-                      : null}
+                <div data-weekend-partial-summary className="mb-4 text-white">
+                  {/* Three equal coloured segments (Kevin, 26 Dec 2026):
+                      the inline version orphaned "2 hurt us" alone. */}
+                  <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">So far</p>
+                  <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center text-sm font-semibold leading-tight sm:text-base">
+                    <span data-partial-segment className="rounded-lg px-1 py-1.5" style={{ color: survivalColour(85).text, background: survivalColour(85).bg }}>{panelProgress.helps} helped us</span>
+                    <span data-partial-segment className="rounded-lg px-1 py-1.5" style={{ color: survivalColour(50).text, background: survivalColour(50).bg }}>{panelProgress.neutral} could&apos;ve been worse</span>
+                    <span data-partial-segment className="rounded-lg px-1 py-1.5" style={{ color: survivalColour(15).text, background: survivalColour(15).bg }}>{panelProgress.hurts} hurt us</span>
+                  </div>
+                  <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-[var(--dim)]">
+                    {panelWeekend.cushionBefore != null && panelWeekend.cushionAfter != null ? (() => {
+                      const dir = panelWeekend.cushionAfter > panelWeekend.cushionBefore ? "up" : panelWeekend.cushionAfter < panelWeekend.cushionBefore ? "down" : "sideways";
+                      const arrowColour = dir === "up" ? "#4ade80" : dir === "down" ? "var(--danger)" : "#f59e0b";
+                      return (
+                        <span data-cushion-arrow={dir} className="inline-flex items-center gap-1 whitespace-nowrap">
+                          Cushion +{panelWeekend.cushionBefore} → +{panelWeekend.cushionAfter} so far
+                          <span style={{ color: arrowColour }}><InlineIcon name={dir} /></span>
+                          <span aria-hidden="true">·</span>
+                        </span>
+                      );
+                    })() : null}
                     <span className="whitespace-nowrap">{panelProgress.pending} still to play.</span>
                     <span className="whitespace-nowrap text-[var(--sky)]">All to play for.</span>
-                  </span>
-                </p>
+                  </p>
+                </div>
               ) : null}
               <ul className="flex flex-1 flex-col justify-between gap-2" data-rooting-order="frozen-rank">
                 {sortedFixtures.map((f, fi) => {
@@ -2222,7 +2233,7 @@ export function App() {
                     ? survivalColour(impact === "helps" ? 85 : impact === "hurts" ? 15 : 50)
                     : survivalColour(ours ? 72 : root === "Back a draw" ? 55 : 82);
                   return (
-                    <li key={`${f.home}-${f.away}`} data-weekend-home={f.home} data-weekend-played={played || undefined} data-weekend-pending={!played || undefined} className={`flex h-40 flex-wrap content-between items-start gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5 sm:h-auto sm:min-h-[5.25rem] sm:flex-nowrap sm:content-normal ${played ? "" : ours ? "border-[var(--sky)]/70 bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--white-04)]"}`} style={played ? { borderColor: c.border, background: c.bg } : undefined}>
+                    <li key={`${f.home}-${f.away}`} data-weekend-home={f.home} data-weekend-played={played || undefined} data-weekend-pending={!played || undefined} className={`flex h-44 flex-wrap content-between items-start gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5 sm:min-h-[5.25rem] sm:flex-nowrap sm:content-normal ${played ? "" : ours ? "border-[var(--sky)]/70 bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--white-04)]"}`} style={played ? { borderColor: c.border, background: c.bg } : undefined}>
                       <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center self-start pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
                       <span className="min-w-[min(100%,12rem)] flex-1 sm:min-w-0">
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -2239,7 +2250,7 @@ export function App() {
                           its column on PC and mobile (Kevin, v1.8.2). */}
                       <span
                         data-weekend-label
-                        className="ml-12 w-[calc(100%-3rem)] shrink-0 self-center border-l-4 py-1 text-center leading-tight sm:ml-0 sm:w-40 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]"
+                        className="w-full shrink-0 self-center border-t-2 px-2 pb-0.5 pt-2 text-center leading-tight sm:w-40 sm:border-l-4 sm:border-t-0 sm:py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]"
                         style={!played && ours ? { borderColor: "var(--sky)", color: "var(--sky)" } : { borderColor: c.border, color: c.text }}
                       >
                         {root}
@@ -2519,9 +2530,9 @@ export function App() {
                       <p data-rival-note className="mt-1 whitespace-nowrap text-sm font-medium text-[var(--dim)]">
                         {o.predictedPoints != null
                           ? (o as { siteModelPct?: boolean }).siteModelPct
-                            ? `Opta total ${o.predictedPoints.toFixed(1)} pts · down % site model`
+                            ? `Opta predicted final total: ${o.predictedPoints.toFixed(1)} pts · down % ours`
                             : `Opta predicted final total: ${o.predictedPoints.toFixed(1)} pts`
-                          : (o as { siteModelOnly?: boolean }).siteModelOnly ? "Site model % — no Opta figure yet" : "Opta predicted total unavailable"}
+                          : (o as { siteModelOnly?: boolean }).siteModelOnly ? "Down % ours — no Opta figure yet" : "Opta predicted total unavailable"}
                       </p>
                     </div>
                   );
@@ -2673,7 +2684,7 @@ export function App() {
                   const maxPlayed = Math.max(...snap.table.map((t) => t.played));
                   const inHand = snap.table.filter((t) => t.pos > 10 && t.played < maxPlayed);
                   return inHand.length > 0
-                    ? `${inHand.map((t) => `${shortTeam(t.team)} have a game in hand (${t.played} played)`).join("; ")} — the table flatters nobody until that is played. `
+                    ? `Game in hand: ${inHand.map((t) => shortTeam(t.team)).join(", ")} (${inHand[0]?.played} played) — the table flatters nobody until those are played. `
                     : "";
                 })()}
                 {cov.gd <= Math.min(...snap.table.map((t) => t.gd))

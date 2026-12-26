@@ -34,7 +34,7 @@ describe("ui v1.5.5 even gaps, stable cards", () => {
   test("rival note one line", () => {
     const app = read("src/App.tsx");
     expect(app).toContain('data-rival-note className="mt-1 whitespace-nowrap');
-    expect(app).toContain("Site model % — no Opta figure yet");
+    expect(app).toContain("Down % ours — no Opta figure yet");
     expect(app).not.toContain("Opta predicted total not published");
   });
   test("fixture cards uniform height and font", () => {

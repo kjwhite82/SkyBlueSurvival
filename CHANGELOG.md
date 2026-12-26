@@ -5,6 +5,26 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 26 December 2026 — v1.13.8 queued polish batch
+- Weekend labels: full-width top rule on mobile (left rule PC),
+  centred, tiles taller (h-44) so BACK/Wanted labels never clip;
+  E2E checks every label sits fully inside its tile.
+- So far summary: three equal coloured segments (helped / could've
+  been worse / hurt) — no orphaned "2 hurt us" line.
+- Cushion direction arrow in the summary: green up, red down,
+  orange sideways.
+- Hero: delta reads "% pts" (percentage points); 16th tile drops
+  the word "Position" ("16 points"), fixing its wrapped alignment.
+- Share card: just "BOOKMAKERS" over the percentage.
+- Rival Risk: Bournemouth-style note matches the rest ("Opta
+  predicted final total: 53.6 pts · down % ours").
+- Copy: "Ipswich stay in the drop zone"; games-in-hand line
+  condensed to one list; Latest Boxing Day result details
+  rewritten punchy, refresh prompt bans the generic
+  "That helps/hurts us:" template. No What's new card (polish).
+- Tests: tests/ui-v1138.test.mjs; E2E partial-summary segments,
+  cushion arrow, label-in-tile bounds.
+
 ## 26 December 2026 — v1.13.7 hero/share/weekend polish batch
 - Hero mobile alignment: stat tiles are flex columns with a shared
   value-row height and bottom sections (one-liners, fills, countdown)
