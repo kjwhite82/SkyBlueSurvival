@@ -15,7 +15,9 @@ here and a release-highlights pack (see README, "Release highlights").
   distribution/model boxes centred, equal height, larger values.
   Fixtures run-in metrics stay visible; long explanatory text is
   collapsed under an expandable "Run-in detail" (mobile + PC).
-  What's new card for the run-in detail.
+  What's new card for the run-in detail. Sources prompt also
+  gains X feeds by category: local, finance (Maguire/Swiss
+  Ramble), official club accounts, pundit predictions.
 - Tests: tests/ui-v1131.test.mjs, ui-v152 updated, E2E rendered
   checks (hero % equal/aligned, share CTA, rival meta, collapsed
   run-in detail, no filter star).

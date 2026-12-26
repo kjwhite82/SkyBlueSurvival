@@ -45,6 +45,8 @@ describe("widened sources", () => {
       "BBC Sport + local reporters", "Opta Analyst / The Athletic",
       "Oddschecker", "Club statements", "Companies House",
       "paraphrase and attribute", "never scrape around a paywall",
+      "X feeds by category", "@KieranMaguire", "@SwissRamble",
+      "official club X accounts", "explicit dated survival prediction",
     ]) expect(doc).toContain(needle);
   });
 });
