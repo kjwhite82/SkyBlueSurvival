@@ -227,6 +227,20 @@ never lift copy, never scrape around a paywall or access control:
   Athletic/named journalists, board-confidence statements, fan
   unrest with a credible source. Candidate rumours are not
   Pressure (rule above).
+- **X feeds by category** (Kevin, 26 Dec 2026): local X accounts
+  (CoventryLive/Coventry Telegraph, BBC Coventry & Warwickshire,
+  named local reporters such as Andy Turner, and rival clubs'
+  local reporters) for team news, injuries and club voices;
+  finance X (Kieran Maguire @KieranMaguire, Swiss Ramble
+  @SwissRamble) for Money/SCR/accounts context, estimates labelled;
+  official club X accounts (us and rivals) for confirmed
+  signings/sales, sackings, postponements and statements — club
+  voice, Latest only, never Pundits; pundit/broadcaster X for
+  Pundits only when an explicit dated survival prediction/verdict
+  is given, attributed to the person. X is a lead and attribution
+  source: paraphrase, link the post, rumours stay Watch/
+  unconfirmed, and seek a corroborating outlet for anything
+  directional (Helps/Hurts) unless it is an official club post.
 - **Pundits**: named pundits in broadcast/print/X with an explicit
   dated verdict; local voices hunted by name (above). Opinion is
   paraphrased with attribution, never invented or strengthened.
