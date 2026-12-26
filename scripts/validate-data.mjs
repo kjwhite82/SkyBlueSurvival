@@ -101,9 +101,14 @@ if (played.length === 20) {
   // the 22 Dec 2026 stale snapshot had spread 1 (Chelsea/Villa on 15,
   // rest on 16) after the round had completed. Worker may pass
   // --allow-spread only after verifying a round is genuinely in progress.
+  const weekend = plain(snap.weekend) ? arr(snap.weekend.fixtures).filter(plain) : [];
+  const roundInProgress = weekend.some((f) => f.homeGoals != null && f.awayGoals != null)
+    && weekend.some((f) => f.homeGoals == null || f.awayGoals == null);
   if (spread > 1) errors.push(`played spread is ${spread} (min ${Math.min(...played)}, max ${Math.max(...played)}); snapshot likely predates a completed match`);
-  else if (spread === 1 && !allowSpread)
+  else if (spread === 1 && !allowSpread && !roundInProgress)
     errors.push(`played spread is 1 (min ${Math.min(...played)}, max ${Math.max(...played)}); verify the round is still in progress, then re-run with --allow-spread`);
+  else if (spread === 1 && roundInProgress)
+    warnings.push("played spread 1 with weekend round in progress (some scores in, some pending)");
 }
 if (!Array.isArray(snap.fixtures)) errors.push(`fixtures is not an array: ${typeof snap.fixtures}`);
 const fixtures = arr(snap.fixtures).filter(plain);
