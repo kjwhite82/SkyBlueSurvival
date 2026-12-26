@@ -2262,7 +2262,7 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-26T17:34:47.056719Z",
+      "mergedAt": "2026-12-26T17:43:42.211468Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "16-17",
