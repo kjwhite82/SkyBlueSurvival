@@ -5,7 +5,7 @@ import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
   cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, isClubVoice, latestTags, isLocalPundit, isLocalSource, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
-  frequencyLine, latestBattleItems, matchweekPhase, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
+  frequencyLine, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, matchweekPhase, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
   shirtColours, survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, type RivalLens, type Fixture, type Pundit, type Result,
   type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type WeekendRound,
 } from "./lib";
@@ -1340,8 +1340,10 @@ export function App() {
   // Difficulty facet (1 Banker … 5 Free hit), combinable with the
   // All / Six-pointers / Home / Away facet above; null = any difficulty.
   const [difficultyFilter, setDifficultyFilter] = useState<number | null>(null);
-  // UI17 #7: fixtures default to the next five; show-all expands.
-  // Filtering is an explicit search, so it shows every match.
+  // UI17 #7 + Kevin 26 Dec 2026: every filter combination defaults
+  // to its first five matches; show-all expands that filter, and
+  // switching filter resets to five so the collapse pill never
+  // strands the reader in a fully expanded list.
   const [fixturesExpanded, setFixturesExpanded] = useState(false);
   const fixtureFilterBarRef = useRef<HTMLDivElement | null>(null);
 
@@ -2835,8 +2837,7 @@ export function App() {
             const matched = snap.fixtures.filter(
               (f) => matchesPrimary(f, fixtureFilter) && (difficultyFilter == null || f.fdr === difficultyFilter),
             ).length;
-            const showing = fixtureFilter === "all" && difficultyFilter == null && !fixturesExpanded
-              ? Math.min(5, matched) : matched;
+            const showing = fixturesExpanded ? matched : Math.min(5, matched);
             const anyFilter = fixtureFilter !== "all" || difficultyFilter != null;
             const resetFilters = () => {
               setFixtureFilter("all");
@@ -2873,7 +2874,7 @@ export function App() {
                     type="button"
                     data-fixture-filter={key}
                     aria-pressed={fixtureFilter === key}
-                    onClick={() => { setFixtureFilter(key); track(`fixtures-filter-${key}`); }}
+                    onClick={() => { setFixtureFilter(key); setFixturesExpanded(false); track(`fixtures-filter-${key}`); }}
                     className="min-h-11 shrink-0 whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] lg:px-1.5"
                     style={
                       fixtureFilter === key
@@ -2904,6 +2905,7 @@ export function App() {
                       aria-label={`${n} ${label} · ${difficultyCount(n)} — filter by difficulty`}
                       onClick={() => {
                         setDifficultyFilter(active ? null : n);
+                        setFixturesExpanded(false);
                         track(active ? "fixtures-difficulty-off" : `fixtures-difficulty-${n}`);
                       }}
                       className="min-h-11 shrink-0 whitespace-nowrap pill px-2 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition focus-visible:outline-2 focus-visible:outline-[var(--sky)] lg:px-1.5"
@@ -2933,7 +2935,7 @@ export function App() {
               </div>
               {/* Count kept for screen readers only — no visible line. */}
               <p aria-live="polite" className="sr-only">
-                Showing {showing} of {snap.fixtures.length} fixtures
+                Showing {showing} of {matched} fixtures
               </p>
               </div>
             );
@@ -2950,8 +2952,7 @@ export function App() {
                       : f.venue === "A") &&
                 (difficultyFilter == null || f.fdr === difficultyFilter),
             );
-            const anyFilter = fixtureFilter !== "all" || difficultyFilter != null;
-            const displayed = anyFilter || fixturesExpanded ? visible : visible.slice(0, 5);
+            const displayed = fixturesExpanded ? visible : visible.slice(0, 5);
             const groups: { matchweek: number; items: Fixture[] }[] = [];
             for (const f of displayed) {
               const last = groups[groups.length - 1];
@@ -3053,7 +3054,7 @@ export function App() {
               </div>
               ))}
               </div>
-              {!anyFilter && snap.fixtures.length > 5 ? (
+              {visible.length > 5 ? (
                 <button
                   type="button"
                   data-fixtures-expand
@@ -3062,11 +3063,14 @@ export function App() {
                   className="mt-1 min-h-11 w-full pill px-4 py-2.5 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                   style={{ background: "var(--sky-16)", boxShadow: "inset 0 0 0 1px var(--sky)" }}
                 >
-                  {fixturesExpanded ? "Show next five only" : `Show all ${snap.fixtures.length} fixtures`}
+                  {fixturesExpanded
+                    ? fixturesCollapseLabel(fixtureFilter, difficultyFilter)
+                    : fixturesExpandLabel(fixtureFilter, difficultyFilter, visible.length)}
                 </button>
               ) : null}
-              <FloatingShowFewer sectionId="fixtures" expanded={fixturesExpanded && !anyFilter}
-                label="Show next five fixtures only" text="Show next five only"
+              <FloatingShowFewer sectionId="fixtures" expanded={fixturesExpanded && visible.length > 5}
+                label={`${fixturesCollapseLabel(fixtureFilter, difficultyFilter)} fixtures`}
+                text={fixturesCollapseLabel(fixtureFilter, difficultyFilter)}
                 onCollapse={() => { track("fixtures-show-next-five-floating"); setFixturesExpanded(false); }} />
             </>);
           })()}

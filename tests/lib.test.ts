@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
-  formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
+  fixturesCollapseLabel, fixturesExpandLabel, formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
@@ -723,5 +723,15 @@ describe("UI17 Batch A", () => {
     expect(ordered[0]).toBe("Coventry City");
     expect(ordered[1]).toBe("Ipswich Town"); // scrap v scrap, both near drop
     expect(ordered[ordered.length - 1]).toBe("Arsenal");
+  });
+});
+
+describe("fixtures filter labels (v1.13.0)", () => {
+  test("dynamic count + filter name, plain when unfiltered", () => {
+    expect(fixturesExpandLabel("all", null, 22)).toBe("Show all 22 fixtures");
+    expect(fixturesCollapseLabel("all", null)).toBe("Show next five only");
+    expect(fixturesExpandLabel("home", null, 11)).toBe("Show all 11 home fixtures");
+    expect(fixturesCollapseLabel("six", 2)).toBe("Show next five six-pointer winnable only");
+    expect(fixturesExpandLabel("away", 5, 2)).toBe("Show all 2 away free hit fixtures");
   });
 });

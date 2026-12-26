@@ -5,6 +5,29 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 26 December 2026 — v1.13.0 fixture filters five-first, wider sources
+- Kevin: Fixtures filters (Home/Away/Six-pointers/difficulty, and
+  combinations) now default to their first five matches like All,
+  with dynamic "Show all N [filter] fixtures" / "Show next five
+  [filter] only" labels (lib fixturesExpandLabel/
+  fixturesCollapseLabel). Bottom collapse button and floating pill
+  work under every filter; switching filter while expanded resets
+  to five so the pill never disappears mid-list. Screen-reader
+  count now reads showing-of-matched. What's new card added.
+- Sources widened (Kevin, 26 Dec): docs/LATEST-PANEL-REFRESH-
+  PROMPT.md gains a Sources section — xScout rumour context only,
+  never sole source; X @JacobsBen/@FabrizioRomano/@David_Ornstein/
+  @TomCollomosse/@PeteO'Rourke attributed rumours; BBC/local,
+  Opta/Athletic, Oddschecker, club statements, Money (accounts/
+  Companies House/SCR) and Pressure category sources. Paraphrase
+  + attribution, no paywall/access bypass. Publish cron job body
+  updated to match; Space refresh prompt still to sync from repo
+  doc (standing caveat).
+- Roadmap tidied: completed workflow/deploy-key items removed
+  (Kevin did them 24 Dec), Phoenix reply noted.
+- Tests: tests/ui-v1130.test.mjs, ui17-batch-d + ui-v1120 updated,
+  E2E Home five-first/dynamic label/expand/switch-resets checks.
+
 ## 25 December 2026 — v1.12.0 floating fixtures pill, Sentry trim
 - Kevin: floating "Show next five only" pill in Fixtures, like the
   Latest/Pundits Show fewer pill. Appears only when all fixtures are

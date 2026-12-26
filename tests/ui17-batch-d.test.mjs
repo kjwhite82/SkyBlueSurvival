@@ -4,9 +4,9 @@ const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 describe("UI17 Batch D", () => {
   test("fixtures default to next five with show-all expand", () => {
     expect(app).toContain("const [fixturesExpanded, setFixturesExpanded] = useState(false)");
-    expect(app).toContain("anyFilter || fixturesExpanded ? visible : visible.slice(0, 5)");
+    expect(app).toContain("fixturesExpanded ? visible : visible.slice(0, 5)");
     expect(app).toContain("data-fixtures-expand");
-    expect(app).toContain("Show next five only");
+    expect(app).toContain("fixturesCollapseLabel(fixtureFilter, difficultyFilter)");
     expect(app).toContain("aria-expanded={fixturesExpanded}");
   });
   test("fixtures grouped by matchweek, not month", () => {

@@ -1119,12 +1119,36 @@ async function main() {
     const homeCount = countOf(home.text);
     await click(btnIn("fixtures", "^home\\b"), "fixtures Home filter");
     await waitFor(`function(n) { return document.querySelector('#fixtures').textContent.includes("Showing " + n + " of"); }`,
-      "fixtures Home count", 4000, [homeCount]);
+      "fixtures Home count", 4000, [Math.min(5, homeCount)]);
     let s = await fixState();
-    check("fixtures Home filter narrows + Reset appears",
-      s.showing === homeCount && s.cards === homeCount && s.hasReset
-        && s.btns.find((b) => /^home\b/i.test(b.text))?.pressed,
-      `Showing ${s.showing} of ${s.total}, Reset ${s.hasReset ? "present" : "missing"}`);
+    // v1.13.0 (Kevin, 26 Dec): every filter defaults to its first
+    // five, with a dynamic Show all N [filter] fixtures button.
+    check("v1.13.0: Home filter defaults to five + dynamic expand label",
+      s.showing === Math.min(5, homeCount) && s.cards === Math.min(5, homeCount)
+        && s.total === homeCount && s.hasReset
+        && s.btns.find((b) => /^home\b/i.test(b.text))?.pressed
+        && (homeCount <= 5 || (s.expandBtn ?? "").toLowerCase() === `show all ${homeCount} home fixtures`),
+      `Showing ${s.showing} of ${s.total}, expand=${s.expandBtn}, Reset ${s.hasReset ? "present" : "missing"}`);
+    if (homeCount > 5) {
+      await click(btnIn("fixtures", "^show all"), "fixtures Show all home");
+      await waitFor(`function(n) { return document.querySelector('#fixtures').querySelectorAll('[data-fixture-date]').length === n; }`,
+        "fixtures home expanded cards", 4000, [homeCount]);
+      s = await fixState();
+      check("v1.13.0: Show all home expands + collapse label names filter",
+        s.cards === homeCount && (s.expandBtn ?? "").toLowerCase() === "show next five home only",
+        `${s.cards} card(s), expand=${s.expandBtn}`);
+      // Switching filter while expanded resets to five (pill can
+      // never strand the reader in a full list).
+      await click(btnIn("fixtures", "^away\\b"), "fixtures Away filter while expanded");
+      await sleep(300);
+      s = await fixState();
+      check("v1.13.0: switching filter while expanded resets to five",
+        s.cards === Math.min(5, s.total) && /^show all \d+ away fixtures$/i.test(s.expandBtn ?? ""),
+        `${s.cards} card(s) of ${s.total}, expand=${s.expandBtn}`);
+      await click(btnIn("fixtures", "^home\\b"), "fixtures Home filter restore");
+      await sleep(300);
+      s = await fixState();
+    }
     // Combine with a difficulty facet (prefer Scrap, else any stocked one).
     const difficulties = s.btns
       .filter((b) => /filter by difficulty$/.test(b.aria ?? ""))
@@ -1137,7 +1161,7 @@ async function main() {
       await sleep(250);
       s = await fixState();
       check("fixtures difficulty combines with Home",
-        s.showing <= Math.min(homeCount, difficulty.count) && s.cards === s.showing
+        s.showing === Math.min(5, s.total) && s.total <= Math.min(homeCount, difficulty.count) && s.cards === s.showing
           && s.btns.find((b) => b.aria === difficulty.aria)?.pressed
           && (s.showing > 0 || s.empty),
         `Home ${homeCount} ∩ ${difficulty.text} → Showing ${s.showing}, ${s.cards} card(s)`);
