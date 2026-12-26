@@ -5,6 +5,17 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 26 December 2026 — v1.13.10 So-far polish
+- Weekend "So far" coloured segments are now bold (900, within the weight system).
+- Cushion line: the coloured direction arrow (green up, red down,
+  orange sideways) replaces the plain white horizontal arrow, in
+  both the partial-round summary and the full Verdict summary.
+- "All to play for." wraps as one unit with the still-to-play
+  count, so it no longer orphans alone on mobile.
+- Tests: `tests/ui-v11310.test.mjs` plus E2E rendered checks
+  (segment weight ≥800, no → in cushion text, pending line single
+  line). No What's new card (polish).
+
 ## 26 December 2026 — v1.13.9 Space refresh core/kicker guard
 - Incident: Boxing Day full-times sat in the FPL API as
   `finished: false, finished_provisional: true, minutes: 90`; the

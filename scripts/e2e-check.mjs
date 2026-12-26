@@ -1718,7 +1718,10 @@ async function main() {
         pending: [...sec.querySelectorAll("[data-weekend-pending]")].map(li => li.innerText.replace(/\\s+/g, " ")),
         partialSummary: sec.querySelector("[data-weekend-partial-summary]")?.innerText.replace(/\\s+/g, " ") ?? null,
         partialSegments: [...sec.querySelectorAll("[data-partial-segment]")].length,
+        segmentWeights: [...sec.querySelectorAll("[data-partial-segment]")].map(el => Number(getComputedStyle(el).fontWeight)),
         cushionArrow: sec.querySelector("[data-cushion-arrow]")?.getAttribute("data-cushion-arrow") ?? null,
+        cushionText: sec.querySelector("[data-cushion-arrow]")?.innerText.replace(/\s+/g, " ") ?? null,
+        pendingLineSingleLine: (() => { const el = sec.querySelector("[data-pending-line]"); const hype = sec.querySelector("[data-all-to-play]"); if (!el || !hype) return null; return Math.abs(el.getBoundingClientRect().top - hype.getBoundingClientRect().top) <= 2 && el.textContent.trim().endsWith("still to play. All to play for."); })(),
         labelsInsideTiles: tiles.every(li => { const l = li.querySelector("[data-weekend-label]"); if (!l) return false; const a = li.getBoundingClientRect(), b = l.getBoundingClientRect(); return b.top >= a.top - 1 && b.bottom <= a.bottom + 1 && b.left >= a.left - 1 && b.right <= a.right + 1; }),
         homes: tiles.map(li => li.getAttribute("data-weekend-home")),
         tileHeights: tiles.map(li => Math.round(li.getBoundingClientRect().height)),
@@ -1777,7 +1780,14 @@ async function main() {
           // "hurt us"), cushion direction arrow, hype line ends it.
           && wk.partialSegments === 3 && ["up","down","sideways"].includes(wk.cushionArrow)
           && /All to play for\.$/.test(wk.partialSummary ?? ""),
-        JSON.stringify({ played: wk.played, pending: wk.pending, partialSummary: wk.partialSummary, partialSegments: wk.partialSegments }));
+        JSON.stringify({ partialSummary: wk.partialSummary }));
+      // v1.13.10: segments bold, coloured arrow replaces white →,
+      // "All to play for." never orphans alone.
+      check("v1.13.10: So-far segments bold, cushion arrow coloured, no orphan hype line",
+        wk.segmentWeights.length === 3 && wk.segmentWeights.every(w => w >= 800)
+          && !(wk.cushionText ?? "").includes("→")
+          && wk.pendingLineSingleLine === true,
+        JSON.stringify({ segmentWeights: wk.segmentWeights, cushionText: wk.cushionText, pendingLineSingleLine: wk.pendingLineSingleLine }));
     } else {
       check("rooting pills back a side / draw / PUSB",
         wk.pills.length > 0 && wk.pills.every((p) => /^(Back .+|PUSB!!!|No dog in this fight)$/i.test(p)),

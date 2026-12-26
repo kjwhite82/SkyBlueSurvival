@@ -2052,9 +2052,17 @@ export function App() {
                     {count("helps") > count("hurts") ? "Good round for us." : count("hurts") > count("helps") ? "Rough round for us." : "Mixed round for us."} What we wanted, what we got.
                     <span className="mt-1 block text-sm font-semibold text-[var(--dim)]">
                       {count("helps")} helped us · {count("neutral")} could've been worse · {count("hurts")} hurt us
-                      {panelWeekend.cushionBefore != null && panelWeekend.cushionAfter != null
-                        ? ` · cushion +${panelWeekend.cushionBefore} → +${panelWeekend.cushionAfter}`
-                        : ""}
+                      {panelWeekend.cushionBefore != null && panelWeekend.cushionAfter != null ? (() => {
+                        const dir = panelWeekend.cushionAfter > panelWeekend.cushionBefore ? "up" : panelWeekend.cushionAfter < panelWeekend.cushionBefore ? "down" : "sideways";
+                        const arrowColour = dir === "up" ? "#4ade80" : dir === "down" ? "var(--danger)" : "#f59e0b";
+                        return (
+                          <span data-cushion-arrow={dir} className="inline-flex items-center gap-1 whitespace-nowrap">
+                            {" · cushion +"}{panelWeekend.cushionBefore}
+                            <span data-cushion-direction style={{ color: arrowColour }}><InlineIcon name={dir} /></span>
+                            +{panelWeekend.cushionAfter}
+                          </span>
+                        );
+                      })() : null}
                       {panelWeekend.next ? ` · flips to Matchweek ${panelWeekend.next.matchweek} halfway there` : ""}
                     </span>
                   </p>
@@ -2108,7 +2116,7 @@ export function App() {
                   {/* Three equal coloured segments (Kevin, 26 Dec 2026):
                       the inline version orphaned "2 hurt us" alone. */}
                   <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">So far</p>
-                  <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center text-sm font-semibold leading-tight sm:text-base">
+                  <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center text-sm font-black leading-tight sm:text-base">
                     <span data-partial-segment className="rounded-lg px-1 py-1.5" style={{ color: survivalColour(85).text, background: survivalColour(85).bg }}>{panelProgress.helps} helped us</span>
                     <span data-partial-segment className="rounded-lg px-1 py-1.5" style={{ color: survivalColour(50).text, background: survivalColour(50).bg }}>{panelProgress.neutral} could&apos;ve been worse</span>
                     <span data-partial-segment className="rounded-lg px-1 py-1.5" style={{ color: survivalColour(15).text, background: survivalColour(15).bg }}>{panelProgress.hurts} hurt us</span>
@@ -2119,14 +2127,24 @@ export function App() {
                       const arrowColour = dir === "up" ? "#4ade80" : dir === "down" ? "var(--danger)" : "#f59e0b";
                       return (
                         <span data-cushion-arrow={dir} className="inline-flex items-center gap-1 whitespace-nowrap">
-                          Cushion +{panelWeekend.cushionBefore} → +{panelWeekend.cushionAfter} so far
-                          <span style={{ color: arrowColour }}><InlineIcon name={dir} /></span>
+                          {/* The coloured direction arrow replaces the
+                              plain white → (Kevin, 26 Dec 2026): one
+                              arrow, carrying the up/down/sideways
+                              meaning in colour. */}
+                          Cushion +{panelWeekend.cushionBefore}
+                          <span data-cushion-direction style={{ color: arrowColour }}><InlineIcon name={dir} /></span>
+                          +{panelWeekend.cushionAfter} so far
                           <span aria-hidden="true">·</span>
                         </span>
                       );
                     })() : null}
-                    <span className="whitespace-nowrap">{panelProgress.pending} still to play.</span>
-                    <span className="whitespace-nowrap text-[var(--sky)]">All to play for.</span>
+                    {/* Pending count + hype line wrap as one unit
+                        (Kevin, 26 Dec 2026): "All to play for." used
+                        to orphan alone on its own line on mobile. */}
+                    <span data-pending-line className="whitespace-nowrap">
+                      {panelProgress.pending} still to play.{" "}
+                      <span data-all-to-play className="text-[var(--sky)]">All to play for.</span>
+                    </span>
                   </p>
                 </div>
               ) : null}
