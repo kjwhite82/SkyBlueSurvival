@@ -1519,7 +1519,7 @@ export function App() {
     aboveTeam: above?.team, abovePoints: above?.points,
   });
   const optaCov = snap.opta.find((o) => o.team === "Coventry City");
-  const optaSurvival = optaCov ? 100 - optaCov.relegationPct : 0;
+  const optaSurvival = optaCov?.relegationPct != null ? 100 - optaCov.relegationPct : 0;
   const fair = bookiesFair(snap);
   const bookiesRelegation = fair.fairRelegation;
   const bookiesSurvival = fair.fairSurvival;
@@ -2376,7 +2376,15 @@ export function App() {
             </div>
             {(() => {
               const rivalRows = sortRivals(scrapTeams(snap)
-                .map((team) => snap.opta.find((o) => o.team === team) ?? { team, predictedPoints: null, relegationPct: baseSim?.relegatedPctByTeam[team] ?? null, siteModelOnly: true })
+                .map((team) => {
+                  const opta = snap.opta.find((o) => o.team === team);
+                  // New scrap teams (Bournemouth, 26 Dec 2026) may have an
+                  // Opta predicted total but no published Opta relegation
+                  // %: show the total, and label the % as site model.
+                  if (opta && opta.relegationPct == null)
+                    return { ...opta, relegationPct: baseSim?.relegatedPctByTeam[team] ?? null, siteModelPct: true };
+                  return opta ?? { team, predictedPoints: null, relegationPct: baseSim?.relegatedPctByTeam[team] ?? null, siteModelOnly: true };
+                })
                 // UI17 #12 lens ordering (risk/table/form).
                 , rivalLens, (o) => ({ ...(snap.table.find((t) => t.team === o.team) ?? {}), risk: snap.odds.rivals?.[o.team] ? impliedPct(snap.odds.rivals[o.team]!) : 0 }));
               // Risk is ordered by relegation probability, so its red
@@ -2470,7 +2478,9 @@ export function App() {
                           lenses and the table panel. */}
                       <p data-rival-note className="mt-1 whitespace-nowrap text-sm font-medium text-[var(--dim)]">
                         {o.predictedPoints != null
-                          ? `Opta predicted final total: ${o.predictedPoints.toFixed(1)} pts`
+                          ? (o as { siteModelPct?: boolean }).siteModelPct
+                            ? `Opta total ${o.predictedPoints.toFixed(1)} pts · down % site model`
+                            : `Opta predicted final total: ${o.predictedPoints.toFixed(1)} pts`
                           : (o as { siteModelOnly?: boolean }).siteModelOnly ? "Site model % — no Opta figure yet" : "Opta predicted total unavailable"}
                       </p>
                     </div>
@@ -2481,7 +2491,7 @@ export function App() {
             })()}
             {(() => {
               const odd = snap.opta
-                .filter((o) => o.team !== "Coventry City" && o.relegationPct < (optaCov?.relegationPct ?? 100))
+                .filter((o) => o.team !== "Coventry City" && o.relegationPct != null && o.relegationPct < (optaCov?.relegationPct ?? 100))
                 .map((o) => ({ o, row: snap.table.find((t) => t.team === o.team) }))
                 .filter((x) => x.row && x.row.pos > cov.pos)
                 .sort((a, b) => (b.row?.pos ?? 0) - (a.row?.pos ?? 0))[0];

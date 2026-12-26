@@ -5,6 +5,21 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 26 December 2026 — v1.13.5 Opta figure for new scrap teams
+- Kevin: Bournemouth dropped to 12th into Rival Risk showing
+  "Site model % — no Opta figure yet" because Opta capture only
+  covered the relegation section. Now predicted points are captured
+  for all 20 clubs (Christmas Day Opta table: Bournemouth 53.57);
+  relegation % stays null where the source does not publish it and
+  Rival Risk labels that % as site model beside the Opta total.
+  Merge unions Opta per team so a partial capture cannot drop
+  published totals; validator requires predicted points for every
+  scrap club (12th–20th); refresh prompt updated. Leverage
+  recomputed. No What's new card (bug fix).
+- Tests: tests/ui-v1135.test.mjs (all-20 data, Bournemouth figure,
+  labelled fallback, merge/validator/prompt rules), E2E rendered
+  check that every rival row shows an Opta total.
+
 ## 26 December 2026 — v1.13.4 partial weekend panel
 - Kevin spotted Boxing Day scores were in the table but "What
   matters this weekend" still showed BACK rooting labels for games

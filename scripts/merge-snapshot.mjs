@@ -291,10 +291,20 @@ if (incWeekendValid) {
 
 // ---- Opta: sane + trend union (history never shrinks) ----
 const incOptaAsOf = inc.optaAsOf ?? (plain(inc.provenance) ? inc.provenance.optaAsOf : null) ?? null;
+const optaRowOk = o => plain(o) && str(o.team) &&
+  (finite(o.relegationPct) ? o.relegationPct >= 0 && o.relegationPct <= 100
+    : o.relegationPct == null && finite(o.predictedPoints));
 if (report.coreAccepted && Array.isArray(inc.opta) && inc.opta.length >= 4 &&
-    inc.opta.every(o => plain(o) && str(o.team) && finite(o.relegationPct) && o.relegationPct >= 0 && o.relegationPct <= 100) &&
-    inc.opta.some(o => o.team === "Coventry City")) {
-  out.opta = structuredClone(inc.opta); report.fieldsAccepted.push("opta");
+    inc.opta.every(optaRowOk) &&
+    inc.opta.some(o => o.team === "Coventry City" && finite(o.relegationPct))) {
+  // Per-team union (Kevin, 26 Dec 2026): a refresh that only captured
+  // the relegation section must not drop predicted totals for clubs
+  // above it — when one of them drops into the scrap (Bournemouth
+  // 12th) Rival Risk would lose its Opta figure. Incoming wins per
+  // team; published fills gaps.
+  const byTeam = new Map(arr(pub.opta).filter(optaRowOk).map(o => [o.team, structuredClone(o)]));
+  for (const o of inc.opta) byTeam.set(o.team, structuredClone(o));
+  out.opta = [...byTeam.values()]; report.fieldsAccepted.push("opta");
   // Provenance must describe the Opta figures actually published: a
   // refresh with no optaAsOf must not inherit the old date and look fresh.
   if (parseDate(incOptaAsOf) !== null) out.optaAsOf = incOptaAsOf;

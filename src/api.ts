@@ -7,7 +7,16 @@ export interface TeamRow {
   lost: number; gf: number; ga: number; gd: number; points: number;
   form?: ("W" | "D" | "L")[];
 }
-export interface OptaRow { team: string; predictedPoints: number | null; relegationPct: number; }
+export interface OptaRow {
+  team: string;
+  predictedPoints: number | null;
+  /** Null when the Opta source published predicted points for this
+   * club but no relegation % (typical above the relegation section).
+   * Never invent one: Rival Risk falls back to the site-model % and
+   * labels it as such (Kevin, 26 Dec 2026: new scrap teams such as
+   * Bournemouth must still get their Opta predicted total). */
+  relegationPct: number | null;
+}
 export interface Fixture {
   matchweek: number; date: string; kickoff?: string; opponent: string; venue: "H" | "A";
   fdr: number;

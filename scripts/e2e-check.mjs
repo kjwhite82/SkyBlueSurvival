@@ -456,6 +456,16 @@ async function main() {
         && ["solid","stripes","halves","sleeves"].includes(x.pattern)
         && x.w >= 22 && x.w <= 24 && /saturate\(0\.55\)/.test(x.filter ?? "")),
       JSON.stringify(shirts));
+    // v1.13.5 (Kevin): every scrap club shows an Opta predicted
+    // total — a club dropping into 12th (Bournemouth) must not show
+    // "no Opta figure yet"; site-model % fallback is labelled.
+    const rivalNotes = await ev(`[...document.querySelectorAll('[data-rival-row]')].map(r => ({
+      team: r.getAttribute('data-rival-row'),
+      note: r.querySelector('[data-rival-note]')?.innerText.trim() }))`);
+    check("v1.13.5: every rival row has Opta total, no missing-figure note",
+      rivalNotes.length >= 5 && rivalNotes.every(x => /Opta (predicted final total:|total) [0-9.]+ pts/.test(x.note ?? "")
+        && !/no Opta figure/.test(x.note ?? "")),
+      JSON.stringify(rivalNotes));
     // v1.8.0/v1.8.1 (Kevin): opponent-only shirts in Fixtures,
     // Simulator and the hero next-fixture tile. The Weekend card
     // shirt was removed in v1.8.1 — a lone shirt in that section

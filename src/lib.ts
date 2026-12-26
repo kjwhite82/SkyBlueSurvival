@@ -706,8 +706,8 @@ export function bookiesFair(snap: Snapshot): { rawRelegation: number; fairRelega
   // relegation % for those clubs (not an arbitrary allowance), so the
   // priced book is scaled to the places it actually contests.
   const residual = snap.opta
-    .filter((o) => !(o.team in rivals))
-    .reduce((sum, o) => sum + o.relegationPct, 0);
+    .filter((o) => !(o.team in rivals) && o.relegationPct != null)
+    .reduce((sum, o) => sum + (o.relegationPct ?? 0), 0);
   const fairRelegation = Math.min(97, Math.max(3, (rawRelegation * (300 - residual)) / bookTotal));
   return { rawRelegation, fairRelegation, fairSurvival: 100 - fairRelegation, bookTotal, residual };
 }

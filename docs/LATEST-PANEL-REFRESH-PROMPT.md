@@ -196,6 +196,16 @@ impact never does.
 
 ## Opta mood snapshots
 
+- Capture Opta `predictedPoints` for **all 20 clubs** every refresh,
+  not just the relegation section, plus `relegationPct` where the
+  source publishes it (`null` where it does not — never invent one;
+  Rival Risk then labels the % as site model). The scrap is dynamic
+  (12th–20th): Bournemouth dropped to 12th on 26 Dec 2026 with no
+  Opta figure because only the bottom clubs had been captured
+  (Kevin). Merge unions per team so a partial capture cannot drop
+  published totals, and the validator requires predicted points for
+  every scrap club.
+
 - Every `optaTrend` snapshot must carry `predictedPoints` as well as `relegationPct` (Kevin, 24 Dec 2026: predicted points on all mood snapshots). When a new Opta update lands, capture both numbers from the same source table; never append a snapshot with predicted points missing if the source publishes them.
 
 ## Sources (Kevin, 26 Dec 2026)

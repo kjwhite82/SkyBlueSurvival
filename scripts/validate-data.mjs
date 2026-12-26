@@ -195,8 +195,17 @@ if (!Array.isArray(snap.opta)) errors.push(`opta is not an array: ${typeof snap.
 else {
   if (snap.opta.length < 4) errors.push(`opta has ${snap.opta.length} entries, expected at least 4`);
   for (const [i, o] of snap.opta.entries())
-    if (!plain(o) || typeof o.team !== "string" || !finite(o.relegationPct) || o.relegationPct < 0 || o.relegationPct > 100)
+    if (!plain(o) || typeof o.team !== "string" ||
+        !(finite(o.relegationPct) ? o.relegationPct >= 0 && o.relegationPct <= 100
+          : o.relegationPct == null && finite(o.predictedPoints)))
       errors.push(`opta[${i}] malformed (team/relegationPct): ${JSON.stringify(o)?.slice(0, 80)}`);
+  // Every scrap club (12th-20th, dynamic) needs an Opta predicted
+  // total, so a club dropping in never shows "no Opta figure yet"
+  // (Bournemouth, 26 Dec 2026). Capture all 20 each refresh.
+  if (Array.isArray(snap.table))
+    for (const t of snap.table.filter(t => plain(t) && t.pos >= 12))
+      if (!snap.opta.some(o => plain(o) && o.team === t.team && finite(o.predictedPoints)))
+        errors.push(`opta has no predictedPoints for scrap club ${t.team} (${t.pos}th)`);
   if (!snap.opta.some(o => plain(o) && o.team === "Coventry City" && finite(o.relegationPct)))
     errors.push("opta has no Coventry City relegationPct");
 }
