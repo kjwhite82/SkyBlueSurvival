@@ -5,6 +5,32 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 26 December 2026 — v1.13.7 hero/share/weekend polish batch
+- Hero mobile alignment: stat tiles are flex columns with a shared
+  value-row height and bottom sections (one-liners, fills, countdown)
+  pinned to the tile foot, so same-row tiles align top and bottom.
+- Dynamic post-results: once Coventry's weekend fixture has a score
+  it stops being "next" everywhere (hero verdict, next-fixture tile,
+  share card) even before the hourly refresh rolls fixtures on —
+  no "Chelsea, you're next" after Chelsea have been played.
+- Share card dynamic each update: the page refetches data.json every
+  5 minutes while open (not in background tabs), and the card redraw
+  key is the whole card model, so an odds/date/kick-off-only update
+  still redraws it.
+- Share card bookies label: "STILL 10/11 TO DROP" over a survival %
+  read backwards; now "BOOKMAKERS · 10/11 TO GO DOWN" over the
+  bookmakers' survival %, shrunk to fit its half of the panel.
+- Weekend verdict labels: ten hyped variants per outcome (Get in,
+  Dreamland, Damage limited, No disaster, Gut punch, Sickener…),
+  rotation seeded by matchweek so each round starts at a different
+  label instead of Got it / Could've been worse / Hurt us.
+- Weekend tile heights consistent on mobile: fixed tile height with
+  the Wanted/BACK label pinned to the foot; PC unchanged.
+  No What's new card (polish).
+- Tests: lib label rotation/seed, effective-next-fixture, bookies
+  label; tests/ui-v1137.test.mjs; E2E hero tile alignment, Weekend
+  tile heights, updated verdict-label set.
+
 ## 26 December 2026 — v1.13.6 frozen weekend ranking, So far polish
 - Kevin: "we shouldn't change the match week game importance once
   it's been set". It did: the Weekend order was recomputed from the

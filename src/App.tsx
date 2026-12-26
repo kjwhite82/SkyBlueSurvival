@@ -5,7 +5,7 @@ import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
   cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, isClubVoice, latestTags, isLocalPundit, isLocalSource, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
-  frequencyLine, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, matchweekPhase, weekendProgress, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
+  effectiveNextFixture, frequencyLine, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, matchweekPhase, weekendProgress, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
   shirtColours, survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, type RivalLens, type Fixture, type Pundit, type Result,
   type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type WeekendRound,
 } from "./lib";
@@ -514,12 +514,19 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
   const rowY = panelY + panelH - 28;
   const halves: [string, string][] = [
     ["OUR MODEL", card.modelPct],
-    [`STILL ${card.bookiesOdds} TO DROP`, card.bookiesPct],
+    // Bookies label (Kevin, 26 Dec 2026): "STILL 10/11 TO DROP" over
+    // a survival % read backwards. Name whose % it is, price after.
+    [card.bookiesLabel.toUpperCase(), card.bookiesPct],
   ];
   halves.forEach(([name, value], i) => {
     const x = innerX + innerW / 4 + i * (innerW / 2);
     ctx.fillStyle = "#c4def2";
-    ctx.font = sans(24, 800);
+    let namePx = 24;
+    ctx.font = sans(namePx, 800);
+    while (ctx.measureText(name).width > innerW / 2 - 24 && namePx > 17) {
+      namePx -= 1;
+      ctx.font = sans(namePx, 800);
+    }
     spaced("3px");
     ctx.fillText(name, x, rowY - 52);
     spaced("0px");
@@ -654,7 +661,10 @@ function ShareCardButton({ card }: { card: ShareCardModel }) {
   // Regenerate when the figures land, not just on open: a #share deep
   // link opens before the model simulation finishes, and freezing the
   // card then would bake in the ––.–% placeholder.
-  const cardKey = [card.lead, card.optaPct, card.modelPct, card.bookiesPct, card.position, card.cushion, card.nextValue].join("|");
+  // Every drawn/shared field, not a hand-picked subset: an update
+  // that only moves the odds, date or next kick-off must still
+  // redraw the card (Kevin, 26 Dec 2026: dynamic each update).
+  const cardKey = JSON.stringify(card);
   useEffect(() => {
     if (!open) {
       setImageUrl(null);
@@ -1321,7 +1331,16 @@ function useSimulations(
 }
 
 export function App() {
-  const query = useQuery({ queryKey: ["snapshot"], queryFn: () => api.getSnapshot({}) });
+  // Refetch data.json every 5 minutes while the page is open (and on
+  // focus, react-query default) so hero, Weekend and the share card
+  // pick up each hourly data publish without a manual reload
+  // (Kevin, 26 Dec 2026: dynamic each update). Background tabs do
+  // not refetch (refetchIntervalInBackground defaults false).
+  const query = useQuery({
+    queryKey: ["snapshot"],
+    queryFn: () => api.getSnapshot({}),
+    refetchInterval: 5 * 60_000,
+  });
   const [scenario, setScenario] = useState<Record<number, Result>>({});
   const [cityDeducted, setCityDeducted] = useState(false);
   const [fixtureFilter, setFixtureFilter] = useState<"all" | "six" | "home" | "away">("all");
@@ -1544,6 +1563,9 @@ export function App() {
 
   // Hero verdict: generated from live data on every render, so it
   // updates hourly and straight after a result (never stale copy).
+  // Next fixture rolls on as soon as our weekend score lands, even
+  // before the refresh rolls fixtures[0] (dynamic post-results).
+  const nextFixture = effectiveNextFixture(snap.fixtures, snap.weekend);
   const verdict = computedVerdict({
       pos: cov.pos,
       points: cov.points,
@@ -1552,11 +1574,11 @@ export function App() {
       optaSurvival,
       bookiesSurvival,
       bookiesOdds: snap.odds.coventry,
-      nextOpponent: snap.fixtures[0]?.opponent,
-      nextVenue: snap.fixtures[0]?.venue,
-      nextDate: snap.fixtures[0]?.date,
+      nextOpponent: nextFixture?.opponent,
+      nextVenue: nextFixture?.venue,
+      nextDate: nextFixture?.date,
       lastResult: cov.form?.[cov.form.length - 1],
-      daysToNext: daysUntilFixture(snap.fixtures[0]?.date, snap.asOf),
+      daysToNext: daysUntilFixture(nextFixture?.date, snap.asOf),
     });
 
   const shareCard = shareCardModel({
@@ -1570,14 +1592,12 @@ export function App() {
     points: cov.points,
     cushion,
     gamesLeft,
-    nextOpponent: snap.fixtures[0]?.opponent,
-    nextVenue: snap.fixtures[0]?.venue,
-    nextDate: snap.fixtures[0]?.date,
-    nextKickoff: snap.fixtures[0]?.kickoff,
+    nextOpponent: nextFixture?.opponent,
+    nextVenue: nextFixture?.venue,
+    nextDate: nextFixture?.date,
+    nextKickoff: nextFixture?.kickoff,
     asOf: snap.asOf,
   });
-
-  const nextFixture = snap.fixtures[0];
   // Split "Sun 27 Dec" so the kick-off can bind to "27 Dec" with
   // non-breaking spaces: the time never orphans onto its own line
   // ("· 14:00" alone) at widths where the hero label wraps.
@@ -1750,31 +1770,32 @@ export function App() {
               ].map((stat) => (
                 <div
                   key={stat.id}
-                  className="h-full min-w-0 rounded-xl border border-[var(--border)] bg-[var(--hero-chip)] px-2.5 py-2.5 sm:px-4 sm:py-3"
+                  data-hero-stat={stat.id}
+                  className="flex h-full min-w-0 flex-col rounded-xl border border-[var(--border)] bg-[var(--hero-chip)] px-2.5 py-2.5 sm:px-4 sm:py-3"
                 >
-                  <p style={"tone" in stat && stat.tone ? { color: stat.tone } : undefined} className={`flex items-center gap-2 break-words font-[family-name:var(--font-display)] font-black leading-[0.95] tracking-tight text-[var(--sky)] ${stat.value.length > 10 ? "text-xl sm:text-3xl" : "shirtTeam" in stat && stat.shirtTeam ? "whitespace-nowrap text-xl min-[430px]:text-2xl sm:text-4xl" : "text-3xl sm:text-4xl"}`}>
+                  <p style={"tone" in stat && stat.tone ? { color: stat.tone } : undefined} className={`flex min-h-9 items-center gap-2 break-words font-[family-name:var(--font-display)] font-black leading-[0.95] tracking-tight text-[var(--sky)] sm:min-h-0 ${stat.value.length > 10 ? "text-xl sm:text-3xl" : "shirtTeam" in stat && stat.shirtTeam ? "whitespace-nowrap text-xl min-[430px]:text-2xl sm:text-4xl" : "text-3xl sm:text-4xl"}`}>
                     {"shirtTeam" in stat && stat.shirtTeam ? <ShirtIcon team={stat.shirtTeam} context="next-fixture" /> : null}
                     <span className="min-w-0">{stat.value}</span>
                   </p>
-                  <p className={`mt-1.5 text-xs font-semibold uppercase leading-snug tracking-[0.12em] text-[var(--hero-dim)] ${"labelClass" in stat ? stat.labelClass : ""}`}>
+                  <p className={`mt-1.5 min-h-8 text-xs font-semibold uppercase leading-snug tracking-[0.12em] text-[var(--hero-dim)] sm:min-h-0 ${"labelClass" in stat ? stat.labelClass : ""}`}>
                     {stat.label}
                   </p>
                   {/* Compact mobile one-liner (v1.4.1): kills dead
                       navy in tiles stretched by neighbours without
                       re-lengthening the hero; full fills stay lg+. */}
                   {"positionFill" in stat && stat.positionFill && (
-                    <p data-hero-oneliner className="mt-2 border-t border-[var(--border)] pt-2 text-sm font-semibold leading-snug text-white lg:hidden">{positionTile.headline}</p>
+                    <p data-hero-oneliner className="mt-auto border-t border-[var(--border)] pt-2 text-sm font-semibold leading-snug text-white lg:hidden">{positionTile.headline}</p>
                   )}
                   {"cushionFill" in stat && stat.cushionFill && (
-                    <p data-hero-oneliner className="mt-2 border-t border-[var(--border)] pt-2 text-sm font-semibold leading-snug text-white lg:hidden">{cushionTile.headline}</p>
+                    <p data-hero-oneliner className="mt-auto border-t border-[var(--border)] pt-2 text-sm font-semibold leading-snug text-white lg:hidden">{cushionTile.headline}</p>
                   )}
                   {"pace" in stat && stat.pace && (
-                    <p data-hero-oneliner className="mt-2 border-t border-[var(--border)] pt-2 text-sm font-semibold leading-snug text-white lg:hidden">{gamesLeftTile.headline}</p>
+                    <p data-hero-oneliner className="mt-auto border-t border-[var(--border)] pt-2 text-sm font-semibold leading-snug text-white lg:hidden">{gamesLeftTile.headline}</p>
                   )}
                   {"positionFill" in stat && stat.positionFill && (
                     /* Balances the cushion fill
                        beside it so neither top tile ends in dead space. */
-                    <div data-hero-fill className="mt-3 hidden border-t border-[var(--border)] pt-2.5 lg:block">
+                    <div data-hero-fill className="mt-auto hidden border-t border-[var(--border)] pt-2.5 lg:block">
                       {positionTile.form.length > 0 && (
                         <span
                           className="flex gap-1"
@@ -1810,7 +1831,7 @@ export function App() {
                     /* Mini cushion bar (same scale
                        and zones as Rival Risk) fills the dead space
                        beside the two-line Position label. */
-                    <div data-hero-fill className="mt-3 hidden border-t border-[var(--border)] pt-2.5 lg:block">
+                    <div data-hero-fill className="mt-auto hidden border-t border-[var(--border)] pt-2.5 lg:block">
                       <div
                         className="relative"
                         role="img"
@@ -1846,7 +1867,7 @@ export function App() {
                     /* This tile is stretched by the countdown tile
                        beside it, so fill the dead space with points
                        pace to 36 at every width. */
-                    <div data-hero-fill className="mt-3 hidden border-t border-[var(--border)] pt-2.5 lg:block">
+                    <div data-hero-fill className="mt-auto hidden border-t border-[var(--border)] pt-2.5 lg:block">
                       <div
                         className="h-2 overflow-hidden pill bg-[var(--white-08)]"
                         role="img"
@@ -1866,7 +1887,9 @@ export function App() {
                     </div>
                   )}
                   {"countdown" in stat && stat.countdown && (
-                    <NextFixtureCountdown date={nextFixture?.date} kickoff={nextFixture?.kickoff} />
+                    <div className="mt-auto w-full">
+                      <NextFixtureCountdown date={nextFixture?.date} kickoff={nextFixture?.kickoff} />
+                    </div>
                   )}
                 </div>
               ))}
@@ -2046,9 +2069,9 @@ export function App() {
                         : f.wanted === "home" ? `Wanted: ${shortTeam(f.home)}`
                         : f.wanted === "away" ? `Wanted: ${shortTeam(f.away)}`
                         : "No dog in this fight";
-                      const gotLabel = resultOutcomeLabel(impact, outcomeOccurrence);
+                      const gotLabel = resultOutcomeLabel(impact, outcomeOccurrence, panelWeekend.matchweek);
                       return (
-                        <li key={`${f.home}-${f.away}`} data-weekend-home={f.home} className="flex min-h-[5.25rem] flex-wrap items-start gap-x-3 sm:flex-nowrap gap-y-2 rounded-xl border px-3.5 py-2.5" style={{ borderColor: c.border, background: c.bg }}>
+                        <li key={`${f.home}-${f.away}`} data-weekend-home={f.home} className="flex h-40 flex-wrap content-between items-start gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5 sm:h-auto sm:min-h-[5.25rem] sm:flex-nowrap sm:content-normal" style={{ borderColor: c.border, background: c.bg }}>
                           <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center self-start pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
                           <span className="min-w-[min(100%,12rem)] flex-1 sm:min-w-0">
                             <span className="flex flex-wrap items-baseline gap-x-2">
@@ -2192,14 +2215,14 @@ export function App() {
                       : f.wanted === "home" ? `Wanted: ${shortTeam(f.home)}`
                       : f.wanted === "away" ? `Wanted: ${shortTeam(f.away)}`
                       : "No dog in this fight";
-                    root = `${wantedLabel} · ${resultOutcomeLabel(impact, outcomeOccurrence)}`;
+                    root = `${wantedLabel} · ${resultOutcomeLabel(impact, outcomeOccurrence, panelWeekend.matchweek)}`;
                     why = f.verdict ?? (impact === "helps" ? "That helps us." : impact === "hurts" ? "That hurts us." : "Could have been worse for us.");
                   }
                   const c = played && impact
                     ? survivalColour(impact === "helps" ? 85 : impact === "hurts" ? 15 : 50)
                     : survivalColour(ours ? 72 : root === "Back a draw" ? 55 : 82);
                   return (
-                    <li key={`${f.home}-${f.away}`} data-weekend-home={f.home} data-weekend-played={played || undefined} data-weekend-pending={!played || undefined} className={`flex min-h-[5.25rem] flex-wrap items-start gap-x-3 sm:flex-nowrap gap-y-2 rounded-xl border px-3.5 py-2.5 ${played ? "" : ours ? "border-[var(--sky)]/70 bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--white-04)]"}`} style={played ? { borderColor: c.border, background: c.bg } : undefined}>
+                    <li key={`${f.home}-${f.away}`} data-weekend-home={f.home} data-weekend-played={played || undefined} data-weekend-pending={!played || undefined} className={`flex h-40 flex-wrap content-between items-start gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5 sm:h-auto sm:min-h-[5.25rem] sm:flex-nowrap sm:content-normal ${played ? "" : ours ? "border-[var(--sky)]/70 bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--white-04)]"}`} style={played ? { borderColor: c.border, background: c.bg } : undefined}>
                       <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center self-start pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
                       <span className="min-w-[min(100%,12rem)] flex-1 sm:min-w-0">
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

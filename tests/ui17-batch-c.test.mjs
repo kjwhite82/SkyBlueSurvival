@@ -14,6 +14,6 @@ describe("UI17 Batch C", () => {
     expect(app).toContain('pt.label.replace(/^After /, "")');
   });
   test("mobile hero trimmed: tile fills large-screen only", () => {
-    expect(app.match(/data-hero-fill className="mt-3 hidden[^"]*lg:block"/g)?.length).toBe(3);
+    expect(app.match(/data-hero-fill className="mt-auto hidden[^"]*lg:block"/g)?.length).toBe(3);
   });
 });
