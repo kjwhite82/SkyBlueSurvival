@@ -43,8 +43,11 @@ this site.
 6. **Publish**: `scripts/publish.mjs` — full gate first, then push
    changed text files to `main` via the fine-grained PAT
    `sky-blue-publisher` (single-repo Contents write, created
-   23 Dec 2026, ~1-year expiry: confirm the exact date in GitHub
-   Settings → Developer settings and renew before Dec 2027; no
+   23 Dec 2026, **expires Thursday 23 December 2027** — confirmed
+   by Kevin in GitHub Settings → Developer settings → Personal
+   access tokens → Fine-grained tokens on 26 Dec 2026. Renewal
+   reminder diarised for 23 November 2027, a month ahead; renew
+   before expiry or scheduled publishes stop. No
    approval tap for gated publishes). Never binaries via the helper
    (it refuses them); binary assets such as icons/badge/OG go up
    through the GitHub web UI, Add file → Upload files, same paths.

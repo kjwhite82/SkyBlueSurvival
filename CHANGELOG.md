@@ -5,6 +5,27 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 26 December 2026 — v1.13.3 SEO pages expanded, PAT expiry recorded
+- SEO landing pages expanded distinctly (were ~320 words each,
+  near-identical): will-coventry-stay-up (three estimates, what
+  could swing it, points-needed distribution), coventry-
+  relegation-odds (reading fractional prices, margin/fair
+  probability, why bookies vs Opta differ, not betting advice),
+  premier-league-relegation-predictor (6,000-season model method,
+  limits, rival risk/rooting/simulator). Each gains visible FAQ
+  matching FAQPage schema, BreadcrumbList schema + breadcrumb nav,
+  descriptive internal links to sibling pages and tracker
+  sections, and a cite/link snippet to help earn backlinks.
+  Baked-figure update script patterns unchanged and re-run.
+  No What's new card (SEO/content, not new functionality).
+- PAT `sky-blue-publisher` expiry confirmed by Kevin: Thursday
+  23 December 2027. Recorded in docs/BUS-FACTOR.md; renewal
+  reminder diarised 23 November 2027. Roadmap PAT + SEO items
+  closed; backlink earning stays outreach-only.
+- Tests: tests/seo-v1133.test.mjs (unique content, schema/visible
+  FAQ match, internal links, cite snippet, near-duplicate guard,
+  PAT docs).
+
 ## 26 December 2026 — v1.13.2 named X sources, Outlook mobile wrap, run-in chevron
 - Outlook distribution boxes: value (e.g. 37–39) smaller on
   mobile so it fits its tile on one line; PC unchanged.
