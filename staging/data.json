@@ -72,27 +72,28 @@
         "date": "Sun 27 Dec",
         "fdr": 3,
         "matchweek": 17,
-        "oddsNote": "Bookies: us 4/1, draw 7/2, Chelsea 8/11",
+        "oddsNote": "Bookies: us 191/50, draw 7/2, Chelsea 18/25",
         "opponent": "Chelsea",
         "venue": "H",
-        "xPts": 0.82,
+        "xPts": 0.84,
         "kickoff": "14:00",
-        "marketXPts": 0.82,
+        "marketXPts": 0.84,
         "formXPts": 1.159,
         "formExpectedGoalsFor": 1.611,
         "formExpectedGoalsAgainst": 1.997,
-        "blendedXPts": 0.99,
+        "blendedXPts": 1,
         "leverage": {
-          "winSurvivalPct": 67,
-          "drawSurvivalPct": 55.8,
-          "lossSurvivalPct": 49.9,
+          "winSurvivalPct": 66.7,
+          "drawSurvivalPct": 55.4,
+          "lossSurvivalPct": 49.6,
           "swingPp": 17.1,
-          "winDeltaPp": 12.3,
-          "drawDeltaPp": 1.1,
+          "winDeltaPp": 12.2,
+          "drawDeltaPp": 0.9,
           "lossDeltaPp": -4.9,
-          "rank": 15,
+          "rank": 17,
           "label": "Big swing"
-        }
+        },
+        "drawOdds": "7/2"
       },
       {
         "date": "Wed 30 Dec",
@@ -109,14 +110,14 @@
         "formExpectedGoalsAgainst": 1.949,
         "blendedXPts": 0.965,
         "leverage": {
-          "winSurvivalPct": 65.8,
-          "drawSurvivalPct": 54.4,
-          "lossSurvivalPct": 48.4,
+          "winSurvivalPct": 65.6,
+          "drawSurvivalPct": 54.3,
+          "lossSurvivalPct": 48.2,
           "swingPp": 17.4,
           "winDeltaPp": 11.1,
-          "drawDeltaPp": -0.3,
+          "drawDeltaPp": -0.2,
           "lossDeltaPp": -6.3,
-          "rank": 11,
+          "rank": 10,
           "label": "Huge swing"
         },
         "drawOdds": "4.16"
@@ -136,11 +137,11 @@
         "formExpectedGoalsAgainst": 2.194,
         "blendedXPts": 0.524,
         "leverage": {
-          "winSurvivalPct": 68.8,
-          "drawSurvivalPct": 57.8,
-          "lossSurvivalPct": 52,
-          "swingPp": 16.7,
-          "winDeltaPp": 14,
+          "winSurvivalPct": 68.6,
+          "drawSurvivalPct": 57.6,
+          "lossSurvivalPct": 51.8,
+          "swingPp": 16.8,
+          "winDeltaPp": 14.1,
           "drawDeltaPp": 3.1,
           "lossDeltaPp": -2.7,
           "rank": 22,
@@ -154,22 +155,22 @@
         "matchweek": 20,
         "opponent": "Ipswich Town",
         "venue": "A",
-        "xPts": 1.36,
+        "xPts": 1.41,
         "kickoff": "19:30",
-        "marketXPts": 1.36,
+        "marketXPts": 1.41,
         "formXPts": 1.089,
         "formExpectedGoalsFor": 1.399,
         "formExpectedGoalsAgainst": 1.875,
-        "blendedXPts": 1.224,
+        "blendedXPts": 1.249,
         "leverage": {
-          "winSurvivalPct": 65.8,
-          "drawSurvivalPct": 53.2,
-          "lossSurvivalPct": 45.2,
-          "swingPp": 20.6,
-          "winDeltaPp": 11.1,
-          "drawDeltaPp": -1.5,
-          "lossDeltaPp": -9.6,
-          "rank": 4,
+          "winSurvivalPct": 65.4,
+          "drawSurvivalPct": 52.7,
+          "lossSurvivalPct": 44.5,
+          "swingPp": 20.8,
+          "winDeltaPp": 10.9,
+          "drawDeltaPp": -1.8,
+          "lossDeltaPp": -10,
+          "rank": 3,
           "label": "Season-defining swing"
         }
       },
@@ -187,11 +188,11 @@
         "formExpectedGoalsAgainst": 1.417,
         "blendedXPts": 1.361,
         "leverage": {
-          "winSurvivalPct": 64.6,
-          "drawSurvivalPct": 52.5,
-          "lossSurvivalPct": 46.1,
+          "winSurvivalPct": 64.4,
+          "drawSurvivalPct": 52.3,
+          "lossSurvivalPct": 45.9,
           "swingPp": 18.5,
-          "winDeltaPp": 9.9,
+          "winDeltaPp": 9.8,
           "drawDeltaPp": -2.2,
           "lossDeltaPp": -8.6,
           "rank": 6,
@@ -204,21 +205,21 @@
         "matchweek": 22,
         "opponent": "Sunderland",
         "venue": "A",
-        "xPts": 1.22,
+        "xPts": 1.21,
         "kickoff": "14:00",
-        "marketXPts": 1.22,
+        "marketXPts": 1.21,
         "formXPts": 1.021,
         "formExpectedGoalsFor": 1.097,
         "formExpectedGoalsAgainst": 1.619,
-        "blendedXPts": 1.12,
+        "blendedXPts": 1.115,
         "leverage": {
-          "winSurvivalPct": 66.6,
-          "drawSurvivalPct": 54.2,
-          "lossSurvivalPct": 46.3,
-          "swingPp": 20.3,
-          "winDeltaPp": 11.9,
-          "drawDeltaPp": -0.6,
-          "lossDeltaPp": -8.4,
+          "winSurvivalPct": 66.5,
+          "drawSurvivalPct": 54,
+          "lossSurvivalPct": 46.2,
+          "swingPp": 20.4,
+          "winDeltaPp": 12,
+          "drawDeltaPp": -0.5,
+          "lossDeltaPp": -8.3,
           "rank": 5,
           "label": "Season-defining swing"
         }
@@ -237,14 +238,14 @@
         "formExpectedGoalsAgainst": 1.611,
         "blendedXPts": 0.991,
         "leverage": {
-          "winSurvivalPct": 65.8,
-          "drawSurvivalPct": 54.3,
-          "lossSurvivalPct": 48.4,
+          "winSurvivalPct": 65.6,
+          "drawSurvivalPct": 54.1,
+          "lossSurvivalPct": 48.2,
           "swingPp": 17.4,
           "winDeltaPp": 11.1,
           "drawDeltaPp": -0.4,
           "lossDeltaPp": -6.3,
-          "rank": 10,
+          "rank": 11,
           "label": "Huge swing"
         }
       },
@@ -262,9 +263,9 @@
         "formExpectedGoalsAgainst": 2.13,
         "blendedXPts": 1.162,
         "leverage": {
-          "winSurvivalPct": 66.3,
-          "drawSurvivalPct": 53.6,
-          "lossSurvivalPct": 45.5,
+          "winSurvivalPct": 66.1,
+          "drawSurvivalPct": 53.4,
+          "lossSurvivalPct": 45.2,
           "swingPp": 20.9,
           "winDeltaPp": 11.6,
           "drawDeltaPp": -1.1,
@@ -279,23 +280,23 @@
         "matchweek": 25,
         "opponent": "Liverpool",
         "venue": "H",
-        "xPts": 0.84,
+        "xPts": 0.81,
         "kickoff": "20:00",
-        "marketXPts": 0.84,
+        "marketXPts": 0.81,
         "formXPts": 0.994,
         "formExpectedGoalsFor": 1.092,
         "formExpectedGoalsAgainst": 1.659,
-        "blendedXPts": 0.917,
+        "blendedXPts": 0.902,
         "leverage": {
           "winSurvivalPct": 67.2,
-          "drawSurvivalPct": 55.6,
-          "lossSurvivalPct": 49.9,
-          "swingPp": 17.3,
-          "winDeltaPp": 12.5,
-          "drawDeltaPp": 0.9,
-          "lossDeltaPp": -4.8,
-          "rank": 13,
-          "label": "Big swing"
+          "drawSurvivalPct": 55.5,
+          "lossSurvivalPct": 49.8,
+          "swingPp": 17.4,
+          "winDeltaPp": 12.7,
+          "drawDeltaPp": 1,
+          "lossDeltaPp": -4.7,
+          "rank": 12,
+          "label": "Huge swing"
         },
         "drawOdds": "17/4"
       },
@@ -313,14 +314,14 @@
         "formExpectedGoalsAgainst": 2.578,
         "blendedXPts": 0.645,
         "leverage": {
-          "winSurvivalPct": 67.1,
-          "drawSurvivalPct": 55.8,
-          "lossSurvivalPct": 50,
+          "winSurvivalPct": 66.9,
+          "drawSurvivalPct": 55.6,
+          "lossSurvivalPct": 49.8,
           "swingPp": 17.1,
           "winDeltaPp": 12.4,
           "drawDeltaPp": 1.1,
-          "lossDeltaPp": -4.8,
-          "rank": 17,
+          "lossDeltaPp": -4.7,
+          "rank": 18,
           "label": "Big swing"
         },
         "drawOdds": "3/1"
@@ -339,15 +340,15 @@
         "formExpectedGoalsAgainst": 1.611,
         "blendedXPts": 1.191,
         "leverage": {
-          "winSurvivalPct": 65.1,
-          "drawSurvivalPct": 53.6,
-          "lossSurvivalPct": 47.6,
-          "swingPp": 17.5,
+          "winSurvivalPct": 64.9,
+          "drawSurvivalPct": 53.4,
+          "lossSurvivalPct": 47.5,
+          "swingPp": 17.4,
           "winDeltaPp": 10.4,
-          "drawDeltaPp": -1.2,
-          "lossDeltaPp": -7.1,
-          "rank": 9,
-          "label": "Huge swing"
+          "drawDeltaPp": -1.1,
+          "lossDeltaPp": -7,
+          "rank": 13,
+          "label": "Big swing"
         }
       },
       {
@@ -356,21 +357,21 @@
         "matchweek": 28,
         "opponent": "Chelsea",
         "venue": "A",
-        "xPts": 0.84,
-        "marketXPts": 0.84,
+        "xPts": 0.77,
+        "marketXPts": 0.77,
         "formXPts": 0.632,
         "formExpectedGoalsFor": 1.218,
         "formExpectedGoalsAgainst": 2.642,
-        "blendedXPts": 0.736,
+        "blendedXPts": 0.701,
         "leverage": {
-          "winSurvivalPct": 67.2,
-          "drawSurvivalPct": 55.8,
-          "lossSurvivalPct": 50,
+          "winSurvivalPct": 67.4,
+          "drawSurvivalPct": 56,
+          "lossSurvivalPct": 50.2,
           "swingPp": 17.2,
-          "winDeltaPp": 12.5,
-          "drawDeltaPp": 1.1,
-          "lossDeltaPp": -4.7,
-          "rank": 14,
+          "winDeltaPp": 12.9,
+          "drawDeltaPp": 1.5,
+          "lossDeltaPp": -4.3,
+          "rank": 15,
           "label": "Big swing"
         },
         "drawOdds": "7/2",
@@ -382,21 +383,21 @@
         "matchweek": 29,
         "opponent": "Manchester City",
         "venue": "H",
-        "xPts": 0.74,
-        "marketXPts": 0.74,
+        "xPts": 0.79,
+        "marketXPts": 0.79,
         "formXPts": 0.905,
         "formExpectedGoalsFor": 1.291,
         "formExpectedGoalsAgainst": 2.094,
-        "blendedXPts": 0.823,
+        "blendedXPts": 0.848,
         "leverage": {
-          "winSurvivalPct": 67.5,
-          "drawSurvivalPct": 56.4,
-          "lossSurvivalPct": 50.6,
-          "swingPp": 16.9,
-          "winDeltaPp": 12.7,
-          "drawDeltaPp": 1.6,
-          "lossDeltaPp": -4.2,
-          "rank": 20,
+          "winSurvivalPct": 67,
+          "drawSurvivalPct": 55.9,
+          "lossSurvivalPct": 50,
+          "swingPp": 17,
+          "winDeltaPp": 12.5,
+          "drawDeltaPp": 1.4,
+          "lossDeltaPp": -4.5,
+          "rank": 19,
           "label": "Big swing"
         }
       },
@@ -413,14 +414,14 @@
         "formExpectedGoalsAgainst": 2.77,
         "blendedXPts": 0.43,
         "leverage": {
-          "winSurvivalPct": 68.5,
-          "drawSurvivalPct": 57.5,
-          "lossSurvivalPct": 51.6,
+          "winSurvivalPct": 68.3,
+          "drawSurvivalPct": 57.3,
+          "lossSurvivalPct": 51.4,
           "swingPp": 16.9,
           "winDeltaPp": 13.8,
           "drawDeltaPp": 2.8,
           "lossDeltaPp": -3.1,
-          "rank": 19,
+          "rank": 20,
           "label": "Big swing"
         }
       },
@@ -430,19 +431,19 @@
         "matchweek": 31,
         "opponent": "Arsenal",
         "venue": "H",
-        "xPts": 0.51,
-        "marketXPts": 0.51,
+        "xPts": 0.49,
+        "marketXPts": 0.49,
         "formXPts": 0.813,
         "formExpectedGoalsFor": 1.012,
         "formExpectedGoalsAgainst": 1.901,
-        "blendedXPts": 0.662,
+        "blendedXPts": 0.652,
         "leverage": {
-          "winSurvivalPct": 68.7,
-          "drawSurvivalPct": 57.8,
-          "lossSurvivalPct": 51.9,
-          "swingPp": 16.8,
-          "winDeltaPp": 13.9,
-          "drawDeltaPp": 3.1,
+          "winSurvivalPct": 68.6,
+          "drawSurvivalPct": 57.7,
+          "lossSurvivalPct": 51.7,
+          "swingPp": 16.9,
+          "winDeltaPp": 14.1,
+          "drawDeltaPp": 3.2,
           "lossDeltaPp": -2.8,
           "rank": 21,
           "label": "Big swing"
@@ -461,14 +462,14 @@
         "formExpectedGoalsAgainst": 2.13,
         "blendedXPts": 0.771,
         "leverage": {
-          "winSurvivalPct": 66.5,
-          "drawSurvivalPct": 55,
-          "lossSurvivalPct": 49.1,
-          "swingPp": 17.4,
+          "winSurvivalPct": 66.3,
+          "drawSurvivalPct": 54.8,
+          "lossSurvivalPct": 48.8,
+          "swingPp": 17.5,
           "winDeltaPp": 11.8,
           "drawDeltaPp": 0.3,
-          "lossDeltaPp": -5.6,
-          "rank": 12,
+          "lossDeltaPp": -5.7,
+          "rank": 9,
           "label": "Huge swing"
         }
       },
@@ -485,14 +486,14 @@
         "formExpectedGoalsAgainst": 2.578,
         "blendedXPts": 0.693,
         "leverage": {
-          "winSurvivalPct": 67.1,
-          "drawSurvivalPct": 55.8,
-          "lossSurvivalPct": 50,
-          "swingPp": 17.1,
-          "winDeltaPp": 12.4,
+          "winSurvivalPct": 67,
+          "drawSurvivalPct": 55.6,
+          "lossSurvivalPct": 49.8,
+          "swingPp": 17.2,
+          "winDeltaPp": 12.5,
           "drawDeltaPp": 1.1,
           "lossDeltaPp": -4.7,
-          "rank": 18,
+          "rank": 14,
           "label": "Big swing"
         }
       },
@@ -502,20 +503,20 @@
         "matchweek": 34,
         "opponent": "Manchester United",
         "venue": "H",
-        "xPts": 1.58,
-        "marketXPts": 1.58,
+        "xPts": 1.55,
+        "marketXPts": 1.55,
         "formXPts": 1.567,
         "formExpectedGoalsFor": 1.851,
         "formExpectedGoalsAgainst": 1.562,
-        "blendedXPts": 1.573,
+        "blendedXPts": 1.558,
         "leverage": {
           "winSurvivalPct": 64.5,
           "drawSurvivalPct": 51.5,
-          "lossSurvivalPct": 43.2,
-          "swingPp": 21.3,
-          "winDeltaPp": 9.8,
-          "drawDeltaPp": -3.2,
-          "lossDeltaPp": -11.5,
+          "lossSurvivalPct": 43.1,
+          "swingPp": 21.4,
+          "winDeltaPp": 10,
+          "drawDeltaPp": -3,
+          "lossDeltaPp": -11.4,
           "rank": 1,
           "label": "Season-defining swing"
         }
@@ -533,12 +534,12 @@
         "formExpectedGoalsAgainst": 2.322,
         "blendedXPts": 0.746,
         "leverage": {
-          "winSurvivalPct": 66.8,
-          "drawSurvivalPct": 55.7,
-          "lossSurvivalPct": 49.7,
-          "swingPp": 17.1,
-          "winDeltaPp": 12.1,
-          "drawDeltaPp": 1,
+          "winSurvivalPct": 66.7,
+          "drawSurvivalPct": 55.4,
+          "lossSurvivalPct": 49.5,
+          "swingPp": 17.2,
+          "winDeltaPp": 12.2,
+          "drawDeltaPp": 0.9,
           "lossDeltaPp": -5,
           "rank": 16,
           "label": "Big swing"
@@ -557,12 +558,12 @@
         "formExpectedGoalsAgainst": 1.369,
         "blendedXPts": 1.238,
         "leverage": {
-          "winSurvivalPct": 64.7,
-          "drawSurvivalPct": 53.1,
-          "lossSurvivalPct": 47.2,
+          "winSurvivalPct": 64.5,
+          "drawSurvivalPct": 52.8,
+          "lossSurvivalPct": 46.9,
           "swingPp": 17.6,
           "winDeltaPp": 10,
-          "drawDeltaPp": -1.6,
+          "drawDeltaPp": -1.7,
           "lossDeltaPp": -7.6,
           "rank": 8,
           "label": "Huge swing"
@@ -581,14 +582,14 @@
         "formExpectedGoalsAgainst": 1.683,
         "blendedXPts": 1.111,
         "leverage": {
-          "winSurvivalPct": 66.4,
-          "drawSurvivalPct": 53.5,
-          "lossSurvivalPct": 45.7,
-          "swingPp": 20.7,
-          "winDeltaPp": 11.7,
-          "drawDeltaPp": -1.2,
+          "winSurvivalPct": 66.1,
+          "drawSurvivalPct": 53.4,
+          "lossSurvivalPct": 45.5,
+          "swingPp": 20.6,
+          "winDeltaPp": 11.6,
+          "drawDeltaPp": -1.1,
           "lossDeltaPp": -9,
-          "rank": 3,
+          "rank": 4,
           "label": "Season-defining swing"
         }
       },
@@ -605,37 +606,37 @@
         "formExpectedGoalsAgainst": 1.369,
         "blendedXPts": 1.353,
         "leverage": {
-          "winSurvivalPct": 64.4,
-          "drawSurvivalPct": 52.6,
-          "lossSurvivalPct": 46.2,
-          "swingPp": 18.2,
-          "winDeltaPp": 9.7,
-          "drawDeltaPp": -2.2,
-          "lossDeltaPp": -8.5,
+          "winSurvivalPct": 64.3,
+          "drawSurvivalPct": 52.3,
+          "lossSurvivalPct": 46,
+          "swingPp": 18.3,
+          "winDeltaPp": 9.8,
+          "drawDeltaPp": -2.3,
+          "lossDeltaPp": -8.6,
           "rank": 7,
           "label": "Huge swing"
         }
       }
     ],
     "marketStrength": {
-      "Arsenal": 2.2,
+      "Arsenal": 2.25,
       "Aston Villa": 1.5,
       "Brentford": 1.5,
       "Brighton": 1.85,
-      "Chelsea": 1.55,
+      "Chelsea": 1.7,
       "Coventry City": 1.05,
       "Crystal Palace": 1.1,
       "Everton": 1.3,
       "Fulham": 1.12,
       "Hull City": 1.3,
-      "Ipswich Town": 1,
+      "Ipswich Town": 0.9,
       "Leeds United": 1.5,
-      "Liverpool": 1.9,
-      "Manchester City": 2,
-      "Manchester United": 1.2,
+      "Liverpool": 1.95,
+      "Manchester City": 1.9,
+      "Manchester United": 1.25,
       "Newcastle United": 1.4,
       "Nottingham Forest": 1.27,
-      "Sunderland": 1.18,
+      "Sunderland": 1.2,
       "Tottenham Hotspur": 1.4,
       "AFC Bournemouth": 1.53
     },
@@ -659,44 +660,44 @@
     },
     "opta": [
       {
-        "team": "Ipswich Town",
-        "predictedPoints": 34.55,
-        "relegationPct": 67.02
-      },
-      {
-        "team": "Crystal Palace",
-        "predictedPoints": 36.01,
-        "relegationPct": 56.72
-      },
-      {
-        "team": "Sunderland",
-        "predictedPoints": 37.8,
-        "relegationPct": 44.78
-      },
-      {
-        "team": "Coventry City",
-        "predictedPoints": 39.04,
-        "relegationPct": 39.45
-      },
-      {
-        "team": "Manchester United",
-        "predictedPoints": 38.57,
-        "relegationPct": 39.3
-      },
-      {
-        "team": "Fulham",
-        "predictedPoints": 38.82,
-        "relegationPct": 36.45
-      },
-      {
-        "team": "Everton",
-        "predictedPoints": 46.58,
-        "relegationPct": 6.27
-      },
-      {
-        "team": "Nottingham Forest",
         "predictedPoints": 47.06,
-        "relegationPct": 5.75
+        "relegationPct": 5.75,
+        "team": "Nottingham Forest"
+      },
+      {
+        "predictedPoints": 46.58,
+        "relegationPct": 6.38,
+        "team": "Everton"
+      },
+      {
+        "predictedPoints": 38.82,
+        "relegationPct": 36.45,
+        "team": "Fulham"
+      },
+      {
+        "predictedPoints": 39.04,
+        "relegationPct": 39.45,
+        "team": "Coventry City"
+      },
+      {
+        "predictedPoints": 38.57,
+        "relegationPct": 39.3,
+        "team": "Manchester United"
+      },
+      {
+        "predictedPoints": 34.6,
+        "relegationPct": 65.9,
+        "team": "Ipswich Town"
+      },
+      {
+        "predictedPoints": 35.9,
+        "relegationPct": 58.1,
+        "team": "Crystal Palace"
+      },
+      {
+        "predictedPoints": 37.84,
+        "relegationPct": 43.79,
+        "team": "Sunderland"
       },
       {
         "team": "Tottenham Hotspur",
@@ -729,26 +730,105 @@
     "season": "2026/27 Premier League",
     "pundits": [
       {
+        "pundit": "Phil McNulty",
+        "background": "BBC chief writer",
+        "outlet": "BBC Sport",
+        "date": "24 Dec 2026",
+        "sortDate": "2026-12-24",
+        "paraphrase": "Leaves us out of his bottom three, picking Ipswich, Fulham and Crystal Palace, but says we must keep winning at home.",
+        "sentiment": "backing",
+        "kicker": "Home form is key",
+        "sourceUrl": "https://www.bbc.co.uk/sport/football/articles/c6pqr0xz1zzeo"
+      },
+      {
+        "pundit": "Neil Johnston",
+        "background": "BBC reporter",
+        "outlet": "BBC Sport",
+        "date": "24 Dec 2026",
+        "sortDate": "2026-12-24",
+        "paraphrase": "Puts Manchester United 18th, us 19th and Ipswich 20th, questioning whether we have enough quality to stay up despite our fight.",
+        "sentiment": "writing-off",
+        "kicker": "Tips us 19th",
+        "sourceUrl": "https://www.bbc.co.uk/sport/football/articles/c6pqr0xz1zzeo"
+      },
+      {
+        "pundit": "Simon Stone",
+        "background": "BBC reporter",
+        "outlet": "BBC Sport",
+        "date": "24 Dec 2026",
+        "sortDate": "2026-12-24",
+        "paraphrase": "Picks Ipswich, us and Sunderland to go down, expecting Manchester United to do enough to escape trouble.",
+        "sentiment": "writing-off",
+        "kicker": "Tips us down",
+        "sourceUrl": "https://www.bbc.co.uk/sport/football/articles/c6pqr0xz1zzeo"
+      },
+      {
+        "pundit": "Shamoon Hafez",
+        "background": "BBC reporter",
+        "outlet": "BBC Sport",
+        "date": "24 Dec 2026",
+        "sortDate": "2026-12-24",
+        "paraphrase": "Picks Sunderland, us and Ipswich for the drop, expecting Manchester United to have enough quality to survive.",
+        "sentiment": "writing-off",
+        "kicker": "Tips us down",
+        "sourceUrl": "https://www.bbc.co.uk/sport/football/articles/c6pqr0xz1zzeo"
+      },
+      {
+        "pundit": "Aadam Patel",
+        "background": "BBC reporter",
+        "outlet": "BBC Sport",
+        "date": "24 Dec 2026",
+        "sortDate": "2026-12-24",
+        "paraphrase": "Leaves us out of his bottom three, picking Ipswich, Crystal Palace and Fulham to go down.",
+        "sentiment": "backing",
+        "kicker": "Leaves us out",
+        "sourceUrl": "https://www.bbc.co.uk/sport/football/articles/c6pqr0xz1zzeo"
+      },
+      {
+        "pundit": "Alex Howell",
+        "background": "BBC reporter",
+        "outlet": "BBC Sport",
+        "date": "24 Dec 2026",
+        "sortDate": "2026-12-24",
+        "paraphrase": "Picks Ipswich, us and Sunderland to go down, backing Crystal Palace to climb out and Manchester United to have too much quality.",
+        "sentiment": "writing-off",
+        "kicker": "Tips us down",
+        "sourceUrl": "https://www.bbc.co.uk/sport/football/articles/c6pqr0xz1zzeo"
+      },
+      {
+        "pundit": "Nick Mashiter",
+        "background": "BBC reporter",
+        "outlet": "BBC Sport",
+        "date": "24 Dec 2026",
+        "sortDate": "2026-12-24",
+        "paraphrase": "Leaves us out of his bottom three, picking Fulham, Sunderland and Ipswich, and sees it as three from six at the bottom.",
+        "sentiment": "backing",
+        "kicker": "Leaves us out",
+        "sourceUrl": "https://www.bbc.co.uk/sport/football/articles/c6pqr0xz1zzeo"
+      },
+      {
         "pundit": "Alan Shearer",
         "background": "260 PL goals. The king",
-        "outlet": "Betfair",
+        "outlet": "Betfair via Wales Gazette",
         "date": "18 Dec 2026",
         "sortDate": "2026-12-18",
-        "paraphrase": "Backed Bournemouth to beat us, but reckons we're competitive and about where expected. No panic yet after Villa.",
+        "paraphrase": "Tipped Bournemouth to beat us, but said we have been competitive and roughly where expected, so there is no need to panic yet after the Villa thrashing.",
         "sentiment": "worried",
         "kicker": "No panic yet",
-        "sourceUrl": "https://www.walesgazette.com/breaking-news/alan-shearer-premier-league-predictions/"
+        "sourceUrl": "https://www.walesgazette.com/breaking-news/alan-shearer-premier-league-predictions/",
+        "note": "Match preview, not a season verdict"
       },
       {
         "pundit": "Pete O'Rourke",
         "background": "Knows every transfer",
-        "outlet": "Football Insider",
+        "outlet": "Football Insider via Gunners",
         "date": "18 Dec 2026",
         "sortDate": "2026-12-18",
-        "paraphrase": "No pressure on Lampard, job praised, club want him to lead us to survival. Away form must improve.",
+        "paraphrase": "Says there is no immediate pressure on Lampard, praises the job done so far, and reports the club hope he leads us to survival — with away form the key improvement needed.",
         "sentiment": "backing",
         "kicker": "No immediate pressure",
-        "sourceUrl": "https://www.gunners.com/news/journalist-coventry-city-make-frank-lampard-decision"
+        "sourceUrl": "https://www.gunners.com/news/journalist-coventry-city-make-frank-lampard-decision",
+        "note": "Backing, away form the test"
       },
       {
         "pundit": "Mick Brown",
@@ -756,7 +836,7 @@
         "outlet": "Football Insider",
         "date": "17 Dec 2026",
         "sortDate": "2026-12-17",
-        "paraphrase": "Lampard will feel pressure after the 6-0 Villa defeat, though the club want to back the man who promoted us.",
+        "paraphrase": "Former Coventry assistant manager: says Lampard will inevitably come under pressure after the 6–0 Villa defeat, though the club want to back the manager who got us promoted.",
         "sentiment": "worried",
         "kicker": "Pressure after Villa",
         "sourceUrl": "https://www.footballinsider247.com/premier-league-news/experts-verdict-on-coventry-citys-updated-frank-lampard-plan-after-embarrassment"
@@ -767,7 +847,7 @@
         "outlet": "The Times",
         "date": "11 Dec 2026",
         "sortDate": "2026-12-11",
-        "paraphrase": "Final drop place: Fulham or us. He has us surviving, just, at Fulham's expense.",
+        "paraphrase": "Sees the final relegation place coming down to Fulham or us, with us just about surviving at Fulham's expense.",
         "sentiment": "backing",
         "kicker": "Backing us, just",
         "sourceUrl": "https://www.thetimes.com/sport/football/article/premier-league-relegation-campaign-season-zxgj8wnd0"
@@ -778,7 +858,7 @@
         "outlet": "The Times",
         "date": "11 Dec 2026",
         "sortDate": "2026-12-11",
-        "paraphrase": "Not having us down. Home form plus Lampard the smart, flexible tactician keeps us up.",
+        "paraphrase": "Does not have us going down, pointing to our home form and Lampard as a smart, flexible tactician.",
         "sentiment": "backing",
         "kicker": "Home form keeps us up",
         "sourceUrl": "https://www.thetimes.com/sport/football/article/premier-league-relegation-campaign-season-zxgj8wnd0"
@@ -789,7 +869,7 @@
         "outlet": "The Times",
         "date": "11 Dec 2026",
         "sortDate": "2026-12-11",
-        "paraphrase": "Ipswich, Palace and Man City (punishment) down, lifeline for us. Warning: home form drops, we could fall in.",
+        "paraphrase": "Has Ipswich, Palace and Man City (punishment) going down, giving us a lifeline — though he warns we could fall into the bottom three if home form drops.",
         "sentiment": "backing",
         "kicker": "Backing, with a warning",
         "sourceUrl": "https://www.thetimes.com/sport/football/article/premier-league-relegation-campaign-season-zxgj8wnd0"
@@ -800,9 +880,9 @@
         "outlet": "The Times",
         "date": "11 Dec 2026",
         "sortDate": "2026-12-11",
-        "paraphrase": "Has us down, narrowly. Pragmatic, competitive, Rudoni outstanding, Wright's return could tip it.",
+        "paraphrase": "Has us going down, falling narrowly short despite being pragmatic and competitive; Rudoni outstanding, and Haji Wright's return could tip it.",
         "sentiment": "writing-off",
-        "kicker": "Narrowly down",
+        "kicker": "Writing us off narrowly",
         "sourceUrl": "https://www.thetimes.com/sport/football/article/premier-league-relegation-campaign-season-zxgj8wnd0"
       },
       {
@@ -811,7 +891,7 @@
         "outlet": "Keys & Gray Unleashed",
         "date": "8 Dec 2026",
         "sortDate": "2026-12-08",
-        "paraphrase": "Survival means winning plenty at home. Too open away. Simple as that.",
+        "paraphrase": "Says survival depends on winning a lot of home matches, because we are too open away from home.",
         "sentiment": "worried",
         "kicker": "Home wins or trouble",
         "sourceUrl": "https://onefootball.com/en/news/very-strongly-richard-keys-outlines-path-for-coventry-city-to-survive-43919514"
@@ -825,6 +905,16 @@
         "paraphrase": "Backs us to stay up. Lampard steadied us after a poor start, Leeds the build-year-on-year model.",
         "sentiment": "backing",
         "kicker": "Backing Lampard",
+        "sourceUrl": "https://www.coventrytelegraph.net/sport/football/football-news/stuart-pearce-backs-coventry-city-34988465"
+      },
+      {
+        "date": "2–3 Dec 2026",
+        "kicker": "Backing Lampard",
+        "outlet": "Coventry Telegraph",
+        "paraphrase": "Backs us to stay up, credits Lampard with steadying the club after a poor start, and points to Leeds as the build-year-on-year model.",
+        "pundit": "Stuart Pearce",
+        "sentiment": "backing",
+        "sortDate": "2026-12-03",
         "sourceUrl": "https://www.coventrytelegraph.net/sport/football/football-news/stuart-pearce-backs-coventry-city-34988465"
       },
       {
@@ -921,10 +1011,11 @@
         "outlet": "The Rest Is Football",
         "date": "28 Aug 2026",
         "sortDate": "2026-08-28",
-        "paraphrase": "Pre-season: backed Lampard to guide us to safety.",
+        "paraphrase": "Backed Lampard to guide us to safety in the show's pre-season predictions.",
         "sentiment": "backing",
         "kicker": "Pre-season backing",
-        "sourceUrl": "https://metapodcast.ai/podcasts/the-rest-is-football/all-20-pl-clubs-predicted-2627-949c93"
+        "sourceUrl": "https://metapodcast.ai/podcasts/the-rest-is-football/all-20-pl-clubs-predicted-2627-949c93",
+        "note": "Pre-season"
       },
       {
         "pundit": "Alan Shearer",
@@ -932,10 +1023,11 @@
         "outlet": "The Rest Is Football",
         "date": "28 Aug 2026",
         "sortDate": "2026-08-28",
-        "paraphrase": "Pre-season: named us among his three to go down. Remember that.",
+        "paraphrase": "Named us among his three to go down in the show's pre-season predictions.",
         "sentiment": "writing-off",
         "kicker": "Pre-season write-off",
-        "sourceUrl": "https://metapodcast.ai/podcasts/the-rest-is-football/all-20-pl-clubs-predicted-2627-949c93"
+        "sourceUrl": "https://metapodcast.ai/podcasts/the-rest-is-football/all-20-pl-clubs-predicted-2627-949c93",
+        "note": "Pre-season"
       },
       {
         "pundit": "Gary Neville",
@@ -969,102 +1061,9 @@
         "sentiment": "backing",
         "kicker": "Hot take: we stay up",
         "sourceUrl": "https://www.threads.com/@wearetheoverlap/post/DcQZCnxCeNN"
-      },
-      {
-        "pundit": "Roy Keane",
-        "background": "Man Utd legend",
-        "outlet": "Stick to Football",
-        "date": "20 Aug 2026",
-        "sortDate": "2026-08-20",
-        "paraphrase": "Agreed with Jill Scott that we stay up, and tried to claim the shout as his own. Keano backing us — not many had that on their card.",
-        "sentiment": "backing",
-        "kicker": "Backed us too",
-        "sourceUrl": "https://www.threads.com/@wearetheoverlap/post/DcQZCnxCeNN"
-      },
-      {
-        "pundit": "Gary McAllister",
-        "background": "Ex-Sky Blues captain",
-        "outlet": "BOYLE Sports",
-        "date": "20 Aug 2026",
-        "sortDate": "2026-08-20",
-        "paraphrase": "Macca reckons we've got enough to stay up. Coming up as champions gives us belief, Frank's raised the levels, and we should aim higher than just hanging on.",
-        "sentiment": "backing",
-        "kicker": "Enough to stay up",
-        "sourceUrl": "https://www.instagram.com/reel/DcQ0koqqhhU/"
-      },
-      {
-        "pundit": "Gabby Agbonlahor",
-        "background": "Ex-Villa striker",
-        "outlet": "Radio Times",
-        "date": "19 Aug 2026",
-        "sortDate": "2026-08-19",
-        "paraphrase": "Named us his surprise package. Frank has done a fantastic job and knows this league — we might do better than many predict and get safe.",
-        "sentiment": "backing",
-        "kicker": "Surprise package",
-        "sourceUrl": "https://www.radiotimes.com/tv/sport/premier-league-season-england-pundits-predictions-newsfeature/"
-      },
-      {
-        "pundit": "Steve Ogrizovic",
-        "background": "601 games. Oggy",
-        "kicker": "Lampard's a god here",
-        "outlet": "Daily Mail",
-        "date": "17 Aug 2026",
-        "sortDate": "2026-08-17",
-        "sentiment": "backing",
-        "paraphrase": "Lampard has done incredible things and is a god in Coventry right now. That momentum carried us back to the Premier League.",
-        "sourceUrl": "https://www.threads.com/@dailymailsport/post/DcJbaZFFD-Z"
-      },
-      {
-        "pundit": "Clinton Morrison",
-        "background": "Ex-Coventry striker",
-        "outlet": "Sky Sports",
-        "date": "17 Aug 2026",
-        "sortDate": "2026-08-17",
-        "paraphrase": "Put us 18th in his predicted table, Ipswich and Hull below us — all three promoted sides straight back down. No faith in us before a ball was kicked.",
-        "sentiment": "writing-off",
-        "kicker": "Has us 18th",
-        "sourceUrl": "https://www.skysports.com/watch/video/sports/13574161/clinton-morrisons-premier-league-predictions-where-will-every-team-finish"
-      },
-      {
-        "pundit": "Jeff Stelling",
-        "background": "Soccer Saturday icon",
-        "outlet": "talkSPORT",
-        "date": "11 Aug 2026",
-        "sortDate": "2026-08-11",
-        "paraphrase": "Backed us to survive in 15th before a ball was kicked. Quality over quantity in the market, and our set-play threat could be big for us again.",
-        "sentiment": "backing",
-        "kicker": "15th and safe",
-        "sourceUrl": "https://talksport.com/football/4507681/jeff-stelling-predicts-premier-league-table-fulham-coventry/"
-      },
-      {
-        "pundit": "Rob Gurney",
-        "background": "BBC CWR voice",
-        "kicker": "Need know-how",
-        "outlet": "BBC Coventry & Warwickshire",
-        "date": "15 Jul 2026",
-        "sortDate": "2026-07-15",
-        "sentiment": "worried",
-        "paraphrase": "Talent and potential are not enough. To make a reasonable fist of staying up we need course-and-distance players who have done it at this level.",
-        "sourceUrl": "https://bbclatestnews.pages.dev/sport/football/articles/cy5v5rdgv2do"
       }
     ],
     "sources": [
-      {
-        "label": "Premier League fixtures, updated 22 Dec 2026",
-        "url": "https://www.soccernews.com/soccer-stats/english-premier-league/fixtures-and-results/"
-      },
-      {
-        "label": "Coventry City v Chelsea match odds and margin-removed percentages, updated 23 December 2026",
-        "url": "https://prognostika.cy/en/premier-league/agones/coventry-chelsea-2026-12-27/"
-      },
-      {
-        "label": "Coventry v Brentford match odds, updated 22 Dec 2026",
-        "url": "https://www.betbuilders.ai/english-premier-league/coventry-city-brentford-2026-12-30"
-      },
-      {
-        "label": "League table position and points, as of 22 Dec 2026",
-        "url": "https://www.golmetro.com/competition/england/premier-league/39"
-      },
       {
         "label": "Coventry position, points and form, 22 Dec 2026",
         "url": "https://matchdaynightly.com/desk/coventry-city-coventrys-16-points-are-almost-exactly-what-their-chances"
@@ -1106,7 +1105,7 @@
         "url": "https://thefalse9.com/2026/12/man-utd-relegation-chances-opta-38-percent-fifth-21-december.html"
       },
       {
-        "label": "Best relegation odds for Ipswich Town, Manchester City, Coventry City and Manchester United, 21 December 2026",
+        "label": "Best available relegation odds for Coventry City, Manchester City, Ipswich Town and Manchester United, odds correct 21 December 2026",
         "url": "https://www.oddschecker.com/insight/football/20261221-premier-league-relegation-odds-man-united-5-1-after-arsenal-defeat"
       },
       {
@@ -1114,7 +1113,7 @@
         "url": "https://allsport.com.ng/2026/12/20/supercomputer-has-updated-its-prediction-for-the-final-2026-27-premier-league-table-following-the-last-month-of-2026-27-season/"
       },
       {
-        "label": "Best relegation prices checked 21 December 2026",
+        "label": "Relegation odds via bet365 including Sunderland and Crystal Palace",
         "url": "https://www.compare.bet/betting/football/english-premier-league/relegation-odds"
       },
       {
@@ -1138,7 +1137,7 @@
         "url": "https://tipskick.com/premier-league/coventry-vs-chelsea-2026-12-27/"
       },
       {
-        "label": "Title odds and market strength for Arsenal, Liverpool, Manchester City, Brighton and Chelsea, 22 December 2026",
+        "label": "Premier League title odds supporting market strength, accurate as of 22 December 2026",
         "url": "https://Oddspedia.com/insights/football/premier-league-winner-odds"
       },
       {
@@ -1150,7 +1149,7 @@
         "url": "https://footballgroundguide.com/mrfixitstips/football/previews/coventry-vs-chelsea-prediction-and-betting-tips.html"
       },
       {
-        "label": "Opta supercomputer relegation percentages and predicted points, Christmas Day 2026",
+        "label": "Opta supercomputer relegation probabilities and predicted points, Christmas Day 25 December 2026",
         "url": "https://www.livescore.com/en/news/football/premier-league/supercomputer-predicts-final-premier-league-standings-on-christmas-day-si/"
       },
       {
@@ -1162,12 +1161,28 @@
         "url": "https://www.livescore.com/en/news/football/premier-league/supercomputer-predicts-man-utd-final-premier-league-standings-after-big-coventry-win-si/"
       },
       {
-        "label": "Relegation odds including Crystal Palace 11/8, 20 December 2026",
+        "label": "Relegation odds including Crystal Palace, 20 December 2026",
         "url": "https://www.squawka.com/en/outright-markets/premier-league-relegation-odds-20-12-2026/"
       },
       {
         "label": "Title odds for Arsenal, Liverpool, Manchester City and Brighton, 21 December 2026",
         "url": "https://www.squawka.com/en/outright-markets/premier-league-title-odds-21-12-2026/"
+      },
+      {
+        "label": "Opta supercomputer Everton relegation probability of 6.38%",
+        "url": "https://www.everton.news/evertons-chance-of-premier-league-relegation-according-to-optas-supercomputer/"
+      },
+      {
+        "label": "Premier League title odds supporting market strength, read on 25 December 2026",
+        "url": "https://allay.pro/guides/premier-league-title-odds-christmas-2026"
+      },
+      {
+        "label": "Coventry City v Chelsea bookmakers' averaged win and draw percentages, predicted 26 December 2026",
+        "url": "https://tablepredictor.co.uk/premier-league/2026-27/coventry-city-vs-chelsea/"
+      },
+      {
+        "label": "Coventry City v Chelsea best match prices checked on 26 December 2026",
+        "url": "https://sportsbuddy.ng/match-preview/coventry-city-vs-chelsea-prediction"
       }
     ],
     "table": [
@@ -1618,6 +1633,15 @@
       },
       {
         "category": "Transfer rumour",
+        "date": "23 Dec 2026",
+        "detail": "Spurs want Bournemouth's Eli Junior Kroupi, Sky Sports report, but he'd cost £120m-plus in January. Unconfirmed — land him and a rival above us pulls further away.",
+        "headline": "Spurs among clubs wanting £120m Kroupi",
+        "impact": "watch",
+        "sourceLabel": "Sky Sports",
+        "sourceUrl": "https://www.skysports.com/football/news/13626605/premier-league-transfer-news-what-every-club-plans-to-do-in-2027-"
+      },
+      {
+        "category": "Transfer rumour",
         "date": "22 Dec 2026",
         "detail": "Sky Sports link Palace with the exiled Tottenham forward for a January move. Unconfirmed — a star signing for the side four points below us would tighten our fight.",
         "headline": "Palace explore Richarlison deal",
@@ -1854,6 +1878,15 @@
       },
       {
         "category": "Transfer rumour",
+        "date": "23 Dec 2026",
+        "detail": "Spurs want Bournemouth's Eli Junior Kroupi, Sky Sports report, but he'd cost £120m-plus in January. Unconfirmed — land him and a rival above us pulls further away.",
+        "headline": "Spurs among clubs wanting £120m Kroupi",
+        "impact": "watch",
+        "sourceLabel": "Sky Sports",
+        "sourceUrl": "https://www.skysports.com/football/news/13626605/premier-league-transfer-news-what-every-club-plans-to-do-in-2027-"
+      },
+      {
+        "category": "Transfer rumour",
         "date": "22 Dec 2026",
         "detail": "Sky Sports link Palace with the exiled Tottenham forward for a January move. Unconfirmed — a star signing for the side four points below us would tighten our fight.",
         "headline": "Palace explore Richarlison deal",
@@ -1978,15 +2011,6 @@
         "impact": "watch",
         "sourceLabel": "Reuters",
         "sourceUrl": "https://www.reuters.com/sports/soccer/ipswich-sack-manager-oneil-after-heavy-brighton-defeat-2026-12-20/"
-      },
-      {
-        "category": "Result",
-        "date": "20 Dec 2026",
-        "detail": "Palace let a lead slip for the third time in four games and stay in the bottom three on 12 points. Sunderland's 94th-minute equaliser keeps them 16th, two points behind us.",
-        "headline": "Palace blow 2–0 lead at Sunderland",
-        "impact": "helps",
-        "sourceLabel": "FOX Sports",
-        "sourceUrl": "https://www.foxsports.com.au/en-AU/news/football/man-united-bottom-of-premier-league-as-arsenal-makes-relegation-nightmare-all-too-real/1dif2pm02yxbg1s9i7h8n9q3l1"
       }
     ],
     "weekend": {
@@ -2044,8 +2068,8 @@
       "matchweek": 17
     },
     "heroVerdict": {
-      "lead": "Four points clear, 15th — let the doubters keep doubting us.",
-      "rest": "Opta give us a 60.5% survival chance, yet bookmakers still make us 10/11 to go down. Palace, Ipswich and United sit below us — beat Chelsea on Sunday and the cushion grows."
+      "lead": "Four points clear, Chelsea next — let them keep doubting us.",
+      "rest": "Opta give us a 60.5% survival chance, yet the bookmakers price us at 10/11 to go down. Palace, Ipswich and Manchester United sit below us, and Chelsea at home is our chance to stretch that four-point cushion."
     },
     "marketStrengthEstimated": {
       "AFC Bournemouth": 1.53
@@ -2183,9 +2207,9 @@
       "formWeight": 0.5,
       "totals": {
         "fixtures": 22,
-        "marketXPts": 22.39,
+        "marketXPts": 22.35,
         "formXPts": 20.07,
-        "blendedXPts": 21.23
+        "blendedXPts": 21.21
       }
     },
     "leverageModel": {
@@ -2193,15 +2217,15 @@
       "asOf": "26 December 2026",
       "runs": 50000,
       "seed": 20261221,
-      "baselineSurvivalPct": 54.7,
+      "baselineSurvivalPct": 54.5,
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-26T06:51:09.418Z",
+      "mergedAt": "2026-12-26T15:47:40.576Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "16-16",
-      "editorialItemsAdded": 24,
+      "editorialItemsAdded": 23,
       "kickoffWarnings": [
         "MW17 Chelsea: incoming date \"Sun 27 Dec · 14:00\" differs from published verified \"Sun 27 Dec\" 14:00; published date and time preserved",
         "MW18 Brentford: incoming date \"Wed 30 Dec · 19:30\" differs from published verified \"Wed 30 Dec\" 19:30; published date and time preserved",
@@ -2225,8 +2249,8 @@
       "optaAsOf": null,
       "oddsAsOf": "26 December 2026",
       "editorialNewestDate": "2026-12-25",
-      "sourcesDated": 26,
-      "sourcesUndated": 4
+      "sourcesDated": 25,
+      "sourcesUndated": 5
     },
     "latest": [
       {
@@ -2363,6 +2387,15 @@
         "impact": "watch",
         "sourceLabel": "Sky Sports",
         "sourceUrl": "https://www.skysports.com/football/live-blog/12476234/transfer-centre-live-football-transfer-news-updates-and-rumours?postid=10008771"
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "23 Dec 2026",
+        "detail": "Spurs want Bournemouth's Eli Junior Kroupi, Sky Sports report, but he'd cost £120m-plus in January. Unconfirmed — land him and a rival above us pulls further away.",
+        "headline": "Spurs among clubs wanting £120m Kroupi",
+        "impact": "watch",
+        "sourceLabel": "Sky Sports",
+        "sourceUrl": "https://www.skysports.com/football/news/13626605/premier-league-transfer-news-what-every-club-plans-to-do-in-2027-"
       },
       {
         "date": "22 Dec 2026",
@@ -2770,8 +2803,8 @@
     ]
   },
   "status": {
-    "asOf": "2026-12-26T06:44:14.233Z",
-    "attemptedAt": "2026-12-26T06:42:36.139Z",
+    "asOf": "2026-12-26T15:02:54.811Z",
+    "attemptedAt": "2026-12-26T15:02:53.685Z",
     "error": null,
     "items": {},
     "key": "league-snapshot",
