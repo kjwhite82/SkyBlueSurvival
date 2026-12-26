@@ -29,7 +29,7 @@ describe("validate-data gate", () => {
     // ages past the strict limit without anything being wrong.
     // Strict staleness failure is covered in "provenance / stale
     // checks" below; data publishes stay strict via publish.mjs.
-    const r = run("validate-data.mjs", [join(root, "data.json"), join(root, "data.json"), "--allow-stale"]);
+    const r = run("validate-data.mjs", [join(root, "data.json"), join(root, "data.json"), "--allow-stale", "--allow-spread"]);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain("OK:");
   });
@@ -37,6 +37,11 @@ describe("validate-data gate", () => {
     const { path } = tmpData((d) => { d.snapshot.table[0].played -= 1; d.snapshot.table[0].won -= 1; });
     const r = run("validate-data.mjs", [path, join(root, "data.json")]);
     expect(r.status).toBe(1);
+  });
+  test("refresh prompt treats provisional FPL full-times as finished", () => {
+    const prompt = readFileSync(join(root, "docs/LATEST-PANEL-REFRESH-PROMPT.md"), "utf8");
+    expect(prompt).toContain("finished_provisional: true");
+    expect(prompt).toContain("never wait for `finished` alone");
   });
   test("played spread fails without --allow-spread", () => {
     const { path } = tmpData((d) => {
@@ -230,7 +235,7 @@ describe("kick-off guard (verified Dec-Feb, March 2027 onwards date-only)", () =
   test("validator accepts a legitimate new Feb kick-off", () => {
     const published = tmpData((d) => { delete febFixture(d).kickoff; });
     const candidate = tmpData();
-    const r = run("validate-data.mjs", [candidate.path, published.path, "--allow-stale"]);
+    const r = run("validate-data.mjs", [candidate.path, published.path, "--allow-stale", "--allow-spread"]);
     expect(r.status).toBe(0);
   });
   test("merge preserves a changed verified kick-off and reports it", () => {
@@ -309,11 +314,11 @@ describe("provenance / stale checks", () => {
     expect(strict.status).toBe(1);
     expect(strict.stderr).toContain("Opta as of");
     expect(strict.stderr).toContain("over 14 days");
-    const relaxed = run("validate-data.mjs", [path, join(root, "data.json"), "--allow-stale"]);
+    const relaxed = run("validate-data.mjs", [path, join(root, "data.json"), "--allow-stale", "--allow-spread"]);
     expect(relaxed.status).toBe(0);
     expect(relaxed.stderr).toContain("--allow-stale: warning only");
     const fresh = tmpData((d) => freshen(d));
-    const r = run("validate-data.mjs", [fresh.path, join(root, "data.json")]);
+    const r = run("validate-data.mjs", [fresh.path, join(root, "data.json"), "--allow-spread"]);
     expect(r.status).toBe(0);
     expect(r.stderr).not.toContain("optaAsOf missing");
     expect(r.stdout).toContain("optaAsOf");
@@ -323,24 +328,24 @@ describe("provenance / stale checks", () => {
     const strict = run("validate-data.mjs", [path, join(root, "data.json")]);
     expect(strict.status).toBe(1);
     expect(strict.stderr).toContain("newest editorial item");
-    const relaxed = run("validate-data.mjs", [path, join(root, "data.json"), "--allow-stale"]);
+    const relaxed = run("validate-data.mjs", [path, join(root, "data.json"), "--allow-stale", "--allow-spread"]);
     expect(relaxed.status).toBe(0); // downgraded, but visible
     expect(relaxed.stderr).toContain("--allow-stale: warning only");
   });
   test("sources: undated warn, none dated fails, garbage explicit date fails", () => {
     const current = run("validate-data.mjs",
-      [join(root, "data.json"), join(root, "data.json"), "--allow-stale"]);
+      [join(root, "data.json"), join(root, "data.json"), "--allow-stale", "--allow-spread"]);
     expect(current.status).toBe(0);
     expect(current.stderr).toContain("sources have no date");
     expect(current.stdout).toContain("dated");
     const undated = tmpData((d) => {
       d.snapshot.sources = d.snapshot.sources.map((s) => ({ label: "A source", url: s.url }));
     });
-    const r = run("validate-data.mjs", [undated.path, join(root, "data.json"), "--allow-stale"]);
+    const r = run("validate-data.mjs", [undated.path, join(root, "data.json"), "--allow-stale", "--allow-spread"]);
     expect(r.status).toBe(1);
     expect(r.stderr).toContain("none of the");
     const garbage = tmpData((d) => { d.snapshot.sources[0].date = "not a date"; });
-    expect(run("validate-data.mjs", [garbage.path, "--allow-stale"]).status).toBe(1);
+    expect(run("validate-data.mjs", [garbage.path, "--allow-stale", "--allow-spread"]).status).toBe(1);
   });
   test("snapshot/status staleness: error strict, warning with --allow-stale", () => {
     const { path } = tmpData((d) => {
@@ -348,7 +353,7 @@ describe("provenance / stale checks", () => {
       d.status.asOf = "2026-12-01T00:00:00.000Z";
     });
     expect(run("validate-data.mjs", [path, join(root, "data.json")]).status).toBe(1);
-    const r = run("validate-data.mjs", [path, join(root, "data.json"), "--allow-stale"]);
+    const r = run("validate-data.mjs", [path, join(root, "data.json"), "--allow-stale", "--allow-spread"]);
     expect(r.status).toBe(0);
     expect(r.stderr).toContain("over 36h old (--allow-stale: warning only)");
     expect(r.stderr).toContain("over 12h old");

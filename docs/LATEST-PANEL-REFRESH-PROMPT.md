@@ -8,6 +8,13 @@ statements — see Sources at the end).
 This file is the repo copy of the extraction rules — keep the
 Space refresh prompt in sync with it.
 
+Core results rule (26 Dec 2026): the Fantasy Premier League API
+can leave `finished: false` after full-time while setting
+`finished_provisional: true` and `minutes: 90`. Treat that as a
+finished result (cross-check the score), update the table and
+weekend scores, and never wait for `finished` alone — that left
+the Boxing Day table stale for hours.
+
 ## Prompt text to use in the editorial (news) extraction layer
 
 Replace the separate "what's changed" and "January window / injury

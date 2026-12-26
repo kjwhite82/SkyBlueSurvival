@@ -66,7 +66,8 @@ step("Deploy stage list (all public pages)", "node", [join(root, "scripts", "che
 step("lib.ts coverage threshold", "node", [join(root, "scripts", "coverage-check.mjs")]);
 step("Data validator (fail-closed)", "node",
   [join(root, "scripts", "validate-data.mjs"), dataPath, join(root, "data.json"),
-   ...(args.includes("--allow-stale") ? ["--allow-stale"] : [])]);
+   ...(args.includes("--allow-stale") ? ["--allow-stale"] : []),
+   ...(args.includes("--allow-spread") ? ["--allow-spread"] : [])]);
 if (!args.includes("--skip-visual")) {
   const visualArgs = [join(root, "scripts", "visual-check.mjs")];
   if (args.includes("--quick")) visualArgs.push("--quick");
