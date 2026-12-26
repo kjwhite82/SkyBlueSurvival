@@ -1,13 +1,12 @@
 # Sky Blue Survival — Product Roadmap / To-do
-Updated 24 Dec 2026 (v1.5.8). Principles: rock solid, £0 unless
+Updated 26 Dec 2026 (v1.13.0). Principles: rock solid, £0 unless
 proven, tribal fan voice, no echo chamber, live code only when
 tests pass. Done items are removed, not ticked — history lives in
 CHANGELOG.md.
 
 ## Now
-- [ ] Kevin: paste updated deploy.yml + test.yml via GitHub UI,
-      re-run deploy (What's new / analytics opt-out 404 until then)
-- [ ] Kevin: delete unused deploy key; confirm PAT exact expiry
+- [ ] Kevin: confirm PAT exact expiry (workflows pasted and unused
+      deploy key deleted 24 Dec)
 - [ ] Chelsea promotion: Boxing Day X, matchday, post-result;
       r/ccfc + Sky Blues Talk + WhatsApp, UTM tracked, staggered
 - [ ] Post-Chelsea review Sun 27 Dec 20:00: Latest position
@@ -15,8 +14,9 @@ CHANGELOG.md.
       errors/freshness, channel conversion, search impressions
 - [ ] X draft-and-tap on material change only (result, ≥2pp
       survival move, odds move, big window item); Kevin posts
-- [ ] Outreach replies: Facebook admin, podcasts, Phoenix
-      (no bump until genuine update)
+- [ ] Outreach replies: Facebook admin (no reply 25 Dec), podcasts
+      (no bump until genuine update); Phoenix Rich replied 24 Dec,
+      will share
 
 ## Next (January, evidence-led)
 - [ ] App.tsx split panel-by-panel (after Chelsea)

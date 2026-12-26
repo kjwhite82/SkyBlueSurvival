@@ -1,7 +1,10 @@
 # Refresh extraction prompt — "Latest in the relegation battle"
 
 Status: live since 23 Dec 2026; Money/Pressure added 24 Dec
-(v1.5.0), Pressure incumbent-only clarified same day (v1.5.3).
+(v1.5.0), Pressure incumbent-only clarified same day (v1.5.3);
+sources widened 26 Dec 2026 (xScout context-only, named X
+journalists, BBC/local, Opta/Athletic, Oddschecker, club
+statements — see Sources at the end).
 This file is the repo copy of the extraction rules — keep the
 Space refresh prompt in sync with it.
 
@@ -187,3 +190,43 @@ impact never does.
 ## Opta mood snapshots
 
 - Every `optaTrend` snapshot must carry `predictedPoints` as well as `relegationPct` (Kevin, 24 Dec 2026: predicted points on all mood snapshots). When a new Opta update lands, capture both numbers from the same source table; never append a snapshot with predicted points missing if the source publishes them.
+
+## Sources (Kevin, 26 Dec 2026)
+
+Use the best source for each category; paraphrase and attribute,
+never lift copy, never scrape around a paywall or access control:
+
+- **xScout** (xscout.co.uk): rumour context only — its index %,
+  stage and journalist record can colour a tile, but it is never
+  the sole source for a story. The underlying named journalist or
+  outlet must also be cited, and the tile stays Watch/unconfirmed.
+- **X, named journalists**: Ben Jacobs (@JacobsBen), Fabrizio
+  Romano (@FabrizioRomano), David Ornstein (@David_Ornstein),
+  Tom Collomosse (@TomCollomosse) and Pete O'Rourke
+  (@PeteO'Rourke) may be cited for attributed transfer rumours
+  (Watch, unconfirmed) and for pundit-style verdicts only when
+  they give an explicit dated survival take. Attribute the person,
+  link the post, paraphrase — no screenshots, no copied wording.
+- **BBC Sport + local reporters** (BBC Coventry & Warwickshire,
+  Coventry Telegraph/CoventryLive, rival local press): results,
+  team news, injuries, manager/boardroom, fan unrest, club voices.
+  Local preferred for Coventry stories (see Local angle above).
+- **Opta Analyst / The Athletic**: survival probabilities,
+  predicted points/tables, tactical and financial analysis.
+  Opta figures feed the mood snapshots with `predictedPoints`.
+- **Oddschecker + GG relegation page**: odds moves (see odds hunt
+  above); fractional prices, from/to where reported.
+- **Club statements** (official sites/channels of us and rivals):
+  confirmed signings/sales, sackings/appointments, deductions,
+  postponements, board confidence. A club statement outranks
+  reporting of the same fact.
+- **Money**: club accounts/Companies House filings, Premier
+  League SCR reporting, Athletic/local finance reporting, owner
+  and board statements. Estimates labelled as estimates.
+- **Pressure**: incumbent-manager reporting from BBC/local/
+  Athletic/named journalists, board-confidence statements, fan
+  unrest with a credible source. Candidate rumours are not
+  Pressure (rule above).
+- **Pundits**: named pundits in broadcast/print/X with an explicit
+  dated verdict; local voices hunted by name (above). Opinion is
+  paraphrased with attribution, never invented or strengthened.

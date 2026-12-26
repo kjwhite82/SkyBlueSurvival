@@ -7,10 +7,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => readFileSync(join(root, f), "utf8");
 
 describe("floating Show next five only in Fixtures", () => {
-  test("pill wired to fixtures, expanded+unfiltered only", () => {
+  test("pill wired to fixtures, expanded only (any filter since v1.13.0)", () => {
     const app = read("src/App.tsx");
-    expect(app).toContain('<FloatingShowFewer sectionId="fixtures" expanded={fixturesExpanded && !anyFilter}');
-    expect(app).toContain('text="Show next five only"');
+    expect(app).toContain('<FloatingShowFewer sectionId="fixtures" expanded={fixturesExpanded && visible.length > 5}');
+    expect(app).toContain("text={fixturesCollapseLabel(fixtureFilter, difficultyFilter)}");
     expect(app).toContain('track("fixtures-show-next-five-floating")');
     // Hides near ends: same scroll window as Latest/Pundits pill.
     expect(app).toContain("r.top < -240 && r.bottom > window.innerHeight + 120");

@@ -1580,3 +1580,28 @@ export function sortRivals<T extends { relegationPct: number | null }>(
   else sorted.sort((a, b) => (b.relegationPct ?? meta(b).risk ?? 0) - (a.relegationPct ?? meta(a).risk ?? 0));
   return sorted;
 }
+
+/** Fixtures expand/collapse labels (Kevin, 26 Dec 2026): every
+ * filter combination defaults to its first five matches, so the
+ * buttons name that filter and its dynamic count — "Show all 11
+ * home fixtures" / "Show next five home only". Unfiltered keeps
+ * the plain wording. */
+export function fixtureFilterDescriptor(
+  primary: "all" | "six" | "home" | "away",
+  difficulty: number | null,
+): string {
+  const parts: string[] = [];
+  if (primary === "six") parts.push("six-pointer");
+  else if (primary !== "all") parts.push(primary);
+  const diff = ["", "banker", "winnable", "scrap", "underdogs", "free hit"][difficulty ?? 0];
+  if (diff) parts.push(diff);
+  return parts.join(" ");
+}
+export function fixturesExpandLabel(primary: "all" | "six" | "home" | "away", difficulty: number | null, count: number): string {
+  const d = fixtureFilterDescriptor(primary, difficulty);
+  return `Show all ${count} ${d ? `${d} ` : ""}fixtures`;
+}
+export function fixturesCollapseLabel(primary: "all" | "six" | "home" | "away", difficulty: number | null): string {
+  const d = fixtureFilterDescriptor(primary, difficulty);
+  return `Show next five${d ? ` ${d}` : ""} only`;
+}
