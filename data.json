@@ -1069,7 +1069,7 @@
         "url": "https://outmatched.com.au/odds/football/premier-league/liverpool-vs-coventry-city-2027-01-03"
       },
       {
-        "label": "Table, results & fixtures — Fantasy Premier League API, computed from finished results",
+        "label": "Table, results & fixtures — FPL API, computed from finished results",
         "url": "https://fantasy.premierleague.com/api/fixtures/"
       },
       {
@@ -1792,7 +1792,7 @@
         "detail": "Everton 0-2 Sunderland. That hurts us: Sunderland move to 17 points and above us, leaving us 16th on 16 before Chelsea.",
         "impact": "hurts",
         "category": "Result",
-        "sourceLabel": "Fantasy Premier League API",
+        "sourceLabel": "FPL API",
         "sourceUrl": "https://fantasy.premierleague.com/api/fixtures/"
       },
       {
@@ -1801,7 +1801,7 @@
         "detail": "Fulham 0-4 Brighton. That helps us: Fulham stay 17th on 13 points, three behind us.",
         "impact": "helps",
         "category": "Result",
-        "sourceLabel": "Fantasy Premier League API",
+        "sourceLabel": "FPL API",
         "sourceUrl": "https://fantasy.premierleague.com/api/fixtures/"
       },
       {
@@ -1810,7 +1810,7 @@
         "detail": "Ipswich Town 0-0 Brentford. That helps us: Ipswich stay in the drop zone on 13 points, three behind us.",
         "impact": "helps",
         "category": "Result",
-        "sourceLabel": "Fantasy Premier League API",
+        "sourceLabel": "FPL API",
         "sourceUrl": "https://fantasy.premierleague.com/api/fixtures/"
       },
       {
@@ -2273,7 +2273,7 @@
         "detail": "Everton 0-2 Sunderland. That hurts us: Sunderland move to 17 points and above us, leaving us 16th on 16 before Chelsea.",
         "impact": "hurts",
         "category": "Result",
-        "sourceLabel": "Fantasy Premier League API",
+        "sourceLabel": "FPL API",
         "sourceUrl": "https://fantasy.premierleague.com/api/fixtures/"
       },
       {
@@ -2282,7 +2282,7 @@
         "detail": "Fulham 0-4 Brighton. That helps us: Fulham stay 17th on 13 points, three behind us.",
         "impact": "helps",
         "category": "Result",
-        "sourceLabel": "Fantasy Premier League API",
+        "sourceLabel": "FPL API",
         "sourceUrl": "https://fantasy.premierleague.com/api/fixtures/"
       },
       {
@@ -2291,7 +2291,7 @@
         "detail": "Ipswich Town 0-0 Brentford. That helps us: Ipswich stay in the drop zone on 13 points, three behind us.",
         "impact": "helps",
         "category": "Result",
-        "sourceLabel": "Fantasy Premier League API",
+        "sourceLabel": "FPL API",
         "sourceUrl": "https://fantasy.premierleague.com/api/fixtures/"
       },
       {
