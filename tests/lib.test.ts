@@ -5,7 +5,7 @@ import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   fixturesCollapseLabel, fixturesExpandLabel, formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
-  ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
+  ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, weekendProgress, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
 
@@ -572,6 +572,24 @@ describe("matchweek results verdicts", () => {
       .toEqual(["Could've been worse", "No harm done", "Fair enough", "We'll take it", "Not fatal", "Could've been worse"]);
     expect([0, 1, 2, 3, 4, 5].map((i) => resultOutcomeLabel("hurts", i)))
       .toEqual(["Hurt us \u2717", "Backfired \u2717", "Annoying \u2717", "Bad news \u2717", "Ouch \u2717", "Hurt us \u2717"]);
+  });
+  test("partial round: played counted, pending kept, impacts tallied", () => {
+    // Boxing Day 26 Dec 2026 regression: 4 played, Coventry/Chelsea
+    // etc still pending — panel must flip played cards, not wait.
+    const fixtures = [
+      fx("Everton", "Sunderland", 0, 2, "home"),
+      fx("Fulham", "Brighton", 0, 4, "away"),
+      fx("Ipswich Town", "Brentford", 0, 0, "away"),
+      fx("Tottenham Hotspur", "AFC Bournemouth", 1, 0, "away"),
+      { home: "Coventry City", away: "Chelsea", date: "Sun 27 Dec" },
+    ];
+    expect(weekendProgress(fixtures)).toEqual(
+      { played: 4, pending: 1, partial: true, helps: 1, neutral: 1, hurts: 2 });
+    expect(weekendProgress(fixtures.slice(4)).partial).toBe(false);
+    expect(weekendProgress(fixtures.slice(0, 4)).partial).toBe(false);
+    expect(weekendProgress([])).toEqual(
+      { played: 0, pending: 0, partial: false, helps: 0, neutral: 0, hurts: 0 });
+    expect(weekendProgress(null).partial).toBe(false);
   });
   test("results hold until halfway, then next round", () => {
     const round = {

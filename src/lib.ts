@@ -309,12 +309,30 @@ export function resultImpact(f: WeekendFixture): ResultImpact | null {
 
 /**
  * Which face the matchweek panel shows. Before/during the round:
- * rooting guide. Once every fixture has a score: results verdicts,
+ * rooting guide, with played fixtures flipped to score + verdict as
+ * soon as their score lands (partial round). Once every fixture has
+ * a score: results verdicts,
  * held until halfway to the next round (`flipsAt`, or the midpoint
  * between the last kick-off +2h and the next round's first kick-off),
  * then the next round's rooting guide. No next round known: results
  * stay up rather than blanking the panel.
  */
+/** Partial round (Kevin, 26 Dec 2026): some scores in, some still to
+ * play. Played cards must show score + verdict immediately; only the
+ * pending cards keep their BACK rooting label. */
+export function weekendProgress(fixtures: readonly WeekendFixture[] | undefined | null) {
+  const all = fixtures ?? [];
+  const played = all.filter((f) => f.homeGoals != null && f.awayGoals != null);
+  const impacts = played.map((f) => resultImpact(f));
+  return {
+    played: played.length,
+    pending: all.length - played.length,
+    partial: played.length > 0 && played.length < all.length,
+    helps: impacts.filter((i) => i === "helps").length,
+    neutral: impacts.filter((i) => i === "neutral").length,
+    hurts: impacts.filter((i) => i === "hurts").length,
+  };
+}
 export type MatchweekPhase = "upcoming" | "results" | "next";
 export function matchweekPhase(
   weekend: WeekendRound | undefined | null,

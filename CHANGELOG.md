@@ -5,6 +5,19 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 26 December 2026 — v1.13.4 partial weekend panel
+- Kevin spotted Boxing Day scores were in the table but "What
+  matters this weekend" still showed BACK rooting labels for games
+  already played. Partial round now flips each played fixture to
+  score + verdict + Wanted/outcome label as soon as its score
+  lands, with a "So far" helped/neutral/hurt summary and cushion
+  so far; pending fixtures keep BACK/PUSB. Full-round Verdict
+  face unchanged.
+- Tests: lib weekendProgress (Boxing Day fixture set),
+  tests/ui-v1134.test.mjs, E2E rendered partial-round check
+  (played score/Wanted/no BACK, pending BACK, So far summary).
+  No What's new card (bug fix).
+
 ## 26 December 2026 — v1.13.3 SEO pages expanded, PAT expiry recorded
 - SEO landing pages expanded distinctly (were ~320 words each,
   near-identical): will-coventry-stay-up (three estimates, what

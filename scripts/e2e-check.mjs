@@ -1705,6 +1705,9 @@ async function main() {
         titleLineH: cs ? parseFloat(cs.lineHeight) : null,
         text: sec.innerText, tileCount: tiles.length,
         pills: tiles.map(li => li.lastElementChild?.innerText.trim().replace(/\\s+/g, " ") ?? ""),
+        played: [...sec.querySelectorAll("[data-weekend-played]")].map(li => li.innerText.replace(/\\s+/g, " ")),
+        pending: [...sec.querySelectorAll("[data-weekend-pending]")].map(li => li.innerText.replace(/\\s+/g, " ")),
+        partialSummary: sec.querySelector("[data-weekend-partial-summary]")?.innerText.replace(/\\s+/g, " ") ?? null,
         labelStyles: [...sec.querySelectorAll("[data-weekend-label]")].map(el => {
           const cs = getComputedStyle(el);
           return { radius: cs.borderRadius, bg: cs.backgroundColor,
@@ -1731,6 +1734,14 @@ async function main() {
       if (wk.innerWidth >= 1024)
         check("verdict title one line on PC", wk.titleH <= wk.titleLineH * 1.4,
           `"${wk.title}" height ${wk.titleH}px, line-height ${wk.titleLineH}px`);
+    } else if (wk.played.length && wk.pending.length) {
+      // Partial round (v1.13.4): played = score + Wanted/verdict,
+      // never BACK; pending = BACK/PUSB rooting label.
+      check("partial weekend: played show verdict, pending keep BACK",
+        wk.played.every((x) => /\d–\d/.test(x) && /Wanted:/i.test(x) && !/\bBACK\b/i.test(x))
+          && wk.pending.every((x) => /(Back .+|PUSB!!!|No dog in this fight)/i.test(x))
+          && /^So far:/.test(wk.partialSummary ?? ""),
+        JSON.stringify({ played: wk.played, pending: wk.pending, partialSummary: wk.partialSummary }));
     } else {
       check("rooting pills back a side / draw / PUSB",
         wk.pills.length > 0 && wk.pills.every((p) => /^(Back .+|PUSB!!!|No dog in this fight)$/i.test(p)),

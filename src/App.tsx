@@ -5,7 +5,7 @@ import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
   cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, isClubVoice, latestTags, isLocalPundit, isLocalSource, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
-  frequencyLine, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, matchweekPhase, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
+  frequencyLine, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, matchweekPhase, weekendProgress, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
   shirtColours, survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, type RivalLens, type Fixture, type Pundit, type Result,
   type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type WeekendRound,
 } from "./lib";
@@ -1502,6 +1502,7 @@ export function App() {
   const panelTable = snap.table;
   const panelCov = cov;
   const panelPhase = realPhase === "next" ? "upcoming" : realPhase;
+  const panelProgress = weekendProgress(panelWeekend?.fixtures);
   // Weekend/midweek/matchweek wording follows the round's fixture dates.
   const timing = matchweekTiming(panelWeekend?.fixtures ?? null);
   const eighteenth = snap.table.find((t) => t.pos === 18);
@@ -2003,8 +2004,10 @@ export function App() {
               sub={
                 panelPhase === "results" && panelWeekend
                   ? `Matchweek ${panelWeekend.matchweek}: what we wanted, what we got.`
-                  : panelWeekend
-                    ? `Matchweek ${panelWeekend.matchweek}: who we need to lose, who we need to do us a favour.`
+                  : panelWeekend && panelProgress.partial
+                    ? `Matchweek ${panelWeekend.matchweek}: results so far, plus who we still need to do us a favour.`
+                    : panelWeekend
+                      ? `Matchweek ${panelWeekend.matchweek}: who we need to lose, who we need to do us a favour.`
                     : "The next matchweek's rival fixtures will appear here after the next refresh."
               }
             >
@@ -2063,9 +2066,21 @@ export function App() {
                   </ul>
                 </>
               );
-            })() : panelWeekend && panelWeekend.fixtures.length ? (
+            })() : panelWeekend && panelWeekend.fixtures.length ? (() => {
+              const sortedFixtures = sortRootingFixtures(panelWeekend.fixtures, panelTable);
+              const sortedImpacts = sortedFixtures.map((f) => resultImpact(f));
+              return (
+              <>
+              {panelProgress.partial ? (
+                <p data-weekend-partial-summary className="mb-4 text-pretty text-base font-semibold leading-relaxed text-white sm:text-lg">
+                  So far: {panelProgress.helps} helped us · {panelProgress.neutral} could&apos;ve been worse · {panelProgress.hurts} hurt us
+                  {panelWeekend.cushionBefore != null && panelWeekend.cushionAfter != null
+                    ? <span className="mt-1 block text-sm font-semibold text-[var(--dim)]">Cushion +{panelWeekend.cushionBefore} → +{panelWeekend.cushionAfter} so far · {panelProgress.pending} still to play</span>
+                    : <span className="mt-1 block text-sm font-semibold text-[var(--dim)]">{panelProgress.pending} still to play</span>}
+                </p>
+              ) : null}
               <ul className="flex flex-1 flex-col justify-between gap-2" data-rooting-order="swing">
-                {sortRootingFixtures(panelWeekend.fixtures, panelTable).map((f, fi) => {
+                {sortedFixtures.map((f, fi) => {
                   const scrap = scrapTeams({ ...snap, table: panelTable }).filter((t) => t !== "Coventry City");
                   const homeScrap = scrap.includes(f.home);
                   const awayScrap = scrap.includes(f.away);
@@ -2093,8 +2108,8 @@ export function App() {
                     }
                     return "none";
                   };
-                  const variant = sortRootingFixtures(panelWeekend.fixtures, panelTable)
-                    .slice(0, fi).filter((g) => branchOf(g) === branchOf(f)).length;
+                  const variant = sortedFixtures
+                    .slice(0, fi).filter((g) => g.homeGoals == null && branchOf(g) === branchOf(f)).length;
                   if (ours) {
                     root = "PUSB!!!";
                     const posWith = (pts: number) => 1 + panelTable.filter((t) => t.team !== "Coventry City" && (t.points > pts || (t.points === pts && t.gd > panelCov.gd))).length;
@@ -2148,16 +2163,33 @@ export function App() {
                       why = "Keep a rival in check. No favours.";
                     }
                   }
-                  const c = survivalColour(ours ? 72 : root === "Back a draw" ? 55 : 82);
+                  // Partial round: a played fixture flips to score +
+                  // verdict straight away; BACK is only for pending.
+                  const played = f.homeGoals != null && f.awayGoals != null;
+                  const impact = played ? (resultImpact(f) ?? "neutral") : null;
+                  if (played && impact) {
+                    const outcomeOccurrence = sortedImpacts.slice(0, fi).filter((i) => i === impact).length;
+                    const wantedLabel = ours
+                      ? "Wanted: us to win"
+                      : f.wanted === "draw" ? "Wanted: a draw"
+                      : f.wanted === "home" ? `Wanted: ${shortTeam(f.home)}`
+                      : f.wanted === "away" ? `Wanted: ${shortTeam(f.away)}`
+                      : "No dog in this fight";
+                    root = `${wantedLabel} · ${resultOutcomeLabel(impact, outcomeOccurrence)}`;
+                    why = f.verdict ?? (impact === "helps" ? "That helps us." : impact === "hurts" ? "That hurts us." : "Could have been worse for us.");
+                  }
+                  const c = played && impact
+                    ? survivalColour(impact === "helps" ? 85 : impact === "hurts" ? 15 : 50)
+                    : survivalColour(ours ? 72 : root === "Back a draw" ? 55 : 82);
                   return (
-                    <li key={`${f.home}-${f.away}`} className={`flex min-h-[5.25rem] flex-wrap items-start gap-x-3 sm:flex-nowrap gap-y-2 rounded-xl border px-3.5 py-2.5 ${ours ? "border-[var(--sky)]/70 bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--white-04)]"}`}>
+                    <li key={`${f.home}-${f.away}`} data-weekend-played={played || undefined} data-weekend-pending={!played || undefined} className={`flex min-h-[5.25rem] flex-wrap items-start gap-x-3 sm:flex-nowrap gap-y-2 rounded-xl border px-3.5 py-2.5 ${played ? "" : ours ? "border-[var(--sky)]/70 bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--white-04)]"}`} style={played ? { borderColor: c.border, background: c.bg } : undefined}>
                       <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center self-start pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
                       <span className="min-w-[min(100%,12rem)] flex-1 sm:min-w-0">
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span className={`${CLUB_NAME} text-white`}>
-                            {shortTeam(f.home)} v {shortTeam(f.away)}
+                            {played ? `${shortTeam(f.home)} ${f.homeGoals}–${f.awayGoals} ${shortTeam(f.away)}` : `${shortTeam(f.home)} v ${shortTeam(f.away)}`}
                           </span>
-                          <span className="whitespace-nowrap text-sm font-medium text-[var(--dim)]">{f.date}{f.kickoff ? ` · ${f.kickoff}` : ""}</span>
+                          <span className="whitespace-nowrap text-sm font-medium text-[var(--dim)]">{f.date}{!played && f.kickoff ? ` · ${f.kickoff}` : ""}</span>
                         </span>
                         <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-semibold text-white" : "font-medium text-[var(--dim)]"}`}>{why}</span>
                       </span>
@@ -2168,7 +2200,7 @@ export function App() {
                       <span
                         data-weekend-label
                         className="ml-12 w-[calc(100%-3rem)] shrink-0 self-center border-l-4 py-1 text-center leading-tight sm:ml-0 sm:w-40 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]"
-                        style={ours ? { borderColor: "var(--sky)", color: "var(--sky)" } : { borderColor: c.border, color: c.text }}
+                        style={!played && ours ? { borderColor: "var(--sky)", color: "var(--sky)" } : { borderColor: c.border, color: c.text }}
                       >
                         {root}
                       </span>
@@ -2176,7 +2208,9 @@ export function App() {
                   );
                 })}
               </ul>
-            ) : (
+              </>
+              );
+            })() : (
               <p className={BODY}>No rival fixtures yet. The next refresh will fill this in.</p>
             )}
           </div>
