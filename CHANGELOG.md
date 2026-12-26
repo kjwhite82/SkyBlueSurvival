@@ -5,6 +5,91 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 26 December 2026 — v1.13.6 frozen weekend ranking, So far polish
+- Kevin: "we shouldn't change the match week game importance once
+  it's been set". It did: the Weekend order was recomputed from the
+  live table on every render, so Boxing Day results swapped #2/#3
+  (Man Utd v Forest / Everton v Sunderland) mid-round, and the
+  Verdict face used raw data order. Now each fixture carries a
+  frozen `rank`, assigned by the merge from the table when the round
+  becomes current and preserved within the round (a refresh can
+  neither change nor strip it; validator enforces unique ranks and
+  no same-matchweek rank change). UI sorts by rank in both rooting
+  and Verdict faces; swing score only ranks a round with no ranks
+  yet (next-round preview). MW17 backfilled with its pre-round
+  order. Refresh prompt updated: extraction never sets `rank`.
+- Partial-round "So far" summary: each count is an unbreakable,
+  colour-coded segment so "hurt us" can no longer orphan onto its
+  own line on mobile; cushion/still-to-play segments likewise, and
+  the summary now ends "All to play for." No What's new card
+  (bug fix/polish).
+- Tests: lib frozen-rank (Boxing Day swap), tests/ui-v1136.test.mjs
+  (pre-round MW17 order, merge round-trip preserving ranks, So far
+  segments), E2E rendered order equals stored rank order and
+  partial-summary segment check.
+
+## 26 December 2026 — v1.13.5 Opta figure for new scrap teams
+- Kevin: Bournemouth dropped to 12th into Rival Risk showing
+  "Site model % — no Opta figure yet" because Opta capture only
+  covered the relegation section. Now predicted points are captured
+  for all 20 clubs (Christmas Day Opta table: Bournemouth 53.57);
+  relegation % stays null where the source does not publish it and
+  Rival Risk labels that % as site model beside the Opta total.
+  Merge unions Opta per team so a partial capture cannot drop
+  published totals; validator requires predicted points for every
+  scrap club (12th–20th); refresh prompt updated. Leverage
+  recomputed. No What's new card (bug fix).
+- Tests: tests/ui-v1135.test.mjs (all-20 data, Bournemouth figure,
+  labelled fallback, merge/validator/prompt rules), E2E rendered
+  check that every rival row shows an Opta total.
+
+## 26 December 2026 — v1.13.4 partial weekend panel
+- Kevin spotted Boxing Day scores were in the table but "What
+  matters this weekend" still showed BACK rooting labels for games
+  already played. Partial round now flips each played fixture to
+  score + verdict + Wanted/outcome label as soon as its score
+  lands, with a "So far" helped/neutral/hurt summary and cushion
+  so far; pending fixtures keep BACK/PUSB. Full-round Verdict
+  face unchanged.
+- Tests: lib weekendProgress (Boxing Day fixture set),
+  tests/ui-v1134.test.mjs, E2E rendered partial-round check
+  (played score/Wanted/no BACK, pending BACK, So far summary).
+  No What's new card (bug fix).
+
+## 26 December 2026 — v1.13.3 SEO pages expanded, PAT expiry recorded
+- SEO landing pages expanded distinctly (were ~320 words each,
+  near-identical): will-coventry-stay-up (three estimates, what
+  could swing it, points-needed distribution), coventry-
+  relegation-odds (reading fractional prices, margin/fair
+  probability, why bookies vs Opta differ, not betting advice),
+  premier-league-relegation-predictor (6,000-season model method,
+  limits, rival risk/rooting/simulator). Each gains visible FAQ
+  matching FAQPage schema, BreadcrumbList schema + breadcrumb nav,
+  descriptive internal links to sibling pages and tracker
+  sections, and a cite/link snippet to help earn backlinks.
+  Baked-figure update script patterns unchanged and re-run.
+  No What's new card (SEO/content, not new functionality).
+- PAT `sky-blue-publisher` expiry confirmed by Kevin: Thursday
+  23 December 2027. Recorded in docs/BUS-FACTOR.md; renewal
+  reminder diarised 23 November 2027. Roadmap PAT + SEO items
+  closed; backlink earning stays outreach-only.
+- Tests: tests/seo-v1133.test.mjs (unique content, schema/visible
+  FAQ match, internal links, cite snippet, near-duplicate guard,
+  PAT docs).
+
+## 26 December 2026 — v1.13.2 named X sources, Outlook mobile wrap, run-in chevron
+- Outlook distribution boxes: value (e.g. 37–39) smaller on
+  mobile so it fits its tile on one line; PC unchanged.
+  Test: tests/ui-v1132.test.mjs.
+- Kevin's X list added to docs/LATEST-PANEL-REFRESH-PROMPT.md
+  and the publish cron, categorised: transfers/national news,
+  club beat/local, injuries/team news, data/odds/fixtures,
+  money/governance, official/general. Paul Joyce corrected to
+  @_pauljoyce. Same attribution/paraphrase/corroboration rules;
+  exchange prices and injury accounts are context, never sole
+  source for a directional tile. No What's new card (sources
+  methodology, not new functionality).
+
 ## 26 December 2026 — v1.13.1 hero/fixtures polish batch
 - Kevin batch: Six-pointers filter star icon removed. Our survival
   chance rows equalised PC + mobile (Opta smaller, percentages same

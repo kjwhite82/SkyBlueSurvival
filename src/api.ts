@@ -7,7 +7,16 @@ export interface TeamRow {
   lost: number; gf: number; ga: number; gd: number; points: number;
   form?: ("W" | "D" | "L")[];
 }
-export interface OptaRow { team: string; predictedPoints: number | null; relegationPct: number; }
+export interface OptaRow {
+  team: string;
+  predictedPoints: number | null;
+  /** Null when the Opta source published predicted points for this
+   * club but no relegation % (typical above the relegation section).
+   * Never invent one: Rival Risk falls back to the site-model % and
+   * labels it as such (Kevin, 26 Dec 2026: new scrap teams such as
+   * Bournemouth must still get their Opta predicted total). */
+  relegationPct: number | null;
+}
 export interface Fixture {
   matchweek: number; date: string; kickoff?: string; opponent: string; venue: "H" | "A";
   fdr: number;
@@ -84,9 +93,14 @@ export interface PunditItem {
 }
 /** One rival-round fixture. `wanted` is captured from the pre-round
  * table (who we were rooting for) so the post-round verdict cannot be
- * rewritten by the new table. Scores appear once the game is played. */
+ * rewritten by the new table. `rank` is the fixture's importance
+ * ranking for the round, frozen when the round is first set
+ * (Kevin, 26 Dec 2026): results landing mid-round must not reshuffle
+ * the order. Scores appear once the game is played. */
 export interface WeekendFixture {
   home: string; away: string; date: string; kickoff?: string;
+  /** Frozen importance rank within the round (1 = matters most). */
+  rank?: number;
   /** ISO kick-off, for the halfway flip to the next round. */
   kickoffAt?: string;
   homeGoals?: number; awayGoals?: number;

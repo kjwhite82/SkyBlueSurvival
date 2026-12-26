@@ -266,6 +266,14 @@ export function frequencyLine(survivalPct: number): string {
  * Rooting-guide order by swing (UI17 #13), not kick-off: our game
  * first, then scrap-v-scrap, then games involving the rivals closest
  * to us / the drop, then the rest. Stable for equal scores.
+ *
+ * Frozen once set (Kevin, 26 Dec 2026): when every fixture carries a
+ * stored `rank` (assigned by the merge when the round first becomes
+ * current, from the table at that point), that order is used as-is —
+ * results landing mid-round change the table, and recomputing swing
+ * from the new table reshuffled #2/#3 on Boxing Day. The swing score
+ * is only for a round with no ranks yet (e.g. the next round preview
+ * before it becomes current).
  */
 export function rootingSwingScore(
   f: WeekendFixture,
@@ -289,6 +297,14 @@ export function sortRootingFixtures<T extends WeekendFixture>(
   fixtures: readonly T[],
   table: { team: string; pos: number; points: number }[],
 ): T[] {
+  // Frozen ranks win over the live table, always (see above). A
+  // partial set of ranks is not trusted: fall back to swing for all,
+  // rather than mixing two orderings.
+  if (fixtures.length && fixtures.every((f) => Number.isInteger(f.rank) && (f.rank ?? 0) > 0))
+    return fixtures
+      .map((f, i) => ({ f, i }))
+      .sort((a, b) => (a.f.rank ?? 0) - (b.f.rank ?? 0) || a.i - b.i)
+      .map((x) => x.f);
   return fixtures
     .map((f, i) => ({ f, i, score: rootingSwingScore(f, table) }))
     .sort((a, b) => b.score - a.score || a.i - b.i)
@@ -309,12 +325,30 @@ export function resultImpact(f: WeekendFixture): ResultImpact | null {
 
 /**
  * Which face the matchweek panel shows. Before/during the round:
- * rooting guide. Once every fixture has a score: results verdicts,
+ * rooting guide, with played fixtures flipped to score + verdict as
+ * soon as their score lands (partial round). Once every fixture has
+ * a score: results verdicts,
  * held until halfway to the next round (`flipsAt`, or the midpoint
  * between the last kick-off +2h and the next round's first kick-off),
  * then the next round's rooting guide. No next round known: results
  * stay up rather than blanking the panel.
  */
+/** Partial round (Kevin, 26 Dec 2026): some scores in, some still to
+ * play. Played cards must show score + verdict immediately; only the
+ * pending cards keep their BACK rooting label. */
+export function weekendProgress(fixtures: readonly WeekendFixture[] | undefined | null) {
+  const all = fixtures ?? [];
+  const played = all.filter((f) => f.homeGoals != null && f.awayGoals != null);
+  const impacts = played.map((f) => resultImpact(f));
+  return {
+    played: played.length,
+    pending: all.length - played.length,
+    partial: played.length > 0 && played.length < all.length,
+    helps: impacts.filter((i) => i === "helps").length,
+    neutral: impacts.filter((i) => i === "neutral").length,
+    hurts: impacts.filter((i) => i === "hurts").length,
+  };
+}
 export type MatchweekPhase = "upcoming" | "results" | "next";
 export function matchweekPhase(
   weekend: WeekendRound | undefined | null,
@@ -688,8 +722,8 @@ export function bookiesFair(snap: Snapshot): { rawRelegation: number; fairRelega
   // relegation % for those clubs (not an arbitrary allowance), so the
   // priced book is scaled to the places it actually contests.
   const residual = snap.opta
-    .filter((o) => !(o.team in rivals))
-    .reduce((sum, o) => sum + o.relegationPct, 0);
+    .filter((o) => !(o.team in rivals) && o.relegationPct != null)
+    .reduce((sum, o) => sum + (o.relegationPct ?? 0), 0);
   const fairRelegation = Math.min(97, Math.max(3, (rawRelegation * (300 - residual)) / bookTotal));
   return { rawRelegation, fairRelegation, fairSurvival: 100 - fairRelegation, bookTotal, residual };
 }

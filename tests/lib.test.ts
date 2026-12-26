@@ -5,7 +5,7 @@ import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   fixturesCollapseLabel, fixturesExpandLabel, formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
-  ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
+  ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, weekendProgress, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
 
@@ -573,6 +573,24 @@ describe("matchweek results verdicts", () => {
     expect([0, 1, 2, 3, 4, 5].map((i) => resultOutcomeLabel("hurts", i)))
       .toEqual(["Hurt us \u2717", "Backfired \u2717", "Annoying \u2717", "Bad news \u2717", "Ouch \u2717", "Hurt us \u2717"]);
   });
+  test("partial round: played counted, pending kept, impacts tallied", () => {
+    // Boxing Day 26 Dec 2026 regression: 4 played, Coventry/Chelsea
+    // etc still pending — panel must flip played cards, not wait.
+    const fixtures = [
+      fx("Everton", "Sunderland", 0, 2, "home"),
+      fx("Fulham", "Brighton", 0, 4, "away"),
+      fx("Ipswich Town", "Brentford", 0, 0, "away"),
+      fx("Tottenham Hotspur", "AFC Bournemouth", 1, 0, "away"),
+      { home: "Coventry City", away: "Chelsea", date: "Sun 27 Dec" },
+    ];
+    expect(weekendProgress(fixtures)).toEqual(
+      { played: 4, pending: 1, partial: true, helps: 1, neutral: 1, hurts: 2 });
+    expect(weekendProgress(fixtures.slice(4)).partial).toBe(false);
+    expect(weekendProgress(fixtures.slice(0, 4)).partial).toBe(false);
+    expect(weekendProgress([])).toEqual(
+      { played: 0, pending: 0, partial: false, helps: 0, neutral: 0, hurts: 0 });
+    expect(weekendProgress(null).partial).toBe(false);
+  });
   test("results hold until halfway, then next round", () => {
     const round = {
       matchweek: 17,
@@ -723,6 +741,28 @@ describe("UI17 Batch A", () => {
     expect(ordered[0]).toBe("Coventry City");
     expect(ordered[1]).toBe("Ipswich Town"); // scrap v scrap, both near drop
     expect(ordered[ordered.length - 1]).toBe("Arsenal");
+  });
+  test("frozen rank: order set pre-round survives mid-round table change (v1.13.6)", () => {
+    // Boxing Day MW17: pre-round Man Utd v Forest (266) edged
+    // Everton v Sunderland (264); after Sunderland won, recomputing
+    // from the live table swapped them. Stored ranks must win.
+    const fixtures = [
+      { home: "Everton", away: "Sunderland", date: "Sat", rank: 3, homeGoals: 0, awayGoals: 2 },
+      { home: "Coventry City", away: "Chelsea", date: "Sun", rank: 1 },
+      { home: "Manchester United", away: "Nottingham Forest", date: "Sun", rank: 2 },
+    ];
+    const liveTable = [
+      { team: "Everton", pos: 14, points: 18 },
+      { team: "Sunderland", pos: 15, points: 17 },
+      { team: "Coventry City", pos: 16, points: 16 },
+      { team: "Nottingham Forest", pos: 13, points: 18 },
+      { team: "Manchester United", pos: 20, points: 11 },
+    ];
+    expect(sortRootingFixtures(fixtures, liveTable).map((f) => f.home))
+      .toEqual(["Coventry City", "Manchester United", "Everton"]);
+    // Partial ranks are not trusted: swing fallback for the whole set.
+    const partial = fixtures.map((f, i) => (i === 0 ? { ...f, rank: undefined } : f));
+    expect(sortRootingFixtures(partial, liveTable)[1]?.home).toBe("Everton");
   });
 });
 

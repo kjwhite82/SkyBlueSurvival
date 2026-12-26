@@ -456,6 +456,16 @@ async function main() {
         && ["solid","stripes","halves","sleeves"].includes(x.pattern)
         && x.w >= 22 && x.w <= 24 && /saturate\(0\.55\)/.test(x.filter ?? "")),
       JSON.stringify(shirts));
+    // v1.13.5 (Kevin): every scrap club shows an Opta predicted
+    // total — a club dropping into 12th (Bournemouth) must not show
+    // "no Opta figure yet"; site-model % fallback is labelled.
+    const rivalNotes = await ev(`[...document.querySelectorAll('[data-rival-row]')].map(r => ({
+      team: r.getAttribute('data-rival-row'),
+      note: r.querySelector('[data-rival-note]')?.innerText.trim() }))`);
+    check("v1.13.5: every rival row has Opta total, no missing-figure note",
+      rivalNotes.length >= 5 && rivalNotes.every(x => /Opta (predicted final total:|total) [0-9.]+ pts/.test(x.note ?? "")
+        && !/no Opta figure/.test(x.note ?? "")),
+      JSON.stringify(rivalNotes));
     // v1.8.0/v1.8.1 (Kevin): opponent-only shirts in Fixtures,
     // Simulator and the hero next-fixture tile. The Weekend card
     // shirt was removed in v1.8.1 — a lone shirt in that section
@@ -1705,6 +1715,11 @@ async function main() {
         titleLineH: cs ? parseFloat(cs.lineHeight) : null,
         text: sec.innerText, tileCount: tiles.length,
         pills: tiles.map(li => li.lastElementChild?.innerText.trim().replace(/\\s+/g, " ") ?? ""),
+        played: [...sec.querySelectorAll("[data-weekend-played]")].map(li => li.innerText.replace(/\\s+/g, " ")),
+        pending: [...sec.querySelectorAll("[data-weekend-pending]")].map(li => li.innerText.replace(/\\s+/g, " ")),
+        partialSummary: sec.querySelector("[data-weekend-partial-summary]")?.innerText.replace(/\\s+/g, " ") ?? null,
+        partialSegments: [...sec.querySelectorAll("[data-weekend-partial-summary] span.whitespace-nowrap")].length,
+        homes: tiles.map(li => li.getAttribute("data-weekend-home")),
         labelStyles: [...sec.querySelectorAll("[data-weekend-label]")].map(el => {
           const cs = getComputedStyle(el);
           return { radius: cs.borderRadius, bg: cs.backgroundColor,
@@ -1718,6 +1733,20 @@ async function main() {
     check("weekend panel title is rooting guide or Verdict",
       isVerdict || /^What matters (this weekend|in midweek|this matchweek)$/i.test(wk.title ?? ""),
       `"${wk.title}", ${wk.tileCount} tile(s)`);
+    // Frozen importance order (v1.13.6): rendered order must equal
+    // the stored rank order, never a live-table recomputation. Only
+    // when the panel shows the current round (next-round preview has
+    // no ranks yet and the tile count/homes will not match).
+    const frozenOrder = await ev(`(async () => {
+      const snap = (await (await fetch("data.json", { cache: "no-store" })).json()).snapshot;
+      const fs = snap.weekend?.fixtures ?? [];
+      if (!fs.length || !fs.every(f => Number.isInteger(f.rank))) return null;
+      return [...fs].sort((a, b) => a.rank - b.rank).map(f => f.home);
+    })()`);
+    if (frozenOrder && JSON.stringify([...frozenOrder].sort()) === JSON.stringify([...wk.homes].sort()))
+      check("v1.13.6: weekend order is the frozen rank order",
+        JSON.stringify(wk.homes) === JSON.stringify(frozenOrder),
+        `rendered ${wk.homes.join(",")} vs frozen ${frozenOrder.join(",")}`);
     check("weekend panel has no trial/meh/opposite copy",
       !/trial|fictional|\bmeh\b|\bopposite\b/i.test(wk.text),
       wk.pills.slice(0, 3).join(" | "));
@@ -1731,6 +1760,17 @@ async function main() {
       if (wk.innerWidth >= 1024)
         check("verdict title one line on PC", wk.titleH <= wk.titleLineH * 1.4,
           `"${wk.title}" height ${wk.titleH}px, line-height ${wk.titleLineH}px`);
+    } else if (wk.played.length && wk.pending.length) {
+      // Partial round (v1.13.4): played = score + Wanted/verdict,
+      // never BACK; pending = BACK/PUSB rooting label.
+      check("partial weekend: played show verdict, pending keep BACK",
+        wk.played.every((x) => /\d–\d/.test(x) && /Wanted:/i.test(x) && !/\bBACK\b/i.test(x))
+          && wk.pending.every((x) => /(Back .+|PUSB!!!|No dog in this fight)/i.test(x))
+          && /^So far:/.test(wk.partialSummary ?? "")
+          // v1.13.6: counts are unbreakable segments (no orphaned
+          // "hurt us" line) and the summary ends on the hype line.
+          && wk.partialSegments >= 6 && /All to play for\.$/.test(wk.partialSummary ?? ""),
+        JSON.stringify({ played: wk.played, pending: wk.pending, partialSummary: wk.partialSummary, partialSegments: wk.partialSegments }));
     } else {
       check("rooting pills back a side / draw / PUSB",
         wk.pills.length > 0 && wk.pills.every((p) => /^(Back .+|PUSB!!!|No dog in this fight)$/i.test(p)),

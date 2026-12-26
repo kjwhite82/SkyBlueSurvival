@@ -8,6 +8,21 @@ statements — see Sources at the end).
 This file is the repo copy of the extraction rules — keep the
 Space refresh prompt in sync with it.
 
+Core results rule (26 Dec 2026): the Fantasy Premier League API
+can leave `finished: false` after full-time while setting
+`finished_provisional: true` and `minutes: 90`. Treat that as a
+finished result (cross-check the score), update the table and
+weekend scores, and never wait for `finished` alone — that left
+the Boxing Day table stale for hours.
+
+Frozen weekend rank (26 Dec 2026): each weekend fixture's
+importance rank (`rank`, #1 matters most) is set once by the merge
+when the round becomes current and never changes mid-round, however
+results move the table. Extraction must never set or change `rank`
+— omit it; the merge assigns it for a new round and preserves the
+published rank within a round, and the validator rejects a changed
+or stripped rank.
+
 ## Prompt text to use in the editorial (news) extraction layer
 
 Replace the separate "what's changed" and "January window / injury
@@ -189,6 +204,16 @@ impact never does.
 
 ## Opta mood snapshots
 
+- Capture Opta `predictedPoints` for **all 20 clubs** every refresh,
+  not just the relegation section, plus `relegationPct` where the
+  source publishes it (`null` where it does not — never invent one;
+  Rival Risk then labels the % as site model). The scrap is dynamic
+  (12th–20th): Bournemouth dropped to 12th on 26 Dec 2026 with no
+  Opta figure because only the bottom clubs had been captured
+  (Kevin). Merge unions per team so a partial capture cannot drop
+  published totals, and the validator requires predicted points for
+  every scrap club.
+
 - Every `optaTrend` snapshot must carry `predictedPoints` as well as `relegationPct` (Kevin, 24 Dec 2026: predicted points on all mood snapshots). When a new Opta update lands, capture both numbers from the same source table; never append a snapshot with predicted points missing if the source publishes them.
 
 ## Sources (Kevin, 26 Dec 2026)
@@ -244,3 +269,34 @@ never lift copy, never scrape around a paywall or access control:
 - **Pundits**: named pundits in broadcast/print/X with an explicit
   dated verdict; local voices hunted by name (above). Opinion is
   paraphrased with attribution, never invented or strengthened.
+
+### Named X accounts (Kevin's list, 26 Dec 2026)
+
+Check these by category each refresh; same rules as above
+(paraphrase, attribute the person/account, link the post,
+rumours Watch/unconfirmed, corroborate anything directional).
+Handle note: Paul Joyce is @_pauljoyce (not @PaulJoyce).
+
+- **Transfers / national news**: @David_Ornstein,
+  @FabrizioRomano, @Matt_Law_DT, @JPercyTelegraph,
+  @SamiMokbel_BBC, @RobDorsettSky, @GraemeBailey, @SimonPeach.
+- **Club beat / local**: @AndyTurnerCCFC (Coventry, Local),
+  @JamesPearceLFC and @_pauljoyce (Liverpool/Everton),
+  @AlasdairGold (Spurs).
+- **Injuries / team news**: @BenDinnery, @FFScout,
+  @PhysioScout, @PremierInjuries — leads/context; confirmed
+  absences still need club/manager or credible outlet backing
+  before a Helps/Hurts injury tile.
+- **Data / odds / fixtures**: @OptaAnalyst (probabilities),
+  @BetfairExchange and @Smarkets (exchange prices — context
+  for odds moves, fractional conversion, never sole source),
+  @12Xpert and @InfogolApp (model/xG context),
+  @BenCrellin (fixture scheduling/congestion),
+  @DaleJohnsonESPN (VAR/refereeing/discipline context).
+- **Money / governance**: @KieranMaguire, @SwissRamble,
+  @slbsn, @MattSlater_Auth (finance/SCR/accounts, estimates
+  labelled); @jacobsteinberg and @martynziegler (boardroom,
+  governance, Pressure context).
+- **Official / general**: @PremierLeague (official statements,
+  deductions, postponements — outranks reporting), @ESPNFC,
+  @football_scot (Scottish angle, e.g. cross-border moves).

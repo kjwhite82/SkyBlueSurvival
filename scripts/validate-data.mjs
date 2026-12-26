@@ -101,9 +101,14 @@ if (played.length === 20) {
   // the 22 Dec 2026 stale snapshot had spread 1 (Chelsea/Villa on 15,
   // rest on 16) after the round had completed. Worker may pass
   // --allow-spread only after verifying a round is genuinely in progress.
+  const weekend = plain(snap.weekend) ? arr(snap.weekend.fixtures).filter(plain) : [];
+  const roundInProgress = weekend.some((f) => f.homeGoals != null && f.awayGoals != null)
+    && weekend.some((f) => f.homeGoals == null || f.awayGoals == null);
   if (spread > 1) errors.push(`played spread is ${spread} (min ${Math.min(...played)}, max ${Math.max(...played)}); snapshot likely predates a completed match`);
-  else if (spread === 1 && !allowSpread)
+  else if (spread === 1 && !allowSpread && !roundInProgress)
     errors.push(`played spread is 1 (min ${Math.min(...played)}, max ${Math.max(...played)}); verify the round is still in progress, then re-run with --allow-spread`);
+  else if (spread === 1 && roundInProgress)
+    warnings.push("played spread 1 with weekend round in progress (some scores in, some pending)");
 }
 if (!Array.isArray(snap.fixtures)) errors.push(`fixtures is not an array: ${typeof snap.fixtures}`);
 const fixtures = arr(snap.fixtures).filter(plain);
@@ -146,6 +151,19 @@ for (const f of [...weekendFixtures, ...(plain(snap.weekend?.next) ? arr(snap.we
     errors.push(`weekend fixture ${f.home} v ${f.away} has only one score`);
   if (f.wanted != null && !["home", "draw", "away", "none"].includes(f.wanted))
     errors.push(`weekend fixture ${f.home} v ${f.away} wanted invalid: ${f.wanted}`);
+  if (f.rank != null && (!Number.isInteger(f.rank) || f.rank < 1))
+    errors.push(`weekend fixture ${f.home} v ${f.away} rank invalid: ${f.rank}`);
+}
+// Frozen importance rank (Kevin, 26 Dec 2026): the current round's
+// fixtures all carry a unique rank, set when the round became
+// current; a partial/duplicated set would let the UI fall back to
+// recomputing order from the live table mid-round.
+if (weekendFixtures.length) {
+  const ranks = weekendFixtures.map(f => f.rank);
+  if (ranks.some(r => r == null))
+    errors.push("weekend fixtures missing frozen rank (importance order must be set once, not recomputed)");
+  else if (new Set(ranks).size !== ranks.length)
+    errors.push(`weekend fixture ranks are not unique: ${ranks.join(",")}`);
 }
 // Cumulative points, when present, must be sane and non-decreasing.
 if (snap.cumulativePoints != null) {
@@ -190,8 +208,17 @@ if (!Array.isArray(snap.opta)) errors.push(`opta is not an array: ${typeof snap.
 else {
   if (snap.opta.length < 4) errors.push(`opta has ${snap.opta.length} entries, expected at least 4`);
   for (const [i, o] of snap.opta.entries())
-    if (!plain(o) || typeof o.team !== "string" || !finite(o.relegationPct) || o.relegationPct < 0 || o.relegationPct > 100)
+    if (!plain(o) || typeof o.team !== "string" ||
+        !(finite(o.relegationPct) ? o.relegationPct >= 0 && o.relegationPct <= 100
+          : o.relegationPct == null && finite(o.predictedPoints)))
       errors.push(`opta[${i}] malformed (team/relegationPct): ${JSON.stringify(o)?.slice(0, 80)}`);
+  // Every scrap club (12th-20th, dynamic) needs an Opta predicted
+  // total, so a club dropping in never shows "no Opta figure yet"
+  // (Bournemouth, 26 Dec 2026). Capture all 20 each refresh.
+  if (Array.isArray(snap.table))
+    for (const t of snap.table.filter(t => plain(t) && t.pos >= 12))
+      if (!snap.opta.some(o => plain(o) && o.team === t.team && finite(o.predictedPoints)))
+        errors.push(`opta has no predictedPoints for scrap club ${t.team} (${t.pos}th)`);
   if (!snap.opta.some(o => plain(o) && o.team === "Coventry City" && finite(o.relegationPct)))
     errors.push("opta has no Coventry City relegationPct");
 }
@@ -396,6 +423,15 @@ if (pubSnap) for (const r of table) {
   };
   for (const f of fixtures) check(f, pubByMw.get(f.matchweek), `MW${f.matchweek ?? "?"} ${f.opponent ?? "?"}`);
   for (const f of weekendFixtures) check(f, pubByPair.get(`${f.home}|${f.away}`), `${f.home ?? "?"} v ${f.away ?? "?"}`);
+  // Frozen rank regression: same matchweek as published, a fixture's
+  // rank must not change or be stripped (Kevin, 26 Dec 2026).
+  if (plain(pubSnap?.weekend) && plain(snap.weekend) &&
+      pubSnap.weekend.matchweek === snap.weekend.matchweek)
+    for (const f of weekendFixtures) {
+      const old = pubByPair.get(`${f.home}|${f.away}`);
+      if (old && Number.isInteger(old.rank) && f.rank !== old.rank)
+        errors.push(`weekend fixture ${f.home} v ${f.away} frozen rank changed ${old.rank} -> ${f.rank ?? "missing"}; importance order is set once per round`);
+    }
 }
 
 // Market + form xPts layer (scripts/compute-form-xpts.mjs runs first).

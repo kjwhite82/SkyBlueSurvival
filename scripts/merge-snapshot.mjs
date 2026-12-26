@@ -257,31 +257,82 @@ if (report.coreAccepted && Array.isArray(inc.fixtures) && cov && inc.fixtures.le
 // refresh jumps straight to the next round while the completed
 // round's verdict is still up (before the halfway flip), wrap the
 // incoming round as weekend.next instead of losing the verdict.
+//
+// Frozen importance rank (Kevin, 26 Dec 2026): the #1/#2/#3 order is
+// set once, when a round first becomes the current weekend, from the
+// table at that point (swing score mirroring rootingSwingScore in
+// src/lib.ts), stored as fixture.rank, and never recomputed —
+// results landing mid-round change the table and used to reshuffle
+// the order (Boxing Day #2/#3 swapped). A refresh can neither change
+// nor strip a published rank for the same matchweek. The `next`
+// round preview carries no ranks: its order is only set when it
+// becomes current, from the then-current table.
 const pubWeekendByPair = new Map(arr(pub.weekend?.fixtures).filter(plain).map(f => [`${f.home}|${f.away}`, f]));
 const allScored = fs => fs.length && fs.every(f => Number.isInteger(f.homeGoals) && Number.isInteger(f.awayGoals));
+const rootingSwingScore = (f, table) => {
+  const covRow = table.find(t => t.team === "Coventry City");
+  if (!covRow) return 0;
+  if (f.home === "Coventry City" || f.away === "Coventry City") return 1000;
+  const scrap = new Set(table.filter(t => t.pos >= 12).map(t => t.team));
+  let score = 0;
+  for (const team of [f.home, f.away]) {
+    const row = table.find(t => t.team === team);
+    if (!row || !scrap.has(team)) continue;
+    score += 100 - Math.abs(row.points - covRow.points) * 8 - Math.abs(row.pos - 18) * 4;
+    if (row.pos >= 18) score += 30;
+  }
+  if (scrap.has(f.home) && scrap.has(f.away)) score += 120;
+  return score;
+};
+const validRank = v => Number.isInteger(v) && v > 0 ? v : undefined;
 const incWeekendValid = report.coreAccepted && plain(inc.weekend) && Array.isArray(inc.weekend.fixtures) &&
     inc.weekend.fixtures.length && cov && Number.isInteger(inc.weekend.matchweek) &&
     inc.weekend.matchweek >= cov.played &&
     inc.weekend.fixtures.every(f => plain(f) && str(f.home) && str(f.away) && str(f.date));
 if (incWeekendValid) {
-  const clean = round => ({ ...round, fixtures: round.fixtures.map(f => {
-    const prev = pubWeekendByPair.get(`${f.home}|${f.away}`);
-    const decision = evaluateKickoff("weekend", f, prev);
-    recordKickoff(decision, true);
-    return { ...f, date: decision.date, kickoff: decision.kickoff,
-      wanted: f.wanted ?? prev?.wanted,
-      homeGoals: f.homeGoals ?? prev?.homeGoals,
-      awayGoals: f.awayGoals ?? prev?.awayGoals,
-      verdict: f.verdict ?? prev?.verdict };
-  }) });
+  // prevByPair: published fixtures of the SAME matchweek only, so
+  // wanted/scores/ranks are preserved within a round and never leak
+  // into the next one. freezeRanks: current round only (see above).
+  const clean = (round, { freezeRanks }) => {
+    const prevByPair = plain(pub.weekend) && pub.weekend.matchweek === round.matchweek
+      ? pubWeekendByPair : new Map();
+    const fixtures = round.fixtures.map(f => {
+      const prev = prevByPair.get(`${f.home}|${f.away}`);
+      const decision = evaluateKickoff("weekend", f, prev);
+      recordKickoff(decision, true);
+      return { ...f, date: decision.date, kickoff: decision.kickoff,
+        wanted: f.wanted ?? prev?.wanted,
+        homeGoals: f.homeGoals ?? prev?.homeGoals,
+        awayGoals: f.awayGoals ?? prev?.awayGoals,
+        verdict: f.verdict ?? prev?.verdict,
+        // Published rank for this matchweek wins over anything the
+        // refresh sends; incoming ranks are never trusted.
+        rank: freezeRanks ? validRank(prev?.rank) : undefined };
+    });
+    if (freezeRanks) {
+      const used = new Set(fixtures.map(f => f.rank).filter(r => r !== undefined));
+      // Unranked fixtures (new round, or one added mid-round) are
+      // ranked by swing from the current table into the free slots,
+      // so existing frozen ranks never move.
+      const unranked = fixtures.filter(f => f.rank === undefined)
+        .map((f, i) => ({ f, i, score: rootingSwingScore(f, out.table) }))
+        .sort((a, b) => b.score - a.score || a.i - b.i);
+      let slot = 1;
+      for (const { f } of unranked) {
+        while (used.has(slot)) slot++;
+        f.rank = slot; used.add(slot);
+      }
+    }
+    return { ...round, fixtures };
+  };
   const pubFs = arr(pub.weekend?.fixtures).filter(plain);
   if (plain(pub.weekend) && allScored(pubFs) && !allScored(inc.weekend.fixtures) &&
       inc.weekend.matchweek === pub.weekend.matchweek + 1) {
-    out.weekend = { ...structuredClone(pub.weekend), next: clean(inc.weekend) };
+    out.weekend = { ...structuredClone(pub.weekend), next: clean(inc.weekend, { freezeRanks: false }) };
   } else {
-    out.weekend = clean(inc.weekend);
+    out.weekend = clean(inc.weekend, { freezeRanks: true });
     if (plain(inc.weekend.next) && Array.isArray(inc.weekend.next.fixtures))
-      out.weekend.next = clean(inc.weekend.next);
+      out.weekend.next = clean(inc.weekend.next, { freezeRanks: false });
   }
   report.fieldsAccepted.push("weekend");
 } else {
@@ -291,10 +342,20 @@ if (incWeekendValid) {
 
 // ---- Opta: sane + trend union (history never shrinks) ----
 const incOptaAsOf = inc.optaAsOf ?? (plain(inc.provenance) ? inc.provenance.optaAsOf : null) ?? null;
+const optaRowOk = o => plain(o) && str(o.team) &&
+  (finite(o.relegationPct) ? o.relegationPct >= 0 && o.relegationPct <= 100
+    : o.relegationPct == null && finite(o.predictedPoints));
 if (report.coreAccepted && Array.isArray(inc.opta) && inc.opta.length >= 4 &&
-    inc.opta.every(o => plain(o) && str(o.team) && finite(o.relegationPct) && o.relegationPct >= 0 && o.relegationPct <= 100) &&
-    inc.opta.some(o => o.team === "Coventry City")) {
-  out.opta = structuredClone(inc.opta); report.fieldsAccepted.push("opta");
+    inc.opta.every(optaRowOk) &&
+    inc.opta.some(o => o.team === "Coventry City" && finite(o.relegationPct))) {
+  // Per-team union (Kevin, 26 Dec 2026): a refresh that only captured
+  // the relegation section must not drop predicted totals for clubs
+  // above it — when one of them drops into the scrap (Bournemouth
+  // 12th) Rival Risk would lose its Opta figure. Incoming wins per
+  // team; published fills gaps.
+  const byTeam = new Map(arr(pub.opta).filter(optaRowOk).map(o => [o.team, structuredClone(o)]));
+  for (const o of inc.opta) byTeam.set(o.team, structuredClone(o));
+  out.opta = [...byTeam.values()]; report.fieldsAccepted.push("opta");
   // Provenance must describe the Opta figures actually published: a
   // refresh with no optaAsOf must not inherit the old date and look fresh.
   if (parseDate(incOptaAsOf) !== null) out.optaAsOf = incOptaAsOf;
