@@ -24,7 +24,7 @@ describe("v1.13.14 live copy fix", () => {
     const focus = heroGameweekFocus({ fixtures, weekend, gamesLeft: 22, nowMs: Date.UTC(2026, 11, 27, 14, 45) });
     expect(focus.phase).toBe("live");
     const verdict = computedVerdict({ pos: 16, points: 16, cushion: 3, gamesLeft: 22, optaSurvival: 60.5, bookiesSurvival: 52, bookiesOdds: "10/11", focus });
-    expect(verdict.lead.replaceAll("\u00a0", " ")).toBe("Live against Chelsea — come on, City!");
+    expect(verdict.lead.replaceAll("\u00a0", " ")).toBe("MW17: Live against Chelsea — come on, City!");
     // Orphan guard: lead and rest tails bound with nbsp.
     expect(verdict.lead).toContain("come\u00a0on,\u00a0City!");
     expect(verdict.rest).toMatch(/\u00a0\S+\.$/);

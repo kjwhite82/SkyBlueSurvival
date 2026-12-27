@@ -226,6 +226,22 @@ else {
         errors.push(`opta has no predictedPoints for scrap club ${t.team} (${t.pos}th)`);
   if (!snap.opta.some(o => plain(o) && o.team === "Coventry City" && finite(o.relegationPct)))
     errors.push("opta has no Coventry City relegationPct");
+  // Full-set capture (Kevin, 26-27 Dec 2026): all 20 clubs with
+  // predicted points, and Mood's last point must be the current
+  // Coventry Opta row — a new set landing without a trend append
+  // left Mood on 21 Dec while figures had moved.
+  if (snap.opta.length < 20 || new Set(snap.opta.map(o => o?.team)).size < 20)
+    errors.push(`opta has ${snap.opta.length} entries, expected all 20 clubs`);
+  for (const o of snap.opta)
+    if (!plain(o) || !finite(o.predictedPoints))
+      errors.push(`opta missing predictedPoints for ${plain(o) ? o.team : "?"}`);
+  const covOpta = snap.opta.find(o => plain(o) && o.team === "Coventry City");
+  const lastTrend = arr(snap.optaTrend).at(-1);
+  if (!plain(lastTrend) || !finite(lastTrend.predictedPoints) || !finite(lastTrend.relegationPct))
+    errors.push("optaTrend last point missing predictedPoints/relegationPct");
+  else if (covOpta && (Math.abs(lastTrend.predictedPoints - covOpta.predictedPoints) > 0.005
+      || Math.abs(lastTrend.relegationPct - covOpta.relegationPct) > 0.005))
+    errors.push(`optaTrend last point ${lastTrend.label} ${lastTrend.predictedPoints}/${lastTrend.relegationPct} != current Coventry Opta ${covOpta.predictedPoints}/${covOpta.relegationPct}; append Mood snapshot`);
 }
 const optaAsOfRaw = snap.optaAsOf ?? (plain(snap.provenance) ? snap.provenance.optaAsOf : null) ?? null;
 const optaAsOf = parseDate(optaAsOfRaw);
@@ -267,9 +283,38 @@ if (Array.isArray(snap.latest)) {
       /injur|suspension|suspended/.test(category) ||
       /points deduction|deducted/.test(category) ||
       /odds move/.test(category) ||
-      /congestion/.test(category));
+      /congestion/.test(category) || /team news|club voice/.test(category));
     if ((item.impact === "helps" || item.impact === "hurts") && !allowed)
       errors.push(`latest[${i}] impact ${item.impact} not allowed for category ${JSON.stringify(item.category)}: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+    // Transfer/Injury/Pressure + confirmed-absence direction
+    // (Kevin, 27 Dec 2026): fail closed on the exact miscategorisations
+    // he spotted, mirroring lib/merge normalisation.
+    const text = `${item.headline ?? ""} ${item.detail ?? ""}`.toLowerCase();
+    const tags = Array.isArray(item.tags) ? item.tags : [];
+    if (tags.some(t => !["money","pressure","transfer","injury"].includes(t)))
+      errors.push(`latest[${i}] unknown tag: ${JSON.stringify(item.tags)}`);
+    if (/transfer|confirmed signing|confirmed sale/.test(category) && !tags.includes("transfer"))
+      errors.push(`latest[${i}] transfer story missing Transfer tag: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+    if (/injur/.test(category) && !tags.includes("injury"))
+      errors.push(`latest[${i}] injury story missing Injury tag: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+    const candidate = /candidate|in talks|appointment rumour|talks with|set to be appointed|next manager/.test(`${category} ${text}`);
+    const incumbentPressure = /manager pressure|board confidence|dressing-room confidence/.test(category)
+      || (/manager/.test(category) && /sack|pressure|crucial|owners unimpressed|board unhappy|unimpressed|next two|must win|fighting for (his|their) job/.test(text));
+    if (incumbentPressure && !tags.includes("pressure"))
+      errors.push(`latest[${i}] incumbent-manager pressure missing Pressure tag: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+    if (candidate && !incumbentPressure && tags.includes("pressure"))
+      errors.push(`latest[${i}] candidate rumour wrongly tagged Pressure: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+    if (/injur|suspension|suspended|team news|club voice/.test(category)) {
+      const doubt = /\bdoubt|doubtful|sweat|monitored|fitness test|late test|racing to be fit/.test(text);
+      const confirmedOut = /\bout (until|with|for)\b|\bruled out\b|\bmiss(es|ing)?\b|\bsuspended\b|\bbanned\b|remain(s)? on .*injured list|not expect .* back before/.test(text);
+      const expected = confirmedOut && !doubt
+        ? (/\bour\b|\bus\b|coventry|lampard/.test(text) ? "hurts" : "helps")
+        : (doubt || /team news|club voice/.test(category) ? "watch" : null);
+      if (expected && item.impact !== expected)
+        errors.push(`latest[${i}] confirmed-absence impact should be ${expected}, got ${item.impact}: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+      if ((confirmedOut || doubt) && /team news|club voice|injur/.test(category) && !tags.includes("injury"))
+        errors.push(`latest[${i}] injury/doubt story missing Injury tag: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+    }
   }
   // Entity + event fuzzy dedupe (Kevin, 23 Dec 2026: Garner x3,
   // Kelleher x2, Mateta x3 — one story, one tile). Mirrors
@@ -499,10 +544,23 @@ for (const f of fixtures) {
   }
   if (finite(f.xPts) && finite(f.marketXPts) && Math.abs(f.xPts - f.marketXPts) > 0.02)
     errors.push(`${label} xPts ${f.xPts} != marketXPts ${f.marketXPts} (xPts must stay market-based)`);
-  if (f.oddsNote && !/\bdraw\b/i.test(String(f.oddsNote)) && !/^(\d+\/\d+|\d+\.\d+)$/.test(f.drawOdds ?? ""))
-    errors.push(`${label} oddsNote shown without a quoted drawOdds price`);
-  if (f.drawOdds && !/^(\d+\/\d+|\d+\.\d+)$/.test(f.drawOdds))
-    errors.push(`${label} drawOdds not a fractional/decimal price: ${f.drawOdds}`);
+  // Complete fractional fixture prices only (Kevin, 27 Dec 2026):
+  // Us + Draw + opponent, no decimal prices anywhere in the note.
+  if (f.oddsNote) {
+    const note = String(f.oddsNote);
+    const parts = note.replace(/^Bookies:\s*/i, "").split(",").map(x => x.trim()).filter(Boolean);
+    const labelled = re => parts.some(x => re.test(x) && /\d+\/\d+$/.test(x));
+    if (!labelled(/^(us|coventry(?: city)?)\b/i))
+      errors.push(`${label} oddsNote missing Coventry (Us) fractional price: ${note}`);
+    if (!labelled(/^draw\b/i) && !/^\d+\/\d+$/.test(f.drawOdds ?? ""))
+      errors.push(`${label} oddsNote missing Draw fractional price: ${note}`);
+    if (!parts.some(x => !/^(us|coventry(?: city)?|draw)\b/i.test(x) && /\d+\/\d+$/.test(x)))
+      errors.push(`${label} oddsNote missing opponent fractional price: ${note}`);
+    if (/\b\d+\.\d+\b/.test(note))
+      errors.push(`${label} oddsNote contains a decimal price (fractional only): ${note}`);
+  }
+  if (f.drawOdds && !/^\d+\/\d+$/.test(f.drawOdds))
+    errors.push(`${label} drawOdds not fractional: ${f.drawOdds}`);
   if (!Number.isInteger(f.fdr) || f.fdr < 1 || f.fdr > 5)
     errors.push(`${label} fdr missing/out of range 1-5: ${f.fdr}`);
   if (finite(f.marketXPts)) marketTotal += f.marketXPts;

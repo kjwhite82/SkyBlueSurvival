@@ -460,7 +460,7 @@ describe("provenance / stale checks", () => {
   });
   test("merge stamps Opta provenance truthfully (no inherited freshness)", () => {
     const published = tmpData((d) => { d.snapshot.optaAsOf = "20 December 2026"; });
-    const incoming = tmpData(); // no optaAsOf of its own
+    const incoming = tmpData((d) => { delete d.snapshot.optaAsOf; if (d.snapshot.provenance) delete d.snapshot.provenance.optaAsOf; }); // no optaAsOf of its own
     const out = join(scratch, `merged-${seq++}.json`);
     const r = run("merge-snapshot.mjs", [incoming.path, published.path, out]);
     expect(r.status).toBe(0);

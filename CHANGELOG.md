@@ -5,6 +5,43 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 27 December 2026 — v1.14.0 Transfer/Injury filters, fan-voice round line
+- Latest Transfer + Injury stacked tags/filters (Kevin): Simms
+  Watch+Money+Transfer; Núñez/Robinson/Rudoni-Leeds/McAtee
+  Transfer; Awoniyi/Eccles Hurts+Injury; Rudoni doubt
+  Watch+Injury. Filter grid tidy on mobile (2-col) and PC
+  (5-col/wrap), swap/cross icons, counts and empty states.
+  Backfilled stored Latest/updates/tracker; merge normalises
+  tags/impact so Space items cannot reintroduce errors, and
+  the validator fails closed on missing tags, candidate
+  Pressure and wrong confirmed-absence impact.
+- Confirmed-absence direction: our player confirmed out Hurts,
+  rival Helps, doubt Watch — including Team news/Club voice
+  filing (Awoniyi/Eccles were Watch). Pochettino incumbent
+  pressure now Watch+Pressure; candidate talks stay non-Pressure.
+- Hero verdict starts with the dynamic matchweek ("MW17:
+  Beaten by Chelsea 1–3…"); share-card headline strips the
+  prefix. Result tile is score only: opponent, FULL TIME, big
+  score — inner box and games-still-to-play line removed.
+- Weekend cushion line in fan voice: "Three clear for now ·
+  Two games still to play." (dynamic), replacing analyst
+  shorthand "Cushion +4 ↓ +3 so far".
+- Brentford fixture odds completed (Us 3/1, Draw 3/1, Brentford
+  17/20, checked 27 Dec) and Liverpool reordered Us/Draw/
+  opponent. Merge keeps a complete published set over an
+  incomplete incoming one and converts decimal draws; validator
+  fails closed on partial/decimal fixture odds; UI hides a
+  partial set rather than showing it as complete.
+- Opta/Mood: Christmas set (39.04 pts, 39.45% relegation)
+  appended as the 25 Dec Mood point with `optaAsOf` set.
+  Merge now appends a trend point whenever a new full
+  20-club set differs from the last point; validator requires
+  all 20 clubs and trend-last == current Coventry Opta.
+  Refresh prompt adds dated full-table fallback sources after
+  the 27 Dec "0 clubs captured" extraction failure.
+- Tests: `tests/ui-v11317.test.mjs` plus E2E hero/Latest/
+  Fixtures checks; What's new card for Transfer/Injury filters.
+
 ## 27 December 2026 — v1.13.16 fan-voice hero/share, simulator fit
 - Hero/share fan voice (Kevin): removed "round still live" and
   "cushion provisional" from verdict, cushion tile, result tile

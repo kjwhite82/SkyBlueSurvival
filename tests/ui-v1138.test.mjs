@@ -21,19 +21,19 @@ describe("v1.13.8 queued batch", () => {
   test("share card: just Bookmakers over the %", () => {
     expect(read("src/lib.ts")).toContain('bookiesLabel: "Bookmakers"');
   });
-  test("weekend: So-far segments, cushion arrows, labels inside tiles", () => {
+  test("weekend: So-far segments, cushion line, labels inside tiles", () => {
     const app = read("src/App.tsx");
     expect(app).toContain("data-partial-segment");
     expect(app).toContain("grid grid-cols-3");
-    expect(app).toContain("data-cushion-arrow={dir}");
-    expect(app).toContain('"sideways"');
-    expect(app).toContain("#f59e0b"); // orange sideways
+    // Cushion arrows superseded by fan-voice line (v1.14.0).
+    expect(app).toContain("data-weekend-cushion-line");
+    expect(app).not.toContain("data-cushion-arrow");
     expect(app.match(/h-44 flex-wrap content-between/g)?.length).toBe(2);
     expect(app).not.toContain("ml-12 w-[calc(100%-3rem)]");
     expect(app).toContain("border-t-2");
     const e2e = read("scripts/e2e-check.mjs");
     expect(e2e).toContain("v1.13.8: weekend labels fully inside tiles");
-    expect(e2e).toContain("cushionArrow");
+    expect(e2e).toContain("weekend cushion line fan voice");
   });
   test("copy: drop zone, Bournemouth %, games in hand, punchy Latest", () => {
     const app = read("src/App.tsx");

@@ -6,7 +6,7 @@ import {
   cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, isClubVoice, latestTags, isLocalPundit, isLocalSource, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   effectiveNextFixture, frequencyLine, heroGameweekFocus, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, matchweekPhase, weekendProgress, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
-  shirtColours, survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, type RivalLens, type Fixture, type Pundit, type Result,
+  shirtColours, survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, weekendCushionLine, type RivalLens, type Fixture, type Pundit, type Result,
   type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type WeekendRound,
 } from "./lib";
 
@@ -72,7 +72,7 @@ function track(event: string) {
 
 /** One inline-SVG icon set for pills/filters (UI17 #15): same 1.9
  * stroke as section icons, no OS-font glyphs (arrows/home/ball/star). */
-type InlineIconName = "up" | "down" | "sideways" | "dot" | "home" | "ball" | "star" | "chevron-down" | "chevron-up" | "eye" | "pressure" | "shield" | "thumbs-up" | "worried" | "thumbs-down";
+type InlineIconName = "up" | "down" | "sideways" | "dot" | "home" | "ball" | "star" | "chevron-down" | "chevron-up" | "eye" | "pressure" | "shield" | "swap" | "injury" | "thumbs-up" | "worried" | "thumbs-down";
 const INLINE_ICON_PATHS: Record<InlineIconName, ReactNode> = {
   up: <path d="M12 19V5M5 12l7-7 7 7" />,
   down: <path d="M12 5v14M19 12l-7 7-7-7" />,
@@ -86,6 +86,8 @@ const INLINE_ICON_PATHS: Record<InlineIconName, ReactNode> = {
   eye: <><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
   pressure: <><path d="M4 14a8 8 0 1 1 16 0" /><path d="M12 14l4-5" /><path d="M3 18h18" /></>,
   shield: <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />,
+  swap: <path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4" />,
+  injury: <><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></>,
   "thumbs-up": <path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.3 2.5L12.5 10H20l-1.2 8.2A2 2 0 0 1 16.8 20H7" />,
   worried: <><circle cx="12" cy="12" r="9" /><path d="M8.5 16.5c1-1.2 2.2-1.8 3.5-1.8s2.5.6 3.5 1.8M8.5 9.5h.01M15.5 9.5h.01" /></>,
   "thumbs-down": <path d="M17 13V4h3v9zM17 13l-4 7c-1.5 0-2.5-1-2.3-2.5l.8-3.5H4l1.2-8.2A2 2 0 0 1 7.2 4H17" />,
@@ -992,6 +994,8 @@ const CLUB_COLOUR = {
 };
 const MONEY_COLOUR = { text: "#c6f06a", border: "rgba(198,240,106,.45)", borderStrong: "#c6f06a", bg: "rgba(198,240,106,.12)", bgStrong: "rgba(198,240,106,.24)", glow: "rgba(198,240,106,.45)" };
 const PRESSURE_COLOUR = { text: "#f49ac1", border: "rgba(244,154,193,.45)", borderStrong: "#f49ac1", bg: "rgba(244,154,193,.12)", bgStrong: "rgba(244,154,193,.24)", glow: "rgba(244,154,193,.45)" };
+const TRANSFER_COLOUR = { text: "#c4b5fd", border: "rgba(196,181,253,.45)", borderStrong: "#c4b5fd", bg: "rgba(196,181,253,.12)", bgStrong: "rgba(196,181,253,.24)", glow: "rgba(196,181,253,.45)" };
+const INJURY_COLOUR = { text: "#fdba74", border: "rgba(253,186,116,.45)", borderStrong: "#fdba74", bg: "rgba(253,186,116,.12)", bgStrong: "rgba(253,186,116,.24)", glow: "rgba(253,186,116,.45)" };
 const CARD = "relative overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[linear-gradient(155deg,#0e365c_0%,#0b2a4a_52%,#08223d_100%)] p-4 shadow-[var(--shadow-card)] sm:p-6";
 /** The one inner-panel treatment used inside cards. */
 const INNER = "rounded-xl border border-[var(--border)] bg-[var(--hero-chip)] p-4";
@@ -1408,7 +1412,7 @@ export function App() {
   // fan unrest, boardroom, deductions, odds moves, the lot.
   // Pundits stay separate: opinion is not news.
   const latestItems = useMemo(() => (snap ? latestBattleItems(snap) : []), [snap]);
-  const [latestFilter, setLatestFilter] = useState<"all" | "helps" | "hurts" | "watch" | "money" | "pressure" | "local" | "club">("all");
+  const [latestFilter, setLatestFilter] = useState<"all" | "helps" | "hurts" | "watch" | "transfer" | "injury" | "money" | "pressure" | "local" | "club">("all");
   const [latestExpanded, setLatestExpanded] = useState(false);
   const [moodSelected, setMoodSelected] = useState<number | null>(null);
   const [rivalLens, setRivalLens] = useState<RivalLens>("risk");
@@ -1416,7 +1420,7 @@ export function App() {
     () => (latestFilter === "all" ? latestItems
       : latestFilter === "local" ? latestItems.filter((u) => isLocalSource(u.sourceLabel, u.sourceUrl))
       : latestFilter === "club" ? latestItems.filter((u) => isClubVoice(u.category))
-      : latestFilter === "money" || latestFilter === "pressure" ? latestItems.filter((u) => latestTags(u).includes(latestFilter))
+      : latestFilter === "money" || latestFilter === "pressure" || latestFilter === "transfer" || latestFilter === "injury" ? latestItems.filter((u) => latestTags(u).includes(latestFilter))
       : latestItems.filter((u) => u.impact === latestFilter)),
     [latestItems, latestFilter],
   );
@@ -1629,7 +1633,7 @@ export function App() {
 
   const shareCard = shareCardModel({
     season: snap.season,
-    lead: verdict.lead,
+    lead: verdict.lead.replace(/^MW\d+:\s*/, ""),
     optaSurvival,
     modelSurvival: baseSim?.survivalPct ?? null,
     bookiesSurvival,
@@ -1936,10 +1940,7 @@ export function App() {
                   {"countdown" in stat && stat.countdown && (
                     <div className="mt-auto w-full" data-hero-focus-phase={focus.phase}>
                       {focus.phase === "round-live" || focus.phase === "round-complete" || focus.phase === "season-complete" ? (
-                        <p data-countdown-phase={focus.phase} className="mt-2.5 rounded-lg border border-[var(--sky)]/60 bg-[var(--sky-16)] px-2 py-2 text-center leading-snug tracking-tight">
-                          {focus.result ? <span data-hero-result-score className="block font-[family-name:var(--font-display)] text-3xl font-black text-white sm:text-4xl">{focus.result.coventryGoals}–{focus.result.opponentGoals}</span> : null}
-                          <span className="mt-1 block text-sm font-semibold text-[#c4def2]">{focus.tileNote}</span>
-                        </p>
+                        focus.result ? <p data-countdown-phase={focus.phase} className="mt-2.5 text-center leading-none tracking-tight"><span data-hero-result-score className="block font-[family-name:var(--font-display)] text-4xl font-black text-white sm:text-5xl">{focus.result.coventryGoals}–{focus.result.opponentGoals}</span></p> : null
                       ) : (
                         <NextFixtureCountdown date={nextFixture?.date} kickoff={nextFixture?.kickoff} />
                       )}
@@ -2106,17 +2107,7 @@ export function App() {
                     {count("helps") > count("hurts") ? "Good round for us." : count("hurts") > count("helps") ? "Rough round for us." : "Mixed round for us."} What we wanted, what we got.
                     <span className="mt-1 block text-sm font-semibold text-[var(--dim)]">
                       {count("helps")} helped us · {count("neutral")} could've been worse · {count("hurts")} hurt us
-                      {panelWeekend.cushionBefore != null && panelWeekend.cushionAfter != null ? (() => {
-                        const dir = panelWeekend.cushionAfter > panelWeekend.cushionBefore ? "up" : panelWeekend.cushionAfter < panelWeekend.cushionBefore ? "down" : "sideways";
-                        const arrowColour = dir === "up" ? "#4ade80" : dir === "down" ? "var(--danger)" : "#f59e0b";
-                        return (
-                          <span data-cushion-arrow={dir} className="inline-flex items-center gap-1 whitespace-nowrap">
-                            {" · cushion +"}{panelWeekend.cushionBefore}
-                            <span data-cushion-direction style={{ color: arrowColour }}><InlineIcon name={dir} /></span>
-                            +{panelWeekend.cushionAfter}
-                          </span>
-                        );
-                      })() : null}
+                      {panelWeekend.cushionAfter != null ? <span data-weekend-cushion-line>{" · "}{weekendCushionLine(panelWeekend.cushionAfter, 0)}</span> : null}
                       {panelWeekend.next ? ` · flips to Matchweek ${panelWeekend.next.matchweek} halfway there` : ""}
                     </span>
                   </p>
@@ -2175,30 +2166,9 @@ export function App() {
                     <span data-partial-segment className="rounded-lg px-1 py-1.5" style={{ color: survivalColour(50).text, background: survivalColour(50).bg }}>{panelProgress.neutral} could&apos;ve been worse</span>
                     <span data-partial-segment className="rounded-lg px-1 py-1.5" style={{ color: survivalColour(15).text, background: survivalColour(15).bg }}>{panelProgress.hurts} hurt us</span>
                   </div>
-                  <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-[var(--dim)]">
-                    {panelWeekend.cushionBefore != null && panelWeekend.cushionAfter != null ? (() => {
-                      const dir = panelWeekend.cushionAfter > panelWeekend.cushionBefore ? "up" : panelWeekend.cushionAfter < panelWeekend.cushionBefore ? "down" : "sideways";
-                      const arrowColour = dir === "up" ? "#4ade80" : dir === "down" ? "var(--danger)" : "#f59e0b";
-                      return (
-                        <span data-cushion-arrow={dir} className="inline-flex items-center gap-1 whitespace-nowrap">
-                          {/* The coloured direction arrow replaces the
-                              plain white → (Kevin, 26 Dec 2026): one
-                              arrow, carrying the up/down/sideways
-                              meaning in colour. */}
-                          Cushion +{panelWeekend.cushionBefore}
-                          <span data-cushion-direction style={{ color: arrowColour }}><InlineIcon name={dir} /></span>
-                          +{panelWeekend.cushionAfter} so far
-                          <span aria-hidden="true">·</span>
-                        </span>
-                      );
-                    })() : null}
-                    {/* Pending count + hype line wrap as one unit
-                        (Kevin, 26 Dec 2026): "All to play for." used
-                        to orphan alone on its own line on mobile. */}
-                    <span data-pending-line className="whitespace-nowrap">
-                      {panelProgress.pending} still to play.{" "}
-                      <span data-all-to-play className="text-[var(--sky)]">All to play for.</span>
-                    </span>
+                  <p data-weekend-cushion-line className="mt-2 text-sm font-semibold text-[var(--dim)]">
+                    {panelWeekend.cushionAfter != null ? weekendCushionLine(panelWeekend.cushionAfter, panelProgress.pending) : `${panelProgress.pending} still to play.`}{" "}
+                    <span data-all-to-play className="text-[var(--sky)]">All to play for.</span>
                   </p>
                 </div>
               ) : null}
@@ -3411,13 +3381,15 @@ export function App() {
           <span id="window" aria-hidden="true" className="absolute -top-20" />
           <FilterSectionTitle icon="flame"
             filters={
-              <div data-filter-grid className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4 xl:flex xl:w-auto xl:flex-wrap xl:gap-1" role="group" aria-label="Filter latest in the relegation battle">
+              <div data-filter-grid className="grid w-full grid-cols-2 gap-2 sm:grid-cols-5 xl:flex xl:w-auto xl:flex-wrap xl:gap-1" role="group" aria-label="Filter latest in the relegation battle">
               {(
                 [
                   { key: "all", label: "All", icon: null, colour: null },
                   { key: "helps", label: "Helps us", icon: "up" as const, colour: survivalColour(85) },
                   { key: "hurts", label: "Hurts us", icon: "down" as const, colour: survivalColour(15) },
                   { key: "watch", label: "Watch", icon: "eye" as const, colour: survivalColour(50) },
+                  { key: "transfer", label: "Transfer", icon: "swap" as const, colour: TRANSFER_COLOUR },
+                  { key: "injury", label: "Injury", icon: "injury" as const, colour: INJURY_COLOUR },
                   { key: "money", label: "£ Money", icon: null, colour: MONEY_COLOUR },
                   { key: "pressure", label: "Pressure", icon: "pressure" as const, colour: PRESSURE_COLOUR },
                   { key: "local", label: "Local", icon: "home" as const, colour: LOCAL_COLOUR },
@@ -3427,7 +3399,7 @@ export function App() {
                 const count = f.key === "all" ? latestItems.length
                   : f.key === "local" ? latestItems.filter((u) => isLocalSource(u.sourceLabel, u.sourceUrl)).length
                   : f.key === "club" ? latestItems.filter((u) => isClubVoice(u.category)).length
-                  : f.key === "money" || f.key === "pressure" ? latestItems.filter((u) => latestTags(u).includes(f.key)).length
+                  : f.key === "money" || f.key === "pressure" || f.key === "transfer" || f.key === "injury" ? latestItems.filter((u) => latestTags(u).includes(f.key)).length
                   : latestItems.filter((u) => u.impact === f.key).length;
                 const active = latestFilter === f.key;
                 return (
@@ -3471,6 +3443,10 @@ export function App() {
                     ? "No money stories in the last fortnight. January will fix that."
                     : latestFilter === "pressure"
                       ? "No pressure stories in the last fortnight. Give it a weekend."
+                    : latestFilter === "transfer"
+                      ? "No transfer stories in the last fortnight. January will fix that."
+                    : latestFilter === "injury"
+                      ? "No injury stories in the last fortnight. Long may that last."
                   : "Quiet fortnight down there. Too quiet."}
             </p>
           ) : (
@@ -3493,8 +3469,8 @@ export function App() {
                       >
                         <span className="inline-flex items-center gap-1.5"><InlineIcon name={u.impact === "helps" ? "up" : u.impact === "hurts" ? "down" : "eye"} />{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
                       </span>
-                      {latestTags(u).map((tag) => { const tc = tag === "money" ? MONEY_COLOUR : PRESSURE_COLOUR; return (
-                        <span key={tag} data-tag-pill={tag} className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide" style={{ background: tc.bg, color: tc.text, boxShadow: `inset 0 0 0 1px ${tc.border}` }}><span className="inline-flex items-center gap-1.5">{tag === "pressure" ? <InlineIcon name="pressure" /> : null}{tag === "money" ? "£ Money" : "Pressure"}</span></span> ); })}
+                      {latestTags(u).map((tag) => { const tc = tag === "money" ? MONEY_COLOUR : tag === "pressure" ? PRESSURE_COLOUR : tag === "transfer" ? TRANSFER_COLOUR : INJURY_COLOUR; return (
+                        <span key={tag} data-tag-pill={tag} className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide" style={{ background: tc.bg, color: tc.text, boxShadow: `inset 0 0 0 1px ${tc.border}` }}><span className="inline-flex items-center gap-1.5">{tag === "pressure" ? <InlineIcon name="pressure" /> : tag === "transfer" ? <InlineIcon name="swap" /> : tag === "injury" ? <InlineIcon name="injury" /> : null}{tag === "money" ? "£ Money" : tag === "pressure" ? "Pressure" : tag === "transfer" ? "Transfer" : "Injury"}</span></span> ); })}
                       {isClubVoice(u.category) ? (
                         <span
                           data-club-pill

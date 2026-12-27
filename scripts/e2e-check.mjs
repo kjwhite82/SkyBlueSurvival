@@ -1120,13 +1120,19 @@ async function main() {
       const vals=[...document.querySelectorAll('[data-hero-metric-value]')]
         .filter(e=>e.offsetParent!==null)
         .map(e=>({fs:parseFloat(getComputedStyle(e).fontSize),right:Math.round(e.getBoundingClientRect().right)}));
-      return { detailOpen: detail?.open ?? null,
+      const oddsLines=[...document.querySelectorAll('#fixtures [data-fixture-card]')]
+        .map(e=>e.innerText).filter(t=>/Bookies:/.test(t))
+        .map(t=>t.slice(t.indexOf("Bookies:")).split(String.fromCharCode(10))[0]);
+      return { oddsLines, detailOpen: detail?.open ?? null,
         paraVisible: para ? para.checkVisibility() : null,
         metricsVisible: /THE RUN-IN AT A GLANCE/i.test(document.querySelector('#fixtures')?.innerText ?? ""),
         sixHasSvg: !!six?.querySelector('svg'),
         ctaVisible: cta ? cta.offsetParent!==null && getComputedStyle(cta).display!=="none" : null,
         ctaWeight: cta ? getComputedStyle(cta).fontWeight : null, vals };
     })()`);
+    check("v1.14.0: shown fixture odds complete Us/Draw/opponent fractional",
+      polish.oddsLines.every(t => /Us \d+\/\d+, Draw \d+\/\d+,/.test(t) && !/\d+\.\d+/.test(t)),
+      JSON.stringify(polish.oddsLines));
     check("v1.13.1: fixtures detail collapsed, metrics visible, no filter star",
       polish.detailOpen === false && polish.paraVisible === false && polish.metricsVisible && !polish.sixHasSvg,
       JSON.stringify(polish));
@@ -1390,7 +1396,7 @@ async function main() {
     })()`);
     check("v1.13.13: hero gameweek focus phase rendered and agrees with tile",
       ["upcoming", "matchday", "live", "result-pending", "round-live", "round-complete", "season-complete"].includes(cd.focusPhase)
-        && (cd.focusPhase !== "round-live" || (/games? still to play/i.test(cd.heroTileText ?? "") && !/round still live|provisional/i.test(cd.heroTileText ?? "")))
+        && (cd.focusPhase !== "round-live" || (/full time/i.test(cd.heroTileText ?? "") && /\d+–\d+/.test(cd.heroTileText ?? "") && !/games? still to play|round still live|provisional/i.test(cd.heroTileText ?? "")))
         && (cd.focusPhase !== "live" || /live now/i.test(cd.heroTileText ?? "")),
       JSON.stringify({ focusPhase: cd.focusPhase, heroTileText: cd.heroTileText }));
     if (cd.phase === "live")
@@ -1691,6 +1697,32 @@ async function main() {
       JSON.stringify(club));
     await click(btnIn("latest", "^all\\b"), "latest filter All (restore club)");
 
+    // v1.14.0 Transfer + Injury stacked tags/filters (Kevin):
+    // each filter shows only tiles carrying that pill; grid tidy.
+    for (const [label, pill] of [["transfer", "data-tag-pill='transfer'"], ["injury", "data-tag-pill='injury'"]]) {
+      await click(btnIn("latest", `^${label}\\b`), `latest ${label} filter`);
+      const tagged = await ev(`(() => {
+        const sec = document.querySelector("#latest");
+        const tiles = [...sec.querySelectorAll("ol > li")];
+        const btns = [...sec.querySelectorAll("button")]
+          .filter(b => b.getAttribute("aria-pressed") !== null)
+          .map(b => { const r = b.getBoundingClientRect();
+            return { text: b.innerText.trim().split(/\\s+/)[0], top: Math.round(r.top), left: Math.round(r.left) }; });
+        return { tiles: tiles.length,
+          pill: tiles.filter(li => li.querySelector("[${pill}]")).length,
+          empty: /no ${label}/i.test(sec.innerText), btns, innerWidth };
+      })()`);
+      check(`v1.14.0: latest ${label} filter shows only ${label} tiles, grid tidy`,
+        ((tagged.tiles > 0 && tagged.pill === tagged.tiles) || (tagged.tiles === 0 && tagged.empty))
+          && tagged.btns.length === 10,
+        JSON.stringify(tagged));
+      await click(btnIn("latest", "^all\\b"), `latest filter All (restore ${label})`);
+    }
+    const cushionLine = await ev(`document.querySelector("[data-weekend-cushion-line]")?.innerText.trim().replace(/\\s+/g, " ") ?? null`);
+    check("v1.14.0: weekend cushion line fan voice or round complete",
+      cushionLine === null || /clear for now|level with the drop for now|short of safety|in the drop zone/i.test(cushionLine),
+      cushionLine ?? "no partial-round line");
+
     // Tile kickers/categories never truncate (Kevin screenshot:
     // "FOURTH BOTTOM WILL ..." beside the Local pill) — the header
     // row wraps instead.
@@ -1795,9 +1827,7 @@ async function main() {
         segmentWeights: [...sec.querySelectorAll("[data-partial-segment]")].map(el => Number(getComputedStyle(el).fontWeight)),
         segmentTransforms: [...sec.querySelectorAll("[data-partial-segment]")].map(el => getComputedStyle(el).textTransform),
         segmentTexts: [...sec.querySelectorAll("[data-partial-segment]")].map(el => el.innerText.trim()),
-        cushionArrow: sec.querySelector("[data-cushion-arrow]")?.getAttribute("data-cushion-arrow") ?? null,
-        cushionText: sec.querySelector("[data-cushion-arrow]")?.innerText.replace(/\\s+/g, " ") ?? null,
-        pendingLineSingleLine: (() => { const el = sec.querySelector("[data-pending-line]"); const hype = sec.querySelector("[data-all-to-play]"); if (!el || !hype) return null; return Math.abs(el.getBoundingClientRect().top - hype.getBoundingClientRect().top) <= 2 && el.textContent.trim().endsWith("still to play. All to play for."); })(),
+        cushionText: sec.querySelector("[data-weekend-cushion-line]")?.innerText.replace(/\\s+/g, " ") ?? null,
         labelsInsideTiles: tiles.every(li => { const l = li.querySelector("[data-weekend-label]"); if (!l) return false; const a = li.getBoundingClientRect(), b = l.getBoundingClientRect(); return b.top >= a.top - 1 && b.bottom <= a.bottom + 1 && b.left >= a.left - 1 && b.right <= a.right + 1; }),
         homes: tiles.map(li => li.getAttribute("data-weekend-home")),
         tileHeights: tiles.map(li => Math.round(li.getBoundingClientRect().height)),
@@ -1852,20 +1882,17 @@ async function main() {
         wk.played.every((x) => /\d–\d/.test(x) && /Wanted:/i.test(x) && !/\bBACK\b/i.test(x))
           && wk.pending.every((x) => /(Back .+|PUSB!!!|No dog in this fight)/i.test(x))
           && /^SO FAR/i.test(wk.partialSummary ?? "")
-          // v1.13.8: three equal coloured segments (no orphaned
-          // "hurt us"), cushion direction arrow, hype line ends it.
-          && wk.partialSegments === 3 && ["up","down","sideways"].includes(wk.cushionArrow)
+          // v1.13.8 segments; v1.14.0 fan-voice cushion line.
+          && wk.partialSegments === 3
+          && /clear for now|level with the drop for now|short of safety|in the drop zone/i.test(wk.cushionText ?? "")
           && /All to play for\.$/.test(wk.partialSummary ?? ""),
         JSON.stringify({ partialSummary: wk.partialSummary }));
-      // v1.13.10: segments bold, coloured arrow replaces white →,
-      // "All to play for." never orphans alone.
-      check("v1.13.10: So-far segments bold, cushion arrow coloured, no orphan hype line",
+      check("v1.13.10: So-far segments bold, fan-voice cushion line",
         wk.segmentWeights.length === 3 && wk.segmentWeights.every(w => w >= 800)
           && wk.segmentTransforms.every(t => t === "uppercase")
           && wk.segmentTexts.every(t => t === t.toUpperCase())
-          && !(wk.cushionText ?? "").includes("→")
-          && wk.pendingLineSingleLine === true,
-        JSON.stringify({ segmentWeights: wk.segmentWeights, cushionText: wk.cushionText, pendingLineSingleLine: wk.pendingLineSingleLine }));
+          && !/Cushion [+-]?\d/.test(wk.cushionText ?? ""),
+        JSON.stringify({ segmentWeights: wk.segmentWeights, cushionText: wk.cushionText }));
     } else {
       check("rooting pills back a side / draw / PUSB",
         wk.pills.length > 0 && wk.pills.every((p) => /^(Back .+|PUSB!!!|No dog in this fight)$/i.test(p)),

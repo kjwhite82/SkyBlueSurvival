@@ -47,7 +47,7 @@ describe("v1.13.13 hero gameweek focus", () => {
     expect(f.result).toEqual({ coventryGoals: 2, opponentGoals: 1, outcome: "W", scoreLabel: "Coventry 2–1 Chelsea" });
     expect(f.remaining).toBe(2);
     expect(f.tileLabel).toContain("Full time");
-    expect(f.tileNote).toBe("Two games still to play");
+    expect(f.tileNote).toBeUndefined(); // score-only tile v1.14.0
     const verdict = computedVerdict({ pos: 15, points: 19, cushion: 6, gamesLeft: 21, optaSurvival: 70, bookiesSurvival: 55, bookiesOdds: "6/4", focus: f });
     expect(verdict.lead.replaceAll("\u00a0", " ")).toContain("Chelsea 2–1");
     expect(verdict.lead.replaceAll("\u00a0", " ")).not.toContain("round still live");

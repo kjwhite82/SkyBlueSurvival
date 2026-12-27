@@ -95,6 +95,44 @@ function fixtureDateMs(value) {
   const check = new Date(t);
   return check.getUTCFullYear() === y && check.getUTCMonth() === mo && check.getUTCDate() === d ? t : null;
 }
+
+// Fixture odds completeness (Kevin, 27 Dec 2026): a shown price set
+// must carry Us, Draw and opponent, fractional only. Decimal draw
+// prices are converted on the standard ladder; an incomplete
+// incoming set never overwrites a complete published set.
+const FRACTIONAL_LADDER = [[1,10],[1,9],[1,8],[1,7],[1,6],[1,5],[2,9],[1,4],[2,7],[3,10],[1,3],[4,11],[2,5],[4,9],[1,2],[8,15],[4,7],[8,13],[2,3],[7,10],[3,4],[4,5],[5,6],[10,11],[1,1],[11,10],[6,5],[5,4],[11,8],[7,5],[3,2],[13,8],[7,4],[15,8],[2,1],[21,10],[11,5],[9,4],[12,5],[5,2],[13,5],[11,4],[14,5],[3,1],[16,5],[10,3],[7,2],[18,5],[15,4],[4,1],[9,2],[5,1],[11,2],[6,1],[13,2],[7,1],[15,2],[8,1],[17,2],[9,1],[10,1],[11,1],[12,1],[14,1],[16,1],[20,1],[25,1],[33,1],[40,1],[50,1],[66,1],[100,1]];
+const decimalToFractional = decimal => {
+  const profit = decimal - 1;
+  if (!Number.isFinite(profit) || profit <= 0) return null;
+  let best = FRACTIONAL_LADDER[0];
+  for (const c of FRACTIONAL_LADDER)
+    if (Math.abs(c[0]/c[1]-profit) < Math.abs(best[0]/best[1]-profit)) best = c;
+  return `${best[0]}/${best[1]}`;
+};
+const fractionalPrice = v => {
+  if (typeof v !== "string") return null;
+  const t = v.trim();
+  if (/^\d+\/\d+$/.test(t)) return t;
+  if (/^\d+\.\d+$/.test(t)) return decimalToFractional(Number(t));
+  return null;
+};
+function completeFixtureOdds(f) {
+  if (!plain(f) || typeof f.oddsNote !== "string") return null;
+  const note = f.oddsNote.replace(/^Bookies:\s*/i, "");
+  const parts = note.split(",").map(x => x.trim()).filter(Boolean);
+  const labelled = label => {
+    const part = parts.find(x => new RegExp(`^${label}\\b`, "i").test(x));
+    return part ? fractionalPrice(part.split(/\s+/).at(-1)) : null;
+  };
+  const us = labelled("us|coventry(?: city)?");
+  const draw = labelled("draw") ?? fractionalPrice(f.drawOdds);
+  const opponentPart = parts.find(x => !/^(us|coventry(?: city)?|draw)\b/i.test(x));
+  const opponentPrice = opponentPart ? fractionalPrice(opponentPart.split(/\s+/).at(-1)) : null;
+  const opponentName = opponentPart?.replace(/\s+\S+$/, "").trim();
+  if (!us || !draw || !opponentPrice || !opponentName) return null;
+  return { oddsNote: `Bookies: us ${us}, draw ${draw}, ${opponentName} ${opponentPrice}`, drawOdds: draw };
+}
+
 const validKickoff = v => (typeof v === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v.trim()) ? v.trim() : null);
 
 // Evaluate one incoming fixture against its published counterpart.
@@ -235,9 +273,10 @@ if (report.coreAccepted && Array.isArray(inc.fixtures) && cov && inc.fixtures.le
       const decision = evaluateKickoff("fixtures", f, pubFixturesByMw.get(f.matchweek));
       recordKickoff(decision, true);
       const marketXPts = finite(f.marketXPts) ? f.marketXPts : finite(f.xPts) ? f.xPts : old.marketXPts;
+      const odds = completeFixtureOdds(f) ?? completeFixtureOdds(old)
+        ?? (f.oddsNote ? null : { oddsNote: old.oddsNote, drawOdds: old.drawOdds });
       return { ...old, ...f, date: decision.date, marketXPts, xPts: marketXPts,
-        kickoff: decision.kickoff, oddsNote: f.oddsNote ?? old.oddsNote,
-        drawOdds: f.drawOdds ?? (f.oddsNote && f.oddsNote !== old.oddsNote ? undefined : old.drawOdds) };
+        kickoff: decision.kickoff, oddsNote: odds?.oddsNote, drawOdds: odds?.drawOdds };
     });
     report.fieldsAccepted.push("fixtures");
   } else {
@@ -369,9 +408,32 @@ if (report.coreAccepted && Array.isArray(inc.opta) && inc.opta.length >= 4 &&
   else delete out.optaAsOf;
 } else report.fieldsKept.push("opta");
 {
-  const byLabel = new Map(arr(pub.optaTrend).filter(t => plain(t) && str(t.label)).map(t => [t.label, t]));
-  for (const t of arr(inc.optaTrend)) if (plain(t) && str(t.label)) byLabel.set(t.label, t);
+  const byLabel = new Map(arr(pub.optaTrend).filter(t => plain(t) && str(t.label)).map(t => [t.label, structuredClone(t)]));
+  for (const t of arr(inc.optaTrend)) if (plain(t) && str(t.label)) byLabel.set(t.label, structuredClone(t));
   out.optaTrend = [...byLabel.values()].slice(-80);
+  // Mood append (Kevin, 27 Dec 2026): a new full 20-club Opta set
+  // must append a trend snapshot, never silently replace the
+  // figures while Mood keeps an old label. Extraction captured
+  // 0 clubs on 27 Dec and the Christmas set (39.04/39.45) had
+  // landed without a trend point; merge now derives the point
+  // from the accepted Coventry row + optaAsOf, inventing nothing.
+  const covOpta = arr(out.opta).find(o => plain(o) && o.team === "Coventry City");
+  const fullOpta = arr(out.opta).length >= 20
+    && new Set(arr(out.opta).map(o => o.team)).size >= 20
+    && arr(out.opta).every(o => plain(o) && finite(o.predictedPoints));
+  const lastTrend = out.optaTrend.at(-1);
+  if (fullOpta && covOpta && finite(covOpta.predictedPoints) && finite(covOpta.relegationPct)
+      && (!lastTrend || Math.abs(lastTrend.predictedPoints - covOpta.predictedPoints) > 0.005
+          || Math.abs(lastTrend.relegationPct - covOpta.relegationPct) > 0.005)) {
+    const when = parseDate(out.optaAsOf) ?? parseDate(inc.asOf) ?? parseDate(out.asOf);
+    const label = when === null ? "Latest"
+      : new Date(when).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" });
+    const point = { label, predictedPoints: covOpta.predictedPoints, relegationPct: covOpta.relegationPct };
+    const existing = out.optaTrend.findIndex(t => t.label === label);
+    if (existing >= 0) out.optaTrend[existing] = point;
+    else out.optaTrend.push(point);
+    report.optaTrendAppended = point;
+  }
 }
 
 // ---- odds: only if not older than published ----
@@ -477,8 +539,38 @@ function mergeItems(pubItems, incItems, cap) {
         .replace(/\s+(?:transfer rumours?|relegation odds|injury list)$/i, "")
         .trim()
     : label;
-  const normaliseEditorial = items => stripRumourSuffix(items).map(u =>
-    typeof u.sourceLabel === "string" ? { ...u, sourceLabel: cleanSourceLabel(u.sourceLabel) } : u);
+  // Latest tags/impact normalisation (Kevin, 27 Dec 2026), mirroring
+  // latestTags/applyImpactRules in src/lib.ts: Transfer/Injury stack,
+  // confirmed Coventry absence Hurts, rival Helps, doubt Watch,
+  // incumbent-manager pressure tagged, candidates not. Applied to
+  // published + incoming so stored Space items cannot reintroduce
+  // Awoniyi=Watch or Pochettino without Pressure.
+  const normaliseTagsImpact = u => {
+    if (!plain(u)) return u;
+    const category = String(u.category ?? "").toLowerCase();
+    const text = `${u.headline ?? ""} ${u.detail ?? ""}`.toLowerCase();
+    const tags = new Set(arr(u.tags).filter(t => ["money","pressure"].includes(t))); // transfer/injury re-derived below
+    if (/budget|must sell|squad cost|spending headroom|contract expiry|financial|psr|scr/.test(category)) tags.add("money");
+    if (/transfer|confirmed signing|confirmed sale/.test(category)
+        || (/team news/.test(category) && /\blink\b|interest in a .*move|january move|left out amid/.test(text))) tags.add("transfer");
+    if (/injur/.test(category)
+        || (/team news|club voice/.test(category) && /injur|\bdoubt|out until|out with|ankle|hamstring|\bquad\b|\bknee\b|\bcalf\b|shoulder blow|injured list|sweating on|monitored after|not in full training/.test(text))) tags.add("injury");
+    const candidate = category === "manager rumour" || /candidate|in talks|appointment rumour|talks with|set to be appointed|next manager/.test(`${category} ${text}`);
+    const incumbentPressure = /manager pressure|board confidence|dressing-room confidence/.test(category)
+      || (/manager/.test(category) && /sack|pressure|crucial|owners unimpressed|board unhappy|unimpressed|next two|must win|fighting for (his|their) job/.test(text));
+    if (candidate && !incumbentPressure) tags.delete("pressure");
+    else if (incumbentPressure || /^(manager change|boardroom|dressing room|fan unrest)$/.test(category)) tags.add("pressure");
+    let impact = u.impact;
+    if (/injur|suspension|suspended|team news|club voice/.test(category)) {
+      const doubt = /\bdoubt|doubtful|sweat|monitored|fitness test|late test|racing to be fit/.test(text);
+      const confirmedOut = /\bout (until|with|for)\b|\bruled out\b|\bmiss(es|ing)?\b|\bsuspended\b|\bbanned\b|remain(s)? on .*injured list|not expect .* back before/.test(text);
+      if (confirmedOut && !doubt) impact = /\bour\b|\bus\b|coventry|lampard/.test(text) ? "hurts" : "helps";
+      else if (doubt || /team news|club voice/.test(category)) impact = "watch";
+    }
+    return { ...u, impact, ...(tags.size ? { tags: [...tags] } : {}) };
+  };
+  const normaliseEditorial = items => stripRumourSuffix(items).map(u => normaliseTagsImpact(
+    typeof u.sourceLabel === "string" ? { ...u, sourceLabel: cleanSourceLabel(u.sourceLabel) } : u));
   const u = mergeItems(normaliseEditorial(pub.updates), normaliseEditorial(inc.updates), 25);
   const t = mergeItems(normaliseEditorial(pub.tracker), normaliseEditorial(inc.tracker), 30);
   out.updates = u.items; out.tracker = t.items;

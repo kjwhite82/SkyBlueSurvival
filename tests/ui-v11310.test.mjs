@@ -15,22 +15,19 @@ describe("v1.13.10 So-far polish", () => {
       "grid grid-cols-3 gap-1.5 text-center text-xs font-black uppercase",
     );
   });
-  test("cushion: coloured direction arrow, no white horizontal arrow", () => {
+  test("cushion: fan-voice line, no analyst shorthand (v1.14.0)", () => {
     const app = read("src/App.tsx");
-    expect(app).toContain("data-cushion-direction");
+    expect(app).toContain("data-weekend-cushion-line");
+    expect(app).not.toContain("data-cushion-direction");
     expect(app).not.toContain("cushionBefore} →");
-    // Colours unchanged: green up, red down, orange sideways.
-    expect(app).toContain('"#4ade80"');
-    expect(app).toContain('"var(--danger)"');
-    expect(app).toContain('"#f59e0b"');
   });
   test("pending count and All to play for wrap as one unit", () => {
     const app = read("src/App.tsx");
-    expect(app).toContain("data-pending-line");
-    expect(app).toContain("data-all-to-play");
+    expect(app).toContain("data-weekend-cushion-line");
+    expect(app).toContain("All to play for.");
     const e2e = read("scripts/e2e-check.mjs");
     expect(e2e).toContain("v1.13.10: So-far segments bold");
     expect(e2e).toContain("segmentWeights");
-    expect(e2e).toContain("pendingLineSingleLine");
+    expect(e2e).toContain("weekend cushion line fan voice");
   });
 });

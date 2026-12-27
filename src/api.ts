@@ -67,7 +67,7 @@ export interface UpdateItem {
   sourceLabel: string; sourceUrl: string;
   /** Tag filters (Kevin, 24 Dec 2026): a tile can carry several
    * tags (e.g. money + club) but exactly one impact. */
-  tags?: ("money" | "pressure")[];
+  tags?: ("money" | "pressure" | "transfer" | "injury")[];
 }
 /**
  * Pundit sentiment: named opinion, paraphrased with attribution and a
@@ -135,6 +135,8 @@ export interface Snapshot {
     coventry: string; manCity: string; ipswich: string; asOf: string;
     rivals?: Record<string, string>;
   };
+  /** Date of the Opta set in `opta` (not the snapshot date). */
+  optaAsOf?: string;
   fixtures: Fixture[];
   cumulativePoints: { matchweek: number; points: number }[];
   updates: UpdateItem[];

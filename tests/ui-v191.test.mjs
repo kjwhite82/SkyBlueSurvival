@@ -12,7 +12,7 @@ const app = readFileSync(join(root, "src/App.tsx"), "utf8");
 describe("ui v1.9.1 money icon", () => {
   test("£ Money filter and pill keep £, no coin icon", () => {
     expect(app).toContain('{ key: "money", label: "£ Money", icon: null, colour: MONEY_COLOUR }');
-    expect(app).toContain('{tag === "pressure" ? <InlineIcon name="pressure" /> : null}{tag === "money" ? "£ Money" : "Pressure"}');
+    expect(app).toContain('{tag === "money" ? "£ Money" : tag === "pressure" ? "Pressure" : tag === "transfer" ? "Transfer" : "Injury"}');
     expect(app).not.toContain('icon: "money"');
     expect(app).not.toContain('"money" as const');
     expect(app).not.toMatch(/InlineIconName =[^;]*"money"/);

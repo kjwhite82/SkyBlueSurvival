@@ -62,7 +62,7 @@ describe("odds conversion", () => {
     expect(formatOddsNote("Bookies: us 4.82, Chelsea 1.75")).toBe("Bookies: Us 15/4, Chelsea 3/4");
     expect(formatOddsNote("Bookies: us 17/2, Liverpool 4/13")).toBe("Bookies: Us 17/2, Liverpool 4/13");
     expect(formatFixtureOdds({ oddsNote: "Bookies: us 4.82, Chelsea 1.75", drawOdds: "10/3" } as never))
-      .toBe("Bookies: Us 15/4, Chelsea 3/4, Draw 10/3");
+      .toBe("Bookies: Us 15/4, Draw 10/3, Chelsea 3/4");
     expect(formatFixtureOdds({ oddsNote: "Bookies: us 3.80, draw 3.70, Brentford 1.83" } as never))
       .toBe("Bookies: Us 14/5, Draw 11/4, Brentford 5/6");
     expect(formatFixtureOdds({} as never)).toBeNull();

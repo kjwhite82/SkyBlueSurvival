@@ -4,7 +4,9 @@ Status: live since 23 Dec 2026; Money/Pressure added 24 Dec
 (v1.5.0), Pressure incumbent-only clarified same day (v1.5.3);
 sources widened 26 Dec 2026 (xScout context-only, named X
 journalists, BBC/local, Opta/Athletic, Oddschecker, club
-statements — see Sources at the end).
+statements — see Sources at the end); Transfer/Injury tags,
+confirmed-absence direction, complete fixture odds and Opta
+Mood append added 27 Dec 2026 (v1.14.0).
 This file is the repo copy of the extraction rules — keep the
 Space refresh prompt in sync with it.
 
@@ -116,10 +118,25 @@ tracker" instructions with one feed:
 > `Dressing room`, `Fixture congestion`, `Odds move`, `Team news`,
 > `Club voice`.
 >
+> Tags — emit `tags` alongside the single `impact`; tags stack,
+> impact never does. `transfer`: transfer rumours, confirmed
+> signings/sales, and team-news stories driven by a link/move
+> (Simms left out amid West Ham link = Watch + Money + Transfer;
+> Núñez/Robinson/Rudoni-Leeds/McAtee = Watch + Transfer).
+> `injury`: injuries and injury doubts (Awoniyi/Eccles confirmed
+> out = Hurts + Injury; Rudoni doubt = Watch + Injury).
+> `money`/`pressure`: see Money + Pressure below. Pressure is
+> incumbent-only, but an incumbent whose next games are crucial
+> with owners unimpressed is Pressure even if filed as a manager
+> rumour (Pochettino); candidate talks are never Pressure.
+>
 > Impact rules — Helps us / Hurts us ONLY for: results, confirmed
 > signings/sales, confirmed injuries/suspensions, points
 > deductions actually imposed, directional relegation odds
-> moves, and directional fixture congestion. Odds direction:
+> moves, and directional fixture congestion. Confirmed absence
+> direction is mechanical: our player confirmed out = `hurts`,
+> a rival confirmed out = `helps`, a doubt = `watch` — including
+> when the story is filed as Team news/Club voice. Odds direction:
 > our relegation odds easing/lengthening or a rival's shortening
 > = `helps`; our odds shortening or a rival's easing/lengthening
 > (market expects them to climb) = `hurts`; no clear direction =
@@ -181,8 +198,11 @@ tracker" instructions with one feed:
   windows to 14 days, caps 100, and re-applies the impact
   whitelist at display time (defence in depth).
 - Panel defaults: 4 tiles mobile / 9 desktop, filters All /
-  Helps us / Hurts us / Watch / £ Money / Pressure / Local / Club
-  with counts, Show more/fewer. Tags stack; impact never does.
+  Helps us / Hurts us / Watch / Transfer / Injury / £ Money /
+  Pressure / Local / Club with counts, Show more/fewer. Tags
+  stack; impact never does. Merge normalises tags/impact and
+  the validator fails closed on missing Transfer/Injury/Pressure
+  tags, candidate Pressure, and wrong confirmed-absence impact.
 
 ## Money + Pressure (Kevin, 24 Dec 2026, v1.5.0)
 
@@ -233,6 +253,30 @@ impact never does.
   every scrap club.
 
 - Every `optaTrend` snapshot must carry `predictedPoints` as well as `relegationPct` (Kevin, 24 Dec 2026: predicted points on all mood snapshots). When a new Opta update lands, capture both numbers from the same source table; never append a snapshot with predicted points missing if the source publishes them.
+- Opta extraction failure (27 Dec 2026): a refresh captured 0
+  clubs and kept stored figures, while the Christmas set had
+  already landed without a Mood trend point. Extraction must
+  try the Opta Analyst relegation page first, then a dated
+  full-table republication (e.g. LiveScore/SI supercomputer
+  table) — all 20 clubs, predicted points for every club,
+  relegation % where published, `optaAsOf` set to the source
+  date. Never invent a partial set. Merge appends the Mood
+  trend point from the accepted Coventry row when a new full
+  set differs from the last trend point, and the validator
+  requires all 20 clubs plus trend-last == current Coventry
+  Opta, so Mood cannot silently go stale again.
+
+## Fixture odds completeness (Kevin, 27 Dec 2026)
+
+Every shown fixture price set must carry all three outcomes —
+Us, Draw and opponent — fractional only, in that order
+(`Bookies: us 3/1, draw 3/1, Brentford 17/20`), with `drawOdds`
+the same fractional draw price. Never emit a partial set (the
+Brentford card shipped with only Brentford + a decimal draw)
+and never emit decimal prices. Merge converts a decimal draw
+to the standard fractional ladder and keeps a complete
+published set over an incomplete incoming one; the validator
+fails closed on any partial/decimal fixture odds.
 
 ## Sources (Kevin, 26 Dec 2026)
 

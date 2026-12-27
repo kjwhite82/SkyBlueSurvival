@@ -157,12 +157,20 @@ export function formatOddsNote(note: string): string {
     .replace(/\bus\b/gi, "Us")
     .replace(/\bdraw\b/gi, "Draw");
 }
-/** Fixture prices always show all three outcomes: Us, Draw, opponent. */
+/** Fixture prices always show all three outcomes: Us, Draw, opponent.
+ * A partial price set is hidden rather than shown as if complete
+ * (Kevin, 27 Dec 2026: Brentford card had no Coventry win price);
+ * the validator/merge guard stops partial sets being published. */
 export function formatFixtureOdds(f: Fixture): string | null {
   if (!f.oddsNote) return null;
-  const note = formatOddsNote(f.oddsNote);
-  if (/\bdraw\b/i.test(note) || !f.drawOdds) return note;
-  return `${note}, Draw ${formatOddsNote(f.drawOdds)}`;
+  const note = formatOddsNote(f.oddsNote).replace(/^Bookies:\s*/i, "");
+  const parts = note.split(",").map((x) => x.trim()).filter(Boolean);
+  const price = (label: RegExp) => parts.find((x) => label.test(x))?.match(/\d+\/\d+$/)?.[0];
+  const us = price(/^Us\b/i);
+  const draw = price(/^Draw\b/i) ?? (f.drawOdds ? formatOddsNote(f.drawOdds).match(/^\d+\/\d+$/)?.[0] : undefined);
+  const opponent = parts.find((x) => !/^(Us|Draw)\b/i.test(x) && /\d+\/\d+$/.test(x));
+  if (!us || !draw || !opponent) return null;
+  return `Bookies: Us ${us}, Draw ${draw}, ${opponent}`;
 }
 
 export const MONTHS: Record<string, number> = {
@@ -352,6 +360,18 @@ export function weekendProgress(fixtures: readonly WeekendFixture[] | undefined 
     hurts: impacts.filter((i) => i === "hurts").length,
   };
 }
+/** Fan-voice cushion line for a partial round (Kevin, 27 Dec 2026):
+ * "Three clear for now · Two games still to play." — never analyst
+ * shorthand like "Cushion +4 ↓ +3 so far". */
+export function weekendCushionLine(cushion: number, pending: number): string {
+  const words = ["No points", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+  const gap = words[Math.abs(cushion)] ?? `${Math.abs(cushion)}`;
+  const clear = cushion > 0 ? `${gap} clear for now`
+    : cushion === 0 ? "Level with the drop for now"
+    : `${gap} short of safety for now`;
+  const games = pending === 1 ? "One game" : `${words[pending] ?? pending} games`;
+  return pending > 0 ? `${clear} · ${games} still to play.` : `${clear.replace(/ for now$/, "")}.`;
+}
 /**
  * Dynamic post-results (Kevin, 26 Dec 2026): once Coventry's weekend
  * fixture has a score, it is no longer "next" — even if the hourly
@@ -448,16 +468,14 @@ export function heroGameweekFocus(args: {
     const result = covFixture?.homeGoals != null && covFixture.awayGoals != null
       ? coventryResult(covFixture) : undefined;
     return { ...base(fixture), phase: "season-complete", result,
-      tileLabel: result ? "Full time" : "Season complete",
-      tileNote: "Final table settled" };
+      tileLabel: result ? "Full time" : "Season complete" };
   }
   // Coventry result in, round still live: stay on this round.
   if (covFixture && covFixture.homeGoals != null && covFixture.awayGoals != null && !roundComplete) {
     const fixture = fixtureFor(covFixture);
     const result = coventryResult(covFixture);
     return { ...base(fixture), phase: "round-live", result,
-      tileLabel: "Full time",
-      tileNote: `${remaining === 1 ? "One game" : remaining === 2 ? "Two games" : `${remaining} games`} still to play` };
+      tileLabel: "Full time" };
   }
   // Round complete (or Coventry game postponed and nothing else
   // unsettled): hero holds the current-round result for 24 hours
@@ -471,7 +489,7 @@ export function heroGameweekFocus(args: {
       ?? (covFixture?.status === "postponed" ? undefined : nextFixture);
     if (!fixture) {
       return { ...base(undefined), phase: "season-complete",
-        tileLabel: "Season complete", tileNote: "Final table settled" };
+        tileLabel: "Season complete" };
     }
     const nextKo = kickoffMs(fixture.date, fixture.kickoff, nowMs);
     const settledEnds = round.map((f) => {
@@ -489,11 +507,10 @@ export function heroGameweekFocus(args: {
         && flipsAtMs != null && nowMs < flipsAtMs) {
       const result = coventryResult(covFixture);
       return { ...base(fixtureFor(covFixture)), phase: "round-complete", result, flipsAtMs,
-        tileLabel: "Full time",
-        tileNote: "All games played" };
+        tileLabel: "Full time" };
     }
     const cd = countdownState(fixture.date, fixture.kickoff, nowMs);
-    return { ...base(fixture), flipsAtMs,
+    return { ...base(fixture), matchweek: fixture.matchweek, flipsAtMs,
       phase: cd?.phase === "matchday" ? "matchday" : cd?.phase === "live" ? "live"
         : cd?.phase === "pending" ? "result-pending" : "upcoming",
       tileLabel: `Next · ${fixture.venue === "H" ? "home" : "away"}` };
@@ -502,7 +519,7 @@ export function heroGameweekFocus(args: {
   // data yet: fall back to the next fixture, never blank).
   const fixture = covFixture ? fixtureFor(covFixture) : nextFixture;
   const cd = fixture ? countdownState(fixture.date, fixture.kickoff, nowMs) : null;
-  return { ...base(fixture),
+  return { ...base(fixture), matchweek: fixture?.matchweek ?? args.weekend?.matchweek,
     phase: cd?.phase === "matchday" ? "matchday" : cd?.phase === "live" ? "live"
       : cd?.phase === "pending" ? "result-pending" : "upcoming",
     tileLabel: fixture ? `Next · ${fixture.venue === "H" ? "home" : "away"}` : "Next" };
@@ -702,8 +719,24 @@ export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["update
       /injur|suspension|suspended/.test(category) ||
       /points deduction|deducted/.test(category) ||
       /odds move/.test(category) ||
-      /congestion/.test(category);
+      /congestion/.test(category) || /team news|club voice/.test(category);
     if (!helpsHurtsAllowed) return { ...u, impact: "watch" as const };
+    // Confirmed absence direction (Kevin, 27 Dec 2026): our player
+    // confirmed out Hurts us, a rival confirmed out Helps us; a
+    // doubt stays Watch. Extraction sometimes files these as
+    // "Team news" + Watch (Awoniyi/Eccles), so direction is derived
+    // from the confirmed-absence wording, not the category alone.
+    if (/injur|suspension|suspended|team news|club voice/.test(category)) {
+      const text = `${u.headline} ${u.detail}`.toLowerCase();
+      const doubt = /\bdoubt|doubtful|sweat|monitored|fitness test|late test|racing to be fit/.test(text);
+      const confirmedOut = /\bout (until|with|for)\b|\bruled out\b|\bmiss(es|ing)?\b|\bsuspended\b|\bbanned\b|remain(s)? on .*injured list|not expect .* back before/.test(text);
+      if (confirmedOut && !doubt) {
+        const ours = /\bour\b|\bus\b|coventry|lampard/.test(text);
+        return { ...u, impact: ours ? "hurts" as const : "helps" as const };
+      }
+      if (doubt) return { ...u, impact: "watch" as const };
+      if (/team news|club voice/.test(category)) return { ...u, impact: "watch" as const };
+    }
     return u;
   });
 }
@@ -808,17 +841,30 @@ export function isClubVoice(category: string): boolean {
 /** Money/Pressure tags (Kevin, 24 Dec 2026): explicit tags win,
  * category inference is the fallback so refresh items tag
  * themselves. Tags are many; impact stays exactly one. */
-export function latestTags(u: Snapshot["updates"][number]): ("money" | "pressure")[] {
-  const tags = new Set<"money" | "pressure">(u.tags ?? []);
+export function latestTags(u: Snapshot["updates"][number]): ("money" | "pressure" | "transfer" | "injury")[] {
+  const tags = new Set<"money" | "pressure" | "transfer" | "injury">(u.tags ?? []);
   const c = u.category.toLowerCase();
+  const text = `${u.headline} ${u.detail}`.toLowerCase();
   if (/budget|must sell|squad cost|spending headroom|contract expiry|financial|psr|scr/.test(c)) tags.add("money");
+  // Transfer + Injury (Kevin, 27 Dec 2026): stacked topic tags,
+  // exactly one impact. Category inference backfills the stored
+  // feed (Simms/Núñez/Robinson/Rudoni-Leeds/McAtee = Transfer;
+  // Awoniyi/Eccles/Rudoni doubt = Injury).
+  if (/transfer|confirmed signing|confirmed sale/.test(c)
+      || (/team news/.test(c) && /\blink\b|interest in a .*move|january move|left out amid/.test(text))) tags.add("transfer");
+  if (/injur/.test(c)
+      || (/team news|club voice/.test(c) && /injur|\bdoubt|out until|out with|ankle|hamstring|\bquad\b|\bknee\b|\bcalf\b|shoulder blow|injured list|sweating on|monitored after|not in full training/.test(text))) tags.add("injury");
   // Pressure is incumbent-only (Kevin, 24 Dec 2026): the sitting
   // manager under sack pressure / sacked, board confidence, or
-  // dressing-room unrest. Candidate rumours ("Manager rumour" —
-  // Barry in talks with Ipswich) are NOT pressure: nobody incumbent
-  // is under pressure in a talks story. Strip even an explicit tag.
-  if (/manager rumour|candidate|in talks|appointment rumour/.test(c)) tags.delete("pressure");
-  else if (/^(manager change|manager pressure|boardroom|board confidence|dressing room|dressing-room confidence|fan unrest)$/.test(c)) tags.add("pressure");
+  // dressing-room unrest. Candidate rumours (Barry in talks with
+  // Ipswich) are NOT pressure. But an incumbent whose next games
+  // are "crucial" with owners unimpressed IS pressure even when
+  // extraction files it as "Manager rumour" (Pochettino, 27 Dec).
+  const candidate = c === "manager rumour" || /candidate|in talks|appointment rumour|talks with|set to be appointed|next manager/.test(`${c} ${text}`);
+  const incumbentPressure = /manager pressure|board confidence|dressing-room confidence/.test(c)
+    || (/manager/.test(c) && /sack|pressure|crucial|owners unimpressed|board unhappy|unimpressed|next two|must win|fighting for (his|their) job/.test(text));
+  if (candidate && !incumbentPressure) tags.delete("pressure");
+  else if (incumbentPressure || /^(manager change|boardroom|dressing room|fan unrest)$/.test(c)) tags.add("pressure");
   return [...tags];
 }
 
@@ -1489,6 +1535,7 @@ export function computedVerdict(args: {
   // one word on the last line, whatever the dynamic copy is.
   const bindTail = (t: string) => t.replace(/ (\S+) (\S+)$/, "\u00a0$1\u00a0$2");
   const focus = args.focus;
+  const mw = focus?.matchweek ? `MW${focus.matchweek}: ` : "";
   if ((focus?.phase === "round-live" || focus?.phase === "round-complete") && focus.result && focus.opponent) {
     const opp = shortTeam(focus.opponent);
     const resultWord = focus.result.outcome === "W" ? "Job done against"
@@ -1500,7 +1547,7 @@ export function computedVerdict(args: {
       : cushion === 0 ? `level with the drop${live ? " for now" : ""}`
       : `${gapLower} short of safety${live ? " for now" : ""}`;
     return {
-      lead: bindTail(`${resultWord} ${opp} ${focus.result.coventryGoals}–${focus.result.opponentGoals}.`),
+      lead: bindTail(`${mw}${resultWord} ${opp} ${focus.result.coventryGoals}–${focus.result.opponentGoals}.`),
       rest: bindTail(live
         ? `${ordinal(pos)} on ${args.points} points, ${cushionText} with ${remainingWord} game${focus.remaining === 1 ? "" : "s"} still to play. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.`
         : `${ordinal(pos)} on ${args.points} points, ${cushionText}. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.`),
@@ -1509,18 +1556,18 @@ export function computedVerdict(args: {
   if (focus?.phase === "season-complete") {
     const survived = pos < 18;
     return {
-      lead: bindTail(survived ? "Safe. The doubters can do one." : "Down, not done. We go again."),
+      lead: bindTail(`${mw}${survived ? "Safe. The doubters can do one." : "Down, not done. We go again."}`),
       rest: bindTail(`Final table: ${ordinal(pos)} on ${args.points} points. ${survived ? "Premier League football again next season." : "We rebuild and come back swinging."}`),
     };
   }
   if (focus?.phase === "live" && focus.opponent) {
     return {
-      lead: bindTail(`Live against ${shortTeam(focus.opponent)} — come on, City!`),
+      lead: bindTail(`${mw}Live against ${shortTeam(focus.opponent)} — come on, City!`),
       rest: bindTail(`${ordinal(pos)} on ${args.points} points, ${gamesLeft} games left including this one. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.`),
     };
   }
   return {
-    lead: bindTail(lead),
+    lead: bindTail(`${mw}${lead}`),
     rest: bindTail(`${last}${ordinal(pos)} on ${args.points} points, ${gamesLeft} games left. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.${approach}`),
   };
 }

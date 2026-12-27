@@ -22,9 +22,9 @@ describe("v1.13.16 fan-voice cleanup", () => {
     const focus = heroGameweekFocus({ fixtures, weekend, gamesLeft: 21, nowMs: Date.UTC(2026, 11, 27, 17, 30) });
     expect(focus.phase).toBe("round-live");
     expect(focus.tileLabel).toBe("Full time");
-    expect(focus.tileNote).toBe("Two games still to play");
+    expect(focus.tileNote).toBeUndefined(); // score-only tile v1.14.0
     const verdict = computedVerdict({ pos: 16, points: 16, cushion: 3, gamesLeft: 21, optaSurvival: 60.5, bookiesSurvival: 50.7, bookiesOdds: "10/11", focus });
-    expect(verdict.lead.replaceAll("\u00a0", " ")).toBe("Beaten by Chelsea 1–3.");
+    expect(verdict.lead.replaceAll("\u00a0", " ")).toBe("MW17: Beaten by Chelsea 1–3.");
     expect(verdict.rest).toContain("16th on 16 points, three clear for now with two games still to play.");
     expect(`${verdict.lead} ${verdict.rest}`).not.toMatch(/round still live|provisional/i);
     const card = shareCardModel({ season: "2026/27", lead: verdict.lead, optaSurvival: 60.5, modelSurvival: 46.4, bookiesSurvival: 50.7, bookiesOdds: "10/11", pos: 16, points: 16, cushion: 3, gamesLeft: 21, nextOpponent: "Chelsea", asOf: "27 December 2026", focus });
@@ -34,7 +34,7 @@ describe("v1.13.16 fan-voice cleanup", () => {
     expect(card.nextLabel).toBe("Full time v Chelsea");
   });
 
-  test("result tile is opponent, full time, big score, one small line", () => {
+  test("result tile is opponent, full time, big score only", () => {
     const app = read("src/App.tsx");
     expect(app).toContain("data-hero-result-score");
     expect(app).toContain("{focus.result.coventryGoals}–{focus.result.opponentGoals}");
