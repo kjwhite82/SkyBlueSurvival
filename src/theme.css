@@ -197,3 +197,29 @@ section[id] { scroll-margin-top: 84px; }
 
 /* One pill shape (UI17 Batch E): nav, filters, chips, badges. */
 .pill { border-radius: 999px; }
+
+/* Matchday hero tile (Kevin, 27 Dec 2026): the old pulsing dot was
+   too subtle on mobile. The whole next-fixture tile breathes —
+   sky border brightening/fading with a soft outer glow — while the
+   countdown numbers stay still. Reduced motion keeps the strong
+   static border/glow and the filled MATCHDAY pill, no animation. */
+@keyframes matchday-tile-breathe {
+  0%, 100% {
+    border-color: rgba(108, 180, 228, 0.55);
+    box-shadow: 0 0 0 1px rgba(108, 180, 228, 0.18), 0 0 14px rgba(108, 180, 228, 0.16);
+  }
+  50% {
+    border-color: rgba(156, 211, 245, 0.98);
+    box-shadow: 0 0 0 1px rgba(156, 211, 245, 0.42), 0 0 26px rgba(108, 180, 228, 0.38);
+  }
+}
+[data-hero-stat="next-fixture"]:has([data-countdown-phase="matchday"]) {
+  border-color: rgba(156, 211, 245, 0.98);
+  box-shadow: 0 0 0 1px rgba(156, 211, 245, 0.42), 0 0 26px rgba(108, 180, 228, 0.38);
+  animation: matchday-tile-breathe 2.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-hero-stat="next-fixture"]:has([data-countdown-phase="matchday"]) {
+    animation: none;
+  }
+}

@@ -236,8 +236,8 @@ function NextFixtureCountdown({ date, kickoff }: { date?: string; kickoff?: stri
   return (
     <div aria-hidden="true" data-countdown-phase={state.phase} className="mt-2.5 border-t border-[var(--border)] pt-2.5">
       {state.phase === "matchday" && (
-        <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--sky)]">
-          <span className="h-2 w-2 shrink-0 pill bg-[var(--sky)] motion-safe:animate-pulse" />
+        <p data-matchday-pill className="mb-1.5 inline-flex items-center gap-1.5 pill bg-[var(--sky)] px-2 py-0.5 text-xs font-black uppercase tracking-[0.14em] text-[#07182c]">
+          <span className="h-2 w-2 shrink-0 pill bg-[#07182c]" />
           Matchday
         </p>
       )}
@@ -334,9 +334,14 @@ function HeroMetrics({
       <p data-hero-frequency className={`mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm font-semibold leading-snug text-white ${variant === "mobile" ? "justify-center text-center" : ""}`}>
         {frequencyLine(opta)}
         {deltaPp != null && Math.abs(deltaPp) >= 0.05 ? (
-          <span data-hero-delta className="inline-flex items-center gap-1 pill border border-[var(--border)] bg-[var(--white-08)] px-2 py-0.5 align-middle text-xs font-semibold uppercase tracking-wide text-[var(--sky)]">
+          <span
+            data-hero-delta
+            title={`${deltaPp > 0 ? "Up" : "Down"} ${Math.abs(deltaPp).toFixed(1)} percentage points${deltaLabel ? ` since ${deltaLabel}` : ""}`}
+            aria-label={`${deltaPp > 0 ? "Up" : "Down"} ${Math.abs(deltaPp).toFixed(1)} percentage points${deltaLabel ? ` since ${deltaLabel}` : ""}`}
+            className="inline-flex items-center gap-1 pill border border-[var(--border)] bg-[var(--white-08)] px-2 py-0.5 align-middle text-xs font-semibold uppercase tracking-wide text-[var(--sky)]"
+          >
             <InlineIcon name={deltaPp > 0 ? "up" : "down"} />
-            {deltaPp > 0 ? "Up" : "Down"} {Math.abs(deltaPp).toFixed(1)}% pts{deltaLabel ? ` since ${deltaLabel}` : ""}
+            {deltaPp > 0 ? "Up" : "Down"} {Math.abs(deltaPp).toFixed(1)}%{deltaLabel ? ` since ${deltaLabel.replace(/^after\s+/i, "")}` : ""}
           </span>
         ) : null}
       </p>
@@ -2116,7 +2121,7 @@ export function App() {
                   {/* Three equal coloured segments (Kevin, 26 Dec 2026):
                       the inline version orphaned "2 hurt us" alone. */}
                   <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">So far</p>
-                  <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center text-sm font-black leading-tight sm:text-base">
+                  <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center text-xs font-black uppercase leading-tight tracking-[0.03em] sm:text-base">
                     <span data-partial-segment className="rounded-lg px-1 py-1.5" style={{ color: survivalColour(85).text, background: survivalColour(85).bg }}>{panelProgress.helps} helped us</span>
                     <span data-partial-segment className="rounded-lg px-1 py-1.5" style={{ color: survivalColour(50).text, background: survivalColour(50).bg }}>{panelProgress.neutral} could&apos;ve been worse</span>
                     <span data-partial-segment className="rounded-lg px-1 py-1.5" style={{ color: survivalColour(15).text, background: survivalColour(15).bg }}>{panelProgress.hurts} hurt us</span>
@@ -2548,9 +2553,11 @@ export function App() {
                       <p data-rival-note className="mt-1 whitespace-nowrap text-sm font-medium text-[var(--dim)]">
                         {o.predictedPoints != null
                           ? (o as { siteModelPct?: boolean }).siteModelPct
-                            ? `Opta predicted final total: ${o.predictedPoints.toFixed(1)} pts · down % ours`
-                            : `Opta predicted final total: ${o.predictedPoints.toFixed(1)} pts`
-                          : (o as { siteModelOnly?: boolean }).siteModelOnly ? "Down % ours — no Opta figure yet" : "Opta predicted total unavailable"}
+                            ? rivalLens === "risk"
+                              ? `Opta final total: ${o.predictedPoints.toFixed(1)} pts · down % our model`
+                              : `Opta final total: ${o.predictedPoints.toFixed(1)} pts · no Opta down % yet`
+                            : `Opta final total: ${o.predictedPoints.toFixed(1)} pts`
+                          : (o as { siteModelOnly?: boolean }).siteModelOnly ? "Down % our model · no Opta total yet" : "Opta final total unavailable"}
                       </p>
                     </div>
                   );

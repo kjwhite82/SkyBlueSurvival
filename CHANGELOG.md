@@ -5,6 +5,24 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 27 December 2026 — v1.13.11 matchday glow and queued batch
+- Matchday hero: the whole next-fixture tile now breathes gently
+  (sky border brightening/fading with a soft outer glow) and
+  MATCHDAY is a filled sky-blue pill with navy text, replacing the
+  too-subtle pulsing dot Kevin spotted on mobile. Countdown numbers
+  do not animate; reduced-motion users get the strong static
+  border/glow and pill with no animation.
+- Queued batch: So-far coloured tiles are capitalised; Rival Risk
+  notes read "Opta final total: X pts" in every lens, with
+  "down % our model" in Risk and "no Opta down % yet" in
+  Table/Form where Opta has not published a relegation % (the old
+  "down % ours" is gone); hero delta reads "UP 6.1% SINCE MW15",
+  with percentage points spelled out in its title/accessible label.
+- Tests: `tests/ui-v11311.test.mjs` plus E2E rendered checks
+  (matchday animation/pill colours, So-far uppercase, rival notes
+  in all three lenses, hero delta copy/label). What's new card for
+  the matchday highlight.
+
 ## 26 December 2026 — v1.13.10 So-far polish
 - Weekend "So far" coloured segments are now bold (900, within the weight system).
 - Cushion line: the coloured direction arrow (green up, red down,

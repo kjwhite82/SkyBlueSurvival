@@ -463,8 +463,11 @@ async function main() {
       team: r.getAttribute('data-rival-row'),
       note: r.querySelector('[data-rival-note]')?.innerText.trim() }))`);
     check("v1.13.5: every rival row has Opta total, no missing-figure note",
-      rivalNotes.length >= 5 && rivalNotes.every(x => /Opta (predicted final total:|total) [0-9.]+ pts/.test(x.note ?? "")
-        && !/no Opta figure/.test(x.note ?? "")),
+      rivalNotes.length >= 5 && rivalNotes.every(x => /Opta final total: [0-9.]+ pts/.test(x.note ?? "")
+        && !/no Opta figure|down % ours/.test(x.note ?? "")),
+      JSON.stringify(rivalNotes));
+    check("v1.13.11: rival notes clear in risk lens",
+      rivalNotes.every(x => !/down %/.test(x.note ?? "") || /down % our model/.test(x.note ?? "")),
       JSON.stringify(rivalNotes));
     // v1.8.0/v1.8.1 (Kevin): opponent-only shirts in Fixtures,
     // Simulator and the hero next-fixture tile. The Weekend card
@@ -535,9 +538,21 @@ async function main() {
     redLabels.table = await redLabel();
     rivalHeights.table = await rivalPanelH();
     rivalGaps.table = await rivalRowTops();
+    const tableNotes = await ev(`[...document.querySelectorAll('[data-rival-row]')].map(r => r.querySelector('[data-rival-note]')?.innerText.trim())`);
+    check("v1.13.11: rival notes clear in table lens",
+      tableNotes.length >= 5 && tableNotes.every(n => /Opta final total: [0-9.]+ pts/.test(n ?? "")
+        && !/down % ours/.test(n ?? "")
+        && (!/down %/.test(n ?? "") || /no Opta down % yet/.test(n ?? ""))),
+      JSON.stringify(tableNotes));
     await click({ selector: "[data-rival-lens] button", index: 2 }, "rival form lens");
     await waitFor(`function(){ return !!document.querySelector("[data-form-zone]"); }`, "form lens metric");
     check("Batch F: form lens metric", true, "");
+    const formNotes = await ev(`[...document.querySelectorAll('[data-rival-row]')].map(r => r.querySelector('[data-rival-note]')?.innerText.trim())`);
+    check("v1.13.11: rival notes clear in form lens",
+      formNotes.length >= 5 && formNotes.every(n => /Opta final total: [0-9.]+ pts/.test(n ?? "")
+        && !/down % ours/.test(n ?? "")
+        && (!/down %/.test(n ?? "") || /no Opta down % yet/.test(n ?? ""))),
+      JSON.stringify(formNotes));
     const ranks = await ev(`[...document.querySelectorAll('[data-weekend-rank]')].map(e => e.innerText.trim())`);
     check("v1.5.10: weekend rank numbers sequential", ranks.length >= 2 && ranks.every((r, i) => r === "#" + (i + 1)), ranks.join(" "));
     // v1.5.11/v1.13.8 (Kevin): rank top-aligned with the fixture
@@ -973,7 +988,11 @@ async function main() {
       const tableWrap = document.querySelector("#table [role='region']");
       const rooting = [...document.querySelectorAll("#weekend [data-rooting-order] > li")]
         .map(li => li.innerText.replace(/\\s+/g, " "));
-      return { overlaps, freq, delta: Boolean(hero.querySelector("[data-hero-delta]")),
+      const deltaEl = hero.querySelector("[data-hero-delta]");
+      return { overlaps, freq, delta: Boolean(deltaEl),
+        deltaText: deltaEl?.textContent.trim().replace(/\\s+/g, " ") ?? null,
+        deltaLabel: deltaEl?.getAttribute("aria-label") ?? null,
+        deltaTitle: deltaEl?.getAttribute("title") ?? null,
         glyphs: /[⌂⚽▲▼●★]/.test(document.body.innerText),
         icons: document.querySelectorAll("[data-inline-icon]").length,
         tableFits: tableWrap ? tableWrap.scrollWidth <= tableWrap.clientWidth + 1 : false,
@@ -983,6 +1002,12 @@ async function main() {
       batchA.overlaps.length >= 2 && batchA.overlaps.every(o => !o), JSON.stringify(batchA.overlaps));
     check("UI17: hero frequency line present",
       /~\d+ in 10 seasons like this, we stay up/.test(batchA.freq), batchA.freq);
+    check("v1.13.11: hero delta clear, percentage points accessible",
+      !batchA.delta || (/^(UP|DOWN) [0-9.]+%( SINCE .+)?$/i.test(batchA.deltaText ?? "")
+        && !/PTS|AFTER/i.test(batchA.deltaText ?? "")
+        && /percentage points/i.test(batchA.deltaLabel ?? "")
+        && /percentage points/i.test(batchA.deltaTitle ?? "")),
+      JSON.stringify({ text: batchA.deltaText, label: batchA.deltaLabel }));
     check("UI17: inline SVG icons, no glyph icons",
       batchA.icons > 0 && !batchA.glyphs, `icons=${batchA.icons} glyphs=${batchA.glyphs}`);
     check("UI17: table fits without chip clipping", batchA.tableFits, JSON.stringify(batchA));
@@ -1340,6 +1365,14 @@ async function main() {
         text: el?.innerText.trim().replace(/\\s+/g, " ") ?? null,
         labels: boxes.map(b => b.innerText.trim().split(/\\s+/).at(-1)),
         overflow: el ? el.scrollWidth - el.clientWidth : null,
+        matchdayPill: (() => { const pill = el?.querySelector("[data-matchday-pill]");
+          if (!pill) return null; const cs = getComputedStyle(pill);
+          return { text: pill.innerText.trim(), bg: cs.backgroundColor, color: cs.color,
+            radius: cs.borderRadius, weight: Number(cs.fontWeight) }; })(),
+        tileGlow: (() => { const tile = document.querySelector('[data-hero-stat="next-fixture"]');
+          if (!tile) return null; const cs = getComputedStyle(tile);
+          return { animationName: cs.animationName, borderColor: cs.borderColor,
+            boxShadow: cs.boxShadow }; })(),
         docOverflow: document.documentElement.scrollWidth - innerWidth };
     })()`);
     if (cd.nextKickoff) {
@@ -1360,6 +1393,15 @@ async function main() {
         }
         check("countdown ticks every second", ticked && ticked !== cd.text,
           `"${cd.text}" -> "${ticked}"`);
+        if (cd.phase === "matchday")
+          check("v1.13.11: matchday tile glow and filled pill",
+            ["matchday-tile-breathe", "none"].includes(cd.tileGlow?.animationName)
+              && cd.tileGlow?.boxShadow !== "none"
+              && /^MATCHDAY$/i.test(cd.matchdayPill?.text ?? "")
+              && cd.matchdayPill?.bg === "rgb(108, 180, 228)"
+              && cd.matchdayPill?.color === "rgb(7, 24, 44)"
+              && cd.matchdayPill?.weight >= 800,
+            JSON.stringify({ tileGlow: cd.tileGlow, matchdayPill: cd.matchdayPill }));
       } else {
         check("countdown live/pending pill text",
           cd.phase === "live" ? /live now/i.test(cd.text ?? "") : /result pending/i.test(cd.text ?? ""),
@@ -1719,6 +1761,8 @@ async function main() {
         partialSummary: sec.querySelector("[data-weekend-partial-summary]")?.innerText.replace(/\\s+/g, " ") ?? null,
         partialSegments: [...sec.querySelectorAll("[data-partial-segment]")].length,
         segmentWeights: [...sec.querySelectorAll("[data-partial-segment]")].map(el => Number(getComputedStyle(el).fontWeight)),
+        segmentTransforms: [...sec.querySelectorAll("[data-partial-segment]")].map(el => getComputedStyle(el).textTransform),
+        segmentTexts: [...sec.querySelectorAll("[data-partial-segment]")].map(el => el.innerText.trim()),
         cushionArrow: sec.querySelector("[data-cushion-arrow]")?.getAttribute("data-cushion-arrow") ?? null,
         cushionText: sec.querySelector("[data-cushion-arrow]")?.innerText.replace(/\s+/g, " ") ?? null,
         pendingLineSingleLine: (() => { const el = sec.querySelector("[data-pending-line]"); const hype = sec.querySelector("[data-all-to-play]"); if (!el || !hype) return null; return Math.abs(el.getBoundingClientRect().top - hype.getBoundingClientRect().top) <= 2 && el.textContent.trim().endsWith("still to play. All to play for."); })(),
@@ -1785,6 +1829,8 @@ async function main() {
       // "All to play for." never orphans alone.
       check("v1.13.10: So-far segments bold, cushion arrow coloured, no orphan hype line",
         wk.segmentWeights.length === 3 && wk.segmentWeights.every(w => w >= 800)
+          && wk.segmentTransforms.every(t => t === "uppercase")
+          && wk.segmentTexts.every(t => t === t.toUpperCase())
           && !(wk.cushionText ?? "").includes("→")
           && wk.pendingLineSingleLine === true,
         JSON.stringify({ segmentWeights: wk.segmentWeights, cushionText: wk.cushionText, pendingLineSingleLine: wk.pendingLineSingleLine }));

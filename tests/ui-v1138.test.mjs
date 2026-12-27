@@ -11,9 +11,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
 
 describe("v1.13.8 queued batch", () => {
-  test("hero: % pts delta, no Position word on 16th tile", () => {
+  test("hero: clear % delta (superseded v1.13.11), no Position word on 16th tile", () => {
     const app = read("src/App.tsx");
-    expect(app).toContain("}% pts{deltaLabel");
+    expect(app).toContain("percentage points");
+    expect(app).not.toContain("}% pts{deltaLabel");
     expect(app).toContain("label: `${cov.points} points`");
     expect(app).not.toContain("Position · ${cov.points}");
   });
@@ -36,7 +37,8 @@ describe("v1.13.8 queued batch", () => {
   });
   test("copy: drop zone, Bournemouth %, games in hand, punchy Latest", () => {
     const app = read("src/App.tsx");
-    expect(app).toContain("down % ours");
+    expect(app).toContain("down % our model");
+    expect(app).not.toContain("down % ours");
     expect(app).toContain("Game in hand: ${inHand.map");
     expect(app).not.toContain("have a game in hand (${t.played} played)");
     const data = read("data.json");

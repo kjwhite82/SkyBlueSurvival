@@ -12,7 +12,7 @@ describe("v1.13.10 So-far polish", () => {
   test("So-far segments are bold (900, weight system)", () => {
     const app = read("src/App.tsx");
     expect(app).toContain(
-      "grid grid-cols-3 gap-1.5 text-center text-sm font-black",
+      "grid grid-cols-3 gap-1.5 text-center text-xs font-black uppercase",
     );
   });
   test("cushion: coloured direction arrow, no white horizontal arrow", () => {
