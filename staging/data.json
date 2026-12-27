@@ -1102,10 +1102,6 @@
     ],
     "sources": [
       {
-        "label": "Opta relegation percentages and predicted points for Sunderland and Crystal Palace",
-        "url": "https://allsport.com.ng/2026/12/20/supercomputer-has-updated-its-prediction-for-the-final-2026-27-premier-league-table-following-the-last-month-of-2026-27-season/"
-      },
-      {
         "label": "Relegation odds via bet365 including Sunderland and Crystal Palace",
         "url": "https://www.compare.bet/betting/football/english-premier-league/relegation-odds"
       },
@@ -1220,6 +1216,10 @@
       {
         "label": "Opta bottom-six relegation chances including Ipswich Town, Crystal Palace and Sunderland, 21 December 2026",
         "url": "https://thefalse9.com/2026/12/man-utd-relegation-chances-opta-38-percent-fifth-21-december.html"
+      },
+      {
+        "label": "Best relegation odds for Ipswich Town, Manchester City, Coventry City and Manchester United, 21 December 2026",
+        "url": "https://www.oddschecker.com/insight/football/20261221-premier-league-relegation-odds-man-united-5-1-after-arsenal-defeat"
       }
     ],
     "table": [
@@ -2258,7 +2258,7 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-27T21:43:19.517Z",
+      "mergedAt": "2026-12-27T22:46:28.051Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "17-17",
@@ -2267,8 +2267,8 @@
       "optaAsOf": "25 December 2026",
       "oddsAsOf": "27 December 2026",
       "editorialNewestDate": "2026-12-27",
-      "sourcesDated": 24,
-      "sourcesUndated": 6
+      "sourcesDated": 25,
+      "sourcesUndated": 5
     },
     "latest": [
       {
@@ -2959,8 +2959,8 @@
     "optaAsOf": "25 December 2026"
   },
   "status": {
-    "asOf": "2026-12-27T20:59:58.016Z",
-    "attemptedAt": "2026-12-27T20:59:56.387Z",
+    "asOf": "2026-12-27T22:44:51.763Z",
+    "attemptedAt": "2026-12-27T22:43:19.644Z",
     "error": null,
     "items": {
       "core": {
@@ -2968,13 +2968,17 @@
         "warnings": []
       },
       "editorial": {
-        "skipped": true
+        "fixtureOdds": "ok (0 completed, 0 partial/decimal stripped)",
+        "latest": "ok (64 stored)",
+        "odds": "kept stored (no usable fractional prices)",
+        "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 25 December 2026)",
+        "pundits": "ok (30 stored)"
       }
     },
     "key": "league-snapshot",
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-27T21:43:19.521Z"
+    "checkedAt": "2026-12-27T22:46:28.055Z"
   }
 }
