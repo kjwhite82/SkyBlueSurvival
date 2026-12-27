@@ -5,6 +5,25 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 27 December 2026 — v1.13.16 fan-voice hero/share, simulator fit
+- Hero/share fan voice (Kevin): removed "round still live" and
+  "cushion provisional" from verdict, cushion tile, result tile
+  and share card. Chelsea example now reads "Beaten by Chelsea
+  1–3. 16th on 16 points, three clear for now with two games
+  still to play." Share strap: "Three clear for now."; cushion
+  tile: "CLEAR FOR NOW" only; share result tile: "FULL TIME V
+  CHELSEA" with no truncated suffix.
+- Result tile tidied: opponent, "FULL TIME", big score and one
+  small line ("Two games still to play"); repeated points/cushion
+  inner box removed.
+- Simulator: long opponent names use a fitted mobile size so
+  "SUNDERLAND (A)" no longer runs under the W button; W/D/L
+  44px targets preserved. E2E now checks name/button overlap,
+  row overflow and target size on mobile and PC.
+- Tests: `tests/ui-v11316.test.mjs`; older gameweek tests updated
+  to the fan-voice wording. No What's new card (copy/layout
+  polish only); existing v1.13.13 card wording updated to match.
+
 ## 27 December 2026 — v1.13.15 leverage tie validator fix
 - Bug fix: validator no longer blocks publication when the top two
   leverage swings tie after rounding to 1dp (Fulham and Ipswich

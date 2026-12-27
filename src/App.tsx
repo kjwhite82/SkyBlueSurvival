@@ -1792,7 +1792,7 @@ export function App() {
             <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-2.5 lg:grid-cols-4 xl:grid-cols-[0.92fr_0.92fr_0.92fr_1.24fr]" aria-label="Key stats">
               {[
                 { id: "position", value: ordinal(cov.pos), label: `${cov.points} points`, positionFill: true },
-                { id: "cushion", value: `${cushion >= 0 ? "+" : ""}${cushion}`, label: focus.phase === "round-live" ? "Clear for now · provisional" : focus.phase === "round-complete" ? "Clear of the drop"  : cushion >= 0 ? "Clear of the drop" : "Points from safety", cushionFill: true, tone: survivalColour(Math.min(95, Math.max(5, 50 + cushion * 7))).text },
+                { id: "cushion", value: `${cushion >= 0 ? "+" : ""}${cushion}`, label: focus.phase === "round-live" ? "Clear for now" : focus.phase === "round-complete" ? "Clear of the drop"  : cushion >= 0 ? "Clear of the drop" : "Points from safety", cushionFill: true, tone: survivalColour(Math.min(95, Math.max(5, 50 + cushion * 7))).text },
                 { id: "games-left", value: `${gamesLeft}`, label: "Games left", pace: true },
                 {
                   id: "next-fixture",
@@ -1936,9 +1936,9 @@ export function App() {
                   {"countdown" in stat && stat.countdown && (
                     <div className="mt-auto w-full" data-hero-focus-phase={focus.phase}>
                       {focus.phase === "round-live" || focus.phase === "round-complete" || focus.phase === "season-complete" ? (
-                        <p data-countdown-phase={focus.phase} className="mt-2.5 rounded-lg border border-[var(--sky)]/60 bg-[var(--sky-16)] px-2 py-2 text-center font-[family-name:var(--font-display)] text-base font-black leading-snug tracking-tight text-[var(--sky)] sm:text-lg">
-                          {focus.tileNote}
-                          {focus.phase === "round-live" || focus.phase === "round-complete" ? <span className="block text-sm font-semibold text-white">{cov.points} pts · {cushion >= 0 ? `+${cushion}` : cushion} cushion{focus.phase === "round-live" ? " provisional" : ""}</span> : null}
+                        <p data-countdown-phase={focus.phase} className="mt-2.5 rounded-lg border border-[var(--sky)]/60 bg-[var(--sky-16)] px-2 py-2 text-center leading-snug tracking-tight">
+                          {focus.result ? <span data-hero-result-score className="block font-[family-name:var(--font-display)] text-3xl font-black text-white sm:text-4xl">{focus.result.coventryGoals}–{focus.result.opponentGoals}</span> : null}
+                          <span className="mt-1 block text-sm font-semibold text-[#c4def2]">{focus.tileNote}</span>
                         </p>
                       ) : (
                         <NextFixtureCountdown date={nextFixture?.date} kickoff={nextFixture?.kickoff} />
@@ -3285,7 +3285,7 @@ export function App() {
                   className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--white-04)] px-3.5 py-2.5 sm:min-h-[5rem] sm:gap-3 sm:py-3"
                 >
                   <div className="min-w-0">
-                    <span className={`flex items-center gap-2 text-pretty ${CLUB_NAME} text-white`}>
+                    <span data-simulator-name className="flex min-w-0 items-center gap-1.5 font-[family-name:var(--font-display)] text-sm font-black uppercase leading-tight tracking-[-0.03em] text-white sm:gap-2 sm:text-lg sm:tracking-[-0.02em]">
                       <ShirtIcon team={f.opponent} context="simulator" />
                       <span className="min-w-0 whitespace-nowrap">{shortTeam(f.opponent)} <span className="whitespace-nowrap font-sans text-sm font-semibold normal-case tracking-normal text-[var(--sky)]">({f.venue})</span></span>
                     </span>

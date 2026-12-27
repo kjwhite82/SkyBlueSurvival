@@ -448,7 +448,7 @@ export function heroGameweekFocus(args: {
     const result = covFixture?.homeGoals != null && covFixture.awayGoals != null
       ? coventryResult(covFixture) : undefined;
     return { ...base(fixture), phase: "season-complete", result,
-      tileLabel: result ? `Full time · ${result.scoreLabel}` : "Season complete",
+      tileLabel: result ? "Full time" : "Season complete",
       tileNote: "Final table settled" };
   }
   // Coventry result in, round still live: stay on this round.
@@ -456,8 +456,8 @@ export function heroGameweekFocus(args: {
     const fixture = fixtureFor(covFixture);
     const result = coventryResult(covFixture);
     return { ...base(fixture), phase: "round-live", result,
-      tileLabel: `Full time · ${result.scoreLabel}`,
-      tileNote: `Round still live · ${remaining} to play` };
+      tileLabel: "Full time",
+      tileNote: `${remaining === 1 ? "One game" : remaining === 2 ? "Two games" : `${remaining} games`} still to play` };
   }
   // Round complete (or Coventry game postponed and nothing else
   // unsettled): hero holds the current-round result for 24 hours
@@ -489,8 +489,8 @@ export function heroGameweekFocus(args: {
         && flipsAtMs != null && nowMs < flipsAtMs) {
       const result = coventryResult(covFixture);
       return { ...base(fixtureFor(covFixture)), phase: "round-complete", result, flipsAtMs,
-        tileLabel: `Full time · ${result.scoreLabel}`,
-        tileNote: "Round complete" };
+        tileLabel: "Full time",
+        tileNote: "All games played" };
     }
     const cd = countdownState(fixture.date, fixture.kickoff, nowMs);
     return { ...base(fixture), flipsAtMs,
@@ -1494,14 +1494,16 @@ export function computedVerdict(args: {
     const resultWord = focus.result.outcome === "W" ? "Job done against"
       : focus.result.outcome === "D" ? "Point banked against" : "Beaten by";
     const live = focus.phase === "round-live";
-    const cushionText = cushion > 0 ? `${gapWord} clear${live ? " for now" : ""}`
-      : cushion === 0 ? `Level with the drop${live ? " for now" : ""}`
-      : `${gapWord} short of safety${live ? " for now" : ""}`;
+    const gapLower = gapWord.toLowerCase();
+    const remainingWord = (NUMBER_WORDS[focus.remaining] ?? `${focus.remaining}`).toLowerCase();
+    const cushionText = cushion > 0 ? `${gapLower} clear${live ? " for now" : ""}`
+      : cushion === 0 ? `level with the drop${live ? " for now" : ""}`
+      : `${gapLower} short of safety${live ? " for now" : ""}`;
     return {
-      lead: bindTail(`${resultWord} ${opp} ${focus.result.coventryGoals}–${focus.result.opponentGoals} — ${live ? "round still live" : "round complete"}.`),
+      lead: bindTail(`${resultWord} ${opp} ${focus.result.coventryGoals}–${focus.result.opponentGoals}.`),
       rest: bindTail(live
-        ? `${ordinal(pos)} on ${args.points} points, cushion provisional while ${focus.remaining} game${focus.remaining === 1 ? "" : "s"} still to play. ${cushionText}. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.`
-        : `${ordinal(pos)} on ${args.points} points. ${cushionText}. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.`),
+        ? `${ordinal(pos)} on ${args.points} points, ${cushionText} with ${remainingWord} game${focus.remaining === 1 ? "" : "s"} still to play. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.`
+        : `${ordinal(pos)} on ${args.points} points, ${cushionText}. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.`),
     };
   }
   if (focus?.phase === "season-complete") {
@@ -1600,9 +1602,13 @@ export function shareCardModel(args: {
     : safe
       ? "Safe. The doubters can do one."
       : focus?.phase === "round-live"
-        ? "Round still live — cushion provisional."
+        ? args.cushion > 0 ? `${(NUMBER_WORDS[args.cushion] ?? args.cushion)} clear for now.`
+          : args.cushion === 0 ? "Level with danger for now."
+          : `${(NUMBER_WORDS[Math.abs(args.cushion)] ?? Math.abs(args.cushion))} short of safety for now.`
         : focus?.phase === "round-complete"
-          ? "Round complete — cushion settled."
+          ? args.cushion > 0 ? `${(NUMBER_WORDS[args.cushion] ?? args.cushion)} clear.`
+            : args.cushion === 0 ? "Level with danger."
+            : `${(NUMBER_WORDS[Math.abs(args.cushion)] ?? Math.abs(args.cushion))} short of safety.`
         : focus?.phase === "live"
           ? "Every point matters now."
           : !args.nextOpponent
@@ -1635,7 +1641,7 @@ export function shareCardModel(args: {
     position: ordinal(args.pos),
     positionLabel: `${args.points} pts banked`,
     cushion: `${args.cushion >= 0 ? "+" : ""}${args.cushion}`,
-    cushionLabel: relegated ? "Relegated" : safe ? "Safe" : focus?.phase === "round-live" ? "Clear for now · provisional" : args.cushion > 0
+    cushionLabel: relegated ? "Relegated" : safe ? "Safe" : focus?.phase === "round-live" ? "Clear for now" : args.cushion > 0
       ? "Clear of the drop"
       : args.cushion === 0
         ? "Level with danger"
@@ -1644,7 +1650,7 @@ export function shareCardModel(args: {
       ? `${focus.result.coventryGoals}–${focus.result.opponentGoals}`
       : focus?.phase === "season-complete" ? ordinal(args.pos) : nextName,
     nextLabel: (focus?.phase === "round-live" || focus?.phase === "round-complete") && focus.opponent
-      ? `Full time v ${shortTeam(focus.opponent)} · ${focus.phase === "round-live" ? "round still live" : "round complete"}`
+      ? `Full time v ${shortTeam(focus.opponent)}`
       : focus?.phase === "season-complete"
         ? "Final table settled"
         : args.nextOpponent

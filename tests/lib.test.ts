@@ -529,8 +529,8 @@ describe("model sanity", () => {
     expect(roundLive.phase).toBe("round-live");
     expect(roundLive.opponent).toBe("Chelsea");
     expect(roundLive.result?.outcome).toBe("W");
-    expect(computedVerdict({ pos: 15, points: 19, cushion: 6, gamesLeft: 21, optaSurvival: 70, bookiesSurvival: 55, bookiesOdds: "6/4", focus: roundLive }).rest).toContain("cushion provisional");
-    expect(shareCardModel({ season: "2026/27", lead: "x", optaSurvival: 70, modelSurvival: 60, bookiesSurvival: 55, bookiesOdds: "6/4", pos: 15, points: 19, cushion: 6, gamesLeft: 21, nextOpponent: "Chelsea", asOf: "27 December 2026", focus: roundLive }).nextLabel).toContain("round still live");
+    expect(computedVerdict({ pos: 15, points: 19, cushion: 6, gamesLeft: 21, optaSurvival: 70, bookiesSurvival: 55, bookiesOdds: "6/4", focus: roundLive }).rest).toContain("six clear for now with two games still to play");
+    expect(shareCardModel({ season: "2026/27", lead: "x", optaSurvival: 70, modelSurvival: 60, bookiesSurvival: 55, bookiesOdds: "6/4", pos: 15, points: 19, cushion: 6, gamesLeft: 21, nextOpponent: "Chelsea", asOf: "27 December 2026", focus: roundLive }).nextLabel).toBe("Full time v Chelsea");
     // Halfway rollover: Sun night still Chelsea, after halfway Brentford.
     const held = run(mk(played, played, played), ko + 8 * 3_600_000);
     expect(held.phase).toBe("round-complete");

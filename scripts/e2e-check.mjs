@@ -921,6 +921,20 @@ async function main() {
     check("simulator rows compact, no dead-space cards",
       rows.length === 5 && rows.every(h => h <= 110),
       `row heights ${rows.join("/")}`);
+    const simFit = await ev(`(() => [...document.querySelectorAll('#simulator [data-simulator-row]')].map(r => {
+      const name = r.querySelector('[data-simulator-name]');
+      const btns = [...r.querySelectorAll('button[aria-label*="against"]')];
+      const nr = name?.getBoundingClientRect(), br = btns[0]?.getBoundingClientRect();
+      return { name: name?.innerText.trim().replace(/\\s+/g, " ") ?? null,
+        nameRight: nr ? Math.round(nr.right) : null, buttonLeft: br ? Math.round(br.left) : null,
+        overlap: nr && br ? Math.round(nr.right - br.left) : null,
+        targets: btns.map(b => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)]),
+        rowOverflow: r.scrollWidth - r.clientWidth };
+    }))()`);
+    check("v1.13.16: simulator long names fit, W/D/L targets preserved",
+      simFit.length === 5 && simFit.every(x => x.overlap <= 0 && x.rowOverflow <= 1
+        && x.targets.length === 3 && x.targets.every(([w,h]) => w >= 44 && h >= 44)),
+      JSON.stringify(simFit));
     // Games-left pace fill: mobile/tablet only, hidden on desktop.
     const pace = await ev(`(() => {
       const el = [...document.querySelectorAll('[role="img"]')]
@@ -1376,7 +1390,7 @@ async function main() {
     })()`);
     check("v1.13.13: hero gameweek focus phase rendered and agrees with tile",
       ["upcoming", "matchday", "live", "result-pending", "round-live", "round-complete", "season-complete"].includes(cd.focusPhase)
-        && (cd.focusPhase !== "round-live" || /round still live/i.test(cd.heroTileText ?? ""))
+        && (cd.focusPhase !== "round-live" || (/games? still to play/i.test(cd.heroTileText ?? "") && !/round still live|provisional/i.test(cd.heroTileText ?? "")))
         && (cd.focusPhase !== "live" || /live now/i.test(cd.heroTileText ?? "")),
       JSON.stringify({ focusPhase: cd.focusPhase, heroTileText: cd.heroTileText }));
     if (cd.phase === "live")
@@ -1947,6 +1961,9 @@ async function main() {
       /^Share card:/.test(card.alt ?? "") && /Opta survival chance/.test(card.alt ?? ""),
       card.alt);
     const shareHeadline = (card.alt ?? "").split(" Opta survival chance")[0];
+    check("v1.13.16: share card fan voice, no round-live/provisional wording",
+      !/round still live|cushion provisional|clear for now · provisional/i.test(card.alt ?? ""),
+      card.alt);
     check("share card headline one exclamation, no duplicate live line",
       !/you're[\s\u00a0]next\./.test(shareHeadline)
         && (shareHeadline.match(/!/g) ?? []).length <= 1

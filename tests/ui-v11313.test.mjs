@@ -47,18 +47,19 @@ describe("v1.13.13 hero gameweek focus", () => {
     expect(f.result).toEqual({ coventryGoals: 2, opponentGoals: 1, outcome: "W", scoreLabel: "Coventry 2–1 Chelsea" });
     expect(f.remaining).toBe(2);
     expect(f.tileLabel).toContain("Full time");
-    expect(f.tileNote).toContain("Round still live");
+    expect(f.tileNote).toBe("Two games still to play");
     const verdict = computedVerdict({ pos: 15, points: 19, cushion: 6, gamesLeft: 21, optaSurvival: 70, bookiesSurvival: 55, bookiesOdds: "6/4", focus: f });
-    expect(verdict.lead).toContain("Chelsea 2–1");
-    expect(verdict.lead.replaceAll("\u00a0", " ")).toContain("round still live");
-    expect(verdict.rest).toContain("cushion provisional");
+    expect(verdict.lead.replaceAll("\u00a0", " ")).toContain("Chelsea 2–1");
+    expect(verdict.lead.replaceAll("\u00a0", " ")).not.toContain("round still live");
+    expect(verdict.rest).toContain("six clear for now with two games still to play");
+    expect(verdict.rest).not.toContain("provisional");
     expect(verdict.lead).not.toContain("Brentford");
     const card = shareCardModel({ season: "2026/27", lead: verdict.lead, optaSurvival: 70, modelSurvival: 60, bookiesSurvival: 55, bookiesOdds: "6/4", pos: 15, points: 19, cushion: 6, gamesLeft: 21, nextOpponent: f.opponent, nextVenue: f.venue, nextDate: f.date, asOf: "27 December 2026", focus: f });
     expect(card.nextValue).toBe("2–1");
     expect(card.nextLabel).toContain("Full time v Chelsea");
-    expect(card.nextLabel).toContain("round still live");
-    expect(card.cushionLabel).toContain("provisional");
-    expect(card.strap).toContain("Round still live");
+    expect(card.nextLabel).toBe("Full time v Chelsea");
+    expect(card.cushionLabel).toBe("Clear for now");
+    expect(card.strap).toBe("Six clear for now.");
   });
 
   test("round complete holds 24h, then rolls to next opponent", () => {
@@ -74,7 +75,7 @@ describe("v1.13.13 hero gameweek focus", () => {
     expect(after.opponent).toBe("Brentford");
     expect(after.phase).toBe("upcoming");
     const verdict = computedVerdict({ pos: 15, points: 19, cushion: 6, gamesLeft: 21, optaSurvival: 70, bookiesSurvival: 55, bookiesOdds: "6/4", focus: held });
-    expect(verdict.lead.replaceAll("\u00a0", " ")).toContain("round complete");
+    expect(verdict.lead.replaceAll("\u00a0", " ")).not.toContain("round complete");
     expect(verdict.rest).not.toContain("provisional");
     // Congestion guard: next kick-off within 48h rolls at halfway.
     const congested = focus(
@@ -130,7 +131,7 @@ describe("v1.13.13 hero gameweek focus", () => {
     const app = read("src/App.tsx");
     expect(app).toContain("heroGameweekFocus({ fixtures: snap.fixtures");
     expect(app).toContain("data-hero-focus-phase={focus.phase}");
-    expect(app).toContain("cushion{focus.phase");
+    expect(app).toContain("data-hero-result-score");
     expect(app).toContain("const nextFive = remainingFixtures.slice(0, 5)");
     expect(read("scripts/e2e-check.mjs")).toContain("v1.13.13: hero gameweek focus");
   });
