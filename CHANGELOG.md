@@ -5,6 +5,17 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 27 December 2026 — v1.14.4 Weekend verdicts specific, not duplicative
+- Kevin screenshot: Coventry/Man Utd Weekend cards showed generic
+  "That hurts us." above WANTED · PAINFUL/NIGHTMARE labels (no
+  verdict stored, UI fallback). Verdicts are now specific:
+  "Chelsea too strong; cushion down to three.", "United climb
+  out, two behind us." Stored "— hurts/helps" tails cleaned.
+- Missing/generic verdicts derive from score + live table in lib
+  (`weekendResultVerdict`), used by partial-round and Verdict
+  panels; merge cleans generic/duplicative verdicts on the way in
+  and the validator fails closed on them. No What's new card.
+
 ## 27 December 2026 — v1.14.3 optaAsOf monotonic, suspensions not Injury
 - 19:45 gate blocked: merge dropped `snapshot.optaAsOf` when
   extraction kept the stored Opta set and emitted no date.

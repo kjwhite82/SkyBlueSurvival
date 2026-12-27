@@ -6,7 +6,7 @@ import {
   cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, isClubVoice, latestTags, isLocalPundit, isLocalSource, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   effectiveNextFixture, frequencyLine, heroGameweekFocus, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, matchweekPhase, weekendProgress, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
-  shirtColours, survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, weekendCushionLine, type RivalLens, type Fixture, type Pundit, type Result,
+  shirtColours, survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, weekendCushionLine, weekendResultVerdict, type RivalLens, type Fixture, type Pundit, type Result,
   type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type WeekendRound,
 } from "./lib";
 
@@ -2134,7 +2134,7 @@ export function App() {
                               </span>
                               <span className="whitespace-nowrap text-sm font-medium text-[var(--dim)]">{f.date}</span>
                             </span>
-                            <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-semibold text-white" : "font-medium text-[var(--dim)]"}`}>{f.verdict}</span>
+                            <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-semibold text-white" : "font-medium text-[var(--dim)]"}`}>{weekendResultVerdict(f, panelTable, panelWeekend.cushionAfter)}</span>
                           </span>
                           {/* Label, not a button (v1.5.8): plain text with
                               a rule, no pill fill / tap-target height. */}
@@ -2269,7 +2269,7 @@ export function App() {
                       : f.wanted === "away" ? `Wanted: ${shortTeam(f.away)}`
                       : "No dog in this fight";
                     root = `${wantedLabel} · ${resultOutcomeLabel(impact, outcomeOccurrence, panelWeekend.matchweek)}`;
-                    why = f.verdict ?? (impact === "helps" ? "That helps us." : impact === "hurts" ? "That hurts us." : "Could have been worse for us.");
+                    why = weekendResultVerdict(f, panelTable, panelWeekend.cushionAfter);
                   }
                   const c = played && impact
                     ? survivalColour(impact === "helps" ? 85 : impact === "hurts" ? 15 : 50)

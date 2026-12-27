@@ -2021,7 +2021,7 @@
           "homeScore": 0,
           "kickoff": "15:00",
           "rank": 3,
-          "verdict": "Sunderland leapfrog us — hurts.",
+          "verdict": "Sunderland leapfrog us.",
           "wanted": "home"
         },
         {
@@ -2034,7 +2034,7 @@
           "homeScore": 0,
           "kickoff": "15:00",
           "rank": 6,
-          "verdict": "Fulham stay below us — helps.",
+          "verdict": "Fulham stay below us.",
           "wanted": "away"
         },
         {
@@ -2047,7 +2047,7 @@
           "homeScore": 0,
           "kickoff": "15:00",
           "rank": 5,
-          "verdict": "Ipswich stay in the drop zone — helps.",
+          "verdict": "Ipswich stay in the drop zone.",
           "wanted": "away"
         },
         {
@@ -2073,7 +2073,8 @@
           "homeScore": 1,
           "kickoff": "14:00",
           "rank": 1,
-          "wanted": "home"
+          "wanted": "home",
+          "verdict": "Chelsea too strong; cushion down to three."
         },
         {
           "away": "Nottingham Forest",
@@ -2085,7 +2086,8 @@
           "homeScore": 2,
           "kickoff": "16:30",
           "rank": 2,
-          "wanted": "away"
+          "wanted": "away",
+          "verdict": "United climb out, two behind us."
         },
         {
           "away": "Arsenal",

@@ -5,7 +5,7 @@ import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, effectiveNextFixture, gamesLeftTileModel, heroGameweekFocus, weekendFixtureSettled, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   fixturesCollapseLabel, fixturesExpandLabel, formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isStaleTransferStory, latestTags, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
-  ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, weekendProgress, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
+  ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, weekendProgress, cleanWeekendVerdict, weekendResultVerdict, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
 
@@ -856,5 +856,49 @@ describe("stale transfer + sack-race guards (v1.14.1)", () => {
   test("sack-race pricing is Pressure, candidate talks are not", () => {
     expect(latestTags(item({ category: "Team news", headline: "Lampard 7/1 in sack race", detail: "Priced to be the next manager out." }))).toContain("pressure");
     expect(latestTags(item({ category: "Manager rumour", headline: "Barry in talks with Ipswich", detail: "Candidate talks.", tags: ["pressure"] }))).not.toContain("pressure");
+  });
+});
+
+describe("weekend result verdicts specific (v1.14.4)", () => {
+  const table = snap.table;
+  const fx = (home: string, away: string) =>
+    snap.weekend!.fixtures.find((f) => f.home === home && f.away === away)!;
+  test("stored specific lines, tails cleaned, generic rejected", () => {
+    expect(weekendResultVerdict(fx("Coventry City", "Chelsea"), table, 3))
+      .toBe("Chelsea too strong; cushion down to three.");
+    expect(weekendResultVerdict(fx("Manchester United", "Nottingham Forest"), table, 3))
+      .toBe("United climb out, two behind us.");
+    expect(cleanWeekendVerdict("Sunderland leapfrog us — hurts.")).toBe("Sunderland leapfrog us.");
+    expect(cleanWeekendVerdict("That hurts us.")).toBeNull();
+    expect(cleanWeekendVerdict(undefined)).toBeNull();
+    expect(cleanWeekendVerdict("Spurs pull clear of us")).toBe("Spurs pull clear of us.");
+  });
+  test("missing verdicts derive from score + table", () => {
+    const base = { date: "Sun 27 Dec", wanted: "home" as const };
+    expect(weekendResultVerdict({ ...base, home: "Coventry City", away: "Chelsea", homeGoals: 2, awayGoals: 0 }, table, 6))
+      .toBe("We take the points; 16th on 16.");
+    expect(weekendResultVerdict({ ...base, home: "Chelsea", away: "Coventry City", homeGoals: 1, awayGoals: 1 }, table, 4))
+      .toBe("A point apiece; 16th on 16.");
+    expect(weekendResultVerdict({ ...base, home: "Coventry City", away: "Chelsea", homeGoals: 1, awayGoals: 3 }, table, 3))
+      .toBe("Chelsea too strong; cushion down to three.");
+    expect(weekendResultVerdict({ ...base, home: "Coventry City", away: "Chelsea", homeGoals: 0, awayGoals: 1 }, table, null))
+      .toBe("Chelsea too strong; 16th on 16.");
+    expect(weekendResultVerdict({ ...base, home: "Manchester United", away: "Nottingham Forest", homeGoals: 2, awayGoals: 0, wanted: "away", verdict: "That hurts us." }, table, 3))
+      .toBe("Man Utd 17th, two behind us.");
+    expect(weekendResultVerdict({ ...base, home: "Fulham", away: "Brighton", homeGoals: 0, awayGoals: 4, wanted: "away" }, table, 3))
+      .toBe("Fulham 18th, three behind us.");
+    expect(weekendResultVerdict({ ...base, home: "Sunderland", away: "Everton", homeGoals: 1, awayGoals: 0, wanted: "away" }, table, 3))
+      .toBe("Sunderland 15th, one ahead of us.");
+    expect(weekendResultVerdict({ ...base, home: "Ipswich Town", away: "Brentford", homeGoals: 0, awayGoals: 0, wanted: "away" }, table, 3))
+      .toContain("Both drop two.");
+    expect(weekendResultVerdict({ ...base, home: "Crystal Palace", away: "Arsenal" }, table, 3))
+      .toBe("Still to play.");
+    expect(weekendResultVerdict({ ...base, home: "Unknown FC", away: "Other Town", homeGoals: 1, awayGoals: 0 }, table, 3))
+      .toBe("Unknown FC take the points.");
+    expect(weekendResultVerdict({ ...base, home: "Unknown FC", away: "Other Town", homeGoals: 0, awayGoals: 0 }, table, 3))
+      .toBe("Both drop two.");
+    const level = table.map((t) => t.team === "Manchester United" ? { ...t, points: 16 } : t);
+    expect(weekendResultVerdict({ ...base, home: "Manchester United", away: "Nottingham Forest", homeGoals: 2, awayGoals: 0, wanted: "away" }, level, 3))
+      .toBe("Man Utd level with us, 17th.");
   });
 });

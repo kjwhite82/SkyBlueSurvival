@@ -65,6 +65,18 @@ const report = {
   kickoffGuard: { preserved: [], rejected: [], acceptedNew: [] },
 };
 const out = structuredClone(pub);
+// Weekend verdicts (Kevin, 27 Dec 2026): the card label already says
+// WANTED · PAINFUL/NIGHTMARE, so a stored verdict must be specific —
+// generic "That hurts us." and trailing "— hurts/helps" duplicate it.
+// Clean on the way in; the UI derives a specific line when none stored.
+const cleanWeekendVerdict = v => {
+  if (typeof v !== "string") return undefined;
+  const cleaned = v.trim().replace(/\s*[—–-]\s*(that\s+)?(helps|hurts)(\s+us)?\.?$/i, "").trim();
+  if (!cleaned || /^(that\s+)?(helps|hurts)(\s+us)?\.?$|^could have been worse( for us)?\.?$/i.test(cleaned))
+    return undefined;
+  return /[.!?]$/.test(cleaned) ? cleaned : `${cleaned}.`;
+};
+
 
 // ---- fixture-date parsing (dates are display strings, often yearless) ----
 const MARCH_ONWARDS_CUTOFF = Date.UTC(2027, 2, 1); // 1 Mar 2027
@@ -348,7 +360,7 @@ if (incWeekendValid) {
         wanted: f.wanted ?? prev?.wanted,
         homeGoals: f.homeGoals ?? prev?.homeGoals,
         awayGoals: f.awayGoals ?? prev?.awayGoals,
-        verdict: f.verdict ?? prev?.verdict,
+        verdict: cleanWeekendVerdict(f.verdict) ?? cleanWeekendVerdict(prev?.verdict),
         status: ["postponed", "delayed", "abandoned"].includes(f.status) ? f.status
           : prev?.status === "postponed" ? "postponed" : undefined,
         // Published rank for this matchweek wins over anything the

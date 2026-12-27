@@ -158,6 +158,13 @@ for (const f of [...weekendFixtures, ...(plain(snap.weekend?.next) ? arr(snap.we
     errors.push(`weekend fixture ${f.home} v ${f.away} wanted invalid: ${f.wanted}`);
   if (f.rank != null && (!Number.isInteger(f.rank) || f.rank < 1))
     errors.push(`weekend fixture ${f.home} v ${f.away} rank invalid: ${f.rank}`);
+  // Weekend verdict must be specific (Kevin, 27 Dec 2026): generic
+  // "That hurts us." or a trailing "— hurts/helps" duplicates the
+  // WANTED · PAINFUL label on the card. Missing is fine (UI derives).
+  if (f.verdict != null && (typeof f.verdict !== "string" ||
+      /^(that\s+)?(helps|hurts)(\s+us)?\.?$|^could have been worse( for us)?\.?$/i.test(f.verdict.trim()) ||
+      /[—–-]\s*(that\s+)?(helps|hurts)(\s+us)?\.?$/i.test(f.verdict.trim())))
+    errors.push(`weekend fixture ${f.home} v ${f.away} verdict generic/duplicative: ${f.verdict}`);
 }
 // Frozen importance rank (Kevin, 26 Dec 2026): the current round's
 // fixtures all carry a unique rank, set when the round became

@@ -335,6 +335,77 @@ export function resultImpact(f: WeekendFixture): ResultImpact | null {
 }
 
 /**
+ * Specific Weekend result line (Kevin, 27 Dec 2026): the card already
+ * carries a WANTED · PAINFUL/NIGHTMARE label, so the description must
+ * say what actually changed — never the generic "That hurts us." /
+ * "That helps us." fallback, and never a stored tail like
+ * "— hurts." repeating the label. Stored verdicts are cleaned;
+ * missing/generic ones are derived from the score + live table
+ * (position and gap to us), in fan voice.
+ */
+const GENERIC_WEEKEND_VERDICT =
+  /^(that\s+)?(helps|hurts)(\s+us)?\.?$|^could have been worse( for us)?\.?$/i;
+export function cleanWeekendVerdict(verdict: string | null | undefined): string | null {
+  if (typeof verdict !== "string") return null;
+  const cleaned = verdict
+    .trim()
+    .replace(/\s*[—–-]\s*(that\s+)?(helps|hurts)(\s+us)?\.?$/i, "")
+    .trim();
+  if (!cleaned || GENERIC_WEEKEND_VERDICT.test(cleaned)) return null;
+  return /[.!?]$/.test(cleaned) ? cleaned : `${cleaned}.`;
+}
+export function weekendResultVerdict(
+  f: WeekendFixture,
+  table: { team: string; pos: number; points: number }[],
+  cushionAfter?: number | null,
+): string {
+  const stored = cleanWeekendVerdict(f.verdict);
+  if (stored) return stored;
+  const cov = table.find((t) => t.team === "Coventry City");
+  const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  const gapWord = (n: number) => words[Math.abs(n)] ?? `${Math.abs(n)}`;
+  const gapLine = (row: { team: string; pos: number; points: number }) => {
+    if (!cov) return `${shortTeam(row.team)} ${ordinal(row.pos)} on ${row.points} pts.`;
+    const gap = cov.points - row.points;
+    if (gap === 0) return `${shortTeam(row.team)} level with us, ${ordinal(row.pos)}.`;
+    return gap > 0
+      ? `${shortTeam(row.team)} ${ordinal(row.pos)}, ${gapWord(gap)} behind us.`
+      : `${shortTeam(row.team)} ${ordinal(row.pos)}, ${gapWord(gap)} ahead of us.`;
+  };
+  if (f.homeGoals == null || f.awayGoals == null) return "Still to play.";
+  const ours = f.home === "Coventry City" || f.away === "Coventry City";
+  if (ours && cov) {
+    const opp = shortTeam(f.home === "Coventry City" ? f.away : f.home);
+    const ourGoals = f.home === "Coventry City" ? f.homeGoals : f.awayGoals;
+    const oppGoals = f.home === "Coventry City" ? f.awayGoals : f.homeGoals;
+    if (ourGoals > oppGoals)
+      return `We take the points; ${ordinal(cov.pos)} on ${cov.points}.`;
+    if (ourGoals === oppGoals)
+      return `A point apiece; ${ordinal(cov.pos)} on ${cov.points}.`;
+    return cushionAfter != null && cushionAfter > 0
+      ? `${opp} too strong; cushion down to ${gapWord(cushionAfter)}.`
+      : `${opp} too strong; ${ordinal(cov.pos)} on ${cov.points}.`;
+  }
+  const homeRow = table.find((t) => t.team === f.home);
+  const awayRow = table.find((t) => t.team === f.away);
+  const impact = resultImpact(f) ?? "neutral";
+  if (f.homeGoals === f.awayGoals) {
+    const lower = [homeRow, awayRow]
+      .filter((r): r is NonNullable<typeof r> => !!r && r.team !== "Coventry City")
+      .sort((a, b) => b.pos - a.pos)[0];
+    return lower ? `Both drop two. ${gapLine(lower)}` : "Both drop two.";
+  }
+  const winner = f.homeGoals > f.awayGoals ? homeRow : awayRow;
+  const loser = f.homeGoals > f.awayGoals ? awayRow : homeRow;
+  // Helps: the rival we wanted beaten stayed down — name them.
+  // Hurts/neutral: the winner is the threat closing in — name them.
+  const focus = impact === "helps" ? loser : winner;
+  if (focus) return gapLine(focus);
+  const winnerName = shortTeam(f.homeGoals > f.awayGoals ? f.home : f.away);
+  return `${winnerName} take the points.`;
+}
+
+/**
  * Which face the matchweek panel shows. Before/during the round:
  * rooting guide, with played fixtures flipped to score + verdict as
  * soon as their score lands (partial round). Once every fixture has
