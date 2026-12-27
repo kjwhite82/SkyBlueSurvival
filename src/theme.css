@@ -218,8 +218,27 @@ section[id] { scroll-margin-top: 84px; }
   box-shadow: 0 0 0 1px rgba(156, 211, 245, 0.42), 0 0 26px rgba(108, 180, 228, 0.38);
   animation: matchday-tile-breathe 2.8s ease-in-out infinite;
 }
+/* Live hero tile (Kevin, 27 Dec 2026): glow turns green and keeps
+   breathing while Coventry are playing, so the tile does not go
+   quiet at kick-off. Reduced motion: strong static green border. */
+@keyframes live-tile-breathe {
+  0%, 100% {
+    border-color: rgba(126, 226, 168, 0.55);
+    box-shadow: 0 0 0 1px rgba(126, 226, 168, 0.18), 0 0 14px rgba(126, 226, 168, 0.16);
+  }
+  50% {
+    border-color: rgba(126, 226, 168, 0.98);
+    box-shadow: 0 0 0 1px rgba(126, 226, 168, 0.42), 0 0 26px rgba(126, 226, 168, 0.38);
+  }
+}
+[data-hero-stat="next-fixture"]:has([data-countdown-phase="live"]) {
+  border-color: rgba(126, 226, 168, 0.98);
+  box-shadow: 0 0 0 1px rgba(126, 226, 168, 0.42), 0 0 26px rgba(126, 226, 168, 0.38);
+  animation: live-tile-breathe 2.8s ease-in-out infinite;
+}
 @media (prefers-reduced-motion: reduce) {
-  [data-hero-stat="next-fixture"]:has([data-countdown-phase="matchday"]) {
+  [data-hero-stat="next-fixture"]:has([data-countdown-phase="matchday"]),
+  [data-hero-stat="next-fixture"]:has([data-countdown-phase="live"]) {
     animation: none;
   }
 }

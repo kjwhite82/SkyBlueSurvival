@@ -14,7 +14,7 @@ describe("ui v1.8.1 no Weekend shirt", () => {
   test("Weekend cards carry no shirt; hero tile keeps opponent shirt", () => {
     const app = read("src/App.tsx");
     expect(app).not.toContain('ours ? <ShirtIcon');
-    expect(app).toContain("shirtTeam: nextFixture?.opponent");
+    expect(app).toContain("shirtTeam: focus.phase === \"season-complete\" ? undefined : nextFixture?.opponent");
     expect(app).toContain('<ShirtIcon team={stat.shirtTeam} context="next-fixture" />');
     // Fixtures/Simulator/Rival shirts untouched.
     expect(app).toContain('<ShirtIcon team={f.opponent} context="fixture" />');

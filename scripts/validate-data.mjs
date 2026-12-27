@@ -104,7 +104,7 @@ if (played.length === 20) {
   // --allow-spread only after verifying a round is genuinely in progress.
   const weekend = plain(snap.weekend) ? arr(snap.weekend.fixtures).filter(plain) : [];
   const roundInProgress = weekend.some((f) => f.homeGoals != null && f.awayGoals != null)
-    && weekend.some((f) => f.homeGoals == null || f.awayGoals == null);
+    && weekend.some((f) => (f.homeGoals == null || f.awayGoals == null) && f.status !== "postponed");
   if (spread > 1) errors.push(`played spread is ${spread} (min ${Math.min(...played)}, max ${Math.max(...played)}); snapshot likely predates a completed match`);
   else if (spread === 1 && !allowSpread && !roundInProgress)
     errors.push(`played spread is 1 (min ${Math.min(...played)}, max ${Math.max(...played)}); verify the round is still in progress, then re-run with --allow-spread`);
@@ -150,6 +150,10 @@ for (const f of [...weekendFixtures, ...(plain(snap.weekend?.next) ? arr(snap.we
       errors.push(`weekend fixture ${f.home} v ${f.away} ${k} not a sane score: ${f[k]}`);
   if ((f.homeGoals == null) !== (f.awayGoals == null))
     errors.push(`weekend fixture ${f.home} v ${f.away} has only one score`);
+  if (f.status != null && !["postponed", "delayed", "abandoned"].includes(f.status))
+    errors.push(`weekend fixture ${f.home} v ${f.away} status invalid: ${f.status}`);
+  if (f.status === "postponed" && f.homeGoals != null)
+    errors.push(`weekend fixture ${f.home} v ${f.away} postponed but has a score`);
   if (f.wanted != null && !["home", "draw", "away", "none"].includes(f.wanted))
     errors.push(`weekend fixture ${f.home} v ${f.away} wanted invalid: ${f.wanted}`);
   if (f.rank != null && (!Number.isInteger(f.rank) || f.rank < 1))

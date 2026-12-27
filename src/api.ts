@@ -104,6 +104,11 @@ export interface WeekendFixture {
   /** ISO kick-off, for the halfway flip to the next round. */
   kickoffAt?: string;
   homeGoals?: number; awayGoals?: number;
+  /** Fixture state when there is no full-time score. Only
+   * "postponed" settles a round for hero rollover; delayed or
+   * abandoned games keep the round live until a score or an
+   * official postponement lands (Kevin, 27 Dec 2026). */
+  status?: "postponed" | "delayed" | "abandoned";
   wanted?: "home" | "draw" | "away" | "none";
   /** Punchy post-round verdict line, written with the score. */
   verdict?: string;

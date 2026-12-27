@@ -23,6 +23,16 @@ results move the table. Extraction must never set or change `rank`
 published rank within a round, and the validator rejects a changed
 or stripped rank.
 
+Hero gameweek focus (27 Dec 2026): the current round owns the hero
+until every stored weekend fixture is full-time or officially
+postponed. Extraction must set `status: "postponed"` on a weekend
+fixture only when postponement is officially confirmed (club/league),
+`status: "delayed"`/`"abandoned"` while a game is held up or stopped
+without a postponement decision, and omit status otherwise. Never
+invent a score or a postponement to force rollover; a missing score
+keeps the round live. Provisional full-times count as finished
+(above).
+
 ## Prompt text to use in the editorial (news) extraction layer
 
 Replace the separate "what's changed" and "January window / injury

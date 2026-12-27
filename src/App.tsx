@@ -5,7 +5,7 @@ import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
   cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, isClubVoice, latestTags, isLocalPundit, isLocalSource, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
-  effectiveNextFixture, frequencyLine, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, matchweekPhase, weekendProgress, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
+  effectiveNextFixture, frequencyLine, heroGameweekFocus, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, matchweekPhase, weekendProgress, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
   shirtColours, survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, type RivalLens, type Fixture, type Pundit, type Result,
   type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type WeekendRound,
 } from "./lib";
@@ -1514,6 +1514,13 @@ export function App() {
   // placeholders meanwhile. Base is whichever of city/no-city is
   // toggled, and an empty scenario is the base. (The draw/lose-next-
   // game runs the old code computed were never displayed — dropped.)
+  // Halfway rollover flips client-side (Kevin, 27 Dec 2026): tick
+  // once a minute so hero/verdict/share switch without a publish.
+  const [heroNow, setHeroNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setHeroNow(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
   const sims = useSimulations(snap, scenario, cityDeducted);
   const noCitySim = sims.noCity;
   const citySim = sims.city;
@@ -1595,11 +1602,15 @@ export function App() {
   const moodSelectedIndex = Math.min(moodSelected ?? moodPoints.length - 1, moodPoints.length - 1);
   const moodPoint = moodPoints[moodSelectedIndex];
 
-  // Hero verdict: generated from live data on every render, so it
-  // updates hourly and straight after a result (never stale copy).
-  // Next fixture rolls on as soon as our weekend score lands, even
-  // before the refresh rolls fixtures[0] (dynamic post-results).
-  const nextFixture = effectiveNextFixture(snap.fixtures, snap.weekend);
+  // Hero gameweek focus (Kevin, 27 Dec 2026): current round owns
+  // hero tile, verdict and share card until every stored round
+  // fixture is full-time or postponed; then next opponent takes
+  // over. Simulator/fixtures still start at next unplayed game.
+  const focus = heroGameweekFocus({ fixtures: snap.fixtures, weekend: snap.weekend, gamesLeft, nowMs: heroNow });
+  const nextFixture = focus.fixture;
+  const unplayedFixture = effectiveNextFixture(snap.fixtures, snap.weekend);
+  const unplayedIndex = unplayedFixture ? snap.fixtures.indexOf(unplayedFixture) : snap.fixtures.length;
+  const remainingFixtures = snap.fixtures.slice(Math.max(0, unplayedIndex));
   const verdict = computedVerdict({
       pos: cov.pos,
       points: cov.points,
@@ -1613,6 +1624,7 @@ export function App() {
       nextDate: nextFixture?.date,
       lastResult: cov.form?.[cov.form.length - 1],
       daysToNext: daysUntilFixture(nextFixture?.date, snap.asOf),
+      focus,
     });
 
   const shareCard = shareCardModel({
@@ -1631,6 +1643,7 @@ export function App() {
     nextDate: nextFixture?.date,
     nextKickoff: nextFixture?.kickoff,
     asOf: snap.asOf,
+    focus,
   });
   // Split "Sun 27 Dec" so the kick-off can bind to "27 Dec" with
   // non-breaking spaces: the time never orphans onto its own line
@@ -1639,7 +1652,7 @@ export function App() {
   const nextDateHead = nextDateParts.slice(0, -2).join(" ");
   const nextDateTail = nextDateParts.slice(-2).join("\u00a0");
 
-  const nextFive = snap.fixtures.slice(0, 5);
+  const nextFive = remainingFixtures.slice(0, 5);
   const scenarioPoints = nextFive.reduce((sum, f) => {
     const r = scenario[f.matchweek];
     return sum + (r === "W" ? 3 : r === "D" ? 1 : 0);
@@ -1779,14 +1792,17 @@ export function App() {
             <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-2.5 lg:grid-cols-4 xl:grid-cols-[0.92fr_0.92fr_0.92fr_1.24fr]" aria-label="Key stats">
               {[
                 { id: "position", value: ordinal(cov.pos), label: `${cov.points} points`, positionFill: true },
-                { id: "cushion", value: `${cushion >= 0 ? "+" : ""}${cushion}`, label: cushion >= 0 ? "Clear of the drop" : "Points from safety", cushionFill: true, tone: survivalColour(Math.min(95, Math.max(5, 50 + cushion * 7))).text },
+                { id: "cushion", value: `${cushion >= 0 ? "+" : ""}${cushion}`, label: focus.phase === "round-live" ? "Clear for now · provisional" : focus.phase === "round-complete" ? "Clear of the drop"  : cushion >= 0 ? "Clear of the drop" : "Points from safety", cushionFill: true, tone: survivalColour(Math.min(95, Math.max(5, 50 + cushion * 7))).text },
                 { id: "games-left", value: `${gamesLeft}`, label: "Games left", pace: true },
                 {
                   id: "next-fixture",
-                  value: nextFixture ? shortTeam(nextFixture.opponent) : "—",
-                  label: (
+                  value: focus.phase === "season-complete" ? ordinal(cov.pos)
+                    : nextFixture ? shortTeam(nextFixture.opponent) : "—",
+                  label: focus.phase === "round-live" || focus.phase === "round-complete" || focus.phase === "season-complete"
+                    ? focus.tileLabel
+                    : (
                     <>
-                      Next · {nextFixture?.venue === "H" ? "home" : "away"}
+                      {focus.tileLabel}
                       {nextDateHead ? ` · ${nextDateHead}` : ""}{" "}
                       <span className="whitespace-nowrap">
                         {nextDateTail}
@@ -1796,7 +1812,7 @@ export function App() {
                   ),
                   labelClass: "xl:whitespace-nowrap xl:tracking-[0.06em]",
                   countdown: true,
-                  shirtTeam: nextFixture?.opponent,
+                  shirtTeam: focus.phase === "season-complete" ? undefined : nextFixture?.opponent,
                 },
               ].map((stat) => (
                 <div
@@ -1918,8 +1934,15 @@ export function App() {
                     </div>
                   )}
                   {"countdown" in stat && stat.countdown && (
-                    <div className="mt-auto w-full">
-                      <NextFixtureCountdown date={nextFixture?.date} kickoff={nextFixture?.kickoff} />
+                    <div className="mt-auto w-full" data-hero-focus-phase={focus.phase}>
+                      {focus.phase === "round-live" || focus.phase === "round-complete" || focus.phase === "season-complete" ? (
+                        <p data-countdown-phase={focus.phase} className="mt-2.5 rounded-lg border border-[var(--sky)]/60 bg-[var(--sky-16)] px-2 py-2 text-center font-[family-name:var(--font-display)] text-base font-black leading-snug tracking-tight text-[var(--sky)] sm:text-lg">
+                          {focus.tileNote}
+                          {focus.phase === "round-live" || focus.phase === "round-complete" ? <span className="block text-sm font-semibold text-white">{cov.points} pts · {cushion >= 0 ? `+${cushion}` : cushion} cushion{focus.phase === "round-live" ? " provisional" : ""}</span> : null}
+                        </p>
+                      ) : (
+                        <NextFixtureCountdown date={nextFixture?.date} kickoff={nextFixture?.kickoff} />
+                      )}
                     </div>
                   )}
                 </div>
@@ -2833,7 +2856,7 @@ export function App() {
               <div className="grid grid-cols-3 gap-2.5">
                 {(() => {
                   const atCurrentRate = cov.points + (cov.points / cov.played) * gamesLeft;
-                  const marketTotal = cov.points + snap.fixtures.reduce((sum, f) => sum + marketXPts(f), 0);
+                  const marketTotal = cov.points + remainingFixtures.reduce((sum, f) => sum + marketXPts(f), 0);
                   const tiles = [
                     { label: "At our current rate", value: atCurrentRate, note: `${(cov.points / cov.played).toFixed(2)}/game held` },
                     ...(optaCov?.predictedPoints != null
@@ -2863,11 +2886,11 @@ export function App() {
             grouped by matchweek (UI17 #7).
             Bookmaker prices stay listed wherever we have them. */}
         <section id="fixtures" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-          <SectionTitle icon="fixtures" sub={`${snap.fixtures.length} games left. Five will define us. Difficulty and swing: see Method.`}>
-            Remaining fixtures ({snap.fixtures.length})
+          <SectionTitle icon="fixtures" sub={`${remainingFixtures.length} games left. Five will define us. Difficulty and swing: see Method.`}>
+            Remaining fixtures ({remainingFixtures.length})
           </SectionTitle>
           {(() => {
-            const fixtures = snap.fixtures;
+            const fixtures = remainingFixtures;
             const totalXPts = fixtures.reduce((sum, f) => sum + blendedXPts(f), 0);
             const marketTotalXPts = fixtures.reduce((sum, f) => sum + marketXPts(f), 0);
             const formValues = fixtures.map(formXPts).filter((v): v is number => v != null);
@@ -2944,7 +2967,7 @@ export function App() {
                   at home and ≈{awayXPts.toFixed(1)} away — our home form has to carry us.
                   {biggestSwing?.leverage && smallestSwing?.leverage ? (
                     <>
-                      {" "}Biggest swing of the {snap.fixtures.length} games left: {shortTeam(biggestSwing.opponent)} ({biggestSwing.venue}) moves our survival
+                      {" "}Biggest swing of the {remainingFixtures.length} games left: {shortTeam(biggestSwing.opponent)} ({biggestSwing.venue}) moves our survival
                       chance by ≈{biggestSwing.leverage.swingPp.toFixed(1)} points between a win and a loss;
                       even the smallest swing, {shortTeam(smallestSwing.opponent)} ({smallestSwing.venue}), is
                       ≈{smallestSwing.leverage.swingPp.toFixed(1)} points. That narrow range is why the
@@ -2968,10 +2991,10 @@ export function App() {
             // read as broken. A screen-reader-only live count below
             // carries the combined result instead.
             const primaryCount = (key: typeof fixtureFilter) =>
-              snap.fixtures.filter((f) => matchesPrimary(f, key)).length;
+              remainingFixtures.filter((f) => matchesPrimary(f, key)).length;
             const difficultyCount = (n: number) =>
-              snap.fixtures.filter((f) => f.fdr === n).length;
-            const matched = snap.fixtures.filter(
+              remainingFixtures.filter((f) => f.fdr === n).length;
+            const matched = remainingFixtures.filter(
               (f) => matchesPrimary(f, fixtureFilter) && (difficultyFilter == null || f.fdr === difficultyFilter),
             ).length;
             const showing = fixturesExpanded ? matched : Math.min(5, matched);
@@ -3078,7 +3101,7 @@ export function App() {
             );
           })()}
           {(() => {
-            const visible = snap.fixtures.filter(
+            const visible = remainingFixtures.filter(
               (f) =>
                 (fixtureFilter === "all"
                   ? true
@@ -3155,7 +3178,7 @@ export function App() {
                             <p
                               data-fixture-swing
                               className="whitespace-nowrap tracking-[-0.08em]"
-                              aria-label={`Swing approximately ${f.leverage.swingPp.toFixed(1)} percentage points, ${ordinal(f.leverage.rank)} biggest of ${snap.fixtures.length}, ${f.leverage.label.replace(/ swing$/, "")}`}
+                              aria-label={`Swing approximately ${f.leverage.swingPp.toFixed(1)} percentage points, ${ordinal(f.leverage.rank)} biggest of ${remainingFixtures.length}, ${f.leverage.label.replace(/ swing$/, "")}`}
                               title={`${f.leverage.label}: model survival ${f.leverage.winSurvivalPct.toFixed(1)}% if we win, ${f.leverage.drawSurvivalPct.toFixed(1)}% if we draw, ${f.leverage.lossSurvivalPct.toFixed(1)}% if we lose`}
                             >
                               Swing <span className="font-semibold text-white">≈{f.leverage.swingPp.toFixed(1)}pp</span>

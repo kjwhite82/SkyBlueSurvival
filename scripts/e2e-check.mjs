@@ -1358,6 +1358,8 @@ async function main() {
       const boxes = el ? [...el.querySelectorAll(':scope > div > div')] : [];
       return { nextKickoff: next?.kickoff ?? null, nextOpponent: next?.opponent ?? null,
         phase: el?.getAttribute("data-countdown-phase") ?? null,
+        focusPhase: document.querySelector('[data-hero-focus-phase]')?.getAttribute("data-hero-focus-phase") ?? null,
+        heroTileText: document.querySelector('[data-hero-stat="next-fixture"]')?.innerText.trim().replace(/\s+/g, " ") ?? null,
         ariaHidden: el?.getAttribute("aria-hidden") ?? null,
         text: el?.innerText.trim().replace(/\\s+/g, " ") ?? null,
         labels: boxes.map(b => b.innerText.trim().split(/\\s+/).at(-1)),
@@ -1372,7 +1374,17 @@ async function main() {
             boxShadow: cs.boxShadow }; })(),
         docOverflow: document.documentElement.scrollWidth - innerWidth };
     })()`);
-    if (cd.nextKickoff) {
+    check("v1.13.13: hero gameweek focus phase rendered and agrees with tile",
+      ["upcoming", "matchday", "live", "result-pending", "round-live", "round-complete", "season-complete"].includes(cd.focusPhase)
+        && (cd.focusPhase !== "round-live" || /round still live/i.test(cd.heroTileText ?? ""))
+        && (cd.focusPhase !== "live" || /live now/i.test(cd.heroTileText ?? "")),
+      JSON.stringify({ focusPhase: cd.focusPhase, heroTileText: cd.heroTileText }));
+    if (cd.phase === "live")
+      check("v1.13.13: live tile green glow",
+        ["live-tile-breathe", "none"].includes(cd.tileGlow?.animationName)
+          && cd.tileGlow?.boxShadow !== "none",
+        JSON.stringify(cd.tileGlow));
+    if (cd.nextKickoff && !["round-live", "round-complete", "season-complete"].includes(cd.focusPhase)) {
       check("countdown present for confirmed kick-off",
         ["countdown", "matchday", "live", "pending"].includes(cd.phase) && cd.ariaHidden === "true",
         `${cd.nextOpponent} ${cd.nextKickoff}: phase=${cd.phase}, aria-hidden=${cd.ariaHidden}, "${cd.text}"`);

@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
-  computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, effectiveNextFixture, gamesLeftTileModel, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
+  computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, effectiveNextFixture, gamesLeftTileModel, heroGameweekFocus, weekendFixtureSettled, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   fixturesCollapseLabel, fixturesExpandLabel, formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, weekendProgress, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
@@ -507,6 +507,52 @@ describe("model sanity", () => {
     // Refresh already rolled fixtures on: first remaining game wins.
     expect(effectiveNextFixture(fixtures.slice(1), played)?.opponent).toBe("Brentford");
     expect(effectiveNextFixture(fixtures, undefined)?.opponent).toBe("Chelsea");
+  });
+  test("hero gameweek focus phases and rollover (v1.13.13)", () => {
+    const fx = [
+      { matchweek: 17, date: "Sun 27 Dec", kickoff: "14:00", opponent: "Chelsea", venue: "H" as const, fdr: 4 },
+      { matchweek: 18, date: "Wed 30 Dec", kickoff: "19:30", opponent: "Brentford", venue: "H" as const, fdr: 3 },
+    ];
+    const ko = Date.UTC(2026, 11, 27, 14, 0);
+    const mk = (cov: object, a: object, b: object) => ({ matchweek: 17, fixtures: [
+      { home: "Coventry City", away: "Chelsea", date: "Sun 27 Dec", kickoff: "14:00", ...cov },
+      { home: "Manchester United", away: "Nottingham Forest", date: "Sun 27 Dec", ...a },
+      { home: "Crystal Palace", away: "Arsenal", date: "Sun 27 Dec", ...b },
+    ]});
+    const played = { homeGoals: 2, awayGoals: 1 };
+    const run = (w: ReturnType<typeof mk>, now = ko, gamesLeft = 22, fixtures = fx) =>
+      heroGameweekFocus({ fixtures, weekend: w, gamesLeft, nowMs: now });
+    expect(run(mk({}, {}, {}), ko - 3_600_000).phase).toBe("matchday");
+    expect(run(mk({}, {}, {}), ko + 60_000).phase).toBe("live");
+    expect(run(mk({}, {}, {}), ko + 5 * 3_600_000).phase).toBe("result-pending");
+    const roundLive = run(mk(played, {}, {}), ko + 3 * 3_600_000);
+    expect(roundLive.phase).toBe("round-live");
+    expect(roundLive.opponent).toBe("Chelsea");
+    expect(roundLive.result?.outcome).toBe("W");
+    expect(computedVerdict({ pos: 15, points: 19, cushion: 6, gamesLeft: 21, optaSurvival: 70, bookiesSurvival: 55, bookiesOdds: "6/4", focus: roundLive }).rest).toContain("cushion provisional");
+    expect(shareCardModel({ season: "2026/27", lead: "x", optaSurvival: 70, modelSurvival: 60, bookiesSurvival: 55, bookiesOdds: "6/4", pos: 15, points: 19, cushion: 6, gamesLeft: 21, nextOpponent: "Chelsea", asOf: "27 December 2026", focus: roundLive }).nextLabel).toContain("round still live");
+    // Halfway rollover: Sun night still Chelsea, after halfway Brentford.
+    const held = run(mk(played, played, played), ko + 8 * 3_600_000);
+    expect(held.phase).toBe("round-complete");
+    expect(held.opponent).toBe("Chelsea");
+    expect(held.flipsAtMs).toBeGreaterThan(ko + 24 * 3_600_000);
+    expect(run(mk(played, played, played), held.flipsAtMs! + 60_000).opponent).toBe("Brentford");
+    expect(run(mk(played, played, { status: "postponed" as const }), ko + 8 * 3_600_000).phase).toBe("round-complete");
+    expect(run(mk(played, played, { status: "postponed" as const }), held.flipsAtMs! + 60_000).opponent).toBe("Brentford");
+    expect(run(mk(played, played, { status: "delayed" as const }), ko + 8 * 3_600_000).phase).toBe("round-live");
+    expect(run(mk(played, played, { status: "abandoned" as const }), ko + 8 * 3_600_000).phase).toBe("round-live");
+    expect(run(mk({ status: "postponed" as const }, played, played), ko + 3_600_000).opponent).toBe("Brentford");
+    expect(run(mk({ homeGoals: 0, awayGoals: 0 }, {}, {}), ko + 3 * 3_600_000).result?.outcome).toBe("D");
+    expect(run(mk({ homeGoals: 0, awayGoals: 2 }, {}, {}), ko + 3 * 3_600_000).result?.outcome).toBe("L");
+    const finalDay = run(mk(played, played, played), ko + 8 * 3_600_000, 0, []);
+    expect(finalDay.phase).toBe("season-complete");
+    expect(computedVerdict({ pos: 19, points: 30, cushion: -4, gamesLeft: 0, optaSurvival: 0, bookiesSurvival: 0, bookiesOdds: "1/100", focus: finalDay }).lead).toContain("Down, not done");
+    expect(weekendFixtureSettled({ home: "A", away: "B", date: "Sun 27 Dec", status: "postponed" })).toBe(true);
+    expect(weekendFixtureSettled({ home: "A", away: "B", date: "Sun 27 Dec", status: "delayed" })).toBe(false);
+    // No round data: fall back to next fixture; live verdict branch.
+    const noRound = heroGameweekFocus({ fixtures: fx, weekend: undefined, gamesLeft: 22, nowMs: ko + 60_000 });
+    expect(noRound.phase).toBe("live");
+    expect(computedVerdict({ pos: 16, points: 16, cushion: 3, gamesLeft: 22, optaSurvival: 60, bookiesSurvival: 50, bookiesOdds: "10/11", focus: noRound }).lead).toContain("Live against Chelsea");
   });
   test("next-fixture countdown phases", () => {
     // Chelsea at home, Sun 27 Dec 2026, 14:00 UK (GMT in December).

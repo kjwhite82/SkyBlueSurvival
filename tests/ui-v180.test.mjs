@@ -17,7 +17,7 @@ describe("ui v1.8.0 shirts beyond Rival risk", () => {
     expect(app).toContain("flex flex-nowrap items-center gap-2 whitespace-nowrap");
     expect(app).toContain('<ShirtIcon team={f.opponent} context="simulator" />');
     expect(app).toContain('context="next-fixture"');
-    expect(app).toContain("shirtTeam: nextFixture?.opponent");
+    expect(app).toContain("shirtTeam: focus.phase === \"season-complete\" ? undefined : nextFixture?.opponent");
     // Weekend shirt removed in v1.8.1 (lone shirt looked odd);
     // hero next-fixture tile keeps the opponent shirt.
     expect(app).not.toContain('ours ? <ShirtIcon');

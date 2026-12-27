@@ -269,6 +269,11 @@ if (report.coreAccepted && Array.isArray(inc.fixtures) && cov && inc.fixtures.le
 // becomes current, from the then-current table.
 const pubWeekendByPair = new Map(arr(pub.weekend?.fixtures).filter(plain).map(f => [`${f.home}|${f.away}`, f]));
 const allScored = fs => fs.length && fs.every(f => Number.isInteger(f.homeGoals) && Number.isInteger(f.awayGoals));
+// Hero gameweek focus (27 Dec 2026): a round is settled only when
+// every fixture is full-time (incl. provisional FT scores) or
+// officially postponed. Delayed/abandoned/missing scores keep it live.
+const allSettled = fs => fs.length && fs.every(f =>
+  (Number.isInteger(f.homeGoals) && Number.isInteger(f.awayGoals)) || f.status === "postponed");
 const rootingSwingScore = (f, table) => {
   const covRow = table.find(t => t.team === "Coventry City");
   if (!covRow) return 0;
@@ -305,6 +310,8 @@ if (incWeekendValid) {
         homeGoals: f.homeGoals ?? prev?.homeGoals,
         awayGoals: f.awayGoals ?? prev?.awayGoals,
         verdict: f.verdict ?? prev?.verdict,
+        status: ["postponed", "delayed", "abandoned"].includes(f.status) ? f.status
+          : prev?.status === "postponed" ? "postponed" : undefined,
         // Published rank for this matchweek wins over anything the
         // refresh sends; incoming ranks are never trusted.
         rank: freezeRanks ? validRank(prev?.rank) : undefined };
@@ -326,8 +333,8 @@ if (incWeekendValid) {
     return { ...round, fixtures };
   };
   const pubFs = arr(pub.weekend?.fixtures).filter(plain);
-  if (plain(pub.weekend) && allScored(pubFs) && !allScored(inc.weekend.fixtures) &&
-      inc.weekend.matchweek === pub.weekend.matchweek + 1) {
+  if (plain(pub.weekend) && inc.weekend.matchweek === pub.weekend.matchweek + 1 &&
+      (!allSettled(pubFs) || (allScored(pubFs) && !allScored(inc.weekend.fixtures)))) {
     out.weekend = { ...structuredClone(pub.weekend), next: clean(inc.weekend, { freezeRanks: false }) };
   } else {
     out.weekend = clean(inc.weekend, { freezeRanks: true });

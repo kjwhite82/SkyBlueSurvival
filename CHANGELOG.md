@@ -5,6 +5,36 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 27 December 2026 — v1.13.13 hero gameweek focus, live glow
+- Hero gameweek focus (Kevin): the current round owns the hero
+  tile, verdict and share card until every stored round fixture is
+  full-time (including FPL provisional full-times in the data) or
+  officially postponed, and then for 24 hours after the round
+  ends (earlier at halfway if the next Coventry kick-off is
+  within 48 hours); only then does the next opponent take over
+  (client-side flip, no publish needed).
+  After Coventry's result with games still to play, the tile shows
+  the score, "Round still live", points and provisional cushion;
+  verdict/share card stay on that result instead of jumping to the
+  next opponent. Simulator and Fixtures still start at the next
+  unplayed Coventry game.
+- Rollover edges: Coventry first or last, postponed games do not
+  block rollover, delayed/abandoned games and stale missing scores
+  keep the round live, final day shows the season verdict with no
+  next opponent. Weekend fixtures gain `status`
+  (postponed/delayed/abandoned); merge preserves a published
+  postponement, wraps an early next-round refresh as `weekend.next`
+  while the current round is unsettled, and the validator rejects
+  invalid status or postponed-with-score. Refresh prompt updated.
+- Live tile: breathing glow turns green while Coventry are playing
+  ("Live now — come on, City"); reduced-motion keeps a strong
+  static green border/glow.
+- Tests: `tests/ui-v11313.test.mjs` (matchday, live, stale pending,
+  round-live verdict/share agreement, rollover, postponed vs
+  delayed/abandoned, Coventry-last, final day, merge/validator
+  guards) plus E2E rendered focus-phase/live-glow checks.
+  What's new card added.
+
 ## 27 December 2026 — v1.13.12 last checked footer, Bournemouth wording
 - Freshness: footer and hero now show "Last checked today/yesterday
   HH:MM · Last change today/yesterday HH:MM" (Europe/London).

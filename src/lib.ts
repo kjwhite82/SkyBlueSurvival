@@ -377,6 +377,145 @@ export function effectiveNextFixture(
   return fixtures.find((f) => f.opponent !== playedOpponent || f.matchweek > (weekend?.matchweek ?? 0))
     ?? fixtures[1];
 }
+/**
+ * Hero gameweek focus (Kevin, 27 Dec 2026): the current round owns
+ * the hero until every stored fixture in that round is full-time
+ * (scores in data include FPL provisional full-times) or officially
+ * postponed, and then for 24 hours after round completion
+ * (Kevin, 27 Dec 2026; earlier at halfway if the next Coventry
+ * kick-off is within 48 hours) — only then does
+ * the next opponent take over. Hero tile,
+ * verdict and share card all read this one state machine, so they
+ * cannot disagree; simulator/fixtures keep using the next unplayed
+ * Coventry game. Delayed/abandoned games and stale missing scores
+ * keep the round live — never guess a rollover.
+ */
+export type HeroFocusPhase =
+  | "upcoming" | "matchday" | "live" | "result-pending"
+  | "round-live" | "round-complete" | "season-complete";
+export interface HeroGameweekFocus {
+  phase: HeroFocusPhase;
+  matchweek?: number;
+  /** Fixture the hero tile/verdict/share card should feature. */
+  fixture?: Fixture;
+  opponent?: string;
+  venue?: "H" | "A";
+  date?: string;
+  kickoff?: string;
+  roundComplete: boolean;
+  /** Rollover flip instant (ms) when round is complete. */
+  flipsAtMs?: number;
+  /** Stored round fixtures still awaiting a score/postponement. */
+  remaining: number;
+  result?: {
+    coventryGoals: number; opponentGoals: number;
+    outcome: Result; scoreLabel: string;
+  };
+  tileLabel: string;
+  tileNote?: string;
+}
+export function weekendFixtureSettled(f: WeekendFixture): boolean {
+  return (f.homeGoals != null && f.awayGoals != null) || f.status === "postponed";
+}
+export function heroGameweekFocus(args: {
+  fixtures: readonly Fixture[];
+  weekend?: WeekendRound | null;
+  gamesLeft: number;
+  nowMs?: number;
+}): HeroGameweekFocus {
+  const nowMs = args.nowMs ?? Date.now();
+  const round = args.weekend?.fixtures ?? [];
+  const covFixture = round.find((f) => f.home === "Coventry City" || f.away === "Coventry City");
+  const remaining = round.filter((f) => !weekendFixtureSettled(f)).length;
+  const roundComplete = round.length > 0 && remaining === 0;
+  const nextFixture = effectiveNextFixture(args.fixtures, args.weekend);
+  const fixtureFor = (wf: WeekendFixture): Fixture => {
+    const opponent = wf.home === "Coventry City" ? wf.away : wf.home;
+    return args.fixtures.find((f) => f.matchweek === args.weekend?.matchweek && f.opponent === opponent)
+      ?? args.fixtures.find((f) => f.opponent === opponent)
+      ?? { matchweek: args.weekend?.matchweek ?? 0, date: wf.date, kickoff: wf.kickoff,
+           opponent, venue: wf.home === "Coventry City" ? "H" : "A", fdr: 3 };
+  };
+  const base = (fixture: Fixture | undefined) => ({
+    matchweek: args.weekend?.matchweek, fixture,
+    opponent: fixture?.opponent, venue: fixture?.venue,
+    date: fixture?.date, kickoff: fixture?.kickoff,
+    roundComplete, remaining,
+  });
+  // Final day / season done: no next opponent to roll to.
+  if (args.gamesLeft <= 0 || (!nextFixture && !covFixture)) {
+    const fixture = covFixture ? fixtureFor(covFixture) : undefined;
+    const result = covFixture?.homeGoals != null && covFixture.awayGoals != null
+      ? coventryResult(covFixture) : undefined;
+    return { ...base(fixture), phase: "season-complete", result,
+      tileLabel: result ? `Full time · ${result.scoreLabel}` : "Season complete",
+      tileNote: "Final table settled" };
+  }
+  // Coventry result in, round still live: stay on this round.
+  if (covFixture && covFixture.homeGoals != null && covFixture.awayGoals != null && !roundComplete) {
+    const fixture = fixtureFor(covFixture);
+    const result = coventryResult(covFixture);
+    return { ...base(fixture), phase: "round-live", result,
+      tileLabel: `Full time · ${result.scoreLabel}`,
+      tileNote: `Round still live · ${remaining} to play` };
+  }
+  // Round complete (or Coventry game postponed and nothing else
+  // unsettled): hero holds the current-round result for 24 hours
+  // after round completion (halfway if next kick-off within 48h), then the
+  // next opponent owns it (Kevin, 27 Dec 2026). Completion time is
+  // the last settled fixture's scheduled end (kick-off + 2h15; a
+  // postponed game settles at its scheduled slot unless flipsAt is
+  // stored). Client clock flips it — no publish needed for the flip.
+  if (roundComplete || covFixture?.status === "postponed") {
+    const fixture = args.fixtures.find((f) => f.matchweek > (args.weekend?.matchweek ?? 0))
+      ?? (covFixture?.status === "postponed" ? undefined : nextFixture);
+    if (!fixture) {
+      return { ...base(undefined), phase: "season-complete",
+        tileLabel: "Season complete", tileNote: "Final table settled" };
+    }
+    const nextKo = kickoffMs(fixture.date, fixture.kickoff, nowMs);
+    const settledEnds = round.map((f) => {
+      const ko = f.kickoffAt ? Date.parse(f.kickoffAt) : kickoffMs(f.date, f.kickoff, nowMs);
+      return ko != null && Number.isFinite(ko) ? ko + 2.25 * 3_600_000 : null;
+    }).filter((v): v is number => v != null);
+    const roundEnd = settledEnds.length ? Math.max(...settledEnds) : undefined;
+    // Final rule: +24h, but congestion guard rolls at halfway when
+    // next kick-off is within 48h so build-up/matchday is not missed.
+    const flipsAtMs = roundEnd == null ? undefined
+      : nextKo != null && nextKo - roundEnd < 48 * 3_600_000
+        ? (roundEnd + nextKo) / 2
+        : roundEnd + 24 * 3_600_000;
+    if (covFixture?.homeGoals != null && covFixture.awayGoals != null
+        && flipsAtMs != null && nowMs < flipsAtMs) {
+      const result = coventryResult(covFixture);
+      return { ...base(fixtureFor(covFixture)), phase: "round-complete", result, flipsAtMs,
+        tileLabel: `Full time · ${result.scoreLabel}`,
+        tileNote: "Round complete" };
+    }
+    const cd = countdownState(fixture.date, fixture.kickoff, nowMs);
+    return { ...base(fixture), flipsAtMs,
+      phase: cd?.phase === "matchday" ? "matchday" : cd?.phase === "live" ? "live"
+        : cd?.phase === "pending" ? "result-pending" : "upcoming",
+      tileLabel: `Next · ${fixture.venue === "H" ? "home" : "away"}` };
+  }
+  // Before/during Coventry's game in the current round (or no round
+  // data yet: fall back to the next fixture, never blank).
+  const fixture = covFixture ? fixtureFor(covFixture) : nextFixture;
+  const cd = fixture ? countdownState(fixture.date, fixture.kickoff, nowMs) : null;
+  return { ...base(fixture),
+    phase: cd?.phase === "matchday" ? "matchday" : cd?.phase === "live" ? "live"
+      : cd?.phase === "pending" ? "result-pending" : "upcoming",
+    tileLabel: fixture ? `Next · ${fixture.venue === "H" ? "home" : "away"}` : "Next" };
+}
+function coventryResult(f: WeekendFixture) {
+  const home = f.home === "Coventry City";
+  const coventryGoals = home ? f.homeGoals! : f.awayGoals!;
+  const opponentGoals = home ? f.awayGoals! : f.homeGoals!;
+  const outcome: Result = coventryGoals > opponentGoals ? "W"
+    : coventryGoals === opponentGoals ? "D" : "L";
+  return { coventryGoals, opponentGoals, outcome,
+    scoreLabel: `Coventry ${coventryGoals}–${opponentGoals} ${shortTeam(home ? f.away : f.home)}` };
+}
 export type MatchweekPhase = "upcoming" | "results" | "next";
 export function matchweekPhase(
   weekend: WeekendRound | undefined | null,
@@ -1323,6 +1462,7 @@ export function computedVerdict(args: {
   nextDate?: string;
   lastResult?: string;
   daysToNext?: number | null;
+  focus?: HeroGameweekFocus;
 }): { lead: string; rest: string } {
   const { pos, cushion, gamesLeft, optaSurvival, bookiesOdds } = args;
   const opta = `${optaSurvival.toFixed(1)}%`;
@@ -1348,6 +1488,35 @@ export function computedVerdict(args: {
   // non-breaking spaces so "…panic below / us." can never strand
   // one word on the last line, whatever the dynamic copy is.
   const bindTail = (t: string) => t.replace(/ (\S+) (\S+)$/, "\u00a0$1\u00a0$2");
+  const focus = args.focus;
+  if ((focus?.phase === "round-live" || focus?.phase === "round-complete") && focus.result && focus.opponent) {
+    const opp = shortTeam(focus.opponent);
+    const resultWord = focus.result.outcome === "W" ? "Job done against"
+      : focus.result.outcome === "D" ? "Point banked against" : "Beaten by";
+    const live = focus.phase === "round-live";
+    const cushionText = cushion > 0 ? `${gapWord} clear${live ? " for now" : ""}`
+      : cushion === 0 ? `Level with the drop${live ? " for now" : ""}`
+      : `${gapWord} short of safety${live ? " for now" : ""}`;
+    return {
+      lead: bindTail(`${resultWord} ${opp} ${focus.result.coventryGoals}–${focus.result.opponentGoals} — ${live ? "round still live" : "round complete"}.`),
+      rest: bindTail(live
+        ? `${ordinal(pos)} on ${args.points} points, cushion provisional while ${focus.remaining} game${focus.remaining === 1 ? "" : "s"} still to play. ${cushionText}. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.`
+        : `${ordinal(pos)} on ${args.points} points. ${cushionText}. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.`),
+    };
+  }
+  if (focus?.phase === "season-complete") {
+    const survived = pos < 18;
+    return {
+      lead: bindTail(survived ? "Safe. The doubters can do one." : "Down, not done. We go again."),
+      rest: bindTail(`Final table: ${ordinal(pos)} on ${args.points} points. ${survived ? "Premier League football again next season." : "We rebuild and come back swinging."}`),
+    };
+  }
+  if (focus?.phase === "live" && focus.opponent) {
+    return {
+      lead: bindTail(`Live against ${shortTeam(focus.opponent)} — come on, City!`),
+      rest: bindTail(`${ordinal(pos)} on ${args.points} points, ${gamesLeft} games left including this one. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.`),
+    };
+  }
   return {
     lead: bindTail(lead),
     rest: bindTail(`${last}${ordinal(pos)} on ${args.points} points, ${gamesLeft} games left. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.${approach}`),
@@ -1410,6 +1579,7 @@ export function shareCardModel(args: {
   nextDate?: string;
   nextKickoff?: string;
   asOf: string;
+  focus?: HeroGameweekFocus;
 }): ShareCardModel {
   const optaPct = `${args.optaSurvival.toFixed(1)}%`;
   const asOfMs = parseDateLabel(args.asOf);
@@ -1424,11 +1594,18 @@ export function shareCardModel(args: {
   const relegated = args.gamesLeft === 0 && args.pos >= 18;
   const safe = (args.gamesLeft === 0 && args.pos < 18) || args.cushion > args.gamesLeft * 3;
   const state = relegated ? "relegated" as const : safe ? "safe" as const : args.pos >= 18 ? "in-drop" as const : "scrap" as const;
+  const focus = args.focus;
   const strap = relegated
     ? "Down, not done. We go again."
     : safe
       ? "Safe. The doubters can do one."
-      : !args.nextOpponent
+      : focus?.phase === "round-live"
+        ? "Round still live — cushion provisional."
+        : focus?.phase === "round-complete"
+          ? "Round complete — cushion settled."
+        : focus?.phase === "live"
+          ? "Live now — come on, City!"
+          : !args.nextOpponent
     ? "Every point is a punch."
     : args.cushion > 0
       ? "Beat them, and watch them panic below us."
@@ -1458,15 +1635,21 @@ export function shareCardModel(args: {
     position: ordinal(args.pos),
     positionLabel: `${args.points} pts banked`,
     cushion: `${args.cushion >= 0 ? "+" : ""}${args.cushion}`,
-    cushionLabel: relegated ? "Relegated" : safe ? "Safe" : args.cushion > 0
+    cushionLabel: relegated ? "Relegated" : safe ? "Safe" : focus?.phase === "round-live" ? "Clear for now · provisional" : args.cushion > 0
       ? "Clear of the drop"
       : args.cushion === 0
         ? "Level with danger"
         : "Short of safety",
-    nextValue: nextName,
-    nextLabel: args.nextOpponent
-      ? `Next up · ${args.nextVenue === "H" ? "home" : "away"}${nextWhen ? ` · ${nextWhen}` : ""}`
-      : `${args.gamesLeft} games to save us`,
+    nextValue: (focus?.phase === "round-live" || focus?.phase === "round-complete") && focus.result
+      ? `${focus.result.coventryGoals}–${focus.result.opponentGoals}`
+      : focus?.phase === "season-complete" ? ordinal(args.pos) : nextName,
+    nextLabel: (focus?.phase === "round-live" || focus?.phase === "round-complete") && focus.opponent
+      ? `Full time v ${shortTeam(focus.opponent)} · ${focus.phase === "round-live" ? "round still live" : "round complete"}`
+      : focus?.phase === "season-complete"
+        ? "Final table settled"
+        : args.nextOpponent
+          ? `Next up · ${args.nextVenue === "H" ? "home" : "away"}${nextWhen ? ` · ${nextWhen}` : ""}`
+          : `${args.gamesLeft} games to save us`,
     asOf: args.asOf,
     shareTitle: "Coventry City Survival Tracker — PUSB!",
     shareText: relegated
