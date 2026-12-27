@@ -1359,7 +1359,7 @@ async function main() {
       return { nextKickoff: next?.kickoff ?? null, nextOpponent: next?.opponent ?? null,
         phase: el?.getAttribute("data-countdown-phase") ?? null,
         focusPhase: document.querySelector('[data-hero-focus-phase]')?.getAttribute("data-hero-focus-phase") ?? null,
-        heroTileText: document.querySelector('[data-hero-stat="next-fixture"]')?.innerText.trim().replace(/\s+/g, " ") ?? null,
+        heroTileText: document.querySelector('[data-hero-stat="next-fixture"]')?.textContent.trim().replace(/\\s+/g, " ") ?? null,
         ariaHidden: el?.getAttribute("aria-hidden") ?? null,
         text: el?.innerText.trim().replace(/\\s+/g, " ") ?? null,
         labels: boxes.map(b => b.innerText.trim().split(/\\s+/).at(-1)),
@@ -1416,6 +1416,10 @@ async function main() {
           cd.phase === "live" ? /live now/i.test(cd.text ?? "") : /result pending/i.test(cd.text ?? ""),
           `"${cd.text}"`);
       }
+    } else if (["round-live", "round-complete", "season-complete"].includes(cd.focusPhase)) {
+      check("no countdown while hero holds current round",
+        cd.phase === cd.focusPhase && cd.labels.length === 0,
+        `next=${cd.nextOpponent}, kickoff=${cd.nextKickoff}, phase=${cd.phase}, focus=${cd.focusPhase}`);
     } else {
       check("no countdown guessed for date-only fixture", cd.phase === null,
         `next=${cd.nextOpponent}, kickoff=${cd.nextKickoff}, phase=${cd.phase}`);
@@ -1778,7 +1782,7 @@ async function main() {
         segmentTransforms: [...sec.querySelectorAll("[data-partial-segment]")].map(el => getComputedStyle(el).textTransform),
         segmentTexts: [...sec.querySelectorAll("[data-partial-segment]")].map(el => el.innerText.trim()),
         cushionArrow: sec.querySelector("[data-cushion-arrow]")?.getAttribute("data-cushion-arrow") ?? null,
-        cushionText: sec.querySelector("[data-cushion-arrow]")?.innerText.replace(/\s+/g, " ") ?? null,
+        cushionText: sec.querySelector("[data-cushion-arrow]")?.innerText.replace(/\\s+/g, " ") ?? null,
         pendingLineSingleLine: (() => { const el = sec.querySelector("[data-pending-line]"); const hype = sec.querySelector("[data-all-to-play]"); if (!el || !hype) return null; return Math.abs(el.getBoundingClientRect().top - hype.getBoundingClientRect().top) <= 2 && el.textContent.trim().endsWith("still to play. All to play for."); })(),
         labelsInsideTiles: tiles.every(li => { const l = li.querySelector("[data-weekend-label]"); if (!l) return false; const a = li.getBoundingClientRect(), b = l.getBoundingClientRect(); return b.top >= a.top - 1 && b.bottom <= a.bottom + 1 && b.left >= a.left - 1 && b.right <= a.right + 1; }),
         homes: tiles.map(li => li.getAttribute("data-weekend-home")),

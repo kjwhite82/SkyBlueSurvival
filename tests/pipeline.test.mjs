@@ -33,6 +33,43 @@ describe("validate-data gate", () => {
     expect(r.status).toBe(0);
     expect(r.stdout).toContain("OK:");
   });
+  test("exact rounded leverage tie at rank 1/2 passes regardless of fixture order", () => {
+    const { path } = tmpData((d) => {
+      const fixtures = d.snapshot.fixtures;
+      const rank1 = fixtures.find((f) => f.leverage.rank === 1);
+      const rank2 = fixtures.find((f) => f.leverage.rank === 2);
+      // Reproduce 27 Dec 2026: Ipswich appeared before Fulham in
+      // fixture order, both rounded to 21.6pp, Fulham rank 1 on the
+      // unrounded swing and Ipswich rank 2. Validator must not pick
+      // the first tied fixture and demand it be rank 1.
+      const tied = fixtures.find(
+        (f) => f.leverage.rank === 3 &&
+          fixtures.indexOf(f) < fixtures.indexOf(rank1),
+      );
+      expect(tied).toBeTruthy();
+      const oldRank = tied.leverage.rank;
+      tied.leverage.rank = 2;
+      rank2.leverage.rank = oldRank;
+      for (const f of [tied, rank2]) {
+        f.leverage.label = f.leverage.rank <= 5 ? "Season-defining swing"
+          : f.leverage.rank <= 12 ? "Huge swing" : "Big swing";
+      }
+      const baseline = d.snapshot.leverageModel.baselineSurvivalPct;
+      tied.leverage.swingPp = rank1.leverage.swingPp;
+      tied.leverage.winSurvivalPct = Math.round(
+        (tied.leverage.lossSurvivalPct + tied.leverage.swingPp) * 10,
+      ) / 10;
+      tied.leverage.drawSurvivalPct = Math.min(
+        tied.leverage.winSurvivalPct,
+        Math.max(tied.leverage.lossSurvivalPct, tied.leverage.drawSurvivalPct),
+      );
+      tied.leverage.winDeltaPp = Math.round((tied.leverage.winSurvivalPct - baseline) * 10) / 10;
+      tied.leverage.drawDeltaPp = Math.round((tied.leverage.drawSurvivalPct - baseline) * 10) / 10;
+    });
+    const r = run("validate-data.mjs", [path, path, "--allow-stale", "--allow-spread"]);
+    expect(r.stderr).not.toContain("biggest leverage swing");
+    expect(r.status).toBe(0);
+  });
   test("regressed played count fails closed", () => {
     const { path } = tmpData((d) => { d.snapshot.table[0].played -= 1; d.snapshot.table[0].won -= 1; });
     const r = run("validate-data.mjs", [path, join(root, "data.json")]);
@@ -47,6 +84,12 @@ describe("validate-data gate", () => {
     const { path } = tmpData((d) => {
       const t = d.snapshot.table.find((x) => x.team === "Chelsea");
       t.played -= 1; t.lost -= 1; // arithmetic stays valid, spread = 1
+      // A genuinely in-progress round legitimately allows spread 1;
+      // settle the round so this test isolates the no-flag failure.
+      for (const f of d.snapshot.weekend.fixtures) {
+        f.homeGoals ??= 0; f.awayGoals ??= 0;
+        f.homeScore ??= f.homeGoals; f.awayScore ??= f.awayGoals;
+      }
     });
     expect(run("validate-data.mjs", [path]).status).toBe(1);
   });

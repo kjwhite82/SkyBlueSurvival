@@ -5,6 +5,19 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 27 December 2026 — v1.13.15 leverage tie validator fix
+- Bug fix: validator no longer blocks publication when the top two
+  leverage swings tie after rounding to 1dp (Fulham and Ipswich
+  both 21.6pp after Coventry 1–3 Chelsea; Fulham rank 1 on the
+  unrounded swing, Ipswich rank 2). It now prefers the lower rank
+  on an exact rounded tie and checks rounded swings are
+  non-increasing by rank.
+- Regression test: exact rounded rank 1/2 tie with the rank-2
+  fixture earlier in fixture order. E2E/data tests made
+  round-live aware so the Chelsea result itself cannot fail the
+  gate (no countdown while hero holds the current round).
+- No What's new card (bug fix only).
+
 ## 27 December 2026 — v1.13.14 live copy fix
 - Bug fix: live share-card headline no longer duplicates the
   verdict lead ("Live against Chelsea — come on, City! Live

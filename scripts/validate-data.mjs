@@ -541,6 +541,7 @@ if (!leverageAvailable) {
   if (!Number.isInteger(lm.runs) || lm.runs < 1000)
     errors.push(`leverageModel runs missing/too few: ${lm.runs}`);
   const ranks = [];
+  const leverageRows = [];
   let topSwing = null;
   for (const f of fixtures) {
     const label = `${f.opponent ?? "?"} (${f.venue ?? "?"}) MW${f.matchweek ?? "?"}`;
@@ -578,11 +579,27 @@ if (!leverageAvailable) {
       if (lev.label !== expectedLabel)
         errors.push(`${label} leverage.label "${lev.label}" != "${expectedLabel}" for rank ${lev.rank}`);
     }
-    if (finite(lev.swingPp) && (!topSwing || lev.swingPp > topSwing.swingPp))
-      topSwing = { opponent: f.opponent, swingPp: lev.swingPp, rank: lev.rank };
+    if (finite(lev.swingPp) && Number.isInteger(lev.rank)) {
+      leverageRows.push({ opponent: f.opponent, swingPp: lev.swingPp, rank: lev.rank });
+      // swingPp is rounded to 1dp, while compute-leverage ranks by
+      // the unrounded swing. On an exact rounded tie, either order
+      // is valid; prefer the lower rank so fixture order cannot make
+      // a tied rank-2 fixture look like the sole biggest swing.
+      if (!topSwing || lev.swingPp > topSwing.swingPp ||
+          (lev.swingPp === topSwing.swingPp && lev.rank < topSwing.rank))
+        topSwing = { opponent: f.opponent, swingPp: lev.swingPp, rank: lev.rank };
+    }
   }
   if (ranks.length === fixtures.length && new Set(ranks).size !== fixtures.length)
     errors.push(`leverage ranks are not a permutation of 1-${fixtures.length}`);
+  const byRank = [...leverageRows].sort((a, b) => a.rank - b.rank);
+  for (let i = 1; i < byRank.length; i++) {
+    if (byRank[i].swingPp > byRank[i - 1].swingPp)
+      errors.push(
+        `leverage rank ${byRank[i].rank} (${byRank[i].opponent} ${byRank[i].swingPp}pp) ` +
+        `exceeds rank ${byRank[i - 1].rank} (${byRank[i - 1].opponent} ${byRank[i - 1].swingPp}pp)`,
+      );
+  }
   if (topSwing && topSwing.rank !== 1)
     errors.push(`biggest leverage swing (${topSwing.opponent} ${topSwing.swingPp}pp) is rank ${topSwing.rank}, expected 1`);
   if (topSwing) leverageSummary = `leverage top swing ${topSwing.swingPp.toFixed(1)}pp (${topSwing.opponent})`;

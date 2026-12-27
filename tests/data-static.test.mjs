@@ -58,7 +58,11 @@ describe("data integrity", () => {
   test("freshness fields parse (age itself is the validator's job)", () => {
     expect(Number.isNaN(Date.parse(snap.asOf))).toBe(false);
     expect(Number.isNaN(Date.parse(data.status.asOf))).toBe(false);
-    expect(snap.weekend.matchweek).toBeGreaterThan(snap.table.find((t) => t.team === "Coventry City").played);
+    const covPlayed = snap.table.find((t) => t.team === "Coventry City").played;
+    // Before Coventry play, weekend MW is played+1; after our result
+    // in the same round it equals played until rollover.
+    expect(snap.weekend.matchweek).toBeGreaterThanOrEqual(covPlayed);
+    expect(snap.weekend.matchweek).toBeLessThanOrEqual(covPlayed + 1);
   });
 });
 
