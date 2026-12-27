@@ -2304,11 +2304,11 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-27T12:42:42.032Z",
+      "mergedAt": "2026-12-27T13:44:10.037Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "16-17",
-      "editorialItemsAdded": 6,
+      "editorialItemsAdded": 9,
       "kickoffWarnings": [],
       "optaAsOf": null,
       "oddsAsOf": "26 December 2026",
@@ -2361,6 +2361,27 @@
         "tags": [
           "pressure"
         ]
+      },
+      {
+        "category": "Team news",
+        "date": "27 Dec 2026",
+        "detail": "Yardbarker reports Ellis Simms was left out of our Chelsea squad again amid unconfirmed West Ham interest in a January move, with his contract up next summer. He is already behind our other forwards, so an exit would thin cover rather than remove a starter from our drop-zone fight.",
+        "headline": "Simms left out amid West Ham link",
+        "impact": "watch",
+        "sourceLabel": "Yardbarker",
+        "sourceUrl": "https://www.yardbarker.com/soccer/articles/ellis_simms_west_ham_transfer_now_looks_even_more_likely/s1_17889_44764734",
+        "tags": [
+          "money"
+        ]
+      },
+      {
+        "category": "Team news",
+        "date": "27 Dec 2026",
+        "detail": "The Football Faithful reports Josh Eccles is out with an ankle injury for our Chelsea clash. That leaves us shorter on options as we try to stay clear of the drop zone.",
+        "headline": "Eccles out with ankle injury",
+        "impact": "watch",
+        "sourceLabel": "The Football Faithful",
+        "sourceUrl": "https://thefootballfaithful.com/coventry-city-vs-chelsea-predicted-lineup-and-team-news/"
       },
       {
         "category": "Result",
@@ -2736,6 +2757,18 @@
         "sourceUrl": "https://www.oddschecker.com/insight/football/20261221-premier-league-relegation-odds-man-united-5-1-after-arsenal-defeat"
       },
       {
+        "category": "Team news",
+        "date": "21 Dec 2026",
+        "detail": "EPL Index reports Ipswich dismissed Gary O'Neil after a 4-0 defeat at Brighton left them in the drop zone. A rival below us changing manager could shift the fight, so this is one to watch rather than a lift for us.",
+        "headline": "Ipswich sack Gary O'Neil",
+        "impact": "watch",
+        "sourceLabel": "EPL Index",
+        "sourceUrl": "https://eplindex.com/154251/third-premier-league-manager-of-the-season-dismissed.html",
+        "tags": [
+          "pressure"
+        ]
+      },
+      {
         "category": "Result",
         "date": "20 Dec 2026",
         "detail": "Bottom at Christmas for the first time since 1936. Only four of the previous 34 Premier League clubs in that position stayed up — history now strongly favours us over United.",
@@ -2957,8 +2990,8 @@
     ]
   },
   "status": {
-    "asOf": "2026-12-27T12:30:09.959Z",
-    "attemptedAt": "2026-12-27T12:29:02.569Z",
+    "asOf": "2026-12-27T13:43:42.444Z",
+    "attemptedAt": "2026-12-27T13:42:41.179Z",
     "error": null,
     "items": {
       "core": {
@@ -2966,7 +2999,7 @@
         "warnings": []
       },
       "editorial": {
-        "latest": "ok (67 stored)",
+        "latest": "ok (70 stored)",
         "odds": "kept stored (no usable fractional prices)",
         "opta": "kept stored (only 0 clubs captured, need a fuller table)",
         "pundits": "ok (30 stored)"
@@ -2976,6 +3009,6 @@
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-27T12:42:42.037Z"
+    "checkedAt": "2026-12-27T13:44:10.042Z"
   }
 }
