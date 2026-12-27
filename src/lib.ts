@@ -684,8 +684,35 @@ export function dedupeUpdates(updates: Snapshot["updates"]): Snapshot["updates"]
  * headline; only when the category does not say rumour is the suffix
  * added to the headline.
  */
+/** Fractional odds everywhere (Kevin, 27 Dec 2026): American
+ * prices in Latest copy ("cut to -117 from +127") convert to the
+ * nearest standard UK fraction, marked "about" — -117 is about
+ * 5/6, +127 about 5/4 — never false precision. Mirrored in
+ * merge-snapshot.mjs; validator fails closed on any survivor. */
+const STANDARD_FRACTIONS: [number, string][] = [
+  [0.1, "1/10"], [0.125, "1/8"], [1 / 6, "1/6"], [0.2, "1/5"], [0.25, "1/4"],
+  [1 / 3, "1/3"], [0.4, "2/5"], [0.5, "1/2"], [8 / 15, "8/15"], [4 / 7, "4/7"],
+  [8 / 13, "8/13"], [2 / 3, "4/6"], [8 / 11, "8/11"], [0.8, "4/5"], [5 / 6, "5/6"],
+  [10 / 11, "10/11"], [1, "evens"], [1.1, "11/10"], [1.2, "6/5"], [1.25, "5/4"],
+  [1.3, "13/10"], [1.375, "11/8"], [1.4, "7/5"], [1.5, "6/4"], [1.625, "13/8"],
+  [1.75, "7/4"], [1.875, "15/8"], [2, "2/1"], [2.25, "9/4"], [2.5, "5/2"],
+  [2.75, "11/4"], [3, "3/1"], [10 / 3, "10/3"], [3.5, "7/2"], [4, "4/1"],
+  [4.5, "9/2"], [5, "5/1"], [6, "6/1"], [7, "7/1"], [8, "8/1"], [9, "9/1"], [10, "10/1"],
+];
+export function americanOddsToFractional(text: string): string {
+  return text.replace(/(?<![\w/])([+-])(\d{3,4})\b/g, (m, sign, digits) => {
+    const n = Number(digits);
+    if (n < 100) return m;
+    const profit = sign === "+" ? n / 100 : 100 / n;
+    const nearest = STANDARD_FRACTIONS.reduce((best, f) =>
+      Math.abs(f[0] - profit) < Math.abs(best[0] - profit) ? f : best);
+    return `about ${nearest[1]}`;
+  }).replace(/\babout about\b/g, "about");
+}
+
 export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["updates"] {
-  return updates.map((u) => {
+  return updates.map((raw) => {
+    const u = { ...raw, headline: americanOddsToFractional(raw.headline), detail: americanOddsToFractional(raw.detail) };
     const category = u.category.toLowerCase();
     const headline = u.headline.toLowerCase();
     const isRumour =
@@ -728,11 +755,25 @@ export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["update
     // from the confirmed-absence wording, not the category alone.
     if (/injur|suspension|suspended|team news|club voice/.test(category)) {
       const text = `${u.headline} ${u.detail}`.toLowerCase();
-      const doubt = /\bdoubt|doubtful|sweat|monitored|fitness test|late test|racing to be fit/.test(text);
-      const confirmedOut = /\bout (until|with|for)\b|\bruled out\b|\bmiss(es|ing)?\b|\bsuspended\b|\bbanned\b|remain(s)? on .*injured list|not expect .* back before/.test(text);
+      const headlineText = u.headline.toLowerCase();
+      const doubt = /\bdoubt|doubtful|sweat|monitored|fitness test|late test|racing to (be fit|face)/.test(text);
+      const confirmedOut = /\bout (until|with|for)\b|\bruled out\b|\bmiss(es|ing)?\b|\bsuspended\b|\bbanned\b|\bsidelined\b|\bunavailable\b|\blose(s)?\b.*\binjur|remain(s)? on .*injured list|not expect .* back before/.test(text);
       if (confirmedOut && !doubt) {
-        const ours = /\bour\b|\bus\b|coventry|lampard/.test(text);
-        return { ...u, impact: ours ? "hurts" as const : "helps" as const };
+        // Subject, not gap wording: "Palace lose three to injury …
+        // four behind us" is a RIVAL absence (Helps) — the "us" is
+        // the cushion, not the injured club (Kevin, 27 Dec 2026).
+        // A rival named as headline subject can never be Hurts;
+        // ours needs Coventry/our in the headline or a Coventry-
+        // subject phrase in the detail (Lampard, leaves us, our
+        // fight/injured list/key man), never bare "behind us".
+        const rivalSubject = /^(arsenal|aston villa|villa|bournemouth|brentford|brighton|chelsea|crystal palace|palace|everton|fulham|hull|ipswich|leeds|liverpool|manchester city|man city|manchester united|man utd|man united|bottom united|united|newcastle|nottingham forest|forest|sunderland|tottenham|spurs)\b/.test(headlineText)
+          && !/\bour\b|coventry/.test(headlineText);
+        const ours = !rivalSubject && (/\bour\b|\bus\b|coventry|lampard/.test(headlineText)
+          || /lampard|leaves us|our (fight|injured list|key man|threat|striker|squad|options|cushion|chelsea clash)/.test(text));
+        // Beneficiary exception: a rival absence that edges a
+        // game to a side below us Hurts (Garner/Kelleher bans).
+        const beneficiaryHurts = /edge to .*below us|points we would rather|need them to lose/.test(text);
+        return { ...u, impact: ours || beneficiaryHurts ? "hurts" as const : "helps" as const };
       }
       if (doubt) return { ...u, impact: "watch" as const };
       if (/team news|club voice/.test(category)) return { ...u, impact: "watch" as const };
@@ -879,7 +920,12 @@ export function latestTags(u: Snapshot["updates"][number]): ("money" | "pressure
   const tags = new Set<"money" | "pressure" | "transfer" | "injury">(u.tags ?? []);
   const c = u.category.toLowerCase();
   const text = `${u.headline} ${u.detail}`.toLowerCase();
-  if (/budget|must sell|squad cost|spending headroom|contract expiry|financial|psr|scr/.test(c)) tags.add("money");
+  if (/budget|must sell|squad cost|spending headroom|financial|psr|scr/.test(c)) tags.add("money");
+  // Money is fees/wages/SCR/headroom/sell-before-buy/owner
+  // funding/budget only (Kevin, 27 Dec 2026): contract expiry
+  // alone is not Money (Simms = Watch+Transfer, Mateta free
+  // expiry loses Money), whatever extraction stored.
+  if (!/£|\bfee\b|wage|salary|squad cost|\bscr\b|\bpsr\b|headroom|budget|must sell|sell.*first|trim|owner.*fund|war chest|spending|overspend|threshold/.test(`${c} ${text}`)) tags.delete("money");
   // Transfer + Injury (Kevin, 27 Dec 2026): stacked topic tags,
   // exactly one impact. Category inference backfills the stored
   // feed (Simms/Núñez/Robinson/Rudoni-Leeds = Transfer;

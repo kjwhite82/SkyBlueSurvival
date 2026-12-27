@@ -54,7 +54,7 @@ describe("v1.14.0 Latest tags and impact", () => {
     const cases = [
       [item("Awoniyi out until February", "Lampard does not expect Awoniyi back before February. Losing a striker option makes our fight harder."), "hurts", ["injury"]],
       [item("Eccles out with ankle injury", "Josh Eccles is out with an ankle injury for our Chelsea clash."), "hurts", ["injury"]],
-      [item("Simms left out amid West Ham link", "Ellis Simms was left out of our Chelsea squad amid unconfirmed West Ham interest in a January move.", "Team news", "watch", ["money"]), "watch", ["transfer", "money"]],
+      [item("Simms left out amid West Ham link", "Ellis Simms was left out of our Chelsea squad amid unconfirmed West Ham interest in a January move.", "Team news", "watch", ["money"]), "watch", ["transfer"]],
       [item("Bottom United chase USMNT's Robinson", "Unconfirmed.", "Transfer rumour"), "watch", ["transfer"]],
       [item("Rudoni a doubt for our Chelsea clash", "Rudoni's a doubt after calf discomfort."), "watch", ["injury"]],
       [item("Pochettino's next two crucial at bottom United", "Owners unimpressed by one win in eight.", "Manager rumour"), "watch", ["pressure"]],
@@ -70,7 +70,7 @@ describe("v1.14.0 Latest tags and impact", () => {
   test("stored data backfilled, filters present", () => {
     const byHeadline = new Map(data.snapshot.latest.map((u) => [u.headline, u]));
     expect(byHeadline.get("Awoniyi out until February")).toMatchObject({ impact: "hurts", tags: ["injury"] });
-    expect(byHeadline.get("Simms left out amid West Ham link").tags).toEqual(expect.arrayContaining(["transfer", "money"]));
+    expect(byHeadline.get("Simms left out amid West Ham link").tags).toEqual(["transfer"]);
     expect(byHeadline.get("Simms left out amid West Ham link").tags).not.toContain("injury");
     for (const h of ["Bottom United chase USMNT's Robinson", "Rudoni could leave us for Leeds"])
       expect(byHeadline.get(h).tags).toContain("transfer");

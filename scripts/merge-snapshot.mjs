@@ -545,12 +545,28 @@ function mergeItems(pubItems, incItems, cap) {
   // incumbent-manager pressure tagged, candidates not. Applied to
   // published + incoming so stored Space items cannot reintroduce
   // Awoniyi=Watch or Pochettino without Pressure.
-  const normaliseTagsImpact = u => {
-    if (!plain(u)) return u;
+  // Fractional odds everywhere (Kevin, 27 Dec 2026), mirroring
+  // americanOddsToFractional in src/lib.ts: -117 -> about 5/6,
+  // +127 -> about 5/4, nearest standard fraction, no false precision.
+  const STANDARD_FRACTIONS = [[0.1,"1/10"],[0.125,"1/8"],[1/6,"1/6"],[0.2,"1/5"],[0.25,"1/4"],[1/3,"1/3"],[0.4,"2/5"],[0.5,"1/2"],[8/15,"8/15"],[4/7,"4/7"],[8/13,"8/13"],[2/3,"4/6"],[8/11,"8/11"],[0.8,"4/5"],[5/6,"5/6"],[10/11,"10/11"],[1,"evens"],[1.1,"11/10"],[1.2,"6/5"],[1.25,"5/4"],[1.3,"13/10"],[1.375,"11/8"],[1.4,"7/5"],[1.5,"6/4"],[1.625,"13/8"],[1.75,"7/4"],[1.875,"15/8"],[2,"2/1"],[2.25,"9/4"],[2.5,"5/2"],[2.75,"11/4"],[3,"3/1"],[10/3,"10/3"],[3.5,"7/2"],[4,"4/1"],[4.5,"9/2"],[5,"5/1"],[6,"6/1"],[7,"7/1"],[8,"8/1"],[9,"9/1"],[10,"10/1"]];
+  const americanToFractional = text => typeof text === "string"
+    ? text.replace(/(?<![\w/])([+-])(\d{3,4})\b/g, (m, sign, digits) => {
+        const n = Number(digits);
+        if (n < 100) return m;
+        const profit = sign === "+" ? n / 100 : 100 / n;
+        const nearest = STANDARD_FRACTIONS.reduce((best, f) => Math.abs(f[0] - profit) < Math.abs(best[0] - profit) ? f : best);
+        return `about ${nearest[1]}`;
+      }).replace(/\babout about\b/g, "about")
+    : text;
+  const normaliseTagsImpact = raw => {
+    if (!plain(raw)) return raw;
+    const u = { ...raw, headline: americanToFractional(raw.headline), detail: americanToFractional(raw.detail) };
     const category = String(u.category ?? "").toLowerCase();
     const text = `${u.headline ?? ""} ${u.detail ?? ""}`.toLowerCase();
     const tags = new Set(arr(u.tags).filter(t => ["money","pressure"].includes(t))); // transfer/injury re-derived below
-    if (/budget|must sell|squad cost|spending headroom|contract expiry|financial|psr|scr/.test(category)) tags.add("money");
+    if (/budget|must sell|squad cost|spending headroom|financial|psr|scr/.test(category)) tags.add("money");
+    // Contract expiry alone is not Money (Simms/Mateta, 27 Dec).
+    if (!/£|\bfee\b|wage|salary|squad cost|\bscr\b|\bpsr\b|headroom|budget|must sell|sell.*first|trim|owner.*fund|war chest|spending|overspend|threshold/.test(`${category} ${text}`)) tags.delete("money");
     if (/transfer|confirmed signing|confirmed sale/.test(category)
         || (/team news/.test(category) && /\blink\b|interest in a .*move|january move|left out amid/.test(text))) tags.add("transfer");
     if (/injur/.test(category)
@@ -563,9 +579,20 @@ function mergeItems(pubItems, incItems, cap) {
     else if (incumbentPressure || /^(manager change|boardroom|dressing room|fan unrest)$/.test(category)) tags.add("pressure");
     let impact = u.impact;
     if (/injur|suspension|suspended|team news|club voice/.test(category)) {
-      const doubt = /\bdoubt|doubtful|sweat|monitored|fitness test|late test|racing to be fit/.test(text);
-      const confirmedOut = /\bout (until|with|for)\b|\bruled out\b|\bmiss(es|ing)?\b|\bsuspended\b|\bbanned\b|remain(s)? on .*injured list|not expect .* back before/.test(text);
-      if (confirmedOut && !doubt) impact = /\bour\b|\bus\b|coventry|lampard/.test(text) ? "hurts" : "helps";
+      const headlineText = String(u.headline ?? "").toLowerCase();
+      const doubt = /\bdoubt|doubtful|sweat|monitored|fitness test|late test|racing to (be fit|face)/.test(text);
+      const confirmedOut = /\bout (until|with|for)\b|\bruled out\b|\bmiss(es|ing)?\b|\bsuspended\b|\bbanned\b|\bsidelined\b|\bunavailable\b|\blose(s)?\b.*\binjur|remain(s)? on .*injured list|not expect .* back before/.test(text);
+      if (confirmedOut && !doubt) {
+        // Rival headline subject = Helps even when detail says
+        // "four behind us" (Palace, Kevin 27 Dec 2026); bare
+        // gap "us" never makes a rival injury Hurts.
+        const rivalSubject = /^(arsenal|aston villa|villa|bournemouth|brentford|brighton|chelsea|crystal palace|palace|everton|fulham|hull|ipswich|leeds|liverpool|manchester city|man city|manchester united|man utd|man united|bottom united|united|newcastle|nottingham forest|forest|sunderland|tottenham|spurs)\b/.test(headlineText)
+          && !/\bour\b|coventry/.test(headlineText);
+        const ours = !rivalSubject && (/\bour\b|\bus\b|coventry|lampard/.test(headlineText)
+          || /lampard|leaves us|our (fight|injured list|key man|threat|striker|squad|options|cushion|chelsea clash)/.test(text));
+        const beneficiaryHurts = /edge to .*below us|points we would rather|need them to lose/.test(text);
+        impact = ours || beneficiaryHurts ? "hurts" : "helps";
+      }
       else if (doubt || /team news|club voice/.test(category)) impact = "watch";
     }
     return { ...u, impact, ...(tags.size ? { tags: [...tags] } : {}) };

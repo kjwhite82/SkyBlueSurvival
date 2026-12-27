@@ -5,6 +5,31 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 27 December 2026 — v1.14.2 Rival injury direction, fractional odds
+- Palace lose three to injury is now Helps+Injury (Kevin): rival
+  confirmed absences Help us. Root cause was subject detection
+  treating cushion wording "four behind us" as Coventry's player;
+  direction now follows the injured club (rival headline subject
+  can never be Hurts from gap wording alone), mirrored in
+  lib/merge/validator. Every Injury tile audited: Awoniyi/Eccles/
+  Wright Hurts, Rudoni/Mateta/Lampard-sweating Watch, Palace
+  Helps. Beneficiary exception kept: Garner/Kelleher bans that
+  edge a game to a side below us stay Hurts.
+- Fractional odds everywhere (Kevin): "Our relegation odds cut
+  to -117 / from +127" American prices rewritten to nearest
+  standard fractions, about 5/6 from about 5/4. Audit found no
+  other American/decimal odds in Latest/site copy. Merge/lib
+  convert American prices on the way in; validator fails closed
+  on American/decimal odds in copy (source URLs exempt).
+- Simms is Watch+Transfer only, not Money (Kevin): contract
+  expiry alone is not Money — reserved for fees/wages/SCR/
+  headroom/sell-before-buy/owner funding/budget. Money audit:
+  Mateta contract-expiry tile also loses Money; Fulham/
+  Sunderland/Forest SCR, City PSR, Lampard budget and Ipswich
+  must-trim keep it. Lib/merge strip, validator fails closed.
+- Refresh prompt + Space rules synced. No What's new card
+  (correction, not new functionality).
+
 ## 27 December 2026 — v1.14.1 Sack-race Pressure, stale transfer purge
 - Lampard 7/1 sack race is now Watch+Pressure (Kevin): sack-race /
   next-manager-out / favourite-for-the-sack pricing about a sitting

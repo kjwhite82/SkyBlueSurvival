@@ -121,11 +121,18 @@ tracker" instructions with one feed:
 > Tags — emit `tags` alongside the single `impact`; tags stack,
 > impact never does. `transfer`: transfer rumours, confirmed
 > signings/sales, and team-news stories driven by a link/move
-> (Simms left out amid West Ham link = Watch + Money + Transfer;
+> (Simms left out amid West Ham link = Watch + Transfer only —
+> contract expiry alone is not Money;
 > Robinson/Rudoni-Leeds = Watch + Transfer).
 > `injury`: injuries and injury doubts (Awoniyi/Eccles confirmed
-> out = Hurts + Injury; Rudoni doubt = Watch + Injury).
-> `money`/`pressure`: see Money + Pressure below. Pressure is
+> out = Hurts + Injury; a rival confirmed out, e.g. Palace lose
+> three to injury, = Helps + Injury; Rudoni/Mateta doubt =
+> Watch + Injury). Direction follows the injured club, never
+> cushion wording — "four behind us" does not make a rival
+> injury Hurts.
+> `money`: fees/wages/SCR/headroom/sell-before-buy/owner
+> funding/budget only — Money reserved for those, contract
+> expiry alone never earns it. `pressure`: see below. Pressure is
 > incumbent-only, but an incumbent whose next games are crucial
 > with owners unimpressed is Pressure even if filed as a manager
 > rumour (Pochettino); candidate talks are never Pressure.
@@ -153,13 +160,21 @@ tracker" instructions with one feed:
 > January + club-confirmed evidence in the tile, otherwise it
 > is a summer deal wearing a December date: do not emit.
 >
+> Fractional odds everywhere (Kevin, 27 Dec 2026): never emit
+> American (+127/-117) or decimal prices in headlines/details.
+> Convert US/decimal source prices to the nearest standard UK
+> fraction and mark it "about" (e.g. -117 ≈ about 5/6, +127 ≈
+> about 5/4) rather than implying false precision.
+>
 > Impact rules — Helps us / Hurts us ONLY for: results, confirmed
 > signings/sales, confirmed injuries/suspensions, points
 > deductions actually imposed, directional relegation odds
 > moves, and directional fixture congestion. Confirmed absence
 > direction is mechanical: our player confirmed out = `hurts`,
-> a rival confirmed out = `helps`, a doubt = `watch` — including
-> when the story is filed as Team news/Club voice. Odds direction:
+> a rival confirmed out = `helps` (Palace lose three to injury),
+> a doubt = `watch` — including when the story is filed as Team
+> news/Club voice. Judge by whose player is out, not by gap
+> wording like "behind us" in the detail. Odds direction:
 > our relegation odds easing/lengthening or a rival's shortening
 > = `helps`; our odds shortening or a rival's easing/lengthening
 > (market expects them to climb) = `hurts`; no clear direction =

@@ -293,6 +293,15 @@ if (Array.isArray(snap.latest)) {
     const tags = Array.isArray(item.tags) ? item.tags : [];
     if (tags.some(t => !["money","pressure","transfer","injury"].includes(t)))
       errors.push(`latest[${i}] unknown tag: ${JSON.stringify(item.tags)}`);
+    // Fractional odds everywhere (Kevin, 27 Dec 2026): American
+    // (+127/-117) or decimal prices in copy fail closed; source
+    // URLs are exempt (Oddschecker US slugs carry plus-300 etc.).
+    if (/(?<![\w/])[+-]\d{3,4}\b/.test(`${item.headline ?? ""} ${item.detail ?? ""}`))
+      errors.push(`latest[${i}] American odds in copy, use fractional: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+    if (/\b(odds|bookies|price[sd]?|cut|drift|ease[sd]?)\b[^.]{0,40}\b\d+\.\d{2}\b/i.test(`${item.headline ?? ""} ${item.detail ?? ""}`))
+      errors.push(`latest[${i}] decimal odds in copy, use fractional: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+    if (tags.includes("money") && !/£|\bfee\b|wage|salary|squad cost|\bscr\b|\bpsr\b|headroom|budget|must sell|sell.*first|trim|owner.*fund|war chest|spending|overspend|threshold/.test(`${category} ${text}`))
+      errors.push(`latest[${i}] Money tag without fee/wage/SCR/headroom evidence (contract expiry alone is not Money): ${JSON.stringify(item.headline)?.slice(0, 60)}`);
     if (/transfer|confirmed signing|confirmed sale/.test(category) && !tags.includes("transfer"))
       errors.push(`latest[${i}] transfer story missing Transfer tag: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
     if (/injur/.test(category) && !tags.includes("injury"))
@@ -322,10 +331,17 @@ if (Array.isArray(snap.latest)) {
         errors.push(`latest[${i}] stale/resurfaced transfer story: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
     }
     if (/injur|suspension|suspended|team news|club voice/.test(category)) {
-      const doubt = /\bdoubt|doubtful|sweat|monitored|fitness test|late test|racing to be fit/.test(text);
-      const confirmedOut = /\bout (until|with|for)\b|\bruled out\b|\bmiss(es|ing)?\b|\bsuspended\b|\bbanned\b|remain(s)? on .*injured list|not expect .* back before/.test(text);
+      const doubt = /\bdoubt|doubtful|sweat|monitored|fitness test|late test|racing to (be fit|face)/.test(text);
+      const confirmedOut = /\bout (until|with|for)\b|\bruled out\b|\bmiss(es|ing)?\b|\bsuspended\b|\bbanned\b|\bsidelined\b|\bunavailable\b|\blose(s)?\b.*\binjur|remain(s)? on .*injured list|not expect .* back before/.test(text);
+      // Rival headline subject = Helps; "four behind us" gap
+      // wording must not flip Palace injuries to Hurts (27 Dec).
+      const rivalSubject = /^(arsenal|aston villa|villa|bournemouth|brentford|brighton|chelsea|crystal palace|palace|everton|fulham|hull|ipswich|leeds|liverpool|manchester city|man city|manchester united|man utd|man united|bottom united|united|newcastle|nottingham forest|forest|sunderland|tottenham|spurs)\b/.test(headline)
+        && !/\bour\b|coventry/.test(headline);
+      const ours = !rivalSubject && (/\bour\b|\bus\b|coventry|lampard/.test(headline)
+        || /lampard|leaves us|our (fight|injured list|key man|threat|striker|squad|options|cushion|chelsea clash)/.test(text));
+      const beneficiaryHurts = /edge to .*below us|points we would rather|need them to lose/.test(text);
       const expected = confirmedOut && !doubt
-        ? (/\bour\b|\bus\b|coventry|lampard/.test(text) ? "hurts" : "helps")
+        ? (ours || beneficiaryHurts ? "hurts" : "helps")
         : (doubt || /team news|club voice/.test(category) ? "watch" : null);
       if (expected && item.impact !== expected)
         errors.push(`latest[${i}] confirmed-absence impact should be ${expected}, got ${item.impact}: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
