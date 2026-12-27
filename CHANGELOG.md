@@ -5,6 +5,18 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 27 December 2026 — v1.13.14 live copy fix
+- Bug fix: live share-card headline no longer duplicates the
+  verdict lead ("Live against Chelsea — come on, City! Live
+  now — come on, City!"); live strap is now "Every point
+  matters now.", keeping one exclamation in the headline.
+- E2E verdict orphan and share-headline checks are now
+  gameweek-phase-aware (they assumed pre-match "panic below
+  us" / "you're next!" copy and failed live); verdict element
+  marked `data-hero-verdict`, tail still nbsp-bound.
+- Tests: `tests/ui-v11314.test.mjs`. No What's new card
+  (bug fix only).
+
 ## 27 December 2026 — v1.13.13 hero gameweek focus, live glow
 - Hero gameweek focus (Kevin): the current round owns the hero
   tile, verdict and share card until every stored round fixture is

@@ -1753,7 +1753,7 @@ export function App() {
                     Survival Tracker
                   </span>
                 </h1>
-                <p className="mt-3 max-w-2xl text-balance border-l-4 sm:mt-4 border-[var(--sky)] pl-4 text-lg font-semibold leading-snug text-white sm:text-xl sm:leading-snug">
+                <p data-hero-verdict className="mt-3 max-w-2xl text-balance border-l-4 sm:mt-4 border-[var(--sky)] pl-4 text-lg font-semibold leading-snug text-white sm:text-xl sm:leading-snug">
                   <HighlightedVerdict text={verdict.lead} />{" "}
                   <span className="font-medium text-[var(--hero-dim)]">
                     <HighlightedVerdict text={verdict.rest} />

@@ -1897,7 +1897,9 @@ async function main() {
       return { width: innerWidth, oneCount: one.length, oneVisible: one.filter(el => el.offsetParent !== null).length,
         feedFs: feed ? parseFloat(getComputedStyle(feed).fontSize) : 0,
         coreFs: core ? parseFloat(getComputedStyle(core).fontSize) : 0, unnamed,
-        verdictNbsp: document.querySelector('header')?.textContent.includes('below\u00a0us') ?? false };
+        verdictNbsp: (() => { const t = document.querySelector('[data-hero-verdict]')?.textContent.trim() ?? '';
+          return /\\u00a0\\S+\\.?$/.test(t) && t.includes('\\u00a0'); })(),
+        verdictText: document.querySelector('[data-hero-verdict]')?.textContent.trim() ?? null };
     })()`);
     const mobile = v141.width < 1024;
     check("v1.4.1 hero one-liners mobile only", v141.oneCount === 3 && (mobile ? v141.oneVisible === 3 : v141.oneVisible === 0), JSON.stringify(v141));
@@ -1940,8 +1942,12 @@ async function main() {
     check("share card image drawn with alt text",
       /^Share card:/.test(card.alt ?? "") && /Opta survival chance/.test(card.alt ?? ""),
       card.alt);
-    check("share card headline one exclamation (you're next!)",
-      !/you're[\s\u00a0]next\./.test(card.alt ?? "") && /you're[\s\u00a0]next!/.test(card.alt ?? ""),
+    const shareHeadline = (card.alt ?? "").split(" Opta survival chance")[0];
+    check("share card headline one exclamation, no duplicate live line",
+      !/you're[\s\u00a0]next\./.test(shareHeadline)
+        && (shareHeadline.match(/!/g) ?? []).length <= 1
+        && (shareHeadline.match(/come on, City/gi) ?? []).length <= 1
+        && (!/you're[\s\u00a0]next/.test(shareHeadline) || /you're[\s\u00a0]next!/.test(shareHeadline)),
       card.alt);
     check("share/save buttons enabled once drawn",
       card.btns.some((b) => /^share it$/i.test(b.text) && !b.disabled)

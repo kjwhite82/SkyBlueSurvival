@@ -1604,7 +1604,7 @@ export function shareCardModel(args: {
         : focus?.phase === "round-complete"
           ? "Round complete — cushion settled."
         : focus?.phase === "live"
-          ? "Live now — come on, City!"
+          ? "Every point matters now."
           : !args.nextOpponent
     ? "Every point is a punch."
     : args.cushion > 0
