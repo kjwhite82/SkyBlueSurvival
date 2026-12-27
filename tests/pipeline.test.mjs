@@ -42,11 +42,13 @@ describe("validate-data gate", () => {
       // fixture order, both rounded to 21.6pp, Fulham rank 1 on the
       // unrounded swing and Ipswich rank 2. Validator must not pick
       // the first tied fixture and demand it be rank 1.
-      const tied = fixtures.find(
-        (f) => f.leverage.rank === 3 &&
-          fixtures.indexOf(f) < fixtures.indexOf(rank1),
-      );
+      const tied = fixtures.find((f) => f.leverage.rank === 3);
       expect(tied).toBeTruthy();
+      // Put the tied fixture before rank 1 in fixture order (the
+      // 27 Dec 2026 shape) whatever today's ranks happen to be, so
+      // this test never depends on live leverage ordering.
+      fixtures.splice(fixtures.indexOf(tied), 1);
+      fixtures.splice(fixtures.indexOf(rank1), 0, tied);
       const oldRank = tied.leverage.rank;
       tied.leverage.rank = 2;
       rank2.leverage.rank = oldRank;
