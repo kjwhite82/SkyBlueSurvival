@@ -2304,19 +2304,52 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-27T09:43:33.624Z",
+      "mergedAt": "2026-12-27T10:44:34.565Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "16-17",
-      "editorialItemsAdded": 5,
+      "editorialItemsAdded": 9,
       "kickoffWarnings": [],
       "optaAsOf": null,
       "oddsAsOf": "26 December 2026",
-      "editorialNewestDate": "2026-12-26",
+      "editorialNewestDate": "2026-12-27",
       "sourcesDated": 24,
       "sourcesUndated": 6
     },
     "latest": [
+      {
+        "category": "Team news",
+        "date": "27 Dec 2026",
+        "detail": "Lampard does not expect Awoniyi back before February as he recovers from the ankle injury suffered against Palace in November. Losing a striker option for January makes our fight to stay clear of the drop zone harder.",
+        "headline": "Awoniyi out until February",
+        "impact": "watch",
+        "sourceLabel": "The Football Faithful",
+        "sourceUrl": "https://thefootballfaithful.com/coventry-city-vs-chelsea-predicted-lineup-and-team-news/"
+      },
+      {
+        "category": "Manager pressure",
+        "date": "27 Dec 2026",
+        "detail": "Fulham's 4-0 home defeat by Brighton stretched their winless league run to nine and made Arbeloa the 1/2 sack-race favourite. Turmoil at a club level on points with the drop zone could suit us, unless a change sparks them.",
+        "headline": "Arbeloa favourite for sack",
+        "impact": "watch",
+        "sourceLabel": "Squawka",
+        "sourceUrl": "https://www.squawka.com/en/outright-markets/next-premier-league-manager-sacked-odds-27-12-2026/",
+        "tags": [
+          "pressure"
+        ]
+      },
+      {
+        "category": "Manager pressure",
+        "date": "27 Dec 2026",
+        "detail": "Everton have lost three straight and taken two points from six, pulling Moyes in from 28/1 to 8/1 in the sack race. With them only two points above us, their slide gives us a clear target to chase.",
+        "headline": "Moyes pressure grows",
+        "impact": "watch",
+        "sourceLabel": "Squawka",
+        "sourceUrl": "https://www.squawka.com/en/outright-markets/next-premier-league-manager-sacked-odds-27-12-2026/",
+        "tags": [
+          "pressure"
+        ]
+      },
       {
         "category": "Result",
         "date": "26 Dec 2026",
@@ -2912,8 +2945,8 @@
     ]
   },
   "status": {
-    "asOf": "2026-12-27T09:43:17.455Z",
-    "attemptedAt": "2026-12-27T09:42:48.059Z",
+    "asOf": "2026-12-27T10:44:08.487Z",
+    "attemptedAt": "2026-12-27T10:43:19.953Z",
     "error": null,
     "items": {
       "core": {
@@ -2921,7 +2954,7 @@
         "warnings": []
       },
       "editorial": {
-        "latest": "ok (62 stored)",
+        "latest": "ok (66 stored)",
         "odds": "kept stored (no usable fractional prices)",
         "opta": "kept stored (only 0 clubs captured, need a fuller table)",
         "pundits": "ok (30 stored)"
@@ -2931,6 +2964,6 @@
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-27T09:43:33.628Z"
+    "checkedAt": "2026-12-27T10:44:34.568Z"
   }
 }
