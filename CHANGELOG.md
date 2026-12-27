@@ -5,6 +5,19 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 27 December 2026 — v1.14.5 Odds test derives from live price
+- 20:45 publish gate blocked when Coventry's relegation price
+  moved from 10/11 to about 8/11: `tests/lib.test.ts`
+  hard-coded the old raw implied percentage (52.381) for live
+  data. The live-data expectation now derives from
+  `snap.odds.coventry` via `impliedPct` (itself pinned by fixed
+  examples), checks the rivals entry matches, and includes an
+  8/11 moved-price regression. No What's new card (correction).
+- Round-complete Weekend E2E now accepts "Three clear." (no
+  "for now" once no games remain) and uppercase verdict labels;
+  visual baseline refreshed after eyeballing PC/mobile. Palace
+  1–1 Arsenal folded in: Palace 19th on 13, cushion stays three.
+
 ## 27 December 2026 — v1.14.4 Weekend verdicts specific, not duplicative
 - Kevin screenshot: Coventry/Man Utd Weekend cards showed generic
   "That hurts us." above WANTED · PAINFUL/NIGHTMARE labels (no

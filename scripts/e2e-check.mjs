@@ -1720,7 +1720,7 @@ async function main() {
     }
     const cushionLine = await ev(`document.querySelector("[data-weekend-cushion-line]")?.innerText.trim().replace(/\\s+/g, " ") ?? null`);
     check("v1.14.0: weekend cushion line fan voice or round complete",
-      cushionLine === null || /clear for now|level with the drop for now|short of safety|in the drop zone/i.test(cushionLine),
+      cushionLine === null || /clear( for now)?|level with the drop( for now)?|short of safety( for now)?|in the drop zone/i.test(cushionLine),
       cushionLine ?? "no partial-round line");
 
     // Tile kickers/categories never truncate (Kevin screenshot:
@@ -1866,7 +1866,7 @@ async function main() {
       !/trial|fictional|\bmeh\b|\bopposite\b/i.test(wk.text),
       wk.pills.slice(0, 3).join(" | "));
     if (isVerdict) {
-      const labels = /^(Got it|Lovely|Perfect|Job done|Get in|Beautiful|Buzzing|Magic|Dreamland|Yes, City) ✓$|^(Could've been worse|No harm done|Fair enough|We'll take it|Not fatal|Damage limited|Still breathing|No disaster|Half a favour|Not the worst)$|^(Hurt us|Backfired|Annoying|Bad news|Ouch|Gut punch|Sickener|Painful|Nightmare|Ugh) ✗$/;
+      const labels = /^(Got it|Lovely|Perfect|Job done|Get in|Beautiful|Buzzing|Magic|Dreamland|Yes, City) ✓$|^(Could've been worse|No harm done|Fair enough|We'll take it|Not fatal|Damage limited|Still breathing|No disaster|Half a favour|Not the worst)$|^(Hurt us|Backfired|Annoying|Bad news|Ouch|Gut punch|Sickener|Painful|Nightmare|Ugh) ✗$/i;
       const outcomes = wk.pills.map((p) => p.split(" · ").at(-1));
       check("verdict pills use Kevin's rotating outcome labels",
         wk.pills.length > 0 && wk.pills.every((p) => /^Wanted:/i.test(p))
@@ -1884,7 +1884,7 @@ async function main() {
           && /^SO FAR/i.test(wk.partialSummary ?? "")
           // v1.13.8 segments; v1.14.0 fan-voice cushion line.
           && wk.partialSegments === 3
-          && /clear for now|level with the drop for now|short of safety|in the drop zone/i.test(wk.cushionText ?? "")
+          && /clear( for now)?|level with the drop( for now)?|short of safety( for now)?|in the drop zone/i.test(wk.cushionText ?? "")
           && /All to play for\.$/.test(wk.partialSummary ?? ""),
         JSON.stringify({ partialSummary: wk.partialSummary }));
       check("v1.13.10: So-far segments bold, fan-voice cushion line",

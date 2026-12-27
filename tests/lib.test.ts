@@ -74,11 +74,21 @@ describe("odds conversion", () => {
   });
   test("bookies fair scaling on live data shape", () => {
     const fair = bookiesFair(snap);
-    expect(fair.rawRelegation).toBeCloseTo(52.381, 2);
+    // Derive from the published price: hard-coding a past price (10/11
+    // = 52.381) blocked the 20:45 publish on 27 Dec 2026 when the
+    // market moved Coventry to about 8/11. impliedPct itself is
+    // pinned by the fixed examples above.
+    expect(fair.rawRelegation).toBeCloseTo(impliedPct(snap.odds.coventry), 6);
+    expect(snap.odds.rivals["Coventry City"]).toBe(snap.odds.coventry);
     expect(fair.bookTotal).toBeGreaterThan(250);
     expect(fair.fairSurvival + fair.fairRelegation).toBeCloseTo(100, 6);
     expect(fair.fairRelegation).toBeGreaterThan(3);
     expect(fair.fairRelegation).toBeLessThan(97);
+    // Regression: a moved Coventry price flows through, never stale.
+    const moved = structuredClone(snap);
+    moved.odds.coventry = "8/11";
+    moved.odds.rivals["Coventry City"] = "8/11";
+    expect(bookiesFair(moved).rawRelegation).toBeCloseTo(57.895, 2);
   });
   test("bookies fair falls back to raw with too few rivals", () => {
     const thin = structuredClone(snap);
