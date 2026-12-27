@@ -245,6 +245,9 @@ else {
 }
 const optaAsOfRaw = snap.optaAsOf ?? (plain(snap.provenance) ? snap.provenance.optaAsOf : null) ?? null;
 const optaAsOf = parseDate(optaAsOfRaw);
+const pubOptaAsOf = pubSnap ? parseDate(pubSnap.optaAsOf ?? (plain(pubSnap.provenance) ? pubSnap.provenance.optaAsOf : null)) : null;
+if (pubOptaAsOf !== null && (optaAsOf === null || optaAsOf < pubOptaAsOf))
+  errors.push("optaAsOf dropped/regressed vs published (never go backwards)");
 let optaSummary = "optaAsOf missing";
 if (optaAsOfRaw == null) warnings.push("optaAsOf missing; Opta freshness cannot be verified");
 else if (optaAsOf === null) errors.push(`optaAsOf unparseable: ${optaAsOfRaw}`);
@@ -306,6 +309,26 @@ if (Array.isArray(snap.latest)) {
       errors.push(`latest[${i}] transfer story missing Transfer tag: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
     if (/injur/.test(category) && !tags.includes("injury"))
       errors.push(`latest[${i}] injury story missing Injury tag: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+    // Suspensions are not injuries (27 Dec 2026).
+    const injuryEvidence = /injur|\bdoubt|out until|out with|ankle|hamstring|\bquad\b|\bknee\b|\bcalf\b|shoulder blow|injured list|sweating on|monitored after|not in full training/.test(text);
+    if ((/suspension|suspended|\bbanned\b|\bban\b/.test(category) || /\bsuspended\b|\bbanned\b/.test(headline))
+        && !injuryEvidence && tags.includes("injury"))
+      errors.push(`latest[${i}] suspension wrongly tagged Injury: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+    // Directional odds moves: impact must follow direction/subject.
+    const oddsMove = !/manager/.test(category) && !/sack race/.test(text) && (/odds move/.test(category)
+      || (/\b\d+\/\d+\b|\bevens\b/.test(text) && /odds|shorten|\bcut\b|drift|ease|lengthen/.test(text)
+          && /drop zone|relegation|go down|for the drop/.test(text)));
+    if (oddsMove) {
+      const headDir = /shorten|\bcut\b/.test(headline) ? "shorten" : /ease|drift|lengthen/.test(headline) ? "ease" : null;
+      const shorten = headDir ? headDir === "shorten" : /shorten|\bcut\b/.test(text);
+      const ease = headDir ? headDir === "ease" : /ease|drift|lengthen/.test(text);
+      const oursOdds = /\bour\b|\bus\b|\bwe\b|coventry/.test(headline);
+      if (shorten !== ease) {
+        const expectedOdds = (oursOdds === shorten) ? "hurts" : "helps";
+        if (item.impact !== expectedOdds)
+          errors.push(`latest[${i}] odds-move impact should be ${expectedOdds}, got ${item.impact}: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+      }
+    }
     const candidate = /candidate|in talks|appointment rumour|talks with|set to be appointed|next manager(?! out)/.test(`${category} ${text}`);
     const incumbentPressure = /manager pressure|board confidence|dressing-room confidence/.test(category)
       || /sack race|next manager out|favourite for (the )?sack|manager to be sacked/.test(text)
@@ -314,6 +337,11 @@ if (Array.isArray(snap.latest)) {
       errors.push(`latest[${i}] incumbent-manager pressure missing Pressure tag: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
     if (candidate && !incumbentPressure && tags.includes("pressure"))
       errors.push(`latest[${i}] candidate rumour wrongly tagged Pressure: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+    const pressureAllowed = incumbentPressure
+      || /^(manager change|boardroom|dressing room|fan unrest|dressing-room confidence|board confidence)$/.test(category)
+      || /\bsack(s|ed|ing)?\b/.test(headline);
+    if (!pressureAllowed && tags.includes("pressure"))
+      errors.push(`latest[${i}] Pressure tag without incumbent-manager evidence: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
 
     // Stale/resurfaced transfer guard (Kevin, 27 Dec 2026), mirroring
     // isStaleTransferStory in src/lib.ts — fail closed.
@@ -354,7 +382,7 @@ if (Array.isArray(snap.latest)) {
   // isSameStory in src/lib.ts; keep the three copies in sync.
   const TEAMS = ["arsenal","aston villa","villa","bournemouth","brentford","brighton","chelsea","coventry","crystal palace","palace","everton","fulham","hull","ipswich","leeds","liverpool","manchester city","man city","manchester united","man utd","man united","united","newcastle","nottingham forest","forest","sunderland","tottenham","spurs"];
   const teamWords = new Set(TEAMS.flatMap((t) => t.split(" ")));
-  const GENERIC = new Set(["banned","suspended","suspension","injured","injury","doubt","doubtful","sweat","hamstring","thigh","misses","missing","ruled","fitness","return","returns","back","trip","game","match","clash","lose","loses","lost","draw","late","rescues","blow","lead","bottom","christmas","leapfrog","weekend","result","beat","defeat","earn","point","points","target","targets","linked","move","talks","deal","open","leave","could","sign","signing","sale","exit","bookies","odds","relegation","drop","ease","eases","easing","cut","drift","drifts","shorten","shortens","lengthen","price","sack","sacked","appointed","interim","face","games","days","still","three","pair","minute","banked","clear","first","away","season","week","after","rival","below","above","weakened","edge","side","need","them","they","behind","exactly","break","until","from","with","that","this","will","would","could","have","been","were","their","there","about","into","over","under","more","than","then","when","what","only","also","just","like","make","makes","keep","keeps","stay","stays","help","helps","hurt","hurts","watch","confirmed","absence","talisman","racing","limped","problem"]);
+  const GENERIC = new Set(["banned","suspended","suspension","injured","injury","doubt","doubtful","sweat","hamstring","thigh","misses","missing","ruled","fitness","return","returns","back","trip","game","match","clash","lose","loses","lost","draw","late","rescues","blow","lead","bottom","christmas","leapfrog","weekend","result","beat","defeat","earn","point","points","target","targets","linked","move","talks","deal","open","leave","could","sign","signing","sale","exit","bookies","odds","relegation","drop","ease","eases","easing","cut","drift","drifts","shorten","shortens","lengthen","price","sack","sacked","appointed","interim","face","games","days","still","three","pair","minute","banked","clear","first","away","season","week","after","rival","below","above","weakened","edge","side","need","them","they","behind","exactly","break","until","from","with","that","this","will","would","could","have","been","were","their","there","about","into","over","under","more","than","then","when","what","only","also","just","like","make","makes","keep","keeps","stay","stays","help","helps","hurt","hurts","watch","confirmed","absence","talisman","racing","limped","problem","pressure","eases","grows","favourite","crucial","manager","sack","race"]);
   const familyOf = (c) => {
     const k = String(c ?? "").toLowerCase();
     if (/suspension|suspended|\bban/.test(k)) return "ban";

@@ -127,7 +127,9 @@ tracker" instructions with one feed:
 > `injury`: injuries and injury doubts (Awoniyi/Eccles confirmed
 > out = Hurts + Injury; a rival confirmed out, e.g. Palace lose
 > three to injury, = Helps + Injury; Rudoni/Mateta doubt =
-> Watch + Injury). Direction follows the injured club, never
+> Watch + Injury). Suspensions/bans are NOT Injury: Garner,
+> Fulham pair and Kelleher bans keep their impact with no Injury
+> tag unless the tile also reports an injury. Direction follows the injured club, never
 > cushion wording — "four behind us" does not make a rival
 > injury Hurts.
 > `money`: fees/wages/SCR/headroom/sell-before-buy/owner
@@ -300,7 +302,9 @@ impact never does.
   full-table republication (e.g. LiveScore/SI supercomputer
   table) — all 20 clubs, predicted points for every club,
   relegation % where published, `optaAsOf` set to the source
-  date. Never invent a partial set. Merge appends the Mood
+  date and never dropped or moved backwards — when extraction
+  keeps the stored Opta set, carry the stored `optaAsOf`
+  through unchanged. Never invent a partial set. Merge appends the Mood
   trend point from the accepted Coventry row when a new full
   set differs from the last trend point, and the validator
   requires all 20 clubs plus trend-last == current Coventry

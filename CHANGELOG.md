@@ -5,6 +5,27 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 27 December 2026 — v1.14.3 optaAsOf monotonic, suspensions not Injury
+- 19:45 gate blocked: merge dropped `snapshot.optaAsOf` when
+  extraction kept the stored Opta set and emitted no date.
+  `optaAsOf` is now monotonic in merge (later of published/
+  incoming wins, never dropped/regressed) and the validator
+  fails closed on a dropped/regressed date vs published.
+- Suspensions are not injuries: Garner/Fulham pair/Kelleher bans
+  arrived from the Space tagged Injury and an empty tag set in
+  merge retained stored tags. Bans keep their impact with no
+  Injury tag unless also injured — lib/merge strip, validator
+  fails closed, prompt + refresh Space synced.
+- Directional odds moves filed as Team news normalise to Odds
+  move with directional impact (Fulham cut to 2/1 Helps, our
+  odds shortening Hurts, fractional only); sack-race pricing
+  stays Manager pressure, and "eases the pressure" no longer
+  earns a Pressure tag. Manager-pressure words no longer count
+  as a shared dedupe entity (Le Bris vs Moyes).
+- New Latest tiles published: Chelsea odds shorten (Hurts),
+  Fulham cut to 2/1 (Helps), Le Bris pressure eases (Watch +
+  Pressure). No What's new card (correction).
+
 ## 27 December 2026 — v1.14.2 Rival injury direction, fractional odds
 - Palace lose three to injury is now Helps+Injury (Kevin): rival
   confirmed absences Help us. Root cause was subject detection

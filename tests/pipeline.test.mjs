@@ -411,11 +411,11 @@ describe("provenance / stale checks", () => {
   };
   test("stale Opta asOf fails, --allow-stale downgrades to a warning", () => {
     const { path } = tmpData((d) => freshen(d, 30));
-    const strict = run("validate-data.mjs", [path, join(root, "data.json")]);
+    const strict = run("validate-data.mjs", [path, path]);
     expect(strict.status).toBe(1);
     expect(strict.stderr).toContain("Opta as of");
     expect(strict.stderr).toContain("over 14 days");
-    const relaxed = run("validate-data.mjs", [path, join(root, "data.json"), "--allow-stale", "--allow-spread"]);
+    const relaxed = run("validate-data.mjs", [path, path, "--allow-stale", "--allow-spread"]);
     expect(relaxed.status).toBe(0);
     expect(relaxed.stderr).toContain("--allow-stale: warning only");
     const fresh = tmpData((d) => freshen(d));
@@ -460,16 +460,19 @@ describe("provenance / stale checks", () => {
     expect(r.stderr).toContain("over 36h old (--allow-stale: warning only)");
     expect(r.stderr).toContain("over 12h old");
   });
-  test("merge stamps Opta provenance truthfully (no inherited freshness)", () => {
+  test("merge preserves optaAsOf monotonically (never dropped/regressed)", () => {
     const published = tmpData((d) => { d.snapshot.optaAsOf = "20 December 2026"; });
-    const incoming = tmpData((d) => { delete d.snapshot.optaAsOf; if (d.snapshot.provenance) delete d.snapshot.provenance.optaAsOf; }); // no optaAsOf of its own
+    const incoming = tmpData((d) => { delete d.snapshot.optaAsOf; if (d.snapshot.provenance) delete d.snapshot.provenance.optaAsOf; }); // kept-stored set, no date of its own
     const out = join(scratch, `merged-${seq++}.json`);
     const r = run("merge-snapshot.mjs", [incoming.path, published.path, out]);
     expect(r.status).toBe(0);
     const report = JSON.parse(r.stdout);
-    expect(report.optaAsOf).toBeNull();
-    expect(report.provenanceWarnings.join(" ")).toContain("optaAsOf");
-    expect(readJson(out).snapshot.optaAsOf).toBeUndefined();
+    expect(report.optaAsOf).toBe("20 December 2026");
+    expect(readJson(out).snapshot.optaAsOf).toBe("20 December 2026");
+    const older = tmpData((d) => { d.snapshot.optaAsOf = "18 December 2026"; });
+    const outOld = join(scratch, `merged-${seq++}.json`);
+    expect(JSON.parse(run("merge-snapshot.mjs", [older.path, published.path, outOld]).stdout).optaAsOf)
+      .toBe("20 December 2026");
     const dated = tmpData((d) => { d.snapshot.optaAsOf = d.snapshot.asOf; });
     const out2 = join(scratch, `merged-${seq++}.json`);
     const r2 = run("merge-snapshot.mjs", [dated.path, join(root, "data.json"), out2]);

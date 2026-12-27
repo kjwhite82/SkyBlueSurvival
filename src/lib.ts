@@ -616,7 +616,7 @@ export function isSameStory(a: Snapshot["updates"][number], b: Snapshot["updates
   };
   const famA = family(a.category); const famB = family(b.category);
   if (famA !== null && famA === famB) {
-    const generic = new Set(["banned","suspended","suspension","injured","injury","doubt","doubtful","sweat","hamstring","thigh","misses","missing","ruled","fitness","return","returns","back","trip","game","match","clash","lose","loses","lost","draw","late","rescues","blow","lead","bottom","christmas","leapfrog","weekend","result","beat","defeat","earn","point","points","target","targets","linked","move","talks","deal","open","leave","could","sign","signing","sale","exit","bookies","odds","relegation","drop","ease","eases","easing","cut","drift","drifts","shorten","shortens","lengthen","price","sack","sacked","appointed","interim","face","games","days","still","three","pair","minute","banked","clear","first","away","season","week","after","rival","below","above","weakened","edge","side","need","them","they","behind","exactly","break","until","from","with","that","this","will","would","could","have","been","were","their","there","about","into","over","under","more","than","then","when","what","only","also","just","like","make","makes","keep","keeps","stay","stays","help","helps","hurt","hurts","watch","confirmed","absence","talisman","racing","limped","problem","racing"]);
+    const generic = new Set(["banned","suspended","suspension","injured","injury","doubt","doubtful","sweat","hamstring","thigh","misses","missing","ruled","fitness","return","returns","back","trip","game","match","clash","lose","loses","lost","draw","late","rescues","blow","lead","bottom","christmas","leapfrog","weekend","result","beat","defeat","earn","point","points","target","targets","linked","move","talks","deal","open","leave","could","sign","signing","sale","exit","bookies","odds","relegation","drop","ease","eases","easing","cut","drift","drifts","shorten","shortens","lengthen","price","sack","sacked","appointed","interim","face","games","days","still","three","pair","minute","banked","clear","first","away","season","week","after","rival","below","above","weakened","edge","side","need","them","they","behind","exactly","break","until","from","with","that","this","will","would","could","have","been","were","their","there","about","into","over","under","more","than","then","when","what","only","also","just","like","make","makes","keep","keeps","stay","stays","help","helps","hurt","hurts","watch","confirmed","absence","talisman","racing","limped","problem","pressure","eases","grows","favourite","crucial","manager","sack","race","racing"]);
     const teamWords = new Set(TEAM_ALIASES.flatMap(([, aliases]) => aliases.flatMap((x) => x.split(" "))));
     // "pair" is the entity in "Fulham pair suspended" vs "Fulham
     // lose pair to suspension" — keep it for ban/injury only.
@@ -736,6 +736,19 @@ export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["update
       (!/result/.test(category) &&
         /\b(sack|sacked|sacking|appoint|appointed|appointment|resign|resigned|departure|parts company|interim manager|new manager|managerial)\b/.test(headline));
     if (isManagerChange) return { ...u, impact: "watch" as const };
+    // Directional odds moves filed as Team news (27 Dec 2026).
+    const oddsText = `${u.headline} ${u.detail}`.toLowerCase();
+    if (!/manager/.test(category) && !/sack race/.test(oddsText) && (/odds move/.test(category)
+        || (/\b\d+\/\d+\b|\bevens\b/.test(oddsText) && /odds|shorten|\bcut\b|drift|ease|lengthen/.test(oddsText)
+            && /drop zone|relegation|go down|for the drop/.test(oddsText)))) {
+      const headDir = /shorten|\bcut\b/.test(headline) ? "shorten" : /ease|drift|lengthen/.test(headline) ? "ease" : null;
+      const shorten = headDir ? headDir === "shorten" : /shorten|\bcut\b/.test(oddsText);
+      const ease = headDir ? headDir === "ease" : /ease|drift|lengthen/.test(oddsText);
+      const oursOdds = /\bour\b|\bus\b|\bwe\b|coventry/.test(headline);
+      if (shorten !== ease)
+        return { ...u, category: "Odds move", impact: oursOdds === shorten ? "hurts" as const : "helps" as const };
+      return { ...u, category: "Odds move" };
+    }
     // Helps/Hurts whitelist (see above). "Confirmed" alone is not
     // enough — a confirmed takeover is still Watch; it must be a
     // confirmed signing/sale.
@@ -932,8 +945,13 @@ export function latestTags(u: Snapshot["updates"][number]): ("money" | "pressure
   // Awoniyi/Eccles/Rudoni doubt = Injury).
   if (/transfer|confirmed signing|confirmed sale/.test(c)
       || (/team news/.test(c) && /\blink\b|interest in a .*move|january move|left out amid/.test(text))) tags.add("transfer");
+  const injuryEvidence = /injur|\bdoubt|out until|out with|ankle|hamstring|\bquad\b|\bknee\b|\bcalf\b|shoulder blow|injured list|sweating on|monitored after|not in full training/.test(text);
   if (/injur/.test(c)
-      || (/team news|club voice/.test(c) && /injur|\bdoubt|out until|out with|ankle|hamstring|\bquad\b|\bknee\b|\bcalf\b|shoulder blow|injured list|sweating on|monitored after|not in full training/.test(text))) tags.add("injury");
+      || (/team news|club voice/.test(c) && injuryEvidence)) tags.add("injury");
+  // Suspensions are not injuries (27 Dec 2026): bans keep their
+  // impact but never the Injury tag unless also injured.
+  if ((/suspension|suspended|\bbanned\b|\bban\b/.test(c)
+      || /\bsuspended\b|\bbanned\b/.test(u.headline.toLowerCase())) && !injuryEvidence) tags.delete("injury");
   // Pressure is incumbent-only (Kevin, 24 Dec 2026): the sitting
   // manager under sack pressure / sacked, board confidence, or
   // dressing-room unrest. Candidate rumours (Barry in talks with
@@ -944,8 +962,12 @@ export function latestTags(u: Snapshot["updates"][number]): ("money" | "pressure
   const incumbentPressure = /manager pressure|board confidence|dressing-room confidence/.test(c)
     || /sack race|next manager out|favourite for (the )?sack|manager to be sacked/.test(text)
     || (/manager/.test(c) && /sack|pressure|crucial|owners unimpressed|board unhappy|unimpressed|next two|must win|fighting for (his|their) job/.test(text));
+  const pressureAllowed = incumbentPressure
+    || /^(manager change|boardroom|dressing room|fan unrest|dressing-room confidence|board confidence)$/.test(c)
+    || /\bsack(s|ed|ing)?\b/.test(u.headline.toLowerCase());
   if (candidate && !incumbentPressure) tags.delete("pressure");
-  else if (incumbentPressure || /^(manager change|boardroom|dressing room|fan unrest)$/.test(c)) tags.add("pressure");
+  else if (pressureAllowed) tags.add("pressure");
+  else tags.delete("pressure"); // "eases the pressure" in an odds tile is not Pressure
   return [...tags];
 }
 
