@@ -2304,11 +2304,11 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-27T10:44:34.565Z",
+      "mergedAt": "2026-12-27T11:45:47.003Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "16-17",
-      "editorialItemsAdded": 9,
+      "editorialItemsAdded": 7,
       "kickoffWarnings": [],
       "optaAsOf": null,
       "oddsAsOf": "26 December 2026",
@@ -2343,6 +2343,18 @@
         "date": "27 Dec 2026",
         "detail": "Everton have lost three straight and taken two points from six, pulling Moyes in from 28/1 to 8/1 in the sack race. With them only two points above us, their slide gives us a clear target to chase.",
         "headline": "Moyes pressure grows",
+        "impact": "watch",
+        "sourceLabel": "Squawka",
+        "sourceUrl": "https://www.squawka.com/en/outright-markets/next-premier-league-manager-sacked-odds-27-12-2026/",
+        "tags": [
+          "pressure"
+        ]
+      },
+      {
+        "category": "Team news",
+        "date": "27 Dec 2026",
+        "detail": "William Hill price Frank Lampard at 7/1 to be the next manager out after our three-game winless run left us 16th on 16 points. That keeps the pressure on as we try to stay clear of the drop zone.",
+        "headline": "Lampard 7/1 in sack race",
         "impact": "watch",
         "sourceLabel": "Squawka",
         "sourceUrl": "https://www.squawka.com/en/outright-markets/next-premier-league-manager-sacked-odds-27-12-2026/",
@@ -2945,8 +2957,8 @@
     ]
   },
   "status": {
-    "asOf": "2026-12-27T10:44:08.487Z",
-    "attemptedAt": "2026-12-27T10:43:19.953Z",
+    "asOf": "2026-12-27T11:45:24.069Z",
+    "attemptedAt": "2026-12-27T11:44:01.906Z",
     "error": null,
     "items": {
       "core": {
@@ -2954,7 +2966,7 @@
         "warnings": []
       },
       "editorial": {
-        "latest": "ok (66 stored)",
+        "latest": "ok (67 stored)",
         "odds": "kept stored (no usable fractional prices)",
         "opta": "kept stored (only 0 clubs captured, need a fuller table)",
         "pundits": "ok (30 stored)"
@@ -2964,6 +2976,6 @@
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-27T10:44:34.568Z"
+    "checkedAt": "2026-12-27T11:45:47.006Z"
   }
 }
