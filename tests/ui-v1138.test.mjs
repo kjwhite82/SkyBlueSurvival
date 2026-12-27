@@ -37,12 +37,12 @@ describe("v1.13.8 queued batch", () => {
   });
   test("copy: drop zone, Bournemouth %, games in hand, punchy Latest", () => {
     const app = read("src/App.tsx");
-    expect(app).toContain("down % our model");
+    expect(app).toContain("down is our model");
     expect(app).not.toContain("down % ours");
     expect(app).toContain("Game in hand: ${inHand.map");
     expect(app).not.toContain("have a game in hand (${t.played} played)");
     const data = read("data.json");
-    expect(data).toContain("Ipswich stay in the drop zone — helps.");
+    expect(data).toContain("Still in the drop zone on 13, three behind us");
     expect(data).not.toContain("Ipswich stay in the drop —");
     expect(data).not.toContain("That hurts us:");
     expect(data).not.toContain("That helps us:");

@@ -41,7 +41,7 @@ const parseDate = s => { const t = Date.parse(typeof s === "string" ? s : ""); r
 // --allow-stale (CI checking code against an ageing fixture file).
 const staleError = msg => (allowStale ? warnings : errors).push(allowStale ? `${msg} (--allow-stale: warning only)` : msg);
 
-let data, pubSnap = null;
+let data, pubSnap = null, pubStatus = null;
 try { data = JSON.parse(readFileSync(newPath, "utf8")); } catch (e) { console.error("FAIL: JSON does not parse:", e.message); process.exit(1); }
 if (!plain(data) || !plain(data.snapshot ?? data)) {
   console.error("FAIL: candidate is not a snapshot object");
@@ -53,6 +53,7 @@ if (pubPath) {
     const pub = JSON.parse(readFileSync(pubPath, "utf8"));
     const candidate = plain(pub) ? (plain(pub.snapshot) ? pub.snapshot : pub) : null;
     if (plain(candidate) && Array.isArray(candidate.table)) pubSnap = candidate;
+    if (plain(pub) && plain(pub.status)) pubStatus = pub.status;
     else warnings.push("published file is not a usable snapshot; regression/kick-off checks skipped");
   } catch { warnings.push("published file unreadable; regression/kick-off checks skipped"); }
 }
@@ -377,11 +378,23 @@ else {
     warnings.push(`newest dated source ${new Date(newestSource).toISOString().slice(0, 10)} lags snapshot ${snap.asOf} by over 14 days`);
 }
 const statusAsOf = parseDate(plain(data.status) ? data.status.asOf : null);
-if (statusAsOf === null) warnings.push("refresh status.asOf missing/unparseable; refresh completion cannot be verified");
-else if (Date.now() - statusAsOf > 12 * HOUR)
-  staleError(`refresh status.asOf ${data.status.asOf} is over 12h old; refresh did not complete`);
-else if (statusAsOf - Date.now() > 12 * HOUR)
-  warnings.push(`refresh status.asOf ${data.status.asOf} is over 12h in the future`);
+const statusCheckedAt = parseDate(plain(data.status) ? data.status.checkedAt : null);
+if (statusAsOf === null) warnings.push("refresh status.asOf missing/unparseable; last change cannot be verified");
+if (plain(data.status) && data.status.checkedAt != null && statusCheckedAt === null)
+  errors.push(`refresh status.checkedAt unparseable: ${data.status.checkedAt}`);
+if (statusCheckedAt !== null && statusAsOf !== null && statusCheckedAt < statusAsOf)
+  errors.push("refresh status.checkedAt is before status.asOf (checked before last change)");
+const pubCheckedAt = parseDate(plain(pubStatus) ? pubStatus.checkedAt : null);
+if (statusCheckedAt !== null && pubCheckedAt !== null && statusCheckedAt < pubCheckedAt)
+  errors.push("refresh status.checkedAt regressed vs published (never go backwards)");
+// Freshness gate is on last CHECK, not last change: a quiet day with
+// regular checks is healthy even if nothing material changed.
+const statusFreshAt = statusCheckedAt ?? statusAsOf;
+if (statusFreshAt === null) warnings.push("refresh status checkedAt/asOf missing; refresh completion cannot be verified");
+else if (Date.now() - statusFreshAt > 12 * HOUR)
+  staleError(`refresh status last checked ${data.status.checkedAt ?? data.status.asOf} is over 12h old; refresh did not complete`);
+else if (statusFreshAt - Date.now() > 12 * HOUR)
+  warnings.push(`refresh status last checked ${data.status.checkedAt ?? data.status.asOf} is over 12h in the future`);
 
 // ---- regression vs published (played and points never go backwards) ----
 if (pubSnap) for (const r of table) {

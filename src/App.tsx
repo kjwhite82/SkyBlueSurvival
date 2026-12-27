@@ -40,6 +40,22 @@ const RefreshStatusLine = ({ status }: { status: unknown; text?: unknown }) => {
   const st = status as { error?: string | null; late?: boolean } | null;
   return <span>{st?.error ? "last refresh failed — showing last good data" : st?.late ? "refresh overdue — showing last good data" : ""}</span>;
 };
+// Honest freshness (Kevin, 27 Dec 2026): "last checked" advances on
+// every scheduled full check; "last change" only when data actually
+// changed. Europe/London always, today/yesterday explicit.
+function freshnessLabel(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  const tz = "Europe/London";
+  const day = (d: Date) => d.toLocaleDateString("en-GB", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" });
+  const time = date.toLocaleTimeString("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const today = day(new Date());
+  const yesterday = day(new Date(Date.now() - 86_400_000));
+  if (day(date) === today) return `today ${time}`;
+  if (day(date) === yesterday) return `yesterday ${time}`;
+  return `${date.toLocaleDateString("en-GB", { timeZone: tz, day: "numeric", month: "short" })} ${time}`;
+}
 
 // Privacy-friendly GoatCounter events: no cookies, no personal data.
 // Guarded so the site works if analytics is blocked/absent.
@@ -1370,6 +1386,18 @@ export function App() {
     return () => document.removeEventListener("click", onClick);
   }, []);
 
+  // Static page footer (index.html) gets the same honest freshness
+  // line as the hero footer once data loads.
+  useEffect(() => {
+    const st = query.data?.status;
+    const text = [
+      st?.checkedAt ? `Last checked ${freshnessLabel(st.checkedAt)}` : null,
+      st?.asOf ? `Last change ${freshnessLabel(st.asOf)}` : null,
+    ].filter(Boolean).join(" · ");
+    const el = document.querySelector("[data-freshness]");
+    if (el && text) el.textContent = text;
+  }, [query.data?.status?.checkedAt, query.data?.status?.asOf]);
+
   const rawSnap = query.data?.snapshot;
   // Fixtures arrive rated by the server from bookmakers' odds / market
   // strength (absolute scale, no forced spread) — display as served.
@@ -1627,12 +1655,8 @@ export function App() {
   // The status line only takes over inline while refreshing or after a failure.
   const refreshStatus = query.data.status;
   const updatedDate = refreshStatus?.asOf ? new Date(refreshStatus.asOf) : null;
-  const updatedLabel =
-    updatedDate && !Number.isNaN(updatedDate.getTime())
-      ? updatedDate.toDateString() === new Date().toDateString()
-        ? `today ${updatedDate.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`
-        : `${updatedDate.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}, ${updatedDate.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`
-      : null;
+  const updatedLabel = freshnessLabel(refreshStatus?.asOf);
+  const checkedLabel = freshnessLabel(refreshStatus?.checkedAt);
   const showRefreshLine = Boolean(refreshStatus?.running || refreshStatus?.error || refreshStatus?.late);
   const asOfMs = parseDateLabel(snap.asOf);
   const staleDays = asOfMs !== null ? Math.floor((Date.now() - asOfMs) / 86_400_000) : 0;
@@ -1640,7 +1664,8 @@ export function App() {
   // is 12h+ old, or played counts differ (a completed round may be missing).
   const playedCounts = snap.table.map((r) => r.played);
   const playedSpread = Math.max(...playedCounts) - Math.min(...playedCounts);
-  const statusAgeHrs = updatedDate ? (Date.now() - updatedDate.getTime()) / 3_600_000 : 0;
+  const checkedDate = refreshStatus?.checkedAt ? new Date(refreshStatus.checkedAt) : updatedDate;
+  const statusAgeHrs = checkedDate && !Number.isNaN(checkedDate.getTime()) ? (Date.now() - checkedDate.getTime()) / 3_600_000 : 0;
   const isStale =
     Boolean(refreshStatus?.error || refreshStatus?.late) ||
     staleDays >= 2 || statusAgeHrs > 12 || playedSpread > 1;
@@ -1958,8 +1983,9 @@ export function App() {
 
             <div className="mt-5 border-t border-[var(--border)] pt-4 text-center text-xs font-medium leading-relaxed text-[var(--hero-dim)] sm:text-xs">
               <p className="inline">
-                As of {snap.asOf} · after matchweek {cov.played}
-                {updatedLabel && !showRefreshLine ? <> · <span className="font-semibold text-white">last change {updatedLabel}</span></> : ""}
+                <span className="whitespace-nowrap">As of {snap.asOf}</span> · <span className="whitespace-nowrap">after matchweek {cov.played}</span>
+                {!showRefreshLine && checkedLabel ? <> · <span data-freshness-hero className="whitespace-nowrap font-semibold text-white">Last checked {checkedLabel}</span></> : ""}
+                {!showRefreshLine && updatedLabel ? <> · <span className="whitespace-nowrap">Last change {updatedLabel}</span></> : ""}
               </p>
               {showRefreshLine && (
                 <>
@@ -2554,10 +2580,10 @@ export function App() {
                         {o.predictedPoints != null
                           ? (o as { siteModelPct?: boolean }).siteModelPct
                             ? rivalLens === "risk"
-                              ? `Opta final total: ${o.predictedPoints.toFixed(1)} pts · down % our model`
-                              : `Opta final total: ${o.predictedPoints.toFixed(1)} pts · no Opta down % yet`
+                              ? `Opta final total: ${o.predictedPoints.toFixed(1)} pts · ${pctWhole(o.relegationPct)} down is our model`
+                              : `Opta final total: ${o.predictedPoints.toFixed(1)} pts`
                             : `Opta final total: ${o.predictedPoints.toFixed(1)} pts`
-                          : (o as { siteModelOnly?: boolean }).siteModelOnly ? "Down % our model · no Opta total yet" : "Opta final total unavailable"}
+                          : (o as { siteModelOnly?: boolean }).siteModelOnly ? `${pctWhole(o.relegationPct)} down is our model · no Opta total yet` : "Opta final total unavailable"}
                       </p>
                     </div>
                   );
@@ -3887,8 +3913,9 @@ export function App() {
                 with only two other relegation places, so every site-model figure moves together.
               </li>
               <li>
-                <strong className="text-[var(--text)]">Last change.</strong> The timestamp shown is
-                the last change, never a faked fresh time.
+                <strong className="text-[var(--text)]">Last checked, last change.</strong> We show
+                both: when the data was last checked, and when it last actually changed.
+                A quiet check never fakes a fresh change time.
               </li>
               <li>
                 <strong className="text-[var(--text)]">Form xPts</strong> are our own Poisson estimate from goals
@@ -3986,7 +4013,8 @@ export function App() {
             </ul>
             <p className="mt-3.5 text-sm font-medium leading-relaxed text-[var(--dim)]">
               Odds as quoted {snap.odds.asOf}; prices move and include bookmaker margin. Probabilities are
-              model estimates, not guarantees. The page shows the last change.
+              model estimates, not guarantees. The page shows when data was last
+              checked and when it last changed.
               Unofficial fan site — not affiliated with or endorsed by Coventry City Football Club, the Premier
               League, Opta or any bookmaker. The badge is original artwork drawn for this page; the official
               club crest is copyrighted, so it is not used here. Probabilities attributed to Opta and prices

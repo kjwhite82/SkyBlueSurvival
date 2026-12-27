@@ -25,7 +25,7 @@ describe("v1.13.5 Opta figure for new scrap teams", () => {
   test("UI keeps Opta total and labels site-model % fallback", () => {
     const app = read("src/App.tsx");
     expect(app).toContain("siteModelPct: true");
-    expect(app).toContain("down % our model");
+    expect(app).toContain("down is our model");
     expect(app).not.toContain("down % ours");
     expect(read("src/api.ts")).toContain("relegationPct: number | null");
   });

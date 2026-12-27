@@ -466,8 +466,9 @@ async function main() {
       rivalNotes.length >= 5 && rivalNotes.every(x => /Opta final total: [0-9.]+ pts/.test(x.note ?? "")
         && !/no Opta figure|down % ours/.test(x.note ?? "")),
       JSON.stringify(rivalNotes));
-    check("v1.13.11: rival notes clear in risk lens",
-      rivalNotes.every(x => !/down %/.test(x.note ?? "") || /down % our model/.test(x.note ?? "")),
+    check("v1.13.12: rival notes clear in risk lens",
+      rivalNotes.every(x => !/down % our model|no Opta down/.test(x.note ?? "")
+        && (!/down is our model/.test(x.note ?? "") || /\d+% down is our model/.test(x.note ?? ""))),
       JSON.stringify(rivalNotes));
     // v1.8.0/v1.8.1 (Kevin): opponent-only shirts in Fixtures,
     // Simulator and the hero next-fixture tile. The Weekend card
@@ -539,19 +540,15 @@ async function main() {
     rivalHeights.table = await rivalPanelH();
     rivalGaps.table = await rivalRowTops();
     const tableNotes = await ev(`[...document.querySelectorAll('[data-rival-row]')].map(r => r.querySelector('[data-rival-note]')?.innerText.trim())`);
-    check("v1.13.11: rival notes clear in table lens",
-      tableNotes.length >= 5 && tableNotes.every(n => /Opta final total: [0-9.]+ pts/.test(n ?? "")
-        && !/down % ours/.test(n ?? "")
-        && (!/down %/.test(n ?? "") || /no Opta down % yet/.test(n ?? ""))),
+    check("v1.13.12: rival notes plain Opta total in table lens",
+      tableNotes.length >= 5 && tableNotes.every(n => /^Opta final total: [0-9.]+ pts$/.test(n ?? "")),
       JSON.stringify(tableNotes));
     await click({ selector: "[data-rival-lens] button", index: 2 }, "rival form lens");
     await waitFor(`function(){ return !!document.querySelector("[data-form-zone]"); }`, "form lens metric");
     check("Batch F: form lens metric", true, "");
     const formNotes = await ev(`[...document.querySelectorAll('[data-rival-row]')].map(r => r.querySelector('[data-rival-note]')?.innerText.trim())`);
-    check("v1.13.11: rival notes clear in form lens",
-      formNotes.length >= 5 && formNotes.every(n => /Opta final total: [0-9.]+ pts/.test(n ?? "")
-        && !/down % ours/.test(n ?? "")
-        && (!/down %/.test(n ?? "") || /no Opta down % yet/.test(n ?? ""))),
+    check("v1.13.12: rival notes plain Opta total in form lens",
+      formNotes.length >= 5 && formNotes.every(n => /^Opta final total: [0-9.]+ pts$/.test(n ?? "")),
       JSON.stringify(formNotes));
     const ranks = await ev(`[...document.querySelectorAll('[data-weekend-rank]')].map(e => e.innerText.trim())`);
     check("v1.5.10: weekend rank numbers sequential", ranks.length >= 2 && ranks.every((r, i) => r === "#" + (i + 1)), ranks.join(" "));
@@ -1412,11 +1409,13 @@ async function main() {
         `next=${cd.nextOpponent}, kickoff=${cd.nextKickoff}, phase=${cd.phase}`);
     }
 
-    // Freshness copy + opt-out link (last change only, no frequency text).
+    // Freshness copy + opt-out link (last checked + last change, no frequency text).
     const copy = await ev(`(() => ({
       body: document.body.innerText,
       optOut: document.querySelector('a[href$="analytics-opt-out.html"]')?.innerText.trim() ?? null,
       siteVersion: document.querySelector('footer [data-site-version]')?.innerText.trim() ?? null,
+      freshness: document.querySelector('footer [data-freshness]')?.innerText.trim() ?? null,
+      heroFreshness: document.querySelector('[data-freshness-hero]')?.innerText.trim() ?? null,
       og: document.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? null,
       xFollow: document.querySelector('footer a[href^="https://x.com/skybluesurvival"]')?.href ?? null,
       kofi: document.querySelector('footer a[href="https://ko-fi.com/skybluesurvival"]')?.innerText.trim() ?? null,
@@ -1426,10 +1425,13 @@ async function main() {
           h: img.getAttribute("height") } : null; })(),
       metaDesc: document.querySelector('meta[name="description"]')?.getAttribute("content") ?? "",
     }))()`);
-    check("freshness wording: last change only, no frequency text",
-      /last change (today|\d)/i.test(copy.body)
+    check("v1.13.12 freshness: footer + hero last checked and last change, no frequency text",
+      /Last checked (today|yesterday|\d)/.test(copy.freshness ?? "")
+        && /Last change (today|yesterday|\d)/.test(copy.freshness ?? "")
+        && /Last checked (today|yesterday|\d)/.test(copy.heroFreshness ?? "")
+        && /Last change (today|yesterday|\d)/.test(copy.body)
         && !/checked through the day|hourly on matchdays|checked every hour/i.test(copy.body),
-      `og:image=${copy.og}`);
+      JSON.stringify({ freshness: copy.freshness, heroFreshness: copy.heroFreshness }));
     check("analytics opt-out footer link present", /opt out of analytics/i.test(copy.optOut ?? ""),
       `"${copy.optOut}"`);
     // Site version in the footer (Kevin, 24 Dec 2026): semver, and

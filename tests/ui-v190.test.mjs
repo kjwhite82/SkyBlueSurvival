@@ -58,7 +58,7 @@ describe("ui v1.9.0 queued batch", () => {
   test("wildcard and Method text accurate, no gauge", () => {
     expect(app).not.toContain("The gauge");
     expect(app).toContain("Every site-model figure now uses that higher number");
-    expect(app).toContain("Last change.");
+    expect(app).toContain("Last checked, last change.");
   });
   test("what's new has the functionality card", () => {
     expect(read("whats-new.html")).toContain("v1.9.0");

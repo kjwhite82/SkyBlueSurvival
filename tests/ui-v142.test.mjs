@@ -14,7 +14,7 @@ describe("v1.4.2 simulator presets + filter grids", () => {
   test("freshness wording: no frequency text, timestamp is last change", () => {
     expect(app).not.toMatch(/checked through the|hourly on/i);
     expect(app).not.toContain("checked every hour");
-    expect(app).toContain("last change {updatedLabel}");
+    expect(app).toContain("Last change {updatedLabel}");
     expect(app).not.toContain("refreshes every hour</span>");
   });
   test("Latest + Pundits filters are aligned grids on mobile", () => {

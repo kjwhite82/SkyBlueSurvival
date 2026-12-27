@@ -603,10 +603,32 @@ out.provenance = {
 };
 const incStatus = plain(incomingRaw) && plain(incomingRaw.status) ? incomingRaw.status : {};
 const pubStatus = plain(publishedRaw) && plain(publishedRaw.status) ? publishedRaw.status : {};
-const status = { ...incStatus,
-  // Keep published status time if incoming is older; never fake freshness.
-  asOf: (parseDate(incStatus.asOf) ?? 0) >= (parseDate(pubStatus.asOf) ?? 0)
-    ? incStatus.asOf : pubStatus.asOf };
+// Honest freshness (Kevin, 27 Dec 2026): status.checkedAt advances on
+// every full merge/check, even when nothing material changed, so the
+// footer can show "Last checked today HH:MM". status.asOf is the last
+// MATERIAL change and must not advance on a quiet check. Material =
+// snapshot content differs ignoring provenance, snapshot asOf date and
+// leverageModel.asOf (all three advance on quiet runs). checkedAt is
+// monotonic: max of published, incoming check/attempt times and now.
+const materialSnapshot = (snap) => {
+  const copy = structuredClone(snap ?? {});
+  delete copy.provenance;
+  delete copy.asOf;
+  if (plain(copy.leverageModel)) delete copy.leverageModel.asOf;
+  return JSON.stringify(copy);
+};
+const materialChanged = materialSnapshot(out) !== materialSnapshot(pub);
+const checkedCandidates = [pubStatus.checkedAt, incStatus.checkedAt, incStatus.attemptedAt, incStatus.asOf]
+  .map(parseDate).filter(t => t !== null);
+const checkedAtMs = Math.max(Date.now(), ...checkedCandidates);
+const status = { ...pubStatus, ...incStatus,
+  asOf: materialChanged
+    ? ((parseDate(incStatus.asOf) ?? 0) >= (parseDate(pubStatus.asOf) ?? 0) ? incStatus.asOf : pubStatus.asOf)
+    : (pubStatus.asOf ?? incStatus.asOf ?? null),
+  checkedAt: new Date(checkedAtMs).toISOString() };
+report.materialChanged = materialChanged;
+report.checkedAt = status.checkedAt;
+report.lastChangeAt = status.asOf;
 try { writeFileSync(outPath, JSON.stringify({ snapshot: out, status }, null, 2) + "\n"); }
 catch (e) { console.error(`FAIL: cannot write output: ${e.message}`); process.exit(1); }
 console.log(JSON.stringify(report));

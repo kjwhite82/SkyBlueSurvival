@@ -15,7 +15,7 @@ describe("ui v1.10.0 frequency text dropped, share handle", () => {
       expect(read(f)).not.toMatch(/checked through the day|hourly on matchdays|republished (when|on)|how often is/i);
     }
     // Last-change honesty stays; schedule stays in internal docs.
-    expect(read("src/App.tsx")).toContain("last change {updatedLabel}");
+    expect(read("src/App.tsx")).toContain("Last change {updatedLabel}");
     expect(read("PROJECT.md")).toContain("06:30, 12:30 and 18:30");
     expect(read("index.html")).toContain("og.png?v=handle");
   });

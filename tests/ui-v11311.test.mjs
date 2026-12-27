@@ -32,14 +32,14 @@ describe("v1.13.11 matchday glow and queued batch", () => {
   test("Bournemouth/model wording clear in risk, table and form lenses", () => {
     const app = read("src/App.tsx");
     expect(app).toContain('rivalLens === "risk"');
-    expect(app).toContain("down % our model");
-    expect(app).toContain("no Opta down % yet");
-    expect(app).toContain("Down % our model · no Opta total yet");
+    expect(app).toContain("down is our model");
+    expect(app).not.toContain("no Opta down % yet");
+    expect(app).toContain("down is our model · no Opta total yet");
     expect(app).not.toContain("down % ours");
     expect(app).not.toContain("Opta predicted final total:");
     const e2e = read("scripts/e2e-check.mjs");
-    expect(e2e).toContain("v1.13.11: rival notes clear in table lens");
-    expect(e2e).toContain("v1.13.11: rival notes clear in form lens");
+    expect(e2e).toContain("v1.13.12: rival notes plain Opta total in table lens");
+    expect(e2e).toContain("v1.13.12: rival notes plain Opta total in form lens");
   });
   test("hero delta visible copy clear, precise meaning accessible", () => {
     const app = read("src/App.tsx");

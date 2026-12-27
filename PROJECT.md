@@ -29,8 +29,9 @@ who stays up until it happens.
 - **Checked through the day, republished on change.** An agent
   checks the table, Opta, odds, fixtures, news and pundits —
   editorial checks at 06:30, 12:30 and 18:30, publishing at 06:45, 12:45 and 18:45 on non-matchdays; hourly 06:45–22:45 on matchdays; nothing 23:00–06:00 (Europe/London) — and only publishes when something
-  material changes. The page shows the last change; it never
-  fakes freshness.
+  material changes, plus a minimal checkedAt-only publish after
+  each full check. The footer shows last checked and last change;
+  a quiet check never fakes a fresh change time.
 - **Never goes backwards.** Incoming data is merged field by field
   (`scripts/merge-snapshot.mjs`); a regressed table is rejected,
   the last good data stays live, and validation fails closed.

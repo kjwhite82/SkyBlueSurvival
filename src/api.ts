@@ -152,7 +152,10 @@ export interface Snapshot {
   sources: { label: string; url: string }[];
 }
 export interface RefreshStatus {
+  /** Last material data change; never advances on a no-change check. */
   asOf: string | null;
+  /** Last scheduled full check, even when nothing material changed. */
+  checkedAt?: string | null;
   attemptedAt?: string | null;
   error: string | null;
   late?: boolean;

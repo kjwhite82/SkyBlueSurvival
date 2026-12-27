@@ -40,9 +40,9 @@ build.mjs           bun build script
   simulator, filters, charts and the rooting guide are all client-side.
 - **`data.json` is checked through the day by Muse** (Kevin's AI
   assistant): editorial checks at 06:30, 12:30 and 18:30, publishing at 06:45, 12:45 and 18:45 on non-matchdays; hourly 06:45–22:45 on matchdays; nothing 23:00–06:00 (Europe/London). It is republished only when
-  something material changes — the page shows the last change,
-  never a faked fresh
-  timestamp. Sources: league table, Opta probabilities, bookmaker
+  something material changes, plus a minimal checkedAt-only
+  publish after each full check — the footer shows last checked
+  and last change, never a faked fresh change timestamp. Sources: league table, Opta probabilities, bookmaker
   prices, fixtures, results, transfer/injury news and pundit
   sentiment. New snapshots run `scripts/compute-form-xpts.mjs`, then
   validate (complete 20-team table, full fixture list, dated and

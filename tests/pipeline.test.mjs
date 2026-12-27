@@ -106,6 +106,34 @@ describe("merge-snapshot monotonicity", () => {
     expect(JSON.parse(r.stdout).coreAccepted).toBe(true);
     expect(readJson(out).snapshot.pundits.length).toBeGreaterThan(0);
   });
+  test("quiet merge advances checkedAt, preserves last change; material merge advances both", () => {
+    const published = readJson(join(root, "data.json"));
+    const quiet = tmpData((d) => {
+      d.status = { ...d.status, asOf: new Date().toISOString(), attemptedAt: new Date().toISOString() };
+      d.snapshot.asOf = "27 December 2026";
+    });
+    const out = join(scratch, `merged-${seq++}.json`);
+    const r = run("merge-snapshot.mjs", [quiet.path, join(root, "data.json"), out]);
+    expect(r.status).toBe(0);
+    const report = JSON.parse(r.stdout);
+    const merged = readJson(out);
+    expect(report.materialChanged).toBe(false);
+    expect(merged.status.asOf).toBe(published.status.asOf);
+    expect(Date.parse(merged.status.checkedAt)).toBeGreaterThan(Date.parse(published.status.checkedAt ?? published.status.asOf));
+    expect(run("validate-data.mjs", [out, join(root, "data.json"), "--allow-spread"]).status).toBe(0);
+
+    const material = tmpData((d) => {
+      d.snapshot.updates = [{ date: "27 Dec 2026", headline: "Material checkedAt merge story",
+        detail: "x", impact: "watch", category: "News", sourceLabel: "BBC",
+        sourceUrl: "https://example.com/material" }, ...d.snapshot.updates];
+      d.status = { ...d.status, asOf: new Date().toISOString(), attemptedAt: new Date().toISOString() };
+    });
+    const out2 = join(scratch, `merged-${seq++}.json`);
+    const r2 = run("merge-snapshot.mjs", [material.path, join(root, "data.json"), out2]);
+    expect(r2.status).toBe(0);
+    expect(JSON.parse(r2.stdout).materialChanged).toBe(true);
+    expect(Date.parse(readJson(out2).status.asOf)).toBeGreaterThan(Date.parse(published.status.asOf));
+  });
   test("pundit cap 100 and dedupe on merge", () => {
     const incoming = tmpData((d) => {
       d.snapshot.pundits = Array.from({ length: 135 }, (_, i) =>
@@ -326,6 +354,7 @@ describe("provenance / stale checks", () => {
     const now = Date.now();
     d.snapshot.asOf = fmt(now);
     d.status.asOf = new Date(now).toISOString();
+    d.status.checkedAt = new Date(now).toISOString();
     d.snapshot.odds.asOf = fmt(now);
     d.snapshot.marketStrengthAsOf = fmt(now);
     d.snapshot.optaAsOf = fmt(now - optaAgeDays * 86400e3);
@@ -378,9 +407,10 @@ describe("provenance / stale checks", () => {
     const { path } = tmpData((d) => {
       d.snapshot.asOf = "1 December 2026";
       d.status.asOf = "2026-12-01T00:00:00.000Z";
+      d.status.checkedAt = "2026-12-01T00:00:00.000Z";
     });
     expect(run("validate-data.mjs", [path, join(root, "data.json")]).status).toBe(1);
-    const r = run("validate-data.mjs", [path, join(root, "data.json"), "--allow-stale", "--allow-spread"]);
+    const r = run("validate-data.mjs", [path, "--allow-stale", "--allow-spread"]);
     expect(r.status).toBe(0);
     expect(r.stderr).toContain("over 36h old (--allow-stale: warning only)");
     expect(r.stderr).toContain("over 12h old");

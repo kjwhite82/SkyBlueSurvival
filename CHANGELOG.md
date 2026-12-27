@@ -5,6 +5,26 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 27 December 2026 — v1.13.12 last checked footer, Bournemouth wording
+- Freshness: footer and hero now show "Last checked today/yesterday
+  HH:MM · Last change today/yesterday HH:MM" (Europe/London).
+  `status.checkedAt` advances on every scheduled full merge/check,
+  including quiet no-material-change runs, and a checkedAt-only
+  publish is allowed through the normal gate/PAT. `status.asOf`
+  (last change) only advances when snapshot content materially
+  changes (provenance, snapshot date and leverage date ignored).
+  Validator freshness gate now uses last checked, and checkedAt
+  can never regress vs published. Seeded checkedAt from the
+  verified 08:45 publish check on 27 Dec; last change remains
+  26 Dec 22:02.
+- Bournemouth wording agreed: Table/Form show only "Opta final
+  total: 53.6 pts"; Risk shows "Opta final total: 53.6 pts ·
+  0% down is our model". "down % our model" and "no Opta down %
+  yet" removed.
+- Tests: `tests/ui-v11312.test.mjs`, pipeline quiet/material merge
+  regression, E2E footer/hero freshness and rival notes in all
+  lenses. What's new card for last-checked freshness.
+
 ## 27 December 2026 — v1.13.11 matchday glow and queued batch
 - Matchday hero: the whole next-fixture tile now breathes gently
   (sky border brightening/fading with a soft outer glow) and
