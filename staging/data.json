@@ -1102,10 +1102,6 @@
     ],
     "sources": [
       {
-        "label": "Best relegation odds for Ipswich Town, Manchester City, Coventry City and Manchester United, 21 December 2026",
-        "url": "https://www.oddschecker.com/insight/football/20261221-premier-league-relegation-odds-man-united-5-1-after-arsenal-defeat"
-      },
-      {
         "label": "Opta relegation percentages and predicted points for Sunderland and Crystal Palace",
         "url": "https://allsport.com.ng/2026/12/20/supercomputer-has-updated-its-prediction-for-the-final-2026-27-premier-league-table-following-the-last-month-of-2026-27-season/"
       },
@@ -1220,6 +1216,10 @@
       {
         "label": "Relegation odds rechecked 27 December 2026 — Coventry about 8/11, Fulham 2/1, Crystal Palace about 7/5",
         "url": "https://www.oddschecker.com/us/insight/soccer/cng203-20261227-fulham-to-be-relegated-from-the-premier-league-odds-cut-to-plus-200"
+      },
+      {
+        "label": "Opta bottom-six relegation chances including Ipswich Town, Crystal Palace and Sunderland, 21 December 2026",
+        "url": "https://thefalse9.com/2026/12/man-utd-relegation-chances-opta-38-percent-fifth-21-december.html"
       }
     ],
     "table": [
@@ -2258,11 +2258,11 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-27T21:00:26.570Z",
+      "mergedAt": "2026-12-27T21:43:19.517Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "17-17",
-      "editorialItemsAdded": 4,
+      "editorialItemsAdded": 3,
       "kickoffWarnings": [],
       "optaAsOf": "25 December 2026",
       "oddsAsOf": "27 December 2026",
@@ -2968,16 +2968,13 @@
         "warnings": []
       },
       "editorial": {
-        "latest": "ok (Palace result added)",
-        "odds": "ok (27 Dec Oddschecker fractional conversions)",
-        "opta": "kept stored (25 December 2026)",
-        "pundits": "ok (30 stored)"
+        "skipped": true
       }
     },
     "key": "league-snapshot",
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-27T21:00:26.573Z"
+    "checkedAt": "2026-12-27T21:43:19.521Z"
   }
 }
