@@ -297,13 +297,30 @@ if (Array.isArray(snap.latest)) {
       errors.push(`latest[${i}] transfer story missing Transfer tag: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
     if (/injur/.test(category) && !tags.includes("injury"))
       errors.push(`latest[${i}] injury story missing Injury tag: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
-    const candidate = /candidate|in talks|appointment rumour|talks with|set to be appointed|next manager/.test(`${category} ${text}`);
+    const candidate = /candidate|in talks|appointment rumour|talks with|set to be appointed|next manager(?! out)/.test(`${category} ${text}`);
     const incumbentPressure = /manager pressure|board confidence|dressing-room confidence/.test(category)
+      || /sack race|next manager out|favourite for (the )?sack|manager to be sacked/.test(text)
       || (/manager/.test(category) && /sack|pressure|crucial|owners unimpressed|board unhappy|unimpressed|next two|must win|fighting for (his|their) job/.test(text));
     if (incumbentPressure && !tags.includes("pressure"))
       errors.push(`latest[${i}] incumbent-manager pressure missing Pressure tag: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
     if (candidate && !incumbentPressure && tags.includes("pressure"))
       errors.push(`latest[${i}] candidate rumour wrongly tagged Pressure: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+
+    // Stale/resurfaced transfer guard (Kevin, 27 Dec 2026), mirroring
+    // isStaleTransferStory in src/lib.ts — fail closed.
+    {
+      const when = parseDate(item.date);
+      const dec2026 = when !== null && when <= Date.UTC(2026, 11, 27, 23, 59);
+      const fingerprints = [/mcatee/, /\beze\b.*(spurs|tottenham)|(spurs|tottenham).*\beze\b/, /savinho/, /gibbs-white/, /elanga/, /kudus/, /richarlison.*palace|palace.*richarlison/, /united eye darwin|n[uú]ñez.*united|united.*n[uú]ñez/];
+      const isTransfer = /transfer|confirmed signing|confirmed sale/.test(category) || tags.includes("transfer");
+      const post = /postid=(\d+)/.exec(String(item.sourceUrl ?? ""));
+      const confirmedOutsideWindow = /confirmed (signing|sale)/.test(category) && when !== null
+        && ![0, 5, 6, 7].includes(new Date(when).getUTCMonth())
+        && !/january|club (have )?confirmed|officially (joined|signed)/.test(text);
+      if (isTransfer && ((dec2026 && fingerprints.some(r => r.test(text)))
+          || (dec2026 && post && Number(post[1]) < 10_200_000) || confirmedOutsideWindow))
+        errors.push(`latest[${i}] stale/resurfaced transfer story: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+    }
     if (/injur|suspension|suspended|team news|club voice/.test(category)) {
       const doubt = /\bdoubt|doubtful|sweat|monitored|fitness test|late test|racing to be fit/.test(text);
       const confirmedOut = /\bout (until|with|for)\b|\bruled out\b|\bmiss(es|ing)?\b|\bsuspended\b|\bbanned\b|remain(s)? on .*injured list|not expect .* back before/.test(text);

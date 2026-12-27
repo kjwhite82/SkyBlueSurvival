@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, effectiveNextFixture, gamesLeftTileModel, heroGameweekFocus, weekendFixtureSettled, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
-  fixturesCollapseLabel, fixturesExpandLabel, formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
+  fixturesCollapseLabel, fixturesExpandLabel, formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isStaleTransferStory, latestTags, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, weekendProgress, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
@@ -837,5 +837,24 @@ describe("fixtures filter labels (v1.13.0)", () => {
     expect(fixturesExpandLabel("home", null, 11)).toBe("Show all 11 home fixtures");
     expect(fixturesCollapseLabel("six", 2)).toBe("Show next five six-pointer winnable only");
     expect(fixturesExpandLabel("away", 5, 2)).toBe("Show all 2 away free hit fixtures");
+  });
+});
+
+describe("stale transfer + sack-race guards (v1.14.1)", () => {
+  test("December summer tellings stale, January/current pass", () => {
+    const stale = item({ category: "Transfer rumour", headline: "Forest in talks for McAtee", date: "23 Dec 2026", tags: ["transfer"], sourceUrl: "https://www.skysports.com/football/live-blog/12476234/x?postid=10005764" });
+    expect(isStaleTransferStory(stale)).toBe(true);
+    expect(isStaleTransferStory({ ...stale, date: "3 Jan 2027", sourceUrl: "https://example.com/jan" })).toBe(false);
+    expect(isStaleTransferStory(item({ category: "Result", headline: "Chelsea beat us 3-1" }))).toBe(false);
+    expect(isStaleTransferStory(item({ category: "Transfer rumour", headline: "Rival chase winger", date: "23 Dec 2026", tags: ["transfer"], sourceUrl: "https://www.skysports.com/football/live-blog/12476234/x?postid=9900000" }))).toBe(true);
+    expect(isStaleTransferStory(item({ category: "Confirmed signing", headline: "Rival agree deal", date: "21 Dec 2026", tags: ["transfer"] }))).toBe(true);
+    expect(isStaleTransferStory(item({ category: "Confirmed signing", headline: "Rival agree January deal", detail: "Club confirmed January agreement.", date: "21 Dec 2026", tags: ["transfer"] }))).toBe(false);
+    expect(isStaleTransferStory(item({ category: "Confirmed signing", headline: "Rival sign winger", date: "3 Jan 2027", tags: ["transfer"] }))).toBe(false);
+    const feed = { ...snap, asOf: "27 Dec 2026", updates: [stale, item({ category: "Team news", headline: "Simms left out amid West Ham link", date: "27 Dec 2026", tags: ["money", "transfer"] })] };
+    expect(recentUpdates(feed).map((u) => u.headline)).toEqual(["Simms left out amid West Ham link"]);
+  });
+  test("sack-race pricing is Pressure, candidate talks are not", () => {
+    expect(latestTags(item({ category: "Team news", headline: "Lampard 7/1 in sack race", detail: "Priced to be the next manager out." }))).toContain("pressure");
+    expect(latestTags(item({ category: "Manager rumour", headline: "Barry in talks with Ipswich", detail: "Candidate talks.", tags: ["pressure"] }))).not.toContain("pressure");
   });
 });

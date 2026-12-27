@@ -741,10 +741,44 @@ export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["update
   });
 }
 
+
+/** Stale/resurfaced transfer guard (Kevin, 27 Dec 2026): summer
+ * stories were re-dated into December (McAtee/Eze/Savinho/
+ * Gibbs-White/Elanga/Kudus), Richarlison-to-Palace was superseded
+ * by Trabzonspor, and Núñez-to-United was ruled out by Romano.
+ * Date-bound fingerprints only block the December tellings; a
+ * genuinely new January story about the same player passes.
+ * Sky live-blog postids are sequential: December 2026 posts are
+ * ~11m, so a transfer tile citing a <10.2m post is a resurfaced
+ * summer page. Confirmed signing/sale outside a window needs
+ * explicit January/club evidence in the tile. Mirrored in
+ * merge-snapshot.mjs and validate-data.mjs — keep in sync. */
+export function isStaleTransferStory(u: Snapshot["updates"][number]): boolean {
+  const category = u.category.toLowerCase();
+  if (!/transfer|confirmed signing|confirmed sale/.test(category)
+      && !(u.tags ?? []).includes("transfer")) return false;
+  const text = `${u.headline} ${u.detail}`.toLowerCase();
+  const when = parseDateLabel(u.date);
+  const dec2026 = when !== null && when <= Date.UTC(2026, 11, 27, 23, 59);
+  const fingerprints = [
+    /mcatee/, /\beze\b.*(spurs|tottenham)|(spurs|tottenham).*\beze\b/,
+    /savinho/, /gibbs-white/, /elanga/, /kudus/,
+    /richarlison.*palace|palace.*richarlison/, /united eye darwin|n[uú]ñez.*united|united.*n[uú]ñez/,
+  ];
+  if (dec2026 && fingerprints.some((r) => r.test(text))) return true;
+  const post = /postid=(\d+)/.exec(u.sourceUrl ?? "");
+  if (dec2026 && post && Number(post[1]) < 10_200_000) return true;
+  if (/confirmed (signing|sale)/.test(category) && when !== null) {
+    const month = new Date(when).getUTCMonth();
+    if (![0, 5, 6, 7].includes(month) && !/january|club (have )?confirmed|officially (joined|signed)/.test(text)) return true;
+  }
+  return false;
+}
+
 /** Only developments from the last week relative to the latest data date, deduped, capped at 50. */
 export function recentUpdates(snap: Snapshot): Snapshot["updates"] {
   const latest = parseDateLabel(snap.asOf);
-  const sorted = [...snap.updates].sort((a, b) => (parseDateLabel(b.date) ?? 0) - (parseDateLabel(a.date) ?? 0));
+  const sorted = [...snap.updates].filter((u) => !isStaleTransferStory(u)).sort((a, b) => (parseDateLabel(b.date) ?? 0) - (parseDateLabel(a.date) ?? 0));
   if (latest === null) return applyImpactRules(dedupeUpdates(sorted).slice(0, 50));
   const DAY = 86_400_000;
   return applyImpactRules(dedupeUpdates(sorted.filter((u) => {
@@ -765,7 +799,7 @@ export function recentUpdates(snap: Snapshot): Snapshot["updates"] {
 export const LATEST_CAP = 100;
 export const LATEST_DAYS = 14;
 export function latestBattleItems(snap: Snapshot): Snapshot["updates"] {
-  const all = [...(snap.latest ?? []), ...(snap.updates ?? []), ...(snap.tracker ?? [])];
+  const all = [...(snap.latest ?? []), ...(snap.updates ?? []), ...(snap.tracker ?? [])].filter((u) => !isStaleTransferStory(u));
   const sorted = all.sort((a, b) => (parseDateLabel(b.date) ?? 0) - (parseDateLabel(a.date) ?? 0));
   const latest = parseDateLabel(snap.asOf);
   const DAY = 86_400_000;
@@ -848,7 +882,7 @@ export function latestTags(u: Snapshot["updates"][number]): ("money" | "pressure
   if (/budget|must sell|squad cost|spending headroom|contract expiry|financial|psr|scr/.test(c)) tags.add("money");
   // Transfer + Injury (Kevin, 27 Dec 2026): stacked topic tags,
   // exactly one impact. Category inference backfills the stored
-  // feed (Simms/Núñez/Robinson/Rudoni-Leeds/McAtee = Transfer;
+  // feed (Simms/Núñez/Robinson/Rudoni-Leeds = Transfer;
   // Awoniyi/Eccles/Rudoni doubt = Injury).
   if (/transfer|confirmed signing|confirmed sale/.test(c)
       || (/team news/.test(c) && /\blink\b|interest in a .*move|january move|left out amid/.test(text))) tags.add("transfer");
@@ -860,8 +894,9 @@ export function latestTags(u: Snapshot["updates"][number]): ("money" | "pressure
   // Ipswich) are NOT pressure. But an incumbent whose next games
   // are "crucial" with owners unimpressed IS pressure even when
   // extraction files it as "Manager rumour" (Pochettino, 27 Dec).
-  const candidate = c === "manager rumour" || /candidate|in talks|appointment rumour|talks with|set to be appointed|next manager/.test(`${c} ${text}`);
+  const candidate = c === "manager rumour" || /candidate|in talks|appointment rumour|talks with|set to be appointed|next manager(?! out)/.test(`${c} ${text}`);
   const incumbentPressure = /manager pressure|board confidence|dressing-room confidence/.test(c)
+    || /sack race|next manager out|favourite for (the )?sack|manager to be sacked/.test(text)
     || (/manager/.test(c) && /sack|pressure|crucial|owners unimpressed|board unhappy|unimpressed|next two|must win|fighting for (his|their) job/.test(text));
   if (candidate && !incumbentPressure) tags.delete("pressure");
   else if (incumbentPressure || /^(manager change|boardroom|dressing room|fan unrest)$/.test(c)) tags.add("pressure");

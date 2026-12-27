@@ -555,8 +555,9 @@ function mergeItems(pubItems, incItems, cap) {
         || (/team news/.test(category) && /\blink\b|interest in a .*move|january move|left out amid/.test(text))) tags.add("transfer");
     if (/injur/.test(category)
         || (/team news|club voice/.test(category) && /injur|\bdoubt|out until|out with|ankle|hamstring|\bquad\b|\bknee\b|\bcalf\b|shoulder blow|injured list|sweating on|monitored after|not in full training/.test(text))) tags.add("injury");
-    const candidate = category === "manager rumour" || /candidate|in talks|appointment rumour|talks with|set to be appointed|next manager/.test(`${category} ${text}`);
+    const candidate = category === "manager rumour" || /candidate|in talks|appointment rumour|talks with|set to be appointed|next manager(?! out)/.test(`${category} ${text}`);
     const incumbentPressure = /manager pressure|board confidence|dressing-room confidence/.test(category)
+      || /sack race|next manager out|favourite for (the )?sack|manager to be sacked/.test(text)
       || (/manager/.test(category) && /sack|pressure|crucial|owners unimpressed|board unhappy|unimpressed|next two|must win|fighting for (his|their) job/.test(text));
     if (candidate && !incumbentPressure) tags.delete("pressure");
     else if (incumbentPressure || /^(manager change|boardroom|dressing room|fan unrest)$/.test(category)) tags.add("pressure");
@@ -569,7 +570,30 @@ function mergeItems(pubItems, incItems, cap) {
     }
     return { ...u, impact, ...(tags.size ? { tags: [...tags] } : {}) };
   };
-  const normaliseEditorial = items => stripRumourSuffix(items).map(u => normaliseTagsImpact(
+
+  // Stale/resurfaced transfer guard (Kevin, 27 Dec 2026), mirroring
+  // isStaleTransferStory in src/lib.ts: drop summer stories re-dated
+  // into December and superseded Richarlison/Núñez tellings so the
+  // Space cannot reintroduce them. Date-bound: new January stories
+  // about the same players pass.
+  const isStaleTransferStory = u => {
+    if (!plain(u)) return false;
+    const category = String(u.category ?? "").toLowerCase();
+    if (!/transfer|confirmed signing|confirmed sale/.test(category) && !arr(u.tags).includes("transfer")) return false;
+    const text = `${u.headline ?? ""} ${u.detail ?? ""}`.toLowerCase();
+    const when = parseDate(u.date);
+    const dec2026 = when !== null && when <= Date.UTC(2026, 11, 27, 23, 59);
+    const fingerprints = [/mcatee/, /\beze\b.*(spurs|tottenham)|(spurs|tottenham).*\beze\b/, /savinho/, /gibbs-white/, /elanga/, /kudus/, /richarlison.*palace|palace.*richarlison/, /united eye darwin|n[uú]ñez.*united|united.*n[uú]ñez/];
+    if (dec2026 && fingerprints.some(r => r.test(text))) return true;
+    const post = /postid=(\d+)/.exec(String(u.sourceUrl ?? ""));
+    if (dec2026 && post && Number(post[1]) < 10_200_000) return true;
+    if (/confirmed (signing|sale)/.test(category) && when !== null) {
+      const month = new Date(when).getUTCMonth();
+      if (![0, 5, 6, 7].includes(month) && !/january|club (have )?confirmed|officially (joined|signed)/.test(text)) return true;
+    }
+    return false;
+  };
+  const normaliseEditorial = items => stripRumourSuffix(items).filter(u => !isStaleTransferStory(u)).map(u => normaliseTagsImpact(
     typeof u.sourceLabel === "string" ? { ...u, sourceLabel: cleanSourceLabel(u.sourceLabel) } : u));
   const u = mergeItems(normaliseEditorial(pub.updates), normaliseEditorial(inc.updates), 25);
   const t = mergeItems(normaliseEditorial(pub.tracker), normaliseEditorial(inc.tracker), 30);

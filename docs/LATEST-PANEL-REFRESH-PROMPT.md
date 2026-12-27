@@ -122,13 +122,36 @@ tracker" instructions with one feed:
 > impact never does. `transfer`: transfer rumours, confirmed
 > signings/sales, and team-news stories driven by a link/move
 > (Simms left out amid West Ham link = Watch + Money + Transfer;
-> Núñez/Robinson/Rudoni-Leeds/McAtee = Watch + Transfer).
+> Robinson/Rudoni-Leeds = Watch + Transfer).
 > `injury`: injuries and injury doubts (Awoniyi/Eccles confirmed
 > out = Hurts + Injury; Rudoni doubt = Watch + Injury).
 > `money`/`pressure`: see Money + Pressure below. Pressure is
 > incumbent-only, but an incumbent whose next games are crucial
 > with owners unimpressed is Pressure even if filed as a manager
 > rumour (Pochettino); candidate talks are never Pressure.
+> Sack-race / next-manager-out / favourite-for-the-sack pricing
+> about a sitting manager is always Watch + Pressure, whatever
+> category extraction filed it under (Lampard 7/1, Arbeloa and
+> Moyes, 27 Dec 2026) — "next manager out" is incumbent pressure,
+> not a candidate story.
+>
+> Transfer freshness (Kevin, 27 Dec 2026 — summer stories were
+> re-dated into December): every transfer/confirmed item must
+> carry a source whose own publication date is in the current
+> window run-up (recent, dated on the page — never the crawl or
+> "updated" date of a resurfaced live blog). Reject resurfaced
+> summer pages outright: Sky Transfer Centre live-blog postids
+> are sequential, December 2026 posts are ~11m, so a December
+> transfer tile citing a postid under 10.2m is a summer page
+> (McAtee/Eze/Savinho/Gibbs-White/Elanga/Kudus all were).
+> Verify the player is still at the selling club named and the
+> move is for the coming window before emitting; check for a
+> newer superseding report (Richarlison-to-Palace died when
+> Trabzonspor was confirmed 24 Dec; Núñez-to-United was ruled
+> out by Romano 26 Dec — both tiles removed). Confirmed
+> signing/sale outside January/June–August needs explicit
+> January + club-confirmed evidence in the tile, otherwise it
+> is a summer deal wearing a December date: do not emit.
 >
 > Impact rules — Helps us / Hurts us ONLY for: results, confirmed
 > signings/sales, confirmed injuries/suspensions, points
@@ -202,7 +225,9 @@ tracker" instructions with one feed:
   Pressure / Local / Club with counts, Show more/fewer. Tags
   stack; impact never does. Merge normalises tags/impact and
   the validator fails closed on missing Transfer/Injury/Pressure
-  tags, candidate Pressure, and wrong confirmed-absence impact.
+  tags, candidate Pressure, wrong confirmed-absence impact and
+  stale/resurfaced transfer stories; merge drops the stale
+  December tellings so the Space cannot reintroduce them.
 
 ## Money + Pressure (Kevin, 24 Dec 2026, v1.5.0)
 

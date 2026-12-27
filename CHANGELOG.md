@@ -5,6 +5,32 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 27 December 2026 — v1.14.1 Sack-race Pressure, stale transfer purge
+- Lampard 7/1 sack race is now Watch+Pressure (Kevin): sack-race /
+  next-manager-out / favourite-for-the-sack pricing about a sitting
+  manager is always Pressure, whatever category extraction filed
+  it under — "next manager out" is incumbent pressure, not a
+  candidate story. Arbeloa/Moyes audited (already Pressure);
+  Barry candidate talks stay non-Pressure. Rule mirrored in
+  lib/merge/validator.
+- Removed stale summer transfer stories re-dated into December
+  (Kevin): Forest/McAtee, Spurs/Eze, Spurs/Savinho,
+  Spurs/Gibbs-White, Forest/Elanga sale, Spurs/Kudus — all Sky
+  live-blog pages from the summer window (postids 9.86m–10.01m;
+  December posts are ~11m). Also removed superseded
+  Palace/Richarlison (Trabzonspor confirmed 24 Dec) and
+  United/Núñez (Romano ruled out a January move 26 Dec), plus an
+  old Frank/Mateta tracker duplicate. Every remaining transfer
+  tile audited current for January: Simms (West Ham/Wolves),
+  Robinson, Rudoni/Leeds, Kroupi, Toney, Amad, Mount, Mateta,
+  Six United stars. Latest 69 -> 61, Transfer 18 -> 10.
+- Guards: date-bound stale fingerprints + Sky postid floor +
+  confirmed-outside-window evidence rule in lib (display filter),
+  merge (drops on the way in, Space cannot reintroduce) and
+  validator (fails closed). Refresh prompt: source publication
+  date must be current-window, reject resurfaced live blogs,
+  verify player still at selling club, check superseding reports.
+
 ## 27 December 2026 — v1.14.0 Transfer/Injury filters, fan-voice round line
 - Latest Transfer + Injury stacked tags/filters (Kevin): Simms
   Watch+Money+Transfer; Núñez/Robinson/Rudoni-Leeds/McAtee
