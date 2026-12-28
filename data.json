@@ -1,6 +1,6 @@
 {
   "snapshot": {
-    "asOf": "27 December 2026",
+    "asOf": "28 December 2026",
     "cumulativePoints": [
       {
         "matchweek": 1,
@@ -1102,10 +1102,6 @@
     ],
     "sources": [
       {
-        "label": "Relegation odds via bet365 including Sunderland and Crystal Palace",
-        "url": "https://www.compare.bet/betting/football/english-premier-league/relegation-odds"
-      },
-      {
         "label": "Coventry City v Chelsea bookmakers' match odds, updated 25 December 2026",
         "url": "https://bettingworlds.com/coventry-city-vs-chelsea-2026-12-27/"
       },
@@ -1220,6 +1216,10 @@
       {
         "label": "Best relegation odds for Ipswich Town, Manchester City, Coventry City and Manchester United, 21 December 2026",
         "url": "https://www.oddschecker.com/insight/football/20261221-premier-league-relegation-odds-man-united-5-1-after-arsenal-defeat"
+      },
+      {
+        "label": "Opta relegation percentages and predicted points for Sunderland and Crystal Palace",
+        "url": "https://allsport.com.ng/2026/12/20/supercomputer-has-updated-its-prediction-for-the-final-2026-27-premier-league-table-following-the-last-month-of-2026-27-season/"
       }
     ],
     "table": [
@@ -2251,18 +2251,18 @@
     },
     "leverageModel": {
       "available": true,
-      "asOf": "27 December 2026",
+      "asOf": "28 December 2026",
       "runs": 50000,
       "seed": 20261221,
       "baselineSurvivalPct": 46,
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-27T22:46:28.051Z",
+      "mergedAt": "2026-12-28T06:51:16.398Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "17-17",
-      "editorialItemsAdded": 3,
+      "editorialItemsAdded": 4,
       "kickoffWarnings": [],
       "optaAsOf": "25 December 2026",
       "oddsAsOf": "27 December 2026",
@@ -2884,6 +2884,18 @@
         "sourceUrl": "https://www.skysports.com/football/bmouth-vs-coventry/report/559595"
       },
       {
+        "category": "Transfer rumour",
+        "date": "19 Dec 2026",
+        "detail": "Unconfirmed reports from The Star say Sheffield United want a January loan for our fringe full-back Kesler-Hayden, though we are reluctant to let him drop to the Championship. He has barely featured, so an exit would hardly weaken our survival fight.",
+        "headline": "Our Kesler-Hayden eyed by Blades",
+        "impact": "watch",
+        "sourceLabel": "The Star",
+        "sourceUrl": "https://onefootball.com/en/news/sheffield-uniteds-coventry-city-transfer-chase-has-a-6m-twist-43992987",
+        "tags": [
+          "transfer"
+        ]
+      },
+      {
         "category": "Injury",
         "date": "18 Dec 2026",
         "detail": "Timber, Doucoure, Ahanor out until January. Palace squad thinned, four behind us.",
@@ -2945,22 +2957,13 @@
         "impact": "hurts",
         "sourceLabel": "Oddschecker",
         "sourceUrl": "https://www.oddschecker.com/us/insight/soccer/cng203-20261214-coventry-to-be-relegated-from-the-premier-league-odds-cut-to-minus-117"
-      },
-      {
-        "category": "Club voice",
-        "date": "13 Dec 2026",
-        "headline": "Lampard: Villa rout won't define us",
-        "detail": "Lampard told Sky Sports he hated the final 20 minutes against Villa, when we went under, but one heavy defeat does not define us. The response is the survival test.",
-        "impact": "watch",
-        "sourceLabel": "Sky Sports",
-        "sourceUrl": "https://www.skysports.com/football/coventry-city-vs-aston-villa/559586"
       }
     ],
     "optaAsOf": "25 December 2026"
   },
   "status": {
-    "asOf": "2026-12-27T22:44:51.763Z",
-    "attemptedAt": "2026-12-27T22:43:19.644Z",
+    "asOf": "2026-12-28T06:26:52.931Z",
+    "attemptedAt": "2026-12-28T06:25:25.286Z",
     "error": null,
     "items": {
       "core": {
@@ -2969,7 +2972,7 @@
       },
       "editorial": {
         "fixtureOdds": "ok (0 completed, 0 partial/decimal stripped)",
-        "latest": "ok (64 stored)",
+        "latest": "ok (63 stored)",
         "odds": "kept stored (no usable fractional prices)",
         "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 25 December 2026)",
         "pundits": "ok (30 stored)"
@@ -2979,6 +2982,6 @@
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-27T22:46:28.055Z"
+    "checkedAt": "2026-12-28T06:51:16.401Z"
   }
 }

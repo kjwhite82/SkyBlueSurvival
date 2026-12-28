@@ -5,6 +5,19 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 28 December 2026 — v1.14.6 Transfer count test non-volatile
+- 06:45 publish gate blocked when the merge legitimately took
+  Transfer tiles 10 -> 11: `tests/ui-v1141.test.mjs` hard-coded
+  the count from the stale-transfer purge. The resurfaced item
+  was audited current, not stale or duplicated: Sheffield
+  United's January loan interest in our Kesler-Hayden (The Star
+  via OneFootball, 19 Dec, Coventry reluctant), still inside
+  the 14-day Latest window with no superseding report.
+- The stored-feed test now asserts consistency instead of an
+  exact editorial count: stored transfers within the feed,
+  shown Transfer filter tiles clean and unduplicated, Kesler-
+  Hayden at most once. No What's new card (correction).
+
 ## 27 December 2026 — v1.14.5 Odds test derives from live price
 - 20:45 publish gate blocked when Coventry's relegation price
   moved from 10/11 to about 8/11: `tests/lib.test.ts`
