@@ -1,9 +1,8 @@
 // v1.14.7 (Kevin, 28 Dec 2026): next batch Ops 51-53.
 // 51 compact Weekend cards, 52 verdict copy cleanup,
-// 53 hero match-stats line (dormant until API-Football key).
+// 53 hero match stats: possession/shots/on target, no xG.
 import { describe, expect, test } from "bun:test";
-import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { matchStatsLine } from "../src/lib.ts";
@@ -28,56 +27,46 @@ describe("52 verdict copy", () => {
   });
 });
 
-describe("53 match stats line", () => {
+describe("53 match stats line (no xG)", () => {
   const base = { home: "Coventry City", away: "Chelsea", date: "Sun 27 Dec", homeGoals: 1, awayGoals: 3 };
-  test("us first, xG + possession one line", () => {
-    expect(matchStatsLine({ ...base, matchStats: {
-      homeXg: 1.44, awayXg: 1.99, homePossession: 31, awayPossession: 69,
-      source: "API-Football", asOf: "2026-12-28" } }))
-      .toBe("xG 1.44–1.99 · Possession 31–69%");
-    // Away game flips to us-first.
+  const stats = { homePossession: 28, awayPossession: 72, homeShots: 11, awayShots: 13,
+    homeShotsOnTarget: 4, awayShotsOnTarget: 4, source: "FotMob", asOf: "2026-12-28" };
+  test("us first, possession + shots + on target one line", () => {
+    expect(matchStatsLine({ ...base, matchStats: stats }))
+      .toBe("Possession 28–72%\nShots 11–13 · On target 4–4");
     expect(matchStatsLine({ ...base, home: "Liverpool", away: "Coventry City",
-      matchStats: { homeXg: 2.1, awayXg: 0.8, homePossession: 65, awayPossession: 35,
-        source: "API-Football", asOf: "2027-01-02" } }))
-      .toBe("xG 0.80–2.10 · Possession 35–65%");
+      matchStats: { homePossession: 65, awayPossession: 35, homeShots: 18, awayShots: 9,
+        homeShotsOnTarget: 7, awayShotsOnTarget: 3, source: "FotMob", asOf: "2027-01-02" } }))
+      .toBe("Possession 35–65%\nShots 9–18 · On target 3–7");
   });
   test("absent or partial stats hide the line entirely", () => {
     expect(matchStatsLine(base)).toBeUndefined();
-    expect(matchStatsLine({ ...base, matchStats: {
-      homeXg: 1.44, awayXg: null, homePossession: 31, awayPossession: 69,
-      source: "API-Football", asOf: "2026-12-28" } })).toBeUndefined();
-    expect(matchStatsLine({ ...base, matchStats: {
-      homeXg: 1.44, awayXg: 1.99, homePossession: 31, awayPossession: 40,
-      source: "API-Football", asOf: "2026-12-28" } })).toBeUndefined();
+    expect(matchStatsLine({ ...base, matchStats: { ...stats, homeShots: null } })).toBeUndefined();
+    expect(matchStatsLine({ ...base, matchStats: { ...stats, awayPossession: 40 } })).toBeUndefined();
+    expect(matchStatsLine({ ...base, matchStats: { ...stats, homeShotsOnTarget: 99 } })).toBeUndefined();
   });
-  test("hero renders stats only when present; Method names source", () => {
+  test("hero renders stats only when present; Method names FotMob, no xG/API-Football", () => {
     expect(app).toContain("data-hero-match-stats");
     expect(app).toContain("focus.result.statsLine ?");
-    expect(app).toContain("xG and possession come from API-Football");
-  });
-  test("fetch script dormant without key, never prints key", () => {
-    const script = read("scripts/fetch-match-stats.mjs");
-    expect(script).toContain("process.env.API_FOOTBALL_KEY");
-    expect(script).not.toMatch(/console\.(log|error)\(\s*key\s*\)/);
-    let code = 0;
-    try {
-      execFileSync("node", ["scripts/fetch-match-stats.mjs"], {
-        cwd: root, env: { ...process.env, API_FOOTBALL_KEY: "" }, stdio: "pipe" });
-    } catch (e) { code = e.status; }
-    expect(code).toBe(2);
+    expect(app).toContain("come from FotMob (Opta data)");
+    expect(app).not.toContain("API-Football");
+    expect(read("src/lib.ts")).not.toContain("homeXg");
   });
   test("merge preserves matchStats; validator fails closed", () => {
     expect(read("scripts/merge-snapshot.mjs"))
       .toContain("matchStats: f.matchStats ?? prev?.matchStats");
     expect(read("scripts/validate-data.mjs")).toContain("matchStats invalid");
   });
-  test("live data carries no invented stats before key", () => {
+  test("Chelsea stats seeded from FotMob with source+date, no xG fields", () => {
     const data = JSON.parse(read("data.json"));
-    for (const f of data.snapshot.weekend?.fixtures ?? [])
-      if (f.matchStats) {
-        expect(f.matchStats.source).toBeTruthy();
-        expect(f.matchStats.asOf).toBeTruthy();
-      }
+    const f = data.snapshot.weekend.fixtures.find(
+      (x) => x.home === "Coventry City" && x.away === "Chelsea");
+    expect(f.matchStats).toEqual(stats);
+    expect(JSON.stringify(f.matchStats)).not.toContain("Xg");
+  });
+  test("API-Football fetch script retired; publish can delete repo files", () => {
+    expect(existsSync(join(root, "scripts/fetch-match-stats.mjs"))).toBe(false);
+    expect(read("scripts/publish.mjs")).toContain("--delete-paths");
   });
 });
 

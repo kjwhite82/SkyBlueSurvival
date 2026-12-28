@@ -35,6 +35,21 @@ invent a score or a postponement to force rollover; a missing score
 keeps the round live. Provisional full-times count as finished
 (above).
 
+Match stats (Kevin, 28 Dec 2026): after Coventry's game is
+full-time, capture possession, total shots and shots on target
+for BOTH sides (no xG) from ONE named source consistently —
+FotMob (Opta data) preferred, BBC Sport fallback only if FotMob
+is unavailable. Store on Coventry's weekend fixture as
+`matchStats: {homePossession, awayPossession, homeShots,
+awayShots, homeShotsOnTarget, awayShotsOnTarget, source, asOf}`
+(home/away as in the fixture, source exactly "FotMob" or
+"BBC Sport", asOf ISO capture date). All-or-nothing: if any
+figure is missing or sources disagree, omit matchStats entirely
+— never mix providers, never invent. Merge preserves published
+matchStats; validator fails closed on partial/unsourced stats.
+Chelsea 27 Dec 2026 seeded from FotMob: possession 28–72,
+shots 11–13, on target 4–4.
+
 ## Prompt text to use in the editorial (news) extraction layer
 
 Replace the separate "what's changed" and "January window / injury

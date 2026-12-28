@@ -5,6 +5,19 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 28 December 2026 — v1.16.0 Hero match stats, no xG
+- Kevin dropped xG after API-Football free plan blocked the
+  current season. Hero result tile now shows one line under the
+  score: possession, shots, on target (us first).
+- Chelsea seeded from FotMob (Opta data): possession 28–72,
+  shots 11–13, on target 4–4, source+date stored in data.
+- Editorial refresh captures future Coventry stats from FotMob
+  preferred / BBC Sport fallback, one named source, all-or-
+  nothing, never mixed or invented. Merge preserves, validator
+  fails closed on partial/unsourced stats, UI hides if absent.
+- Removed dormant API-Football fetch script and xG fields;
+  Method names FotMob. Refresh prompt + publish cron updated.
+
 ## 28 December 2026 — v1.15.0 Compact Weekend, verdict copy, match-stats plumbing
 - Weekend cards compact (Ops 51): fixed 176px mobile height
   removed, tighter padding/rank/label, lists no longer stretch
@@ -13,15 +26,8 @@ here and a release-highlights pack (see README, "Release highlights").
   we got" removed from subtitle and intro; counts now three
   capitalised colour segments like the partial-round summary;
   cushion line kept ("Three clear.").
-- Hero match stats (Ops 53, dormant): one xG + possession line
-  under the full-time score when sourced stats are stored on
-  the Coventry weekend fixture; hidden entirely when absent or
-  partial. `scripts/fetch-match-stats.mjs` pulls API-Football
-  (2 calls/match, free tier) using API_FOOTBALL_KEY from the
-  secure environment only. Merge preserves matchStats,
-  validator fails closed on partial/unsourced stats, Method
-  names the provider. No stats seeded and no What's new card
-  until Kevin connects the free API key and a line is visible.
+- Hero match-stats plumbing (Ops 53, dormant at the time;
+  superseded same day by v1.16.0 no-xG version).
 - Magic number panel compact on PC only (Kevin screenshot
   28 Dec): panel no longer stretches to Weekend height,
   tiles/rows stop spreading (lg: only); mobile unchanged.

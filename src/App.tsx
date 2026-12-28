@@ -1940,7 +1940,7 @@ export function App() {
                   {"countdown" in stat && stat.countdown && (
                     <div className="mt-auto w-full" data-hero-focus-phase={focus.phase}>
                       {focus.phase === "round-live" || focus.phase === "round-complete" || focus.phase === "season-complete" ? (
-                        focus.result ? <p data-countdown-phase={focus.phase} className="mt-2.5 text-center leading-none tracking-tight"><span data-hero-result-score className="block font-[family-name:var(--font-display)] text-4xl font-black text-white sm:text-5xl">{focus.result.coventryGoals}–{focus.result.opponentGoals}</span>{focus.result.statsLine ? <span data-hero-match-stats className="mt-1.5 block whitespace-nowrap text-xs font-semibold leading-snug tracking-normal text-[var(--hero-dim)]">{focus.result.statsLine}</span> : null}</p> : null
+                        focus.result ? <p data-countdown-phase={focus.phase} className="mt-2.5 text-center leading-none tracking-tight"><span data-hero-result-score className="block font-[family-name:var(--font-display)] text-4xl font-black text-white sm:text-5xl">{focus.result.coventryGoals}–{focus.result.opponentGoals}</span>{focus.result.statsLine ? <span data-hero-match-stats className="mt-1.5 block whitespace-pre-line text-xs font-semibold leading-snug tracking-normal text-[var(--hero-dim)]">{focus.result.statsLine}</span> : null}</p> : null
                       ) : (
                         <NextFixtureCountdown date={nextFixture?.date} kickoff={nextFixture?.kickoff} />
                       )}
@@ -1986,7 +1986,7 @@ export function App() {
                       {sp.markers.map((m,i)=>(
                         <span key={i} aria-hidden="true">
                           <span data-sparkline-marker className={`absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 pill border-[3px] ${i === sp.markers.length - 1 ? "border-white bg-[var(--sky)]" : "border-[var(--sky)] bg-[var(--hero-chip)]"}`} style={{ left: `${m.x}%`, top: `${m.y}%` }} />
-                          <span data-sparkline-value className="absolute -translate-y-[160%] whitespace-nowrap text-xs font-semibold text-white" style={{ left: `${m.x}%`, top: `max(${m.y}%, 30px)`, transform: `translate(${i === 0 ? "-10%" : i === sp.markers.length - 1 ? "-90%" : "-50%"}, -160%)` }}>{Math.round(m.value)}%</span>
+                          <span data-sparkline-value className="absolute -translate-y-[160%] text-xs font-semibold text-white" style={{ left: `${m.x}%`, top: `max(${m.y}%, 30px)`, transform: `translate(${i === 0 ? "-10%" : i === sp.markers.length - 1 ? "-90%" : "-50%"}, -160%)` }}>{Math.round(m.value)}%</span>
                         </span>
                       ))}
                     </div>
@@ -3500,7 +3500,7 @@ export function App() {
                     <p
                       title={category}
                       data-tile-kicker
-                      className="mt-2 whitespace-nowrap text-xs font-semibold uppercase tracking-[0.05em] text-[var(--dim)]"
+                      className="mt-2 text-xs font-semibold uppercase tracking-[0.05em] text-[var(--dim)]"
                     >
                       {category}
                     </p>
@@ -3659,7 +3659,7 @@ export function App() {
                         <p
                           title={p.kicker}
                           data-tile-kicker
-                          className="mt-2 whitespace-nowrap text-xs font-semibold uppercase tracking-[0.05em] text-[var(--dim)]"
+                          className="mt-2 text-xs font-semibold uppercase tracking-[0.05em] text-[var(--dim)]"
                         >
                           {p.kicker}
                         </p>
@@ -3985,11 +3985,11 @@ export function App() {
                 gloomier than the raw price.
               </li>
               <li>
-                <strong className="text-[var(--text)]">Match stats.</strong> When shown under our
-                full-time score, xG and possession come from API-Football, one named provider
-                every time — xG models differ, so never compare our figure with another
-                provider&apos;s. No sourced stats, no line: we would rather show nothing than
-                invent a number.
+                <strong className="text-[var(--text)]">Match stats.</strong> Possession, shots
+                and shots on target under our full-time score come from FotMob (Opta data),
+                one named source every time — providers differ, so never compare our figure
+                with another provider&apos;s. No sourced stats, no line: we would rather show
+                nothing than invent a number.
               </li>
               <li>Same inputs always give the same answer (fixed random seed), so scenario comparisons are fair.</li>
             </ul>

@@ -33,6 +33,12 @@ if (!["main", "staging"].includes(branch)) { console.error("REFUSED: --branch mu
 let paths = [];
 const pi = args.indexOf("--paths");
 if (pi >= 0) for (let i = pi + 1; i < args.length && !args[i].startsWith("--"); i++) paths.push(args[i]);
+// Files deleted locally that must also leave the repo (e.g. a retired
+// script). Passed to the helper prefixed "-" = tree entry sha null.
+let deletePaths = [];
+const di = args.indexOf("--delete-paths");
+if (di >= 0) for (let i = di + 1; i < args.length && !args[i].startsWith("--"); i++) deletePaths.push(args[i]);
+deletePaths = [...new Set(deletePaths)];
 const pathsFile = opt("--paths-file");
 if (pathsFile) paths.push(...readFileSync(pathsFile, "utf8").split(/\r?\n/).map(s => s.trim()).filter(Boolean));
 paths = [...new Set(paths)];
@@ -46,6 +52,12 @@ for (const p of paths) {
   if (BINARY.test(p)) refuse(`binary file ${p}: upload via GitHub web UI, push-files corrupts binaries`);
   if (p.startsWith(".github/workflows/")) refuse(`workflow file ${p}: Kevin pastes via GitHub web UI (no workflow scope here)`);
   if (!existsSync(join(root, p))) refuse(`file does not exist: ${p}`);
+}
+for (const p of deletePaths) {
+  if (p.startsWith("/") || p.includes("..")) refuse(`delete path escapes repo: ${p}`);
+  if (p.startsWith(".github/workflows/")) refuse(`workflow file ${p}: Kevin pastes via GitHub web UI (no workflow scope here)`);
+  if (existsSync(join(root, p))) refuse(`delete path still exists locally: ${p} — delete it first, or publish it via --paths`);
+  if (paths.includes(p)) refuse(`path in both --paths and --delete-paths: ${p}`);
 }
 
 // data.json carries snapshot.asOf baked into the SEO pages
@@ -77,7 +89,7 @@ if (dryRun) { console.log(`\nGate passed. Dry run: would push ${paths.length} fi
 const cache = join(root, "..", ".cache");
 mkdirSync(cache, { recursive: true });
 const bin = join(cache, "skyblue-publish-paths.bin");
-writeFileSync(bin, paths.join("\0") + "\0");
+writeFileSync(bin, [...paths, ...deletePaths.map(p => `-${p}`)].join("\0") + "\0");
 const helper = join(process.env.HOME, "workspace/custom-connectors/custom.github-publisher/bin/github_publish.py");
 const push = spawnSync("python3",
   [helper, "push", "--branch", branch, "--message", message,

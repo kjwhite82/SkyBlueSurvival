@@ -501,8 +501,8 @@ export interface HeroGameweekFocus {
   result?: {
     coventryGoals: number; opponentGoals: number;
     outcome: Result; scoreLabel: string;
-    /** "xG 1.44–1.99 · Possession 31–69%" (us first), or
-     * undefined when no sourced stats are stored. */
+    /** "Possession 28–72% · Shots 11–13 · On target 4–4"
+     * (us first), or undefined when no sourced stats stored. */
     statsLine?: string;
   };
   tileLabel: string;
@@ -598,24 +598,27 @@ export function heroGameweekFocus(args: {
       : cd?.phase === "pending" ? "result-pending" : "upcoming",
     tileLabel: fixture ? `Next · ${fixture.venue === "H" ? "home" : "away"}` : "Next" };
 }
-/** Hero match-stats line (Kevin, 28 Dec 2026): us first to match
- * the score above it. Returns undefined unless every figure is
- * present and sane — a partial line is worse than none. */
+/** Hero match-stats line (Kevin, 28 Dec 2026): possession,
+ * shots, on target — no xG. Us first to match the score.
+ * Undefined unless every figure is present and sane. */
 export function matchStatsLine(f: WeekendFixture): string | undefined {
   const m = f.matchStats;
   if (!m) return undefined;
-  const nums = [m.homeXg, m.awayXg, m.homePossession, m.awayPossession];
+  const nums = [m.homePossession, m.awayPossession, m.homeShots,
+    m.awayShots, m.homeShotsOnTarget, m.awayShotsOnTarget];
   if (!nums.every((n) => typeof n === "number" && Number.isFinite(n))) return undefined;
-  if (m.homeXg < 0 || m.homeXg > 10 || m.awayXg < 0 || m.awayXg > 10) return undefined;
   if (m.homePossession < 0 || m.homePossession > 100
     || m.awayPossession < 0 || m.awayPossession > 100) return undefined;
   if (Math.abs(m.homePossession + m.awayPossession - 100) > 2) return undefined;
+  if ([m.homeShots, m.awayShots, m.homeShotsOnTarget, m.awayShotsOnTarget]
+    .some((n) => !Number.isInteger(n) || n < 0 || n > 60)) return undefined;
+  if (m.homeShotsOnTarget > m.homeShots || m.awayShotsOnTarget > m.awayShots)
+    return undefined;
   const home = f.home === "Coventry City";
-  const ourXg = home ? m.homeXg : m.awayXg;
-  const oppXg = home ? m.awayXg : m.homeXg;
-  const ourPoss = Math.round(home ? m.homePossession : m.awayPossession);
-  const oppPoss = Math.round(home ? m.awayPossession : m.homePossession);
-  return `xG ${ourXg.toFixed(2)}\u2013${oppXg.toFixed(2)} \u00b7 Possession ${ourPoss}\u2013${oppPoss}%`;
+  const [poss, oppPoss, shots, oppShots, on, oppOn] = home
+    ? [m.homePossession, m.awayPossession, m.homeShots, m.awayShots, m.homeShotsOnTarget, m.awayShotsOnTarget]
+    : [m.awayPossession, m.homePossession, m.awayShots, m.homeShots, m.awayShotsOnTarget, m.homeShotsOnTarget];
+  return `Possession ${Math.round(poss)}\u2013${Math.round(oppPoss)}%\nShots ${shots}\u2013${oppShots} \u00b7 On\u00a0target\u00a0${on}\u2013${oppOn}`;
 }
 function coventryResult(f: WeekendFixture) {
   const home = f.home === "Coventry City";

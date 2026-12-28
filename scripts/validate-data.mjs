@@ -161,16 +161,19 @@ for (const f of [...weekendFixtures, ...(plain(snap.weekend?.next) ? arr(snap.we
   // Weekend verdict must be specific (Kevin, 27 Dec 2026): generic
   // "That hurts us." or a trailing "— hurts/helps" duplicates the
   // WANTED · PAINFUL label on the card. Missing is fine (UI derives).
-  // Match stats (28 Dec 2026): all-or-nothing, sane ranges,
-  // named source + date. Partial stats fail closed.
+  // Match stats (28 Dec 2026): possession/shots/on target, no
+  // xG. All-or-nothing, sane ranges, named source + date.
   if (f.matchStats != null) {
     const m = f.matchStats;
-    const nums = plain(m) ? [m.homeXg, m.awayXg, m.homePossession, m.awayPossession] : [];
+    const nums = plain(m) ? [m.homePossession, m.awayPossession, m.homeShots,
+      m.awayShots, m.homeShotsOnTarget, m.awayShotsOnTarget] : [];
     if (!plain(m) || nums.some((n) => typeof n !== "number" || !Number.isFinite(n))
-      || m.homeXg < 0 || m.homeXg > 10 || m.awayXg < 0 || m.awayXg > 10
       || m.homePossession < 0 || m.homePossession > 100
       || m.awayPossession < 0 || m.awayPossession > 100
       || Math.abs(m.homePossession + m.awayPossession - 100) > 2
+      || [m.homeShots, m.awayShots, m.homeShotsOnTarget, m.awayShotsOnTarget]
+        .some((n) => !Number.isInteger(n) || n < 0 || n > 60)
+      || m.homeShotsOnTarget > m.homeShots || m.awayShotsOnTarget > m.awayShots
       || typeof m.source !== "string" || !m.source.trim()
       || typeof m.asOf !== "string" || !m.asOf.trim())
       errors.push(`weekend fixture ${f.home} v ${f.away} matchStats invalid: ${JSON.stringify(m)}`);
