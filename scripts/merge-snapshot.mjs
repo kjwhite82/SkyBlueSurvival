@@ -732,7 +732,9 @@ function mergeItems(pubItems, incItems, cap) {
     byKey.set(key(p), fitTags(prev ? { ...prev, ...p, note: p.note ?? prev.note } : p, prev));
   }
   const when = p => parseDate(p.sortDate) ?? parseDate(p.date) ?? 0;
-  out.pundits = [...byKey.values()].sort((a, b) => when(b) - when(a)).slice(0, 100);
+  // Cap 30 newest (Kevin, 28 Dec 2026): union-merge must not grow
+  // past the published cap when a new take arrives.
+  out.pundits = [...byKey.values()].sort((a, b) => when(b) - when(a)).slice(0, 30);
   report.editorialMerged += added;
   if (arr(inc.pundits).some(valid)) report.fieldsAccepted.push("pundits");
   else report.fieldsKept.push("pundits");

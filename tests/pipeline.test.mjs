@@ -179,14 +179,14 @@ describe("merge-snapshot monotonicity", () => {
     expect(JSON.parse(r2.stdout).materialChanged).toBe(true);
     expect(Date.parse(readJson(out2).status.asOf)).toBeGreaterThan(Date.parse(published.status.asOf));
   });
-  test("pundit cap 100 and dedupe on merge", () => {
+  test("pundit cap 30 and dedupe on merge", () => {
     const incoming = tmpData((d) => {
       d.snapshot.pundits = Array.from({ length: 135 }, (_, i) =>
         ({ ...d.snapshot.pundits[0], pundit: `New Pundit ${i}`, sortDate: "2026-12-22" }));
     });
     const out = join(scratch, `merged-${seq++}.json`);
     expect(run("merge-snapshot.mjs", [incoming.path, join(root, "data.json"), out]).status).toBe(0);
-    expect(readJson(out).snapshot.pundits.length).toBe(100);
+    expect(readJson(out).snapshot.pundits.length).toBe(30);
   });
   test("overlong pundit kicker/background never blocks merge (26 Dec 2026 Space tags)", () => {
     // Space re-sent Mick Brown / Stuart Pearce / Micah Richards takes

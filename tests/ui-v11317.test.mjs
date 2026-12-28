@@ -84,7 +84,8 @@ describe("v1.14.0 Latest tags and impact", () => {
 describe("v1.14.0 fixture odds and Opta Mood", () => {
   test("complete fractional odds in Us/Draw/opponent order", () => {
     const brentford = data.snapshot.fixtures.find((f) => f.opponent === "Brentford");
-    expect(formatFixtureOdds(brentford)).toBe("Bookies: Us 3/1, Draw 3/1, Brentford 17/20");
+    // Prices move between refreshes: assert shape/order, not the price.
+    expect(formatFixtureOdds(brentford)).toMatch(/^Bookies: Us \d+\/\d+, Draw \d+\/\d+, Brentford \d+\/\d+$/);
     expect(formatFixtureOdds({ opponent: "Brentford", oddsNote: "Bookies: Brentford 17/20", drawOdds: "4.16" })).toBeNull();
     expect(formatFixtureOdds({ opponent: "Liverpool", oddsNote: "Bookies: us 17/2, Liverpool 4/13", drawOdds: "17/4" }))
       .toBe("Bookies: Us 17/2, Draw 17/4, Liverpool 4/13");
@@ -110,6 +111,11 @@ describe("v1.14.0 fixture odds and Opta Mood", () => {
     ];
     incoming.snapshot.fixtures[0].oddsNote = "Bookies: Brentford 17/20";
     incoming.snapshot.fixtures[0].drawOdds = "4.16";
+    // One extra newest pundit on top of a full set must cap at 30.
+    incoming.snapshot.pundits = [{ pundit: "Test Pundit", background: "Tester", outlet: "Test",
+      date: "28 Dec 2026", sortDate: "2026-12-28", paraphrase: "Backs us to stay up.",
+      sentiment: "backing", kicker: "Backs us", sourceUrl: "https://example.com/pundit" },
+      ...incoming.snapshot.pundits];
     const published = structuredClone(data);
     published.snapshot.optaTrend = published.snapshot.optaTrend.slice(0, -1);
     const incPath = join(dir, "inc.json"), pubPath = join(dir, "pub.json"), outPath = join(dir, "out.json");
@@ -121,7 +127,10 @@ describe("v1.14.0 fixture odds and Opta Mood", () => {
     expect(merged.snapshot.optaTrend.at(-1).predictedPoints).toBe(39.04);
     const awoniyi = merged.snapshot.latest.find((u) => u.headline.startsWith("Awoniyi"));
     expect(awoniyi).toMatchObject({ impact: "hurts", tags: ["injury"] });
-    expect(merged.snapshot.fixtures[0].oddsNote).toBe("Bookies: us 3/1, draw 3/1, Brentford 17/20");
+    // Partial incoming odds keep the published complete set (price moves, so compare to published).
+    expect(merged.snapshot.fixtures[0].oddsNote).toBe(published.snapshot.fixtures[0].oddsNote);
+    // Pundit union-merge caps at 30 newest, never 31.
+    expect(merged.snapshot.pundits.length).toBeLessThanOrEqual(30);
 
     const bad = structuredClone(data);
     bad.snapshot.fixtures[0].oddsNote = "Bookies: Brentford 17/20";
