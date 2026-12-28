@@ -161,6 +161,22 @@ for (const f of [...weekendFixtures, ...(plain(snap.weekend?.next) ? arr(snap.we
   // Weekend verdict must be specific (Kevin, 27 Dec 2026): generic
   // "That hurts us." or a trailing "— hurts/helps" duplicates the
   // WANTED · PAINFUL label on the card. Missing is fine (UI derives).
+  // Match stats (28 Dec 2026): all-or-nothing, sane ranges,
+  // named source + date. Partial stats fail closed.
+  if (f.matchStats != null) {
+    const m = f.matchStats;
+    const nums = plain(m) ? [m.homeXg, m.awayXg, m.homePossession, m.awayPossession] : [];
+    if (!plain(m) || nums.some((n) => typeof n !== "number" || !Number.isFinite(n))
+      || m.homeXg < 0 || m.homeXg > 10 || m.awayXg < 0 || m.awayXg > 10
+      || m.homePossession < 0 || m.homePossession > 100
+      || m.awayPossession < 0 || m.awayPossession > 100
+      || Math.abs(m.homePossession + m.awayPossession - 100) > 2
+      || typeof m.source !== "string" || !m.source.trim()
+      || typeof m.asOf !== "string" || !m.asOf.trim())
+      errors.push(`weekend fixture ${f.home} v ${f.away} matchStats invalid: ${JSON.stringify(m)}`);
+    if (f.homeGoals == null)
+      errors.push(`weekend fixture ${f.home} v ${f.away} matchStats without a score`);
+  }
   if (f.verdict != null && (typeof f.verdict !== "string" ||
       /^(that\s+)?(helps|hurts)(\s+us)?\.?$|^could have been worse( for us)?\.?$/i.test(f.verdict.trim()) ||
       /[—–-]\s*(that\s+)?(helps|hurts)(\s+us)?\.?$/i.test(f.verdict.trim())))

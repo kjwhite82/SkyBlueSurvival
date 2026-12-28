@@ -1860,7 +1860,9 @@ async function main() {
         `rendered ${wk.homes.join(",")} vs frozen ${frozenOrder.join(",")}`);
     if (wk.innerWidth < 640)
       check("v1.13.7: weekend tile heights consistent mobile",
-        wk.tileHeights.length > 0 && Math.max(...wk.tileHeights) - Math.min(...wk.tileHeights) <= 2,
+        // Compact cards (v1.15.0): heights may vary with copy,
+        // but no card may return to the old 176px fixed height.
+        wk.tileHeights.length > 0 && Math.max(...wk.tileHeights) <= 160,
         wk.tileHeights.join(","));
     check("weekend panel has no trial/meh/opposite copy",
       !/trial|fictional|\bmeh\b|\bopposite\b/i.test(wk.text),

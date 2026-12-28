@@ -1940,7 +1940,7 @@ export function App() {
                   {"countdown" in stat && stat.countdown && (
                     <div className="mt-auto w-full" data-hero-focus-phase={focus.phase}>
                       {focus.phase === "round-live" || focus.phase === "round-complete" || focus.phase === "season-complete" ? (
-                        focus.result ? <p data-countdown-phase={focus.phase} className="mt-2.5 text-center leading-none tracking-tight"><span data-hero-result-score className="block font-[family-name:var(--font-display)] text-4xl font-black text-white sm:text-5xl">{focus.result.coventryGoals}–{focus.result.opponentGoals}</span></p> : null
+                        focus.result ? <p data-countdown-phase={focus.phase} className="mt-2.5 text-center leading-none tracking-tight"><span data-hero-result-score className="block font-[family-name:var(--font-display)] text-4xl font-black text-white sm:text-5xl">{focus.result.coventryGoals}–{focus.result.opponentGoals}</span>{focus.result.statsLine ? <span data-hero-match-stats className="mt-1.5 block whitespace-nowrap text-xs font-semibold leading-snug tracking-normal text-[var(--hero-dim)]">{focus.result.statsLine}</span> : null}</p> : null
                       ) : (
                         <NextFixtureCountdown date={nextFixture?.date} kickoff={nextFixture?.kickoff} />
                       )}
@@ -2082,7 +2082,7 @@ export function App() {
             <SectionTitle icon="calendar" oneLineDesktop={panelPhase === "results" && !!panelWeekend}
               sub={
                 panelPhase === "results" && panelWeekend
-                  ? `Matchweek ${panelWeekend.matchweek}: what we wanted, what we got.`
+                  ? `Matchweek ${panelWeekend.matchweek}: how the round treated us.`
                   : panelWeekend && panelProgress.partial
                     ? `Matchweek ${panelWeekend.matchweek}: results so far, plus who we still need to do us a favour.`
                     : panelWeekend
@@ -2103,15 +2103,18 @@ export function App() {
               const count = (k: string) => impacts.filter((i) => i === k).length;
               return (
                 <>
-                  <p className="mb-4 text-pretty text-base font-semibold leading-relaxed text-white sm:text-lg">
-                    {count("helps") > count("hurts") ? "Good round for us." : count("hurts") > count("helps") ? "Rough round for us." : "Mixed round for us."} What we wanted, what we got.
-                    <span className="mt-1 block text-sm font-semibold text-[var(--dim)]">
-                      {count("helps")} helped us · {count("neutral")} could've been worse · {count("hurts")} hurt us
-                      {panelWeekend.cushionAfter != null ? <span data-weekend-cushion-line>{" · "}{weekendCushionLine(panelWeekend.cushionAfter, 0)}</span> : null}
-                      {panelWeekend.next ? ` · flips to Matchweek ${panelWeekend.next.matchweek} halfway there` : ""}
-                    </span>
-                  </p>
-                  <ul className="flex flex-1 flex-col justify-between gap-2">
+                  <div className="mb-3 text-white">
+                    <p className="text-pretty text-base font-semibold leading-snug sm:text-lg">
+                      {count("helps") > count("hurts") ? "Good round for us." : count("hurts") > count("helps") ? "Rough round for us." : "Mixed round for us."}
+                      {panelWeekend.cushionAfter != null ? <span data-weekend-cushion-line className="text-[var(--sky)]">{" "}{weekendCushionLine(panelWeekend.cushionAfter, 0)}</span> : null}
+                    </p>
+                    <div data-verdict-counts className="mt-1.5 grid grid-cols-3 gap-1.5 text-center text-xs font-black uppercase leading-tight tracking-[0.03em] sm:text-base">
+                      <span data-verdict-segment className="rounded-lg px-1 py-1.5" style={{ color: survivalColour(85).text, background: survivalColour(85).bg }}>{count("helps")} helped us</span>
+                      <span data-verdict-segment className="rounded-lg px-1 py-1.5" style={{ color: survivalColour(50).text, background: survivalColour(50).bg }}>{count("neutral")} could&apos;ve been worse</span>
+                      <span data-verdict-segment className="rounded-lg px-1 py-1.5" style={{ color: survivalColour(15).text, background: survivalColour(15).bg }}>{count("hurts")} hurt us</span>
+                    </div>
+                  </div>
+                  <ul className="flex flex-col gap-2">
                     {verdictFixtures.map((f, fi) => {
                       const impact = resultImpact(f) ?? "neutral";
                       const outcomeOccurrence = impacts.slice(0, fi).filter((i) => (i ?? "neutral") === impact).length;
@@ -2125,8 +2128,8 @@ export function App() {
                         : "No dog in this fight";
                       const gotLabel = resultOutcomeLabel(impact, outcomeOccurrence, panelWeekend.matchweek);
                       return (
-                        <li key={`${f.home}-${f.away}`} data-weekend-home={f.home} className="flex h-44 flex-wrap content-between items-start gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5 sm:min-h-[5.25rem] sm:flex-nowrap sm:content-normal" style={{ borderColor: c.border, background: c.bg }}>
-                          <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center self-start pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
+                        <li key={`${f.home}-${f.away}`} data-weekend-home={f.home} data-weekend-card className="flex flex-wrap items-start gap-x-3 gap-y-1.5 rounded-xl border px-3 py-2 sm:flex-nowrap" style={{ borderColor: c.border, background: c.bg }}>
+                          <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center self-start pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
                           <span className="min-w-[min(100%,12rem)] flex-1 sm:min-w-0">
                             <span className="flex flex-wrap items-baseline gap-x-2">
                               <span className={`${CLUB_NAME} text-white`}>
@@ -2134,11 +2137,11 @@ export function App() {
                               </span>
                               <span className="whitespace-nowrap text-sm font-medium text-[var(--dim)]">{f.date}</span>
                             </span>
-                            <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-semibold text-white" : "font-medium text-[var(--dim)]"}`}>{weekendResultVerdict(f, panelTable, panelWeekend.cushionAfter)}</span>
+                            <span className={`mt-0.5 block text-pretty text-sm leading-snug ${ours ? "font-semibold text-white" : "font-medium text-[var(--dim)]"}`}>{weekendResultVerdict(f, panelTable, panelWeekend.cushionAfter)}</span>
                           </span>
                           {/* Label, not a button (v1.5.8): plain text with
                               a rule, no pill fill / tap-target height. */}
-                          <span data-weekend-label className="w-full shrink-0 self-center border-t-2 px-2 pb-0.5 pt-2 text-center leading-tight sm:w-40 sm:border-l-4 sm:border-t-0 sm:py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]" style={{ borderColor: c.border, color: c.text }}>
+                          <span data-weekend-label className="w-full shrink-0 self-center border-t-2 px-2 pb-0.5 pt-1.5 text-center leading-tight sm:w-40 sm:border-l-4 sm:border-t-0 sm:py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]" style={{ borderColor: c.border, color: c.text }}>
                             {wantedLabel} · {gotLabel}
                           </span>
                         </li>
@@ -2172,7 +2175,7 @@ export function App() {
                   </p>
                 </div>
               ) : null}
-              <ul className="flex flex-1 flex-col justify-between gap-2" data-rooting-order="frozen-rank">
+              <ul className="flex flex-col gap-2" data-rooting-order="frozen-rank">
                 {sortedFixtures.map((f, fi) => {
                   const scrap = scrapTeams({ ...snap, table: panelTable }).filter((t) => t !== "Coventry City");
                   const homeScrap = scrap.includes(f.home);
@@ -2275,8 +2278,8 @@ export function App() {
                     ? survivalColour(impact === "helps" ? 85 : impact === "hurts" ? 15 : 50)
                     : survivalColour(ours ? 72 : root === "Back a draw" ? 55 : 82);
                   return (
-                    <li key={`${f.home}-${f.away}`} data-weekend-home={f.home} data-weekend-played={played || undefined} data-weekend-pending={!played || undefined} className={`flex h-44 flex-wrap content-between items-start gap-x-3 gap-y-2 rounded-xl border px-3.5 py-2.5 sm:min-h-[5.25rem] sm:flex-nowrap sm:content-normal ${played ? "" : ours ? "border-[var(--sky)]/70 bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--white-04)]"}`} style={played ? { borderColor: c.border, background: c.bg } : undefined}>
-                      <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center self-start pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
+                    <li key={`${f.home}-${f.away}`} data-weekend-home={f.home} data-weekend-played={played || undefined} data-weekend-pending={!played || undefined} data-weekend-card className={`flex flex-wrap items-start gap-x-3 gap-y-1.5 rounded-xl border px-3 py-2 sm:flex-nowrap ${played ? "" : ours ? "border-[var(--sky)]/70 bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--white-04)]"}`} style={played ? { borderColor: c.border, background: c.bg } : undefined}>
+                      <span data-weekend-rank aria-label={`Rank ${fi + 1}`} className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center self-start pill border border-[var(--border)] font-[family-name:var(--font-display)] text-sm font-black text-[var(--sky)]">#{fi + 1}</span>
                       <span className="min-w-[min(100%,12rem)] flex-1 sm:min-w-0">
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span className={`${CLUB_NAME} text-white`}>
@@ -2284,7 +2287,7 @@ export function App() {
                           </span>
                           <span className="whitespace-nowrap text-sm font-medium text-[var(--dim)]">{f.date}{!played && f.kickoff ? ` · ${f.kickoff}` : ""}</span>
                         </span>
-                        <span className={`mt-0.5 block text-pretty text-base leading-relaxed sm:text-sm ${ours ? "font-semibold text-white" : "font-medium text-[var(--dim)]"}`}>{why}</span>
+                        <span className={`mt-0.5 block text-pretty text-sm leading-snug ${ours ? "font-semibold text-white" : "font-medium text-[var(--dim)]"}`}>{why}</span>
                       </span>
                       {/* Label, not a button (v1.5.8): BACK… reads as
                           an instruction, so no pill fill or 44px height
@@ -2292,7 +2295,7 @@ export function App() {
                           its column on PC and mobile (Kevin, v1.8.2). */}
                       <span
                         data-weekend-label
-                        className="w-full shrink-0 self-center border-t-2 px-2 pb-0.5 pt-2 text-center leading-tight sm:w-40 sm:border-l-4 sm:border-t-0 sm:py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]"
+                        className="w-full shrink-0 self-center border-t-2 px-2 pb-0.5 pt-1.5 text-center leading-tight sm:w-40 sm:border-l-4 sm:border-t-0 sm:py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]"
                         style={!played && ours ? { borderColor: "var(--sky)", color: "var(--sky)" } : { borderColor: c.border, color: c.text }}
                       >
                         {root}
@@ -2308,7 +2311,7 @@ export function App() {
             )}
           </div>
 
-          <div className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col`}>
+          <div data-magic-panel className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col lg:h-auto lg:self-start`}>
             <SectionTitle icon="target" sub="Opta's projected safety line, and what safe by Easter takes.">
               Magic number
             </SectionTitle>
@@ -2386,15 +2389,15 @@ export function App() {
               ];
               return (
                 <>
-                  <div className="grid flex-1 gap-2.5">
+                  <div data-magic-tiles className="grid flex-1 gap-2.5 lg:flex-none lg:gap-2">
                     {tiles.map((tile) => (
-                      <div key={tile.label} className="flex flex-col rounded-xl border px-4 py-3.5" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
+                      <div key={tile.label} data-magic-tile className="flex flex-col rounded-xl border px-4 py-3.5 lg:px-3.5 lg:py-2.5" style={{ borderColor: tile.colour.border, background: tile.colour.bg }}>
                         <p className={MICRO}>{tile.label}</p>
                         <p className="mt-1 font-[family-name:var(--font-display)] text-4xl font-black leading-none tracking-tight" style={{ color: tile.colour.text }}>
                           {tile.value}
                         </p>
                         <p className="mt-1.5 text-sm font-medium leading-snug text-[var(--dim)]">{tile.note}</p>
-                        <div className="mt-3.5">
+                        <div className="mt-3.5 lg:mt-2.5">
                           <div className="h-3 overflow-hidden pill bg-[var(--white-08)]" role="img" aria-label={tile.bar.aria}>
                             <div className="h-full pill" style={{ width: `${Math.min(100, Math.max(0, tile.bar.pct))}%`, background: tile.colour.text }} />
                           </div>
@@ -2402,7 +2405,7 @@ export function App() {
                             <span>{tile.bar.left}</span><span>{tile.bar.right}</span>
                           </p>
                         </div>
-                        <dl className="mt-2 grid flex-1 grid-cols-2 content-evenly gap-x-4 gap-y-2.5 pt-2">
+                        <dl className="mt-2 grid flex-1 grid-cols-2 content-evenly gap-x-4 gap-y-2.5 pt-2 lg:flex-none lg:content-start lg:gap-y-1.5 lg:pt-1.5">
                           {tile.rows.map(([k, v]) => (
                             <div key={k} className="border-t border-[var(--border)] pt-2">
                               <dt className={MICRO}>{k}</dt>
@@ -3980,6 +3983,13 @@ export function App() {
                 percentage for the clubs the book does not price ({fair.residual.toFixed(1)}% currently) —
                 no arbitrary allowance. Best-price shopping flatters us, so the fair figure can land
                 gloomier than the raw price.
+              </li>
+              <li>
+                <strong className="text-[var(--text)]">Match stats.</strong> When shown under our
+                full-time score, xG and possession come from API-Football, one named provider
+                every time — xG models differ, so never compare our figure with another
+                provider&apos;s. No sourced stats, no line: we would rather show nothing than
+                invent a number.
               </li>
               <li>Same inputs always give the same answer (fixed random seed), so scenario comparisons are fair.</li>
             </ul>

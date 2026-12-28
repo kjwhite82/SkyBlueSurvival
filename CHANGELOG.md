@@ -5,6 +5,28 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 28 December 2026 — v1.15.0 Compact Weekend, verdict copy, match-stats plumbing
+- Weekend cards compact (Ops 51): fixed 176px mobile height
+  removed, tighter padding/rank/label, lists no longer stretch
+  to fill. Each card keeps one useful impact line, no filler.
+- Verdict panel copy (Ops 52): repeated "what we wanted, what
+  we got" removed from subtitle and intro; counts now three
+  capitalised colour segments like the partial-round summary;
+  cushion line kept ("Three clear.").
+- Hero match stats (Ops 53, dormant): one xG + possession line
+  under the full-time score when sourced stats are stored on
+  the Coventry weekend fixture; hidden entirely when absent or
+  partial. `scripts/fetch-match-stats.mjs` pulls API-Football
+  (2 calls/match, free tier) using API_FOOTBALL_KEY from the
+  secure environment only. Merge preserves matchStats,
+  validator fails closed on partial/unsourced stats, Method
+  names the provider. No stats seeded and no What's new card
+  until Kevin connects the free API key and a line is visible.
+- Magic number panel compact on PC only (Kevin screenshot
+  28 Dec): panel no longer stretches to Weekend height,
+  tiles/rows stop spreading (lg: only); mobile unchanged.
+- Tests: tests/ui-v1147.test.mjs.
+
 ## 28 December 2026 — v1.14.6 Transfer count test non-volatile
 - 06:45 publish gate blocked when the merge legitimately took
   Transfer tiles 10 -> 11: `tests/ui-v1141.test.mjs` hard-coded

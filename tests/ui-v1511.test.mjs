@@ -53,7 +53,7 @@ describe("ui v1.5.11 table/form lens colours", () => {
   test("Weekend rank layout: top-aligned, label right on PC / aligned on mobile", () => {
     const app = read("src/App.tsx");
     // Both faces (rooting + Verdict) share the layout.
-    expect((app.match(/items-start gap-x-3 gap-y-2 rounded-xl border px-3\.5 py-2\.5 sm:min-h-\[5\.25rem\]/g) ?? []).length).toBe(2);
+    expect((app.match(/items-start gap-x-3 gap-y-1\.5 rounded-xl border px-3 py-2/g) ?? []).length).toBe(2); // compact v1.15.0
     expect((app.match(/data-weekend-rank[^>]*self-start/g) ?? []).length).toBe(2);
     expect((app.match(/w-full shrink-0 self-center border-t-2[^"]*sm:w-40/g) ?? []).length).toBe(2);
     expect(app).not.toContain("sm:w-[15rem] font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.05em]");

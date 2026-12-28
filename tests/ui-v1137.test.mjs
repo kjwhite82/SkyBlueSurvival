@@ -36,7 +36,7 @@ describe("v1.13.7 hero/share/weekend batch", () => {
   });
   test("weekend tile heights consistent mobile", () => {
     const app = read("src/App.tsx");
-    expect(app.match(/h-4[04] flex-wrap content-between/g)?.length).toBe(2);
+    expect(app.match(/data-weekend-card/g)?.length).toBe(2); // compact, no fixed height v1.15.0
     expect(read("scripts/e2e-check.mjs")).toContain("v1.13.7: weekend tile heights consistent mobile");
   });
 });

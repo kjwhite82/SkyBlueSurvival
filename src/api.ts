@@ -112,6 +112,19 @@ export interface WeekendFixture {
   wanted?: "home" | "draw" | "away" | "none";
   /** Punchy post-round verdict line, written with the score. */
   verdict?: string;
+  /** Post-match stats for Coventry's game only (Kevin, 28 Dec
+   * 2026): one hero line, xG + possession, from API-Football.
+   * Absent until the API key is connected — UI hides the line
+   * entirely rather than showing invented or stale stats. */
+  matchStats?: MatchStats;
+}
+export interface MatchStats {
+  homeXg: number; awayXg: number;
+  homePossession: number; awayPossession: number;
+  /** Named provider, e.g. "API-Football" — xG models differ. */
+  source: string;
+  /** ISO date the stats were fetched. */
+  asOf: string;
 }
 export interface WeekendRound {
   matchweek: number;

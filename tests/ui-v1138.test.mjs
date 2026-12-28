@@ -28,7 +28,7 @@ describe("v1.13.8 queued batch", () => {
     // Cushion arrows superseded by fan-voice line (v1.14.0).
     expect(app).toContain("data-weekend-cushion-line");
     expect(app).not.toContain("data-cushion-arrow");
-    expect(app.match(/h-44 flex-wrap content-between/g)?.length).toBe(2);
+    expect(app.match(/data-weekend-card/g)?.length).toBe(2); // compact v1.15.0
     expect(app).not.toContain("ml-12 w-[calc(100%-3rem)]");
     expect(app).toContain("border-t-2");
     const e2e = read("scripts/e2e-check.mjs");

@@ -501,6 +501,9 @@ export interface HeroGameweekFocus {
   result?: {
     coventryGoals: number; opponentGoals: number;
     outcome: Result; scoreLabel: string;
+    /** "xG 1.44–1.99 · Possession 31–69%" (us first), or
+     * undefined when no sourced stats are stored. */
+    statsLine?: string;
   };
   tileLabel: string;
   tileNote?: string;
@@ -595,6 +598,25 @@ export function heroGameweekFocus(args: {
       : cd?.phase === "pending" ? "result-pending" : "upcoming",
     tileLabel: fixture ? `Next · ${fixture.venue === "H" ? "home" : "away"}` : "Next" };
 }
+/** Hero match-stats line (Kevin, 28 Dec 2026): us first to match
+ * the score above it. Returns undefined unless every figure is
+ * present and sane — a partial line is worse than none. */
+export function matchStatsLine(f: WeekendFixture): string | undefined {
+  const m = f.matchStats;
+  if (!m) return undefined;
+  const nums = [m.homeXg, m.awayXg, m.homePossession, m.awayPossession];
+  if (!nums.every((n) => typeof n === "number" && Number.isFinite(n))) return undefined;
+  if (m.homeXg < 0 || m.homeXg > 10 || m.awayXg < 0 || m.awayXg > 10) return undefined;
+  if (m.homePossession < 0 || m.homePossession > 100
+    || m.awayPossession < 0 || m.awayPossession > 100) return undefined;
+  if (Math.abs(m.homePossession + m.awayPossession - 100) > 2) return undefined;
+  const home = f.home === "Coventry City";
+  const ourXg = home ? m.homeXg : m.awayXg;
+  const oppXg = home ? m.awayXg : m.homeXg;
+  const ourPoss = Math.round(home ? m.homePossession : m.awayPossession);
+  const oppPoss = Math.round(home ? m.awayPossession : m.homePossession);
+  return `xG ${ourXg.toFixed(2)}\u2013${oppXg.toFixed(2)} \u00b7 Possession ${ourPoss}\u2013${oppPoss}%`;
+}
 function coventryResult(f: WeekendFixture) {
   const home = f.home === "Coventry City";
   const coventryGoals = home ? f.homeGoals! : f.awayGoals!;
@@ -602,7 +624,8 @@ function coventryResult(f: WeekendFixture) {
   const outcome: Result = coventryGoals > opponentGoals ? "W"
     : coventryGoals === opponentGoals ? "D" : "L";
   return { coventryGoals, opponentGoals, outcome,
-    scoreLabel: `Coventry ${coventryGoals}–${opponentGoals} ${shortTeam(home ? f.away : f.home)}` };
+    scoreLabel: `Coventry ${coventryGoals}–${opponentGoals} ${shortTeam(home ? f.away : f.home)}`,
+    statsLine: matchStatsLine(f) };
 }
 export type MatchweekPhase = "upcoming" | "results" | "next";
 export function matchweekPhase(

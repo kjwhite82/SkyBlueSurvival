@@ -361,6 +361,9 @@ if (incWeekendValid) {
         homeGoals: f.homeGoals ?? prev?.homeGoals,
         awayGoals: f.awayGoals ?? prev?.awayGoals,
         verdict: cleanWeekendVerdict(f.verdict) ?? cleanWeekendVerdict(prev?.verdict),
+        // Match stats (28 Dec 2026): sourced once, never dropped
+        // by a refresh that does not carry them.
+        matchStats: f.matchStats ?? prev?.matchStats,
         status: ["postponed", "delayed", "abandoned"].includes(f.status) ? f.status
           : prev?.status === "postponed" ? "postponed" : undefined,
         // Published rank for this matchweek wins over anything the
