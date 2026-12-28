@@ -76,7 +76,7 @@ jobs:
           test -f _site/assets/sim-worker.js
           test -f _site/staging/assets/sim-worker.js
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - id: deployment
