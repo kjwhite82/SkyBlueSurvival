@@ -619,18 +619,18 @@
     },
     "marketStrengthAsOf": "26 December 2026",
     "odds": {
-      "asOf": "28 December 2026",
+      "asOf": "29 December 2026",
       "coventry": "8/11",
       "ipswich": "4/11",
-      "manCity": "2/3",
+      "manCity": "4/6",
       "rivals": {
         "Coventry City": "8/11",
-        "Crystal Palace": "7/5",
+        "Crystal Palace": "6/4",
         "Everton": "10/1",
         "Fulham": "2/1",
         "Hull City": "8/1",
         "Ipswich Town": "4/11",
-        "Manchester City": "2/3",
+        "Manchester City": "4/6",
         "Manchester United": "5/1",
         "Sunderland": "10/3"
       }
@@ -1102,10 +1102,6 @@
     ],
     "sources": [
       {
-        "label": "Coventry City v Chelsea margin-free market percentages, updated 25 December 2026",
-        "url": "https://tipskick.com/premier-league/coventry-vs-chelsea-2026-12-27/"
-      },
-      {
         "label": "Premier League title odds supporting market strength, accurate as of 22 December 2026",
         "url": "https://Oddspedia.com/insights/football/premier-league-winner-odds"
       },
@@ -1206,7 +1202,7 @@
         "url": "https://allsport.com.ng/2026/12/20/supercomputer-has-updated-its-prediction-for-the-final-2026-27-premier-league-table-following-the-last-month-of-2026-27-season/"
       },
       {
-        "label": "Relegation odds via bet365 including Sunderland and Crystal Palace",
+        "label": "Relegation odds via bet365 including Ipswich Town, Manchester City, Coventry City, Crystal Palace and Fulham, checked 29 December 2026",
         "url": "https://www.compare.bet/betting/football/english-premier-league/relegation-odds"
       },
       {
@@ -1220,6 +1216,10 @@
       {
         "label": "Manchester United Opta relegation chance and prices verified 21 December, checked 22 December 2026",
         "url": "https://sideaction.co.uk/sportsbook/news/man-utd-relegation-odds-2026-27-bottom-at-christmas-opta-pochettino/"
+      },
+      {
+        "label": "Coventry City v Chelsea bookmakers' match odds, 22 December 2026",
+        "url": "https://www.tipmantips.com/news/premier-league-christmas-fixtures-odds/"
       }
     ],
     "table": [
@@ -2337,17 +2337,17 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-29T15:42:37.679Z",
+      "mergedAt": "2026-12-29T18:43:12.318Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "17-17",
       "editorialItemsAdded": 3,
       "kickoffWarnings": [],
       "optaAsOf": "25 December 2026",
-      "oddsAsOf": "28 December 2026",
+      "oddsAsOf": "29 December 2026",
       "editorialNewestDate": "2026-12-27",
-      "sourcesDated": 24,
-      "sourcesUndated": 6
+      "sourcesDated": 25,
+      "sourcesUndated": 5
     },
     "latest": [
       {
@@ -3023,8 +3023,8 @@
     "optaAsOf": "25 December 2026"
   },
   "status": {
-    "asOf": "2026-12-29T12:30:08.679Z",
-    "attemptedAt": "2026-12-29T12:29:02.373Z",
+    "asOf": "2026-12-29T18:30:13.415Z",
+    "attemptedAt": "2026-12-29T18:28:58.651Z",
     "error": null,
     "items": {
       "core": {
@@ -3035,7 +3035,7 @@
         "fixtureOdds": "ok (0 completed, 0 partial/decimal stripped)",
         "latest": "ok (62 stored)",
         "matchStats": "preserved published (FotMob, asOf 2026-12-28)",
-        "odds": "kept stored (no usable fractional prices)",
+        "odds": "ok (asOf 28 December 2026)",
         "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 25 December 2026)",
         "pundits": "ok (30 stored)"
       }
@@ -3044,6 +3044,6 @@
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-29T15:42:37.683Z"
+    "checkedAt": "2026-12-29T18:43:12.321Z"
   }
 }
