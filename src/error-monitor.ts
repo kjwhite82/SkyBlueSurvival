@@ -43,6 +43,19 @@ export function parseStack(stack: string | undefined): Frame[] {
   return frames.reverse();
 }
 
+/** Generic cross-origin "Script error." with no stack (Kevin, 29 Dec
+ * 2026): browsers hide the details, usually an extension/third-party
+ * script. Still recorded in Sentry (tagged + fingerprinted, level
+ * warning) so a spike is visible, but the alert rule can exclude
+ * tag generic_script_error=true — real errors with a stack, and any
+ * other message, stay level error and alert as before. */
+export function isGenericScriptError(raw: unknown): boolean {
+  const message = raw instanceof Error ? raw.message : String(raw ?? "");
+  if (message.trim() !== "Script error.") return false;
+  const stack = raw instanceof Error ? raw.stack : undefined;
+  return parseStack(stack).length === 0;
+}
+
 /** Minimal Sentry envelope body (header, item header, event). Pure so
  * tests can pin the shape without sending a test error to live. */
 export function buildSentryEnvelope(
@@ -53,11 +66,13 @@ export function buildSentryEnvelope(
 ): string {
   const err = raw instanceof Error ? raw : new Error(String(raw ?? "unknown"));
   const frames = parseStack(err.stack);
+  const generic = isGenericScriptError(raw);
   const event = {
     event_id: eventId,
     timestamp,
     platform: "javascript",
-    level: "error",
+    level: generic ? "warning" : "error",
+    ...(generic ? { fingerprint: ["generic-script-error"], tags: { generic_script_error: "true" } } : {}),
     environment: "production",
     exception: {
       values: [{

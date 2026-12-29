@@ -587,19 +587,40 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
     }
     ctx.fillText(value.toUpperCase(), x + boxW / 2, boxY + 76);
     ctx.fillStyle = "#c4def2";
-    spaced("2px");
-    // Never orphan a single word ("CLEAR OF THE / DROP"): shrink a
-    // step until the label fits one line or wraps with company.
-    let labelPx = 23;
-    ctx.font = sans(labelPx, 800);
-    let labelLines = wrap(label.toUpperCase(), boxW - 48);
-    while (labelLines.length > 1 && labelLines[1].split(" ").length === 1 && labelPx > 18) {
+    spaced("1px");
+    // Balanced label lines (Kevin, 29 Dec 2026: Brentford tile looked
+    // cramped vs 16TH/+3): split on " · " segments first, then wrap,
+    // shrink until at most two balanced lines — never an orphan word
+    // and never a third line spilling toward the tile edge. Label
+    // block is centred under the value baseline shared by all tiles.
+    let labelPx = 22;
+    const labelText = label.toUpperCase();
+    const balance = (px: number): string[] => {
+      ctx.font = sans(px, 800);
+      const segments = labelText.split(" · ");
+      if (segments.length > 1) {
+        const lines: string[] = [];
+        for (const seg of segments) lines.push(...wrap(seg, boxW - 40));
+        // Re-join short neighbours so "NEXT UP" + "HOME" share a line.
+        const joined: string[] = [];
+        for (const line of lines) {
+          const prev = joined[joined.length - 1];
+          if (prev && ctx.measureText(`${prev} · ${line}`).width <= boxW - 40) joined[joined.length - 1] = `${prev} · ${line}`;
+          else joined.push(line);
+        }
+        return joined;
+      }
+      return wrap(labelText, boxW - 40);
+    };
+    let labelLines = balance(labelPx);
+    while ((labelLines.length > 2 || (labelLines.length > 1 && labelLines[1].split(" ").length === 1)) && labelPx > 16) {
       labelPx -= 1;
-      ctx.font = sans(labelPx, 800);
-      labelLines = wrap(label.toUpperCase(), boxW - 48);
+      labelLines = balance(labelPx);
     }
-    labelLines.slice(0, 2).forEach((line, j) => {
-      ctx.fillText(line, x + boxW / 2, boxY + 116 + j * 30);
+    labelLines = labelLines.slice(0, 2);
+    const labelStartY = boxY + (labelLines.length > 1 ? 108 : 122);
+    labelLines.forEach((line, j) => {
+      ctx.fillText(line, x + boxW / 2, labelStartY + j * 27);
     });
     spaced("0px");
   });
@@ -1494,6 +1515,24 @@ export function App() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     nav.scrollTo({ left: Math.max(0, left), behavior: reduced ? "auto" : "smooth" });
   }, [activeNav]);
+  // Latest-viewed (Kevin, 29 Dec 2026): once per page view when the
+  // Latest panel actually enters the viewport — proves the teaser /
+  // nav are landing people there. track() respects skipgc opt-out.
+  const latestViewedRef = useRef(false);
+  useEffect(() => {
+    if (!hasSnap || latestViewedRef.current) return;
+    const el = document.getElementById("latest");
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting) && !latestViewedRef.current) {
+        latestViewedRef.current = true;
+        track("latest-viewed");
+        io.disconnect();
+      }
+    }, { threshold: 0.12 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasSnap]);
   // Receipts: which pundit cards have their earlier takes open.
   const [openReceipts, setOpenReceipts] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
@@ -2023,6 +2062,24 @@ export function App() {
             </div>
           </div>
         </header>
+
+        {/* Latest teaser (Kevin, 29 Dec 2026): one line under the hero
+            with the top headlines, linking down to the Latest panel
+            (panel itself stays put). Truncates as one line — no
+            orphan word, no layout jump. */}
+        {latestItems.length > 0 ? (
+          // biome-ignore lint/a11y/useValidAnchor: in-page jump to #latest is navigation
+          <a
+            href="#latest"
+            data-latest-teaser
+            onClick={() => track("latest-teaser-click")}
+            className="mt-4 flex min-h-11 items-center gap-2 overflow-hidden pill border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-white transition hover:border-[var(--sky)]/60 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+          >
+            <span className="shrink-0 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.12em] text-[var(--sky)]">Latest</span>
+            <span className="min-w-0 flex-1 truncate">{latestItems.slice(0, 2).map((u) => u.headline).join("  ·  ")}</span>
+            <span aria-hidden="true" className="shrink-0 text-[var(--sky)]">→</span>
+          </a>
+        ) : null}
 
         {/* Sticky mini-nav. Outer pill clips; inner row scrolls. Never
             justify-center an overflowing flex row — centred overflow

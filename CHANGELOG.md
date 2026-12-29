@@ -5,6 +5,24 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 29 December 2026 — v1.17.0 Latest teaser, Sentry mute, share tiles
+- Latest teaser (Ops 56): one-line strip under hero with top two
+  Latest headlines, truncates cleanly, links to #latest; panel
+  unmoved. GoatCounter latest-teaser-click and latest-viewed
+  (IntersectionObserver, once per page view); track() skipgc
+  opt-out respected.
+- Sentry (Ops 57): exact generic "Script error." with no stack is
+  still recorded but level warning, tagged generic_script_error,
+  fingerprinted generic-script-error — high-priority alert rule
+  no longer emails one-off opaque noise; spike/escalation and
+  real stack errors still alert. Token is read-only, so no
+  server alert-rule edit; classification is client-side.
+- Share card (Ops 58): stat tile labels balanced over at most
+  two centred lines (split on " · ", re-joined to fit), no
+  orphan/third line, longest opponent names shrink to fit.
+  No shirt on share card, per earlier decision.
+- Tests: tests/ui-v1170.test.mjs.
+
 ## 29 December 2026 — v1.16.1 Publish unblock: volatile tests + hero tile fit
 - 06:45 publish blocked by a test expecting an aged-out Latest
   tile. Audited all tests for hard-coded volatile assumptions
