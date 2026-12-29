@@ -160,19 +160,24 @@ for (const f of fixtures) {
       * (home ? AWAY_MULTIPLIER : HOME_MULTIPLIER);
     form = expectedPoints(lambdaFor, lambdaAgainst).xPts;
   }
+  // Round rows first, then derive blended + totals from the rounded
+  // rows actually stored. Summing unrounded values can drift a penny
+  // from the row sum at a .xx5 boundary (form total 18.425 on
+  // 29 Dec 2026) and breaks idempotency: a re-run only sees rounded
+  // rows, so its totals must be a function of those rows alone.
   f.marketXPts = market == null ? null : round(market, 3);
   f.formXPts = form == null ? null : round(form, 3);
   f.formExpectedGoalsFor = lambdaFor == null ? null : round(lambdaFor, 3);
   f.formExpectedGoalsAgainst = lambdaAgainst == null ? null : round(lambdaAgainst, 3);
-  const blended = market != null && form != null
-    ? MARKET_WEIGHT * market + (1 - MARKET_WEIGHT) * form
-    : (market ?? form);
+  const blended = f.marketXPts != null && f.formXPts != null
+    ? MARKET_WEIGHT * f.marketXPts + (1 - MARKET_WEIGHT) * f.formXPts
+    : (f.marketXPts ?? f.formXPts);
   f.blendedXPts = blended == null ? null : round(blended, 3);
   f.xPts = f.marketXPts;
-  if (blended != null) f.fdr = fdrFor(blended);
-  if (market != null) marketTotal += market;
-  if (form != null) { formTotal += form; formCount++; }
-  if (blended != null) blendedTotal += blended;
+  if (f.blendedXPts != null) f.fdr = fdrFor(f.blendedXPts);
+  if (f.marketXPts != null) marketTotal += f.marketXPts;
+  if (f.formXPts != null) { formTotal += f.formXPts; formCount++; }
+  if (f.blendedXPts != null) blendedTotal += f.blendedXPts;
 }
 
 snap.formRatings = formAvailable ? ratings : {};

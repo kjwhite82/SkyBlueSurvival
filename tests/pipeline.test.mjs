@@ -534,6 +534,24 @@ describe("compute-form-xpts", () => {
     expect(totals.blendedXPts).toBe(round2(d.snapshot.fixtures
       .reduce((sum, f) => sum + f.blendedXPts, 0)));
   });
+  test("totals match rounded rows at a .xx5 boundary (18.425 regression)", () => {
+    // Unrounded market values whose stored 3dp rows sum across a
+    // rounding boundary: totals must equal the rounded-row sums,
+    // and a re-run (which only sees rounded rows) must not move.
+    const { path } = tmpData((d) => {
+      for (const f of d.snapshot.fixtures) { f.marketXPts = 1.0049; f.xPts = 1.0049; }
+    });
+    expect(run("compute-form-xpts.mjs", [path]).status).toBe(0);
+    const once = readFileSync(path, "utf8");
+    expect(run("compute-form-xpts.mjs", [path]).status).toBe(0);
+    expect(readFileSync(path, "utf8")).toBe(once);
+    const d = readJson(path);
+    const round2 = (n) => Math.round(n * 100) / 100;
+    for (const field of ["marketXPts", "formXPts", "blendedXPts"]) {
+      expect(d.snapshot.formModel.totals[field]).toBe(round2(
+        d.snapshot.fixtures.reduce((sum, f) => sum + f[field], 0)));
+    }
+  });
   test("missing form data falls back to market, does not crash", () => {
     const { path } = tmpData((d) => { for (const t of d.snapshot.table) { delete t.gf; delete t.ga; } });
     const r = run("compute-form-xpts.mjs", [path]);
