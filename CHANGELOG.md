@@ -5,6 +5,16 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 29 December 2026 — v1.16.1 Publish unblock: volatile tests + hero tile fit
+- 06:45 publish blocked by a test expecting an aged-out Latest
+  tile. Audited all tests for hard-coded volatile assumptions
+  (specific tiles, counts, dates, totals, current-round fixtures)
+  and converted them to invariants/synthetic cases: ui-v11317,
+  ui-v1141, ui-v1142, ui-v1143, ui-v1144, ui-v1147.
+- Hero next-fixture tile clipped long opponent names (Brentford)
+  at 360px/tablet; names of 9+ characters step down a size.
+  Regression test tests/ui-v1161.test.mjs.
+
 ## 28 December 2026 — v1.16.0 Hero match stats, no xG
 - Kevin dropped xG after API-Football free plan blocked the
   current season. Hero result tile now shows one line under the

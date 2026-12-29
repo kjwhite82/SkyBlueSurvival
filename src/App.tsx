@@ -1824,7 +1824,7 @@ export function App() {
                   data-hero-stat={stat.id}
                   className="flex h-full min-w-0 flex-col rounded-xl border border-[var(--border)] bg-[var(--hero-chip)] px-2.5 py-2.5 sm:px-4 sm:py-3"
                 >
-                  <p style={"tone" in stat && stat.tone ? { color: stat.tone } : undefined} className={`flex min-h-9 items-center gap-2 break-words font-[family-name:var(--font-display)] font-black leading-[0.95] tracking-tight text-[var(--sky)] sm:min-h-0 ${stat.value.length > 10 ? "text-xl sm:text-3xl" : "shirtTeam" in stat && stat.shirtTeam ? "whitespace-nowrap text-xl min-[430px]:text-2xl sm:text-4xl" : "text-3xl sm:text-4xl"}`}>
+                  <p style={"tone" in stat && stat.tone ? { color: stat.tone } : undefined} className={`flex min-h-9 items-center gap-2 break-words font-[family-name:var(--font-display)] font-black leading-[0.95] tracking-tight text-[var(--sky)] sm:min-h-0 ${stat.value.length > 10 ? "text-xl sm:text-3xl" : "shirtTeam" in stat && stat.shirtTeam ? stat.value.length >= 9 ? "whitespace-nowrap text-base min-[430px]:text-xl sm:text-2xl xl:text-3xl" : "whitespace-nowrap text-xl min-[430px]:text-2xl sm:text-4xl" : "text-3xl sm:text-4xl"}`}>
                     {"shirtTeam" in stat && stat.shirtTeam ? <ShirtIcon team={stat.shirtTeam} context="next-fixture" /> : null}
                     <span className="min-w-0">{stat.value}</span>
                   </p>

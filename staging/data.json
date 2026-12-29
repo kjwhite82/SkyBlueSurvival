@@ -1,6 +1,6 @@
 {
   "snapshot": {
-    "asOf": "28 December 2026",
+    "asOf": "29 December 2026",
     "cumulativePoints": [
       {
         "matchweek": 1,
@@ -1102,10 +1102,6 @@
     ],
     "sources": [
       {
-        "label": "Manchester United Opta relegation chance and prices verified 21 December, checked 22 December 2026",
-        "url": "https://sideaction.co.uk/sportsbook/news/man-utd-relegation-odds-2026-27-bottom-at-christmas-opta-pochettino/"
-      },
-      {
         "label": "Coventry City v Chelsea bookmakers' match odds, 22 December 2026",
         "url": "https://www.tipmantips.com/news/premier-league-christmas-fixtures-odds/"
       },
@@ -1220,6 +1216,10 @@
       {
         "label": "Coventry City v Chelsea bookmakers' match odds, updated 25 December 2026",
         "url": "https://bettingworlds.com/coventry-city-vs-chelsea-2026-12-27/"
+      },
+      {
+        "label": "Crystal Palace relegation price 5/7, 30 November 2026",
+        "url": "https://gottheodds.com/premier-league/relegation-odds/"
       }
     ],
     "table": [
@@ -2261,18 +2261,18 @@
     },
     "leverageModel": {
       "available": true,
-      "asOf": "28 December 2026",
+      "asOf": "29 December 2026",
       "runs": 50000,
       "seed": 20261221,
       "baselineSurvivalPct": 46,
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-28T18:44:28.506Z",
+      "mergedAt": "2026-12-29T06:43:50.151Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "17-17",
-      "editorialItemsAdded": 4,
+      "editorialItemsAdded": 3,
       "kickoffWarnings": [],
       "optaAsOf": "25 December 2026",
       "oddsAsOf": "28 December 2026",
@@ -2949,31 +2949,13 @@
         "tags": [
           "money"
         ]
-      },
-      {
-        "category": "Club voice",
-        "date": "14 Dec 2026",
-        "detail": "Stand-in captain Bobby Thomas told club media the 6-0 Villa defeat was not good enough and cannot happen again. That dressing-room standard stops heavy defeats becoming a habit.",
-        "headline": "Thomas draws line after Villa",
-        "impact": "watch",
-        "sourceLabel": "Coventry Telegraph",
-        "sourceUrl": "https://www.coventrytelegraph.net/sport/football/football-news/coventry-city-bobby-thomas-villa-35052049"
-      },
-      {
-        "category": "Odds move",
-        "date": "14 Dec 2026",
-        "detail": "Eight sportsbooks cut us to a best about 5/6 from about 5/4, Oddschecker reports. The market turned hard against us — survival was suddenly priced as the harder road.",
-        "headline": "Our relegation odds cut to about 5/6",
-        "impact": "hurts",
-        "sourceLabel": "Oddschecker",
-        "sourceUrl": "https://www.oddschecker.com/us/insight/soccer/cng203-20261214-coventry-to-be-relegated-from-the-premier-league-odds-cut-to-minus-117"
       }
     ],
     "optaAsOf": "25 December 2026"
   },
   "status": {
-    "asOf": "2026-12-28T18:30:50.406Z",
-    "attemptedAt": "2026-12-28T18:28:58.893Z",
+    "asOf": "2026-12-29T06:26:40.976Z",
+    "attemptedAt": "2026-12-29T06:25:40.304Z",
     "error": null,
     "items": {
       "core": {
@@ -2981,8 +2963,8 @@
         "warnings": []
       },
       "editorial": {
-        "fixtureOdds": "ok (1 completed, 0 partial/decimal stripped)",
-        "latest": "kept stored (latest extraction exceeded 109s deadline)",
+        "fixtureOdds": "ok (0 completed, 0 partial/decimal stripped)",
+        "latest": "ok (62 stored)",
         "matchStats": "preserved published (FotMob, asOf 2026-12-28)",
         "odds": "kept stored (no usable fractional prices)",
         "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 25 December 2026)",
@@ -2993,6 +2975,6 @@
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-28T18:44:28.509Z"
+    "checkedAt": "2026-12-29T06:43:50.154Z"
   }
 }

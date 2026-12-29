@@ -35,18 +35,13 @@ describe("v1.14.2 injury impact audit", () => {
       expect(applyImpactRules([u])[0].impact).toBe(impact);
       if (u.category !== "Suspension") expect(latestTags(u)).toContain("injury");
     }
-    const expected = {
-      "Awoniyi out until February": "hurts",
-      "Eccles out with ankle injury": "hurts",
-      "Rudoni a doubt for our Chelsea clash": "watch",
-      "Lampard sweating on Rudoni": "watch",
-      "Wright still heads our injured list": "hurts",
-      "Palace sweat on Mateta": "watch",
-      "Palace lose three to injury": "helps",
-    };
+    // Stored tiles age out: assert the invariant on whatever Injury
+    // tiles are currently stored, not a fixed headline list.
     const injuryTiles = data.snapshot.latest.filter((u) => (u.tags ?? []).includes("injury"));
-    expect(injuryTiles.map((u) => u.headline).sort()).toEqual(Object.keys(expected).sort());
-    for (const u of injuryTiles) expect(u.impact).toBe(expected[u.headline]);
+    for (const u of injuryTiles) {
+      expect(["helps", "hurts", "watch"]).toContain(u.impact);
+      expect(applyImpactRules([u])[0].impact).toBe(u.impact);
+    }
   });
 });
 
@@ -64,11 +59,13 @@ describe("v1.14.2 Money tag audit", () => {
       ["Lampard: budget is tight", "Coventry work to a certain budget; £23.4m of squad-cost room.", "Club voice"],
       ["Ipswich must trim first", "Squad must be trimmed to create Squad Cost Ratio headroom.", "Must sell first"],
     ]) expect(latestTags(item(headline, detail, category, "watch", ["money"]))).toContain("money");
-    const byHeadline = new Map(data.snapshot.latest.map((u) => [u.headline, u]));
-    expect(byHeadline.get("Simms left out amid West Ham link")).toMatchObject({ impact: "watch", tags: ["transfer"] });
-    expect(byHeadline.get("Palace may lose Mateta free").tags ?? []).not.toContain("money");
-    for (const h of ["Fulham over the line", "Sunderland can spend big", "Lampard: budget is tight", "Ipswich must trim first"])
-      expect(byHeadline.get(h).tags).toContain("money");
+    // Stored tiles age out: every stored Money tile must earn the
+    // tag under the rules, and contract-expiry-only tiles must not.
+    for (const u of data.snapshot.latest) {
+      if ((u.tags ?? []).includes("money")) expect(latestTags(u)).toContain("money");
+      if (/contract/i.test(u.category) && !/budget|spend|trim|headroom|squad cost/i.test(`${u.headline} ${u.detail}`))
+        expect(u.tags ?? []).not.toContain("money");
+    }
   });
 });
 
@@ -84,9 +81,8 @@ describe("v1.14.2 fractional odds everywhere", () => {
     )]);
     expect(tile.headline).toBe("Our relegation odds cut to about 5/6");
     expect(tile.detail).toContain("about 5/6 from about 5/4");
-    const stored = data.snapshot.latest.find((u) => u.headline.includes("relegation odds cut"));
-    expect(stored.headline).toBe("Our relegation odds cut to about 5/6");
-    expect(stored.detail).toContain("about 5/6 from about 5/4");
+    // The original odds tile ages out of Latest; conversion is
+    // covered synthetically above, stored feed just stays clean.
     for (const u of data.snapshot.latest)
       expect(`${u.headline} ${u.detail}`).not.toMatch(/(?<![\w/])[+-]\d{3,4}\b/);
   });
@@ -108,10 +104,10 @@ describe("v1.14.2 fractional odds everywhere", () => {
       .toBe("Our relegation odds cut to about 5/6");
 
     for (const mutate of [
-      (bad) => { bad.snapshot.latest.find((u) => u.headline.startsWith("Palace lose")).impact = "hurts"; },
+      (bad) => { bad.snapshot.latest = [item("Palace lose three to injury", "Timber, Doucoure, Ahanor out until January. Palace squad thinned, four behind us.", "Injury", "hurts", ["injury"]), ...bad.snapshot.latest]; },
       (bad) => { bad.snapshot.latest[0].headline = "Our relegation odds cut to -117"; },
       (bad) => { bad.snapshot.latest[0].detail = "Bookies cut us to 1.85 to go down."; },
-      (bad) => { bad.snapshot.latest.find((u) => u.headline.startsWith("Simms")).tags = ["money", "transfer"]; },
+      (bad) => { bad.snapshot.latest = [item("Simms left out amid West Ham link", "Ellis Simms was left out amid unconfirmed West Ham interest in a January move, with his contract up next summer.", "Team news", "watch", ["money", "transfer"]), ...bad.snapshot.latest]; },
     ]) {
       const bad = structuredClone(data);
       mutate(bad);

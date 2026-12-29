@@ -12,18 +12,38 @@ import { fileURLToPath } from "node:url";
 import { cleanWeekendVerdict, weekendResultVerdict } from "../src/lib.ts";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const data = JSON.parse(readFileSync(join(root, "data.json"), "utf8"));
-const table = data.snapshot.table;
-const fx = (home, away) =>
-  data.snapshot.weekend.fixtures.find((f) => f.home === home && f.away === away);
+// Synthetic MW17-shaped table/fixtures: the stored round flips to
+// the next matchweek, so verdict expectations must not read it.
+const table = [
+  { team: "Sunderland", pos: 15, points: 17 },
+  { team: "Coventry City", pos: 16, points: 16 },
+  { team: "Manchester United", pos: 17, points: 14 },
+  { team: "Fulham", pos: 18, points: 13 },
+  { team: "Crystal Palace", pos: 19, points: 13 },
+  { team: "Ipswich Town", pos: 20, points: 10 },
+  { team: "Chelsea", pos: 5, points: 30 },
+  { team: "Nottingham Forest", pos: 14, points: 18 },
+  { team: "Brighton", pos: 10, points: 24 },
+  { team: "Brentford", pos: 7, points: 27 },
+  { team: "Arsenal", pos: 1, points: 40 },
+  { team: "Everton", pos: 12, points: 21 },
+];
+const round = [
+  { home: "Coventry City", away: "Chelsea", date: "Sun 27 Dec", homeGoals: 1, awayGoals: 3, wanted: "home", verdict: "Chelsea too strong; cushion down to three." },
+  { home: "Manchester United", away: "Nottingham Forest", date: "Sun 27 Dec", homeGoals: 2, awayGoals: 0, wanted: "away", verdict: "United climb out, two behind us." },
+  { home: "Fulham", away: "Brighton", date: "Sat 26 Dec", homeGoals: 0, awayGoals: 4, wanted: "away" },
+  { home: "Ipswich Town", away: "Brentford", date: "Sat 26 Dec", homeGoals: 0, awayGoals: 0, wanted: "away" },
+];
+const fx = (home, away) => round.find((f) => f.home === home && f.away === away);
 
 describe("v1.14.4 weekend verdicts are specific, never duplicative", () => {
   test("current round: every played card has a specific line", () => {
-    const cushion = data.snapshot.weekend.cushionAfter;
+    const cushion = 3;
     expect(weekendResultVerdict(fx("Coventry City", "Chelsea"), table, cushion))
       .toBe("Chelsea too strong; cushion down to three.");
     expect(weekendResultVerdict(fx("Manchester United", "Nottingham Forest"), table, cushion))
       .toBe("United climb out, two behind us.");
-    for (const f of data.snapshot.weekend.fixtures) {
+    for (const f of round) {
       if (f.homeGoals == null) continue;
       const line = weekendResultVerdict(f, table, cushion);
       expect(line).not.toMatch(/^(that )?(helps|hurts)/i);
@@ -31,10 +51,17 @@ describe("v1.14.4 weekend verdicts are specific, never duplicative", () => {
       expect(line.length).toBeGreaterThan(12);
     }
     // No two played cards share the same description.
-    const lines = data.snapshot.weekend.fixtures
+    const lines = round
       .filter((f) => f.homeGoals != null)
       .map((f) => weekendResultVerdict(f, table, cushion));
     expect(new Set(lines).size).toBe(lines.length);
+    // Whatever round is stored, played cards stay specific.
+    for (const f of data.snapshot.weekend.fixtures) {
+      if (f.homeGoals == null) continue;
+      const line = weekendResultVerdict(f, data.snapshot.table, data.snapshot.weekend.cushionAfter);
+      expect(line).not.toMatch(/^(that )?(helps|hurts)/i);
+      expect(line.length).toBeGreaterThan(12);
+    }
   });
 
   test("missing/generic verdicts derive from score + table", () => {

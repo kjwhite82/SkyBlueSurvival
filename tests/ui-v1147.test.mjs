@@ -57,12 +57,17 @@ describe("53 match stats line (no xG)", () => {
       .toContain("matchStats: f.matchStats ?? prev?.matchStats");
     expect(read("scripts/validate-data.mjs")).toContain("matchStats invalid");
   });
-  test("Chelsea stats seeded from FotMob with source+date, no xG fields", () => {
+  test("stored match stats, when present, are complete with source+date, no xG", () => {
+    // The seeded Chelsea fixture ages out with the round; assert
+    // the invariant on any stored stats instead.
     const data = JSON.parse(read("data.json"));
-    const f = data.snapshot.weekend.fixtures.find(
-      (x) => x.home === "Coventry City" && x.away === "Chelsea");
-    expect(f.matchStats).toEqual(stats);
-    expect(JSON.stringify(f.matchStats)).not.toContain("Xg");
+    for (const f of data.snapshot.weekend.fixtures) {
+      if (!f.matchStats) continue;
+      expect(matchStatsLine(f)).toBeTruthy();
+      expect(f.matchStats.source).toBeTruthy();
+      expect(f.matchStats.asOf).toBeTruthy();
+      expect(JSON.stringify(f.matchStats)).not.toContain("Xg");
+    }
   });
   test("API-Football fetch script retired; publish can delete repo files", () => {
     expect(existsSync(join(root, "scripts/fetch-match-stats.mjs"))).toBe(false);

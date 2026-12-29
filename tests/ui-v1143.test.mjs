@@ -66,7 +66,7 @@ describe("v1.14.3 suspensions are not Injury", () => {
       .toMatchObject({ category: "Odds move", impact: "hurts" });
 
     for (const mutate of [
-      (bad) => { bad.snapshot.latest.find((u) => u.headline.startsWith("Garner")).tags = ["injury"]; },
+      (bad) => { bad.snapshot.latest = [item("Garner suspended v Sunderland", "Garner misses Everton v Sunderland. Edge to Sunderland below us.", "Suspension", "hurts", ["injury"]), ...bad.snapshot.latest]; },
       (bad) => { delete bad.snapshot.optaAsOf; if (bad.snapshot.provenance) delete bad.snapshot.provenance.optaAsOf; },
       (bad) => { bad.snapshot.latest[0].tags = ["pressure"]; },
     ]) {
