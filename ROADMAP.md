@@ -5,6 +5,9 @@ tests pass. Done items are removed, not ticked — history lives in
 CHANGELOG.md.
 
 ## Now
+- [ ] Update schedule trial (29 Dec 2026): PL-matchday hourly
+      window, monitor runs/day + token spend in briefing/Ops;
+      Kevin decides keep/revert after trial
 - [ ] Chelsea promotion: Boxing Day X, matchday, post-result;
       r/ccfc + Sky Blues Talk + WhatsApp, UTM tracked, staggered
 - [ ] Post-Chelsea review Sun 27 Dec 20:00: Latest position

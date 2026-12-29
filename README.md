@@ -39,7 +39,7 @@ build.mjs           bun build script
   everything else in the browser: the hero estimates, the 6,000-season Monte Carlo
   simulator, filters, charts and the rooting guide are all client-side.
 - **`data.json` is checked through the day by Muse** (Kevin's AI
-  assistant): editorial checks at 06:30, 12:30 and 18:30, publishing at 06:45, 12:45 and 18:45 on non-matchdays; hourly 06:45–22:45 on matchdays; nothing 23:00–06:00 (Europe/London). It is republished only when
+  assistant): editorial checks at 06:30, 12:30 and 18:30, publishing at 06:45, 12:45 and 18:45 when no Premier League matches are on; on any PL matchday (any clubs) hourly publishing from 1h before first kick-off to 1h after last full-time (kick-off+2h15), editorial 15 minutes before each publish, 11:45/11:30 added when first kick-off is before 12:45, last publish 22:45, nothing 23:00–06:00 (Europe/London; schedule trial from 29 Dec 2026, logic in scripts/update-schedule.mjs). It is republished only when
   something material changes, plus a minimal checkedAt-only
   publish after each full check — the footer shows last checked
   and last change, never a faked fresh change timestamp. Sources: league table, Opta probabilities, bookmaker

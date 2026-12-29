@@ -10,6 +10,18 @@ Mood append added 27 Dec 2026 (v1.14.0).
 This file is the repo copy of the extraction rules — keep the
 Space refresh prompt in sync with it.
 
+Update schedule trial (Kevin, 29 Dec 2026): no PL matches today =
+editorial 06:30/12:30/18:30, publish 06:45/12:45/18:45. Any PL
+matchday (any clubs): base runs plus hourly publish (:45) from 1h
+before first kick-off to 1h after last full-time (kick-off+2h15),
+editorial 15 minutes before each publish; first kick-off before
+12:45 adds 11:45 publish / 11:30 editorial. Last publish 22:45,
+nothing 23:00-06:00 Europe/London. Gate logic:
+scripts/update-schedule.mjs (FPL fixtures feed, data.json fallback).
+Weekend panel must flip in the first run after round end/halfway.
+Trial monitoring: full runs logged per day; report runs/day in the
+morning briefing site section and Ops until Kevin ends the trial.
+
 Core results rule (26 Dec 2026): the Fantasy Premier League API
 can leave `finished: false` after full-time while setting
 `finished_provisional: true` and `minutes: 90`. Treat that as a

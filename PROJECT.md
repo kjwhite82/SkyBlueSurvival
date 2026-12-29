@@ -28,7 +28,7 @@ who stays up until it happens.
   page shows comes from one file: `data.json`.
 - **Checked through the day, republished on change.** An agent
   checks the table, Opta, odds, fixtures, news and pundits —
-  editorial checks at 06:30, 12:30 and 18:30, publishing at 06:45, 12:45 and 18:45 on non-matchdays; hourly 06:45–22:45 on matchdays; nothing 23:00–06:00 (Europe/London) — and only publishes when something
+  editorial checks at 06:30, 12:30 and 18:30, publishing at 06:45, 12:45 and 18:45 when no Premier League matches are on; on any PL matchday (any clubs) hourly publishing from 1h before first kick-off to 1h after last full-time (kick-off+2h15), editorial 15 minutes before each publish, 11:45/11:30 added when first kick-off is before 12:45, last publish 22:45, nothing 23:00–06:00 (Europe/London; schedule trial from 29 Dec 2026, logic in scripts/update-schedule.mjs) — and only publishes when something
   material changes, plus a minimal checkedAt-only publish after
   each full check. The footer shows last checked and last change;
   a quiet check never fakes a fresh change time.
