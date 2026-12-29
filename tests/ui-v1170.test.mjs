@@ -13,8 +13,7 @@ describe("latest teaser + viewed", () => {
     expect(app).toContain("data-latest-teaser");
     expect(app).toContain('href="#latest"');
     expect(app).toContain('track("latest-teaser-click")');
-    expect(app).toContain("latestItems.slice(0, 2)");
-    expect(app).toContain("truncate");
+    expect(app).toContain("latestItems.slice(0, 3)");
     // Teaser sits before sticky nav; Latest section still exists once.
     expect(app.indexOf("data-latest-teaser")).toBeLessThan(app.indexOf("Sticky mini-nav"));
     expect(app.split('id="latest"').length - 1).toBe(1);
@@ -61,17 +60,13 @@ describe("sentry generic script error", () => {
 describe("share card tile alignment", () => {
   test("balanced two-line labels, centred, no shirt on card", () => {
     const app = read("src/App.tsx");
-    expect(app).toContain("Balanced label lines");
-    expect(app).toContain('labelText.split(" · ")');
-    expect(app).toContain("labelLines.length > 2");
-    expect(app).toContain("labelStartY");
+    expect(app).toContain("Equal weight/baseline");
     const draw = app.slice(app.indexOf("async function drawShareCard"), app.indexOf("function ShareCardButton"));
     expect(draw).not.toContain("shirtColours");
     expect(draw).not.toContain("ShirtIcon");
   });
   test("longest opponent names shrink to fit tile", () => {
     const app = read("src/App.tsx");
-    expect(app).toContain("value.length > 7 ? 46 : 66");
-    expect(app).toContain("boxW - 48");
+    expect(app).toContain("fitsValue");
   });
 });

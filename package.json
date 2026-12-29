@@ -4,7 +4,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
-  "description": "Coventry City Survival Tracker — unofficial fan site, static front end driven by data.json",
+  "description": "Coventry City Survival Tracker \u2014 unofficial fan site, static front end driven by data.json",
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
     "@types/react": "19.3.4",
@@ -39,5 +39,5 @@
     "visual": "node scripts/visual-check.mjs"
   },
   "type": "module",
-  "version": "1.17.0"
+  "version": "1.17.1"
 }

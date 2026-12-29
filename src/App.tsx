@@ -569,6 +569,29 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
   const boxH = 158;
   const gap = 20;
   const boxW = (W - PAD * 2 - gap * 2) / 3;
+  // Equal weight/baseline (Kevin, 29 Dec 2026 v1.17.1): one shared
+  // value size (longest tile sets it) and exactly two label lines
+  // on every tile, same baselines — opponent tile no longer reads
+  // smaller than position/cushion.
+  const splitTwo = (text: string, px: number): [string, string] => {
+    ctx.font = sans(px, 800);
+    const words = text.split(" ");
+    let best: [string, string] = [text, ""];
+    let bestScore = Infinity;
+    for (let k = 1; k < words.length; k++) {
+      const a = words.slice(0, k).join(" ");
+      const b = words.slice(k).join(" ");
+      const score = Math.abs(ctx.measureText(a).width - ctx.measureText(b).width);
+      if (score < bestScore) { bestScore = score; best = [a, b]; }
+    }
+    return best;
+  };
+  let valuePx = 62;
+  const fitsValue = (px: number) => { ctx.font = display(px); return stats.every(([v]) => ctx.measureText(v.toUpperCase()).width <= boxW - 40); };
+  while (!fitsValue(valuePx) && valuePx > 30) valuePx -= 2;
+  let labelPx = 23;
+  const fitsLabel = (px: number) => stats.every(([, l]) => splitTwo(l.toUpperCase(), px).every((line) => { ctx.font = sans(px, 800); return ctx.measureText(line).width <= boxW - 36; }));
+  while (!fitsLabel(labelPx) && labelPx > 15) labelPx -= 1;
   stats.forEach(([value, label], i) => {
     const x = PAD + i * (boxW + gap);
     ctx.fillStyle = "rgba(108,180,228,0.16)";
@@ -576,52 +599,16 @@ async function drawShareCard(card: ShareCardModel): Promise<Blob> {
     ctx.fill();
     ctx.strokeStyle = "rgba(255,255,255,0.14)";
     ctx.stroke();
+    ctx.textAlign = "center";
     ctx.fillStyle = "#6cb4e4";
-    // Shrink to fit the tile: CHELSEA at 66px Archivo black is wider
-    // than the box and spilled past its right edge.
-    let valuePx = value.length > 7 ? 46 : 66;
     ctx.font = display(valuePx);
-    while (ctx.measureText(value.toUpperCase()).width > boxW - 48 && valuePx > 30) {
-      valuePx -= 4;
-      ctx.font = display(valuePx);
-    }
-    ctx.fillText(value.toUpperCase(), x + boxW / 2, boxY + 76);
+    ctx.fillText(value.toUpperCase(), x + boxW / 2, boxY + 70);
     ctx.fillStyle = "#c4def2";
     spaced("1px");
-    // Balanced label lines (Kevin, 29 Dec 2026: Brentford tile looked
-    // cramped vs 16TH/+3): split on " · " segments first, then wrap,
-    // shrink until at most two balanced lines — never an orphan word
-    // and never a third line spilling toward the tile edge. Label
-    // block is centred under the value baseline shared by all tiles.
-    let labelPx = 22;
-    const labelText = label.toUpperCase();
-    const balance = (px: number): string[] => {
-      ctx.font = sans(px, 800);
-      const segments = labelText.split(" · ");
-      if (segments.length > 1) {
-        const lines: string[] = [];
-        for (const seg of segments) lines.push(...wrap(seg, boxW - 40));
-        // Re-join short neighbours so "NEXT UP" + "HOME" share a line.
-        const joined: string[] = [];
-        for (const line of lines) {
-          const prev = joined[joined.length - 1];
-          if (prev && ctx.measureText(`${prev} · ${line}`).width <= boxW - 40) joined[joined.length - 1] = `${prev} · ${line}`;
-          else joined.push(line);
-        }
-        return joined;
-      }
-      return wrap(labelText, boxW - 40);
-    };
-    let labelLines = balance(labelPx);
-    while ((labelLines.length > 2 || (labelLines.length > 1 && labelLines[1].split(" ").length === 1)) && labelPx > 16) {
-      labelPx -= 1;
-      labelLines = balance(labelPx);
-    }
-    labelLines = labelLines.slice(0, 2);
-    const labelStartY = boxY + (labelLines.length > 1 ? 108 : 122);
-    labelLines.forEach((line, j) => {
-      ctx.fillText(line, x + boxW / 2, labelStartY + j * 27);
-    });
+    ctx.font = sans(labelPx, 800);
+    const [l1, l2] = splitTwo(label.toUpperCase(), labelPx);
+    ctx.fillText(l1, x + boxW / 2, boxY + 108);
+    if (l2) ctx.fillText(l2, x + boxW / 2, boxY + 136);
     spaced("0px");
   });
 
@@ -2063,21 +2050,30 @@ export function App() {
           </div>
         </header>
 
-        {/* Latest teaser (Kevin, 29 Dec 2026): one line under the hero
-            with the top headlines, linking down to the Latest panel
-            (panel itself stays put). Truncates as one line — no
-            orphan word, no layout jump. */}
+        {/* Latest teaser (Kevin, 29 Dec 2026, redesigned v1.17.1):
+            bold strip under hero, impact chips + headlines filling
+            width PC (3) and mobile (2 stacked, no truncation),
+            linking to Latest panel (panel stays put). */}
         {latestItems.length > 0 ? (
           // biome-ignore lint/a11y/useValidAnchor: in-page jump to #latest is navigation
           <a
             href="#latest"
             data-latest-teaser
             onClick={() => track("latest-teaser-click")}
-            className="mt-4 flex min-h-11 items-center gap-2 overflow-hidden pill border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-white transition hover:border-[var(--sky)]/60 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+            className="mt-4 block overflow-hidden rounded-3xl border border-[var(--sky)]/40 bg-[var(--sky-16)] px-4 py-3 text-white transition hover:border-[var(--sky)] focus-visible:outline-2 focus-visible:outline-[var(--sky)] sm:px-5 sm:py-4"
           >
-            <span className="shrink-0 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-[0.12em] text-[var(--sky)]">Latest</span>
-            <span className="min-w-0 flex-1 truncate">{latestItems.slice(0, 2).map((u) => u.headline).join("  ·  ")}</span>
-            <span aria-hidden="true" className="shrink-0 text-[var(--sky)]">→</span>
+            <span className="flex items-center justify-between gap-3">
+              <span className="font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.14em] text-[var(--sky)] sm:text-base">Latest in the scrap</span>
+              <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center pill bg-[var(--sky)] text-lg font-black text-[#06263f]">→</span>
+            </span>
+            <span className="mt-2.5 grid gap-2 sm:grid-cols-3 sm:gap-3">
+              {latestItems.slice(0, 3).map((u, i) => (
+                <span key={u.headline} data-teaser-item className={`min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 ${i === 2 ? "hidden sm:block" : ""}`}>
+                  <span className={`inline-flex pill px-2 py-0.5 text-xs font-black uppercase tracking-[0.08em] ${u.impact === "helps" ? "bg-emerald-400/20 text-emerald-300" : u.impact === "hurts" ? "bg-rose-400/20 text-rose-300" : "bg-amber-300/20 text-amber-200"}`}>{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
+                  <span className="mt-1.5 block text-base font-semibold leading-snug">{u.headline}</span>
+                </span>
+              ))}
+            </span>
           </a>
         ) : null}
 

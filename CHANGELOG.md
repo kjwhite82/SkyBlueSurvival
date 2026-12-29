@@ -5,6 +5,12 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 29 December 2026 — v1.17.1 Teaser/share redesign, verdict tests
+- Latest teaser: bold strip, impact chips, 3 headlines PC / 2 mobile, no truncation, link/tracking unchanged.
+- Share tiles: shared value size, exactly two label lines, same baselines all tiles.
+- Hero verdict dynamic variants tested W/D/L, level/in-drop/no opponent.
+- Tests: tests/ui-v1171.test.mjs.
+
 ## 29 December 2026 — v1.17.0 Latest teaser, Sentry mute, share tiles
 - Latest teaser (Ops 56): one-line strip under hero with top two
   Latest headlines, truncates cleanly, links to #latest; panel
