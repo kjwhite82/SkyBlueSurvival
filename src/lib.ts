@@ -946,12 +946,20 @@ export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["update
         // fight/injured list/key man), never bare "behind us".
         const rivalSubject = /^(arsenal|aston villa|villa|bournemouth|brentford|brighton|chelsea|crystal palace|palace|everton|fulham|hull|ipswich|leeds|liverpool|manchester city|man city|manchester united|man utd|man united|bottom united|united|newcastle|nottingham forest|forest|sunderland|tottenham|spurs)\b/.test(headlineText)
           && !/\bour\b|coventry/.test(headlineText);
+        const detailText = (u.detail ?? "").toLowerCase();
         const ours = !rivalSubject && (/\bour\b|\bus\b|coventry|lampard/.test(headlineText)
-          || /lampard|leaves us|our (fight|injured list|key man|threat|striker|squad|options|cushion|chelsea clash)/.test(text));
+          || /lampard|leaves us|our (fight|injured list|key man|threat|striker|squad|options|cushion|chelsea clash)|one fewer (option|player|man) as we|fewer options? as we|as we (defend|fight|protect|chase)|we (are|re) (shorter|thinner|without)|^(coventry|sky blues)\b/.test(text)
+          || /^(coventry|sky blues)\b/.test(detailText));
+        const rivalAbsence = rivalSubject
+          || /^(arsenal|aston villa|villa|bournemouth|brentford|brighton|chelsea|crystal palace|palace|everton|fulham|hull|ipswich|leeds|liverpool|manchester city|man city|manchester united|man utd|man united|bottom united|united|newcastle|nottingham forest|forest|sunderland|tottenham|spurs)\b/.test(detailText)
+          || /rival weakened|their (midfield|squad|options|defence|attack) is weaker/.test(text);
         // Beneficiary exception: a rival absence that edges a
         // game to a side below us Hurts (Garner/Kelleher bans).
+        // Ambiguous owner = Watch, never default Helps: Yirenkyi
+        // (our ban, "one fewer option as we defend…") shipped as
+        // Helps on 29 Dec 2026 because no signal matched.
         const beneficiaryHurts = /edge to .*below us|points we would rather|need them to lose/.test(text);
-        return { ...u, impact: ours || beneficiaryHurts ? "hurts" as const : "helps" as const };
+        return { ...u, impact: ours || beneficiaryHurts ? "hurts" as const : rivalAbsence ? "helps" as const : "watch" as const };
       }
       if (doubt) return { ...u, impact: "watch" as const };
       if (/team news|club voice/.test(category)) return { ...u, impact: "watch" as const };

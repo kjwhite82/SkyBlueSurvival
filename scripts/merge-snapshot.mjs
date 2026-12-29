@@ -682,10 +682,17 @@ function mergeItems(pubItems, incItems, cap) {
         // gap "us" never makes a rival injury Hurts.
         const rivalSubject = /^(arsenal|aston villa|villa|bournemouth|brentford|brighton|chelsea|crystal palace|palace|everton|fulham|hull|ipswich|leeds|liverpool|manchester city|man city|manchester united|man utd|man united|bottom united|united|newcastle|nottingham forest|forest|sunderland|tottenham|spurs)\b/.test(headlineText)
           && !/\bour\b|coventry/.test(headlineText);
+        const detailText = String(u.detail ?? "").toLowerCase();
         const ours = !rivalSubject && (/\bour\b|\bus\b|coventry|lampard/.test(headlineText)
-          || /lampard|leaves us|our (fight|injured list|key man|threat|striker|squad|options|cushion|chelsea clash)/.test(text));
+          || /lampard|leaves us|our (fight|injured list|key man|threat|striker|squad|options|cushion|chelsea clash)|one fewer (option|player|man) as we|fewer options? as we|as we (defend|fight|protect|chase)|we (are|re) (shorter|thinner|without)/.test(text)
+          || /^(coventry|sky blues)\b/.test(detailText));
+        const rivalAbsence = rivalSubject
+          || /^(arsenal|aston villa|villa|bournemouth|brentford|brighton|chelsea|crystal palace|palace|everton|fulham|hull|ipswich|leeds|liverpool|manchester city|man city|manchester united|man utd|man united|bottom united|united|newcastle|nottingham forest|forest|sunderland|tottenham|spurs)\b/.test(detailText)
+          || /rival weakened|their (midfield|squad|options|defence|attack) is weaker/.test(text);
         const beneficiaryHurts = /edge to .*below us|points we would rather|need them to lose/.test(text);
-        impact = ours || beneficiaryHurts ? "hurts" : "helps";
+        // Ambiguous owner = Watch, never default Helps (Yirenkyi
+        // ban shipped Helps, 29 Dec 2026).
+        impact = ours || beneficiaryHurts ? "hurts" : rivalAbsence ? "helps" : "watch";
       }
       else if (doubt || /team news|club voice/.test(category)) impact = "watch";
     }

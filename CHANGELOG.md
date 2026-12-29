@@ -5,6 +5,19 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 29 December 2026 — v1.17.6 Yirenkyi ban impact fix
+- "Yirenkyi banned for Brentford" shipped as Helps us; he is our
+  player, so Hurts us (Kevin spotted it). Root cause: confirmed-
+  absence direction defaulted to Helps when no Coventry signal
+  matched — "one fewer option as we defend…" matched none.
+- Lib/merge/validator now recognise Coventry-absence phrasing
+  (one fewer option as we…, as we defend/fight, we are shorter),
+  rival-absence evidence, and ambiguous owner = Watch, never a
+  guessed Helps. Doubt stays Watch; beneficiary exception
+  (Garner/Kelleher) unchanged. All stored Latest absence tiles
+  audited against the rules in tests/ui-v1176.test.mjs.
+- Refresh prompt: name the club in headline/first sentence.
+
 ## 29 December 2026 — v1.17.5 Latest freshness guard
 - Latest went stale at 27 Dec: editorial extraction timed out
   28 Dec, then refreshes returned the stored feed while reporting

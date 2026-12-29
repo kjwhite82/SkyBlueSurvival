@@ -214,7 +214,11 @@ tracker" instructions with one feed:
 > a rival confirmed out = `helps` (Palace lose three to injury),
 > a doubt = `watch` — including when the story is filed as Team
 > news/Club voice. Judge by whose player is out, not by gap
-> wording like "behind us" in the detail. Odds direction:
+> wording like "behind us" in the detail — and name the club in
+> the headline or first sentence so direction is never guessed:
+> a Coventry ban with no club named ("Yirenkyi banned for
+> Brentford", 29 Dec 2026) shipped as Helps; ambiguous owner
+> is `watch`, never default `helps`. Odds direction:
 > our relegation odds easing/lengthening or a rival's shortening
 > = `helps`; our odds shortening or a rival's easing/lengthening
 > (market expects them to climb) = `hurts`; no clear direction =

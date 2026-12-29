@@ -392,11 +392,18 @@ if (Array.isArray(snap.latest)) {
       // wording must not flip Palace injuries to Hurts (27 Dec).
       const rivalSubject = /^(arsenal|aston villa|villa|bournemouth|brentford|brighton|chelsea|crystal palace|palace|everton|fulham|hull|ipswich|leeds|liverpool|manchester city|man city|manchester united|man utd|man united|bottom united|united|newcastle|nottingham forest|forest|sunderland|tottenham|spurs)\b/.test(headline)
         && !/\bour\b|coventry/.test(headline);
+      const detailText = String(item.detail ?? "").toLowerCase();
       const ours = !rivalSubject && (/\bour\b|\bus\b|coventry|lampard/.test(headline)
-        || /lampard|leaves us|our (fight|injured list|key man|threat|striker|squad|options|cushion|chelsea clash)/.test(text));
+        || /lampard|leaves us|our (fight|injured list|key man|threat|striker|squad|options|cushion|chelsea clash)|one fewer (option|player|man) as we|fewer options? as we|as we (defend|fight|protect|chase)|we (are|re) (shorter|thinner|without)/.test(text)
+        || /^(coventry|sky blues)\b/.test(detailText));
+      const rivalAbsence = rivalSubject
+        || /^(arsenal|aston villa|villa|bournemouth|brentford|brighton|chelsea|crystal palace|palace|everton|fulham|hull|ipswich|leeds|liverpool|manchester city|man city|manchester united|man utd|man united|bottom united|united|newcastle|nottingham forest|forest|sunderland|tottenham|spurs)\b/.test(detailText)
+        || /rival weakened|their (midfield|squad|options|defence|attack) is weaker/.test(text);
       const beneficiaryHurts = /edge to .*below us|points we would rather|need them to lose/.test(text);
+      // Ambiguous owner = Watch, never default Helps (Yirenkyi
+      // ban shipped Helps, 29 Dec 2026).
       const expected = confirmedOut && !doubt
-        ? (ours || beneficiaryHurts ? "hurts" : "helps")
+        ? (ours || beneficiaryHurts ? "hurts" : rivalAbsence ? "helps" : "watch")
         : (doubt || /team news|club voice/.test(category) ? "watch" : null);
       if (expected && item.impact !== expected)
         errors.push(`latest[${i}] confirmed-absence impact should be ${expected}, got ${item.impact}: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
