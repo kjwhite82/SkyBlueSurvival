@@ -12,7 +12,7 @@ here and a release-highlights pack (see README, "Release highlights").
 - Impact chips use same survivalColour scale and up/down/eye
   icons as Latest panel; bigger headlines fill cards, small
   source/date line. PC 3 / mobile 2, no truncation.
-- Tests: tests/ui-v1172.test.mjs.
+- Tests: tests/ui-v1172.test.mjs. Deploy retry after CI deploy failure (tests/CodeQL green).
 
 ## 29 December 2026 — v1.17.1 Teaser/share redesign, verdict tests
 - Latest teaser: bold strip, impact chips, 3 headlines PC / 2 mobile, no truncation, link/tracking unchanged.
