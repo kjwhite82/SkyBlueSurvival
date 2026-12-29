@@ -95,6 +95,23 @@ describe("validate-data gate", () => {
     });
     expect(run("validate-data.mjs", [path]).status).toBe(1);
   });
+  test("played spread 1 passes while weekend.next round window is open", () => {
+    const { path } = tmpData((d) => {
+      for (const t of d.snapshot.table) {
+        const target = ["Brighton", "Leeds United"].includes(t.team) ? 18 : 17;
+        t.lost += target - t.played; t.played = target;
+      }
+      for (const f of d.snapshot.weekend.fixtures) { f.homeGoals ??= 0; f.awayGoals ??= 0; }
+      d.snapshot.weekend.next = { matchweek: 18, fixtures: [
+        { home: "Everton", away: "Manchester City", date: "Tue 29 Dec", kickoff: "20:15", kickoffAt: "2026-12-29T20:15:00.000Z", wanted: "away" },
+        { home: "Coventry City", away: "Brentford", date: "Wed 30 Dec", kickoff: "19:30", kickoffAt: "2026-12-30T19:30:00.000Z", wanted: "home" },
+      ] };
+      d.status.checkedAt = "2026-12-29T21:44:45.889Z";
+      d.snapshot.provenance.mergedAt = d.status.checkedAt;
+    });
+    const r = run("validate-data.mjs", [path, path, "--allow-stale"]);
+    expect(r.status).toBe(0);
+  });
   test("stripped kick-off fails", () => {
     const { path } = tmpData((d) => { delete d.snapshot.fixtures[0].kickoff; });
     const r = run("validate-data.mjs", [path, join(root, "data.json")]);

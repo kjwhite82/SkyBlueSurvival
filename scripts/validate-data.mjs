@@ -104,8 +104,21 @@ if (played.length === 20) {
   // rest on 16) after the round had completed. Worker may pass
   // --allow-spread only after verifying a round is genuinely in progress.
   const weekend = plain(snap.weekend) ? arr(snap.weekend.fixtures).filter(plain) : [];
-  const roundInProgress = weekend.some((f) => f.homeGoals != null && f.awayGoals != null)
-    && weekend.some((f) => (f.homeGoals == null || f.awayGoals == null) && f.status !== "postponed");
+  // Next round counts too: on 29 Dec 2026 MW18 had started (table
+  // played 17-18) while weekend still carried completed MW17 and
+  // weekend.next scores were not yet captured, so CI validation
+  // (no --allow-spread) blocked the deploy. A next round whose
+  // kick-off window contains the check time is in progress.
+  const nextRound = plain(snap.weekend) && plain(snap.weekend.next)
+    ? arr(snap.weekend.next.fixtures).filter(plain) : [];
+  const nextKickoffs = nextRound.map((f) => Date.parse(f.kickoffAt ?? "")).filter(Number.isFinite);
+  const checkedMs = Date.parse(data.status?.checkedAt ?? snap.provenance?.mergedAt ?? "");
+  const nextInProgress = nextKickoffs.length > 0 && Number.isFinite(checkedMs)
+    && checkedMs >= Math.min(...nextKickoffs)
+    && checkedMs <= Math.max(...nextKickoffs) + 2.25 * 3_600_000
+    && nextRound.some((f) => (f.homeGoals == null || f.awayGoals == null) && f.status !== "postponed");
+  const roundInProgress = nextInProgress || (weekend.some((f) => f.homeGoals != null && f.awayGoals != null)
+    && weekend.some((f) => (f.homeGoals == null || f.awayGoals == null) && f.status !== "postponed"));
   if (spread > 1) errors.push(`played spread is ${spread} (min ${Math.min(...played)}, max ${Math.max(...played)}); snapshot likely predates a completed match`);
   else if (spread === 1 && !allowSpread && !roundInProgress)
     errors.push(`played spread is 1 (min ${Math.min(...played)}, max ${Math.max(...played)}); verify the round is still in progress, then re-run with --allow-spread`);
