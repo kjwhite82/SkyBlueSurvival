@@ -5,6 +5,15 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 29 December 2026 — v1.17.2 Latest teaser hype (Ops 63)
+- Header "Latest in the scrap — who's helping, who's hurting?",
+  explicit "See every twist →" CTA, whole strip clickable,
+  hover lift + subtle sky glow (reduced-motion safe).
+- Impact chips use same survivalColour scale and up/down/eye
+  icons as Latest panel; bigger headlines fill cards, small
+  source/date line. PC 3 / mobile 2, no truncation.
+- Tests: tests/ui-v1172.test.mjs.
+
 ## 29 December 2026 — v1.17.1 Teaser/share redesign, verdict tests
 - Latest teaser: bold strip, impact chips, 3 headlines PC / 2 mobile, no truncation, link/tracking unchanged.
 - Share tiles: shared value size, exactly two label lines, same baselines all tiles.

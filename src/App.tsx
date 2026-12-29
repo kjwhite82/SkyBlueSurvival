@@ -2050,29 +2050,36 @@ export function App() {
           </div>
         </header>
 
-        {/* Latest teaser (Kevin, 29 Dec 2026, redesigned v1.17.1):
-            bold strip under hero, impact chips + headlines filling
-            width PC (3) and mobile (2 stacked, no truncation),
-            linking to Latest panel (panel stays put). */}
+        {/* Latest teaser (Kevin, 29 Dec 2026, hype v1.17.2):
+            whole strip clickable, explicit CTA, impact chips use
+            same survivalColour + icons as Latest panel, headlines
+            fill cards PC (3) and mobile (2, no truncation). */}
         {latestItems.length > 0 ? (
           // biome-ignore lint/a11y/useValidAnchor: in-page jump to #latest is navigation
           <a
             href="#latest"
             data-latest-teaser
             onClick={() => track("latest-teaser-click")}
-            className="mt-4 block overflow-hidden rounded-3xl border border-[var(--sky)]/40 bg-[var(--sky-16)] px-4 py-3 text-white transition hover:border-[var(--sky)] focus-visible:outline-2 focus-visible:outline-[var(--sky)] sm:px-5 sm:py-4"
+            className="group mt-4 block overflow-hidden rounded-3xl border border-[var(--sky)]/60 bg-[var(--sky-16)] px-4 py-4 text-white transition duration-200 hover:-translate-y-0.5 hover:border-[var(--sky)] focus-visible:outline-2 focus-visible:outline-[var(--sky)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:px-5 sm:py-5"
           >
-            <span className="flex items-center justify-between gap-3">
-              <span className="font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-[0.14em] text-[var(--sky)] sm:text-base">Latest in the scrap</span>
-              <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center pill bg-[var(--sky)] text-lg font-black text-[#06263f]">→</span>
+            <span className="flex flex-wrap items-center justify-between gap-3">
+              <span className="min-w-0 font-[family-name:var(--font-display)] text-base font-black uppercase leading-tight tracking-[0.08em] text-[var(--sky)] sm:text-xl">Latest in the scrap — who&apos;s helping, who&apos;s hurting?</span>
+              <span data-teaser-cta className="inline-flex min-h-11 shrink-0 items-center pill bg-[var(--sky)] px-4 py-2 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-wide text-[#06263f] transition group-hover:bg-white">See every twist →</span>
             </span>
-            <span className="mt-2.5 grid gap-2 sm:grid-cols-3 sm:gap-3">
-              {latestItems.slice(0, 3).map((u, i) => (
-                <span key={u.headline} data-teaser-item className={`min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 ${i === 2 ? "hidden sm:block" : ""}`}>
-                  <span className={`inline-flex pill px-2 py-0.5 text-xs font-black uppercase tracking-[0.08em] ${u.impact === "helps" ? "bg-emerald-400/20 text-emerald-300" : u.impact === "hurts" ? "bg-rose-400/20 text-rose-300" : "bg-amber-300/20 text-amber-200"}`}>{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
-                  <span className="mt-1.5 block text-base font-semibold leading-snug">{u.headline}</span>
+            <span className="mt-3 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
+              {latestItems.slice(0, 3).map((u, i) => {
+                const c = survivalColour(u.impact === "helps" ? 85 : u.impact === "hurts" ? 15 : 50);
+                const rawSource = cleanSourceLabel(u.sourceLabel); const source = rawSource === "BBC Coventry & Warwickshire" ? "BBC C&W" : rawSource;
+                return (
+                <span key={u.headline} data-teaser-item className={`flex min-w-0 flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 ${i === 2 ? "hidden sm:flex" : ""}`}>
+                  <span data-teaser-chip className="inline-flex w-fit shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide" style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}>
+                    <span className="inline-flex items-center gap-1.5"><InlineIcon name={u.impact === "helps" ? "up" : u.impact === "hurts" ? "down" : "eye"} />{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
+                  </span>
+                  <span className="mt-2 block flex-1 text-balance font-[family-name:var(--font-display)] text-lg font-black leading-tight tracking-tight sm:text-xl">{shortTeamNamesInText(u.headline)}</span>
+                  <span className="mt-2 block text-xs font-semibold uppercase tracking-[0.06em] text-[var(--sky)]">{source} · {u.date}</span>
                 </span>
-              ))}
+                );
+              })}
             </span>
           </a>
         ) : null}
