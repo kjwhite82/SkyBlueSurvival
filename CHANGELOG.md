@@ -5,6 +5,21 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 29 December 2026 — v1.17.4 Weekend flip fix (stuck MW17 verdict)
+- Root causes: (1) update-schedule gate required the exact :45
+  minute, but cron dispatch starts up to 5 minutes early, so the
+  12:45/13:45/14:45 publishes silently stopped; slots now own
+  [slot-5, slot+10]. (2) The refresh snapshot never carried
+  `weekend.next`, so the panel could never flip from results to
+  the next rooting guide; merge now builds it deterministically
+  from FPL fixtures/bootstrap passed by the publish pipeline
+  (`scripts/weekend-next.mjs`: scrap fixtures, wanted captured
+  pre-round, kickoffAt + flipsAt stamped).
+- `matchweekPhase` falls back to date+kickoff labels when
+  kickoffAt stamps are missing.
+- Tests: update-schedule early-dispatch regression,
+  tests/weekend-next.test.mjs, lib.test.ts unstamped flip.
+
 ## 29 December 2026 — v1.17.3 Shirts on Latest teaser stories
 - Each Latest teaser card now carries the story club's generic
   shirt (same muted ShirtIcon, no crests) top-right beside the

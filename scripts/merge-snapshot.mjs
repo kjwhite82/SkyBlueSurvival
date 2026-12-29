@@ -22,12 +22,17 @@
 // smuggle the times in.
 //
 // Usage: node scripts/merge-snapshot.mjs <new.json> <published.json> <out.json>
+//          [fpl-fixtures.json] [fpl-bootstrap.json]
+// Optional FPL files let merge build weekend.next deterministically
+// when the refresh snapshot carries no next round (29 Dec 2026:
+// MW17 verdict stuck because weekend.next never existed).
 // Prints a JSON report; exit 0 unless inputs are unparseable or the
 // published file is not a usable snapshot (garbage incoming data is
 // rejected field-by-field, never an unhandled crash).
 import { readFileSync, writeFileSync } from "node:fs";
+import { buildNextRound, flipsAtFor, stampKickoffAt } from "./weekend-next.mjs";
 
-const [newPath, pubPath, outPath] = process.argv.slice(2);
+const [newPath, pubPath, outPath, fplFixturesPath, fplBootstrapPath] = process.argv.slice(2);
 if (!newPath || !pubPath || !outPath) {
   console.error("usage: merge-snapshot.mjs <new.json> <published.json> <out.json>");
   process.exit(2);
@@ -350,8 +355,15 @@ if (incWeekendValid) {
   // wanted/scores/ranks are preserved within a round and never leak
   // into the next one. freezeRanks: current round only (see above).
   const clean = (round, { freezeRanks }) => {
+    // Previous pairs come from the published round with the SAME
+    // matchweek — current weekend or its `next` preview (29 Dec:
+    // next-round fixtures were re-reported as brand-new kick-offs
+    // on every merge once weekend.next existed).
     const prevByPair = plain(pub.weekend) && pub.weekend.matchweek === round.matchweek
-      ? pubWeekendByPair : new Map();
+      ? pubWeekendByPair
+      : plain(pub.weekend?.next) && pub.weekend.next.matchweek === round.matchweek
+        ? new Map(arr(pub.weekend.next.fixtures).filter(plain).map(f => [`${f.home}|${f.away}`, f]))
+        : new Map();
     const fixtures = round.fixtures.map(f => {
       const prev = prevByPair.get(`${f.home}|${f.away}`);
       const decision = evaluateKickoff("weekend", f, prev);
@@ -399,6 +411,43 @@ if (incWeekendValid) {
 } else {
   scanKickoffs("weekend", plain(inc.weekend) ? inc.weekend.fixtures : null, pubWeekendByPair, f => `${f.home}|${f.away}`);
   report.fieldsKept.push("weekend");
+}
+
+// ---- weekend.next from FPL (29 Dec 2026 stuck-verdict fix) ----
+// When the stored round is complete and no next round is known, the
+// panel can never flip. Build it deterministically from the FPL
+// feed files the publish pipeline passes in; stamp kickoffAt and
+// flipsAt so the client flip needs no guesswork. Missing/unusable
+// FPL files keep the published weekend untouched (never regress).
+if (plain(out.weekend) && Array.isArray(out.weekend.fixtures) && out.weekend.fixtures.length
+    && fplFixturesPath && fplBootstrapPath) {
+  try {
+    const fplFixtures = JSON.parse(readFileSync(fplFixturesPath, "utf8"));
+    const teams = JSON.parse(readFileSync(fplBootstrapPath, "utf8"))?.teams;
+    stampKickoffAt(out.weekend.fixtures, fplFixtures, teams);
+    if (plain(out.weekend.next) && Array.isArray(out.weekend.next.fixtures))
+      stampKickoffAt(out.weekend.next.fixtures, fplFixtures, teams);
+    const settled = out.weekend.fixtures.every(f =>
+      (Number.isInteger(f.homeGoals) && Number.isInteger(f.awayGoals)) || f.status === "postponed");
+    if (settled && !arr(out.weekend.next?.fixtures).length) {
+      const next = buildNextRound({
+        fixtures: fplFixtures, teams, table: out.table,
+        matchweek: out.weekend.matchweek,
+      });
+      if (next) {
+        out.weekend.next = next;
+        report.fieldsAccepted.push("weekend.next");
+      } else {
+        report.warnings.push("weekend round complete but FPL feed has no next-round scrap fixtures; verdict held");
+      }
+    }
+    if (arr(out.weekend.next?.fixtures).length && !out.weekend.flipsAt) {
+      const flipsAt = flipsAtFor(out.weekend.fixtures, out.weekend.next.fixtures);
+      if (flipsAt) out.weekend.flipsAt = flipsAt;
+    }
+  } catch (e) {
+    report.warnings.push(`weekend.next FPL build skipped: ${e.message}`);
+  }
 }
 
 // ---- Opta: sane + trend union (history never shrinks) ----

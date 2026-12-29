@@ -59,18 +59,34 @@ export function slotsFor(kind, kickoffs = []) {
   return kind === "editorial" ? editorialSlots(kickoffs) : publishSlots(kickoffs);
 }
 
-/** Is `minuteOfDay` a scheduled slot? Slots fire on the minute. */
+/**
+ * Is `minuteOfDay` a scheduled slot? Cron dispatch is NOT exact:
+ * quarter-hour-aligned runs are dispatched up to 5 minutes early to
+ * spread load (observed 29 Dec 2026: the 12:45 publish started
+ * 12:42, the exact-minute gate said run:false, and 12:45/13:45/
+ * 14:45 all silently stopped — Weekend stayed on MW17). A slot
+ * therefore owns the window [slot-5, slot+10]; slots are >=60
+ * minutes apart so windows never overlap.
+ */
+export const SLOT_EARLY_MINUTES = 5;
+export const SLOT_LATE_MINUTES = 10;
+export function matchedSlot(kind, minuteOfDay, kickoffs = []) {
+  return slotsFor(kind, kickoffs).find(
+    (s) => minuteOfDay >= s - SLOT_EARLY_MINUTES && minuteOfDay <= s + SLOT_LATE_MINUTES,
+  );
+}
 export function isRun(kind, minuteOfDay, kickoffs = []) {
-  return slotsFor(kind, kickoffs).includes(minuteOfDay);
+  return matchedSlot(kind, minuteOfDay, kickoffs) !== undefined;
 }
 
 export function describe(kind, minuteOfDay, kickoffs = []) {
   const slots = slotsFor(kind, kickoffs);
-  const run = slots.includes(minuteOfDay);
+  const matched = matchedSlot(kind, minuteOfDay, kickoffs);
+  const run = matched !== undefined;
   return {
     run,
     kind,
-    slot: fmt(minuteOfDay),
+    slot: fmt(matched ?? minuteOfDay),
     slots: slots.map(fmt),
     kickoffs: [...kickoffs].sort((a, b) => a - b).map(fmt),
     reason: run

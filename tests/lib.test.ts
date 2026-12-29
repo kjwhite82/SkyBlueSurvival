@@ -714,6 +714,15 @@ describe("matchweek results verdicts", () => {
     // Explicit flipsAt wins; no next round keeps results up.
     expect(matchweekPhase({ ...round, flipsAt: "2026-12-28T00:00:00Z" }, Date.parse("2026-12-28T09:00:00Z"))).toBe("next");
     expect(matchweekPhase({ matchweek: 17, fixtures: round.fixtures }, Date.parse("2027-01-05T09:00:00Z"))).toBe("results");
+    // No kickoffAt stamps (29 Dec 2026 stored data): date+kickoff
+    // labels still flip at halfway instead of sticking on results.
+    const unstamped = {
+      matchweek: 17,
+      fixtures: [{ ...fx("Crystal Palace", "Arsenal", 1, 1, "away"), date: "Sun 27 Dec", kickoff: "19:00" }],
+      next: { matchweek: 18, fixtures: [{ home: "Everton", away: "Manchester City", date: "Tue 29 Dec", kickoff: "20:15" }] },
+    };
+    expect(matchweekPhase(unstamped, Date.parse("2026-12-28T09:00:00Z"))).toBe("results");
+    expect(matchweekPhase(unstamped, Date.parse("2026-12-29T09:00:00Z"))).toBe("next");
     // Unplayed fixture: still the rooting guide.
     expect(matchweekPhase({ matchweek: 17, fixtures: [{ home: "Everton", away: "Sunderland", date: "Sat 26 Dec" }] }, Date.now())).toBe("upcoming");
   });

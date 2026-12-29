@@ -1102,10 +1102,6 @@
     ],
     "sources": [
       {
-        "label": "Coventry City v Chelsea bookmakers' match odds, 22 December 2026",
-        "url": "https://www.tipmantips.com/news/premier-league-christmas-fixtures-odds/"
-      },
-      {
         "label": "Coventry City v Chelsea margin-free market percentages, updated 25 December 2026",
         "url": "https://tipskick.com/premier-league/coventry-vs-chelsea-2026-12-27/"
       },
@@ -1220,6 +1216,10 @@
       {
         "label": "Crystal Palace relegation price 5/7, 30 November 2026",
         "url": "https://gottheodds.com/premier-league/relegation-odds/"
+      },
+      {
+        "label": "Manchester United Opta relegation chance and prices verified 21 December, checked 22 December 2026",
+        "url": "https://sideaction.co.uk/sportsbook/news/man-utd-relegation-odds-2026-27-bottom-at-christmas-opta-pochettino/"
       }
     ],
     "table": [
@@ -2022,7 +2022,8 @@
           "kickoff": "15:00",
           "rank": 3,
           "verdict": "Sunderland leapfrog us.",
-          "wanted": "home"
+          "wanted": "home",
+          "kickoffAt": "2026-12-26T15:00:00.000Z"
         },
         {
           "away": "Brighton",
@@ -2035,7 +2036,8 @@
           "kickoff": "15:00",
           "rank": 6,
           "verdict": "Fulham stay below us.",
-          "wanted": "away"
+          "wanted": "away",
+          "kickoffAt": "2026-12-26T15:00:00.000Z"
         },
         {
           "away": "Brentford",
@@ -2048,7 +2050,8 @@
           "kickoff": "15:00",
           "rank": 5,
           "verdict": "Ipswich stay in the drop zone.",
-          "wanted": "away"
+          "wanted": "away",
+          "kickoffAt": "2026-12-26T15:00:00.000Z"
         },
         {
           "away": "AFC Bournemouth",
@@ -2061,7 +2064,8 @@
           "kickoff": "15:00",
           "rank": 7,
           "verdict": "Spurs pull clear of us.",
-          "wanted": "away"
+          "wanted": "away",
+          "kickoffAt": "2026-12-26T15:00:00.000Z"
         },
         {
           "away": "Chelsea",
@@ -2084,7 +2088,8 @@
           },
           "rank": 1,
           "wanted": "home",
-          "verdict": "Chelsea too strong; cushion down to three."
+          "verdict": "Chelsea too strong; cushion down to three.",
+          "kickoffAt": "2026-12-27T14:00:00.000Z"
         },
         {
           "away": "Nottingham Forest",
@@ -2097,7 +2102,8 @@
           "kickoff": "16:30",
           "rank": 2,
           "wanted": "away",
-          "verdict": "United climb out, two behind us."
+          "verdict": "United climb out, two behind us.",
+          "kickoffAt": "2026-12-27T16:30:00.000Z"
         },
         {
           "away": "Arsenal",
@@ -2109,10 +2115,73 @@
           "homeScore": 1,
           "kickoff": "19:00",
           "rank": 4,
-          "wanted": "away"
+          "wanted": "away",
+          "kickoffAt": "2026-12-27T19:00:00.000Z"
         }
       ],
-      "matchweek": 17
+      "matchweek": 17,
+      "next": {
+        "matchweek": 18,
+        "fixtures": [
+          {
+            "home": "Everton",
+            "away": "Manchester City",
+            "date": "Tue 29 Dec",
+            "kickoff": "20:15",
+            "kickoffAt": "2026-12-29T20:15:00.000Z",
+            "wanted": "away"
+          },
+          {
+            "home": "Coventry City",
+            "away": "Brentford",
+            "date": "Wed 30 Dec",
+            "kickoff": "19:30",
+            "kickoffAt": "2026-12-30T19:30:00.000Z",
+            "wanted": "home"
+          },
+          {
+            "home": "Crystal Palace",
+            "away": "AFC Bournemouth",
+            "date": "Wed 30 Dec",
+            "kickoff": "19:30",
+            "kickoffAt": "2026-12-30T19:30:00.000Z",
+            "wanted": "away"
+          },
+          {
+            "home": "Fulham",
+            "away": "Arsenal",
+            "date": "Wed 30 Dec",
+            "kickoff": "19:30",
+            "kickoffAt": "2026-12-30T19:30:00.000Z",
+            "wanted": "away"
+          },
+          {
+            "home": "Manchester United",
+            "away": "Sunderland",
+            "date": "Wed 30 Dec",
+            "kickoff": "19:30",
+            "kickoffAt": "2026-12-30T19:30:00.000Z",
+            "wanted": "away"
+          },
+          {
+            "home": "Newcastle United",
+            "away": "Nottingham Forest",
+            "date": "Wed 30 Dec",
+            "kickoff": "19:30",
+            "kickoffAt": "2026-12-30T19:30:00.000Z",
+            "wanted": "home"
+          },
+          {
+            "home": "Ipswich Town",
+            "away": "Chelsea",
+            "date": "Wed 30 Dec",
+            "kickoff": "20:15",
+            "kickoffAt": "2026-12-30T20:15:00.000Z",
+            "wanted": "away"
+          }
+        ]
+      },
+      "flipsAt": "2026-12-28T20:37:30.000Z"
     },
     "heroVerdict": {
       "lead": "Three points clear, Chelsea next — Sunderland leapfrogged us.",
@@ -2268,7 +2337,7 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-29T06:43:50.151Z",
+      "mergedAt": "2026-12-29T15:42:37.679Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "17-17",
@@ -2954,8 +3023,8 @@
     "optaAsOf": "25 December 2026"
   },
   "status": {
-    "asOf": "2026-12-29T06:26:40.976Z",
-    "attemptedAt": "2026-12-29T06:25:40.304Z",
+    "asOf": "2026-12-29T12:30:08.679Z",
+    "attemptedAt": "2026-12-29T12:29:02.373Z",
     "error": null,
     "items": {
       "core": {
@@ -2975,6 +3044,6 @@
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-29T06:43:50.154Z"
+    "checkedAt": "2026-12-29T15:42:37.683Z"
   }
 }

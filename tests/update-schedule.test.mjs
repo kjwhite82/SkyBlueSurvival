@@ -58,6 +58,18 @@ describe("update schedule", () => {
     expect(editorialSlots(kos)).toEqual(publishSlots(kos).map((s) => s - 15));
   });
 
+  test("early cron dispatch still hits its slot (29 Dec regression)", () => {
+    // Cron starts up to 5 min early: 12:42 start for the 12:45 slot
+    // must run, not silently stop. Window is [slot-5, slot+10].
+    expect(isRun("publish", t(12, 42), [t(19, 30)])).toBe(true);
+    expect(isRun("publish", t(12, 40), [t(19, 30)])).toBe(true);
+    expect(isRun("publish", t(12, 55), [t(19, 30)])).toBe(true);
+    expect(isRun("publish", t(12, 39), [t(19, 30)])).toBe(false);
+    expect(isRun("publish", t(12, 56), [t(19, 30)])).toBe(false);
+    expect(isRun("publish", t(13, 42), [t(19, 30)])).toBe(false);
+    expect(isRun("editorial", t(12, 27), [t(19, 30)])).toBe(true);
+  });
+
   test("kick-offs filtered by Europe/London date, BST aware", () => {
     const fixtures = [
       { kickoff_time: "2026-12-30T19:30:00Z" }, // 19:30 GMT

@@ -702,8 +702,15 @@ export function matchweekPhase(
   if (!weekend?.next?.fixtures.length) return "results";
   let flip = weekend.flipsAt ? Date.parse(weekend.flipsAt) : NaN;
   if (!Number.isFinite(flip)) {
-    const lastKo = Math.max(...fixtures.map((f) => Date.parse(f.kickoffAt ?? "")));
-    const nextKo = Math.min(...weekend.next.fixtures.map((f) => Date.parse(f.kickoffAt ?? "")));
+    // kickoffAt is preferred; stored date+kickoff labels are the
+    // fallback so a round without ISO stamps can still flip
+    // (29 Dec 2026: MW17 fixtures carried no kickoffAt at all).
+    const koOf = (f: WeekendFixture) => {
+      const iso = Date.parse(f.kickoffAt ?? "");
+      return Number.isFinite(iso) ? iso : kickoffMs(f.date, f.kickoff, nowMs) ?? NaN;
+    };
+    const lastKo = Math.max(...fixtures.map(koOf));
+    const nextKo = Math.min(...weekend.next.fixtures.map(koOf));
     if (!Number.isFinite(lastKo) || !Number.isFinite(nextKo)) return "results";
     flip = (lastKo + 2 * 3_600_000 + nextKo) / 2;
   }
