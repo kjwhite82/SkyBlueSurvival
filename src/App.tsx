@@ -5,7 +5,7 @@ import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
   cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, isClubVoice, latestTags, isLocalPundit, isLocalSource, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
-  effectiveNextFixture, frequencyLine, heroGameweekFocus, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, matchweekPhase, weekendProgress, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
+  effectiveNextFixture, frequencyLine, heroGameweekFocus, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, latestStoryShirtTeam, matchweekPhase, weekendProgress, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, resultImpact, resultOutcomeLabel, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, simulateSteps,
   shirtColours, survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, weekendCushionLine, weekendResultVerdict, type RivalLens, type Fixture, type Pundit, type Result,
   type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type WeekendRound,
 } from "./lib";
@@ -2050,10 +2050,13 @@ export function App() {
           </div>
         </header>
 
-        {/* Latest teaser (Kevin, 29 Dec 2026, hype v1.17.2):
-            whole strip clickable, explicit CTA, impact chips use
-            same survivalColour + icons as Latest panel, headlines
-            fill cards PC (3) and mobile (2, no truncation). */}
+        {/* Latest teaser (Kevin, 29 Dec 2026, hype v1.17.2; shirts
+            v1.17.3): whole strip clickable, explicit CTA, impact
+            chips use same survivalColour + icons as Latest panel,
+            headlines fill cards PC (3) and mobile (2, no
+            truncation). Generic club shirt top-right of each card
+            when the story's club is unambiguous (latestStoryShirtTeam
+            in lib.ts; sky blue for ours), hidden when multi-club. */}
         {latestItems.length > 0 ? (
           // biome-ignore lint/a11y/useValidAnchor: in-page jump to #latest is navigation
           <a
@@ -2070,10 +2073,14 @@ export function App() {
               {latestItems.slice(0, 3).map((u, i) => {
                 const c = survivalColour(u.impact === "helps" ? 85 : u.impact === "hurts" ? 15 : 50);
                 const rawSource = cleanSourceLabel(u.sourceLabel); const source = rawSource === "BBC Coventry & Warwickshire" ? "BBC C&W" : rawSource;
+                const shirtTeam = latestStoryShirtTeam(u);
                 return (
                 <span key={u.headline} data-teaser-item className={`flex min-w-0 flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 ${i === 2 ? "hidden sm:flex" : ""}`}>
-                  <span data-teaser-chip className="inline-flex w-fit shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide" style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}>
-                    <span className="inline-flex items-center gap-1.5"><InlineIcon name={u.impact === "helps" ? "up" : u.impact === "hurts" ? "down" : "eye"} />{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
+                  <span className="flex items-center justify-between gap-3">
+                    <span data-teaser-chip className="inline-flex w-fit shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide" style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}>
+                      <span className="inline-flex items-center gap-1.5"><InlineIcon name={u.impact === "helps" ? "up" : u.impact === "hurts" ? "down" : "eye"} />{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
+                    </span>
+                    {shirtTeam ? <ShirtIcon team={shirtTeam} context="latest-teaser" /> : null}
                   </span>
                   <span className="mt-2 block flex-1 text-balance font-[family-name:var(--font-display)] text-lg font-black leading-tight tracking-tight sm:text-xl">{shortTeamNamesInText(u.headline)}</span>
                   <span className="mt-2 block text-xs font-semibold uppercase tracking-[0.06em] text-[var(--sky)]">{source} · {u.date}</span>

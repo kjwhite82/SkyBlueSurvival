@@ -482,6 +482,23 @@ async function main() {
         && shirtContexts["next-fixture"] === 1 && shirtContexts.rival >= 5
         && weekendShirts === 0,
       JSON.stringify({ shirtContexts, weekendShirts }));
+    // v1.17.3 (Kevin): Latest teaser cards carry at most one generic
+    // decorative shirt each (hidden when the story club is ambiguous
+    // — logic unit-tested in lib.test.ts, so no volatile story here).
+    const teaserShirts = await ev(`[...document.querySelectorAll('[data-teaser-item]')].map(card => {
+      const found = [...card.querySelectorAll('[data-shirt-icon]')];
+      const svg = found[0]?.querySelector('svg');
+      const b = svg?.getBoundingClientRect();
+      return { count: found.length, visible: card.getBoundingClientRect().width > 0, team: found[0]?.dataset.shirtIcon,
+        context: found[0]?.dataset.shirtContext, pattern: found[0]?.dataset.shirtPattern,
+        hidden: found[0]?.getAttribute('aria-hidden'), w: b && Math.round(b.width) };
+    })`);
+    check("v1.17.3: teaser shirts decorative, at most one per card",
+      teaserShirts.length >= 2 && teaserShirts.every(x => x.count <= 1
+        && (x.count === 0 || (x.context === "latest-teaser" && x.hidden === "true"
+          && ["solid","stripes","halves","sleeves"].includes(x.pattern)
+          && (!x.visible || (x.w >= 22 && x.w <= 24))))),
+      JSON.stringify(teaserShirts));
     const redLabels = { risk: await redLabel() };
     const rivalGaps = { risk: await rivalRowTops() };
     const rivalHeights = { risk: await rivalPanelH() };

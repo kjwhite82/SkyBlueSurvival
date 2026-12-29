@@ -78,6 +78,67 @@ export const SHIRT_COLOURS: Record<string, ShirtColours> = {
 export function shirtColours(team: string): ShirtColours {
   return SHIRT_COLOURS[team] ?? { body: "#8fb8d8", accent: "#ffffff", pattern: "solid" };
 }
+
+/**
+ * Which club's generic shirt (if any) sits on a Latest teaser story
+ * (Kevin, 29 Dec 2026). Conservative by design — a wrong shirt is
+ * worse than none, so anything ambiguous or multi-club hides it:
+ * - Headline names exactly one club (formal/short name, or us/we/our,
+ *   Sky Blues, Lampard/Doug King for Coventry) -> that club.
+ * - Headline names two or more -> null ("Chelsea beat us").
+ * - Headline names none ("Moyes pressure grows") -> only the detail's
+ *   first sentence, and only when a club is its subject (in the first
+ *   five words). A possessive subject ("Fulham's defeat by Brighton")
+ *   or a Coventry person ("Lampard does not expect… against Palace")
+ *   still counts with an opponent later in the sentence; any other
+ *   second club in that sentence makes it a match report -> null.
+ * Bare "United"/"City" never count: too many clubs share them.
+ */
+const SHIRT_ALIASES: { alias: string; team: string; person?: boolean }[] = [
+  ...Object.entries(SHORT_TEAM_NAMES).flatMap(([formal, short]) =>
+    [...new Set([formal, short])].map((alias) => ({ alias, team: formal }))),
+  { alias: "Man United", team: "Manchester United" },
+  { alias: "Tottenham", team: "Tottenham Hotspur" },
+  { alias: "Sky Blues", team: "Coventry City" },
+  { alias: "Lampard", team: "Coventry City", person: true },
+  { alias: "Doug King", team: "Coventry City", person: true },
+].sort((a, b) => b.alias.length - a.alias.length);
+interface ShirtSignal { team: string; index: number; end: number; possessive: boolean; person: boolean }
+function shirtSignals(text: string): ShirtSignal[] {
+  const found: ShirtSignal[] = [];
+  for (const { alias, team, person } of SHIRT_ALIASES) {
+    const re = new RegExp(`\\b${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}('s|’s)?\\b`, "g");
+    for (const m of text.matchAll(re)) {
+      found.push({ team, index: m.index, end: m.index + m[0].length, possessive: Boolean(m[1]), person: Boolean(person) });
+    }
+  }
+  for (const m of text.matchAll(/\b(us|we|our)\b/gi)) {
+    found.push({ team: "Coventry City", index: m.index, end: m.index + m[0].length, possessive: false, person: false });
+  }
+  // Earliest first, longest first at the same spot; drop overlaps
+  // ("Coventry City" also matches "Coventry" — one signal, not two).
+  const kept: ShirtSignal[] = [];
+  for (const s of found.sort((a, b) => a.index - b.index || b.end - a.end)) {
+    if (!kept.some((k) => s.index < k.end && k.index < s.end)) kept.push(s);
+  }
+  return kept;
+}
+export function latestStoryShirtTeam(
+  item: Pick<Snapshot["updates"][number], "headline" | "detail">,
+): string | null {
+  const headlineTeams = [...new Set(shirtSignals(item.headline).map((s) => s.team))];
+  if (headlineTeams.length === 1) return headlineTeams[0]!;
+  if (headlineTeams.length > 1) return null;
+  const firstSentence = (item.detail ?? "").split(/(?<=[.!?])\s+/)[0] ?? "";
+  const signals = shirtSignals(firstSentence);
+  const first = signals[0];
+  if (!first) return null;
+  const wordsBefore = firstSentence.slice(0, first.index).trim().split(/\s+/).filter(Boolean).length;
+  if (wordsBefore > 4) return null;
+  const teams = new Set(signals.map((s) => s.team));
+  if (teams.size > 1 && !first.possessive && !first.person) return null;
+  return first.team;
+}
 /** Shorten formal club names inside prose (headlines, tile copy,
  * odds notes). Longest names first so "Manchester United" wins over
  * any shorter overlap; possessives survive ("Man Utd's"). */

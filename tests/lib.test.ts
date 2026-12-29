@@ -5,7 +5,7 @@ import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, effectiveNextFixture, gamesLeftTileModel, heroGameweekFocus, weekendFixtureSettled, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   fixturesCollapseLabel, fixturesExpandLabel, formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isStaleTransferStory, latestTags, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
-  ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, weekendProgress, cleanWeekendVerdict, weekendResultVerdict, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText,
+  ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, weekendProgress, cleanWeekendVerdict, weekendResultVerdict, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText, latestStoryShirtTeam, shirtColours,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
 
@@ -40,6 +40,44 @@ describe("short team names", () => {
       .toBe("Sunderland interested in Man Utd's Amad Diallo");
     expect(shortTeamNamesInText("the exiled Tottenham forward")).toBe("the exiled Spurs forward");
     expect(formatOddsNote("Bookies: us 4.82, Manchester United 1.75")).toBe("Bookies: Us 15/4, Man Utd 3/4");
+  });
+});
+
+describe("latest teaser story shirt (v1.17.3)", () => {
+  const shirt = (headline: string, detail = "Detail.") => latestStoryShirtTeam({ headline, detail });
+  test("single-club headline gets that club, Coventry is sky blue", () => {
+    expect(shirt("Fulham cut to 2/1 to go down")).toBe("Fulham");
+    expect(shirt("Man Utd climb out of drop zone")).toBe("Manchester United");
+    expect(shirt("Palace lose three to injury")).toBe("Crystal Palace");
+    expect(shirt("Coventry City injury list grows")).toBe("Coventry City");
+    expect(shirt("Lampard 7/1 in sack race")).toBe("Coventry City");
+    expect(shirt("Our January budget is tight")).toBe("Coventry City");
+    expect(shirtColours(shirt("Lampard 7/1 in sack race")!).body).toBe("#6cb4e4");
+  });
+  test("multi-club or ambiguous headline hides the shirt", () => {
+    expect(shirt("Chelsea beat us 3-1")).toBeNull();
+    expect(shirt("We lose to Chelsea, odds shorten")).toBeNull();
+    expect(shirt("Palace draw with Arsenal")).toBeNull();
+    expect(shirt("United climb out", "Man Utd beat Forest 2-0.")).toBeNull();
+  });
+  test("no club in headline: detail subject only", () => {
+    // Possessive subject keeps its shirt with an opponent later.
+    expect(shirt("Arbeloa favourite for sack",
+      "Fulham's 4-0 home defeat by Brighton stretched their winless run.")).toBe("Fulham");
+    // Coventry person subject keeps sky blue with an opponent later.
+    expect(shirt("Awoniyi out until February",
+      "Lampard does not expect Awoniyi back before February after the injury suffered against Palace."))
+      .toBe("Coventry City");
+    // Single-club first sentence.
+    expect(shirt("Moyes pressure grows",
+      "Everton have lost three straight and taken two points from six.")).toBe("Everton");
+    // Club buried late in the sentence is not the subject.
+    expect(shirt("Eccles out with ankle injury",
+      "The Football Faithful reports Josh Eccles is out with an ankle injury for our Chelsea clash."))
+      .toBeNull();
+    // No club anywhere, or empty detail.
+    expect(shirt("Sack race hots up", "Something happened somewhere.")).toBeNull();
+    expect(shirt("Sack race hots up", "")).toBeNull();
   });
 });
 

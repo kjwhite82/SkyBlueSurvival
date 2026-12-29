@@ -5,6 +5,19 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 29 December 2026 — v1.17.3 Shirts on Latest teaser stories
+- Each Latest teaser card now carries the story club's generic
+  shirt (same muted ShirtIcon, no crests) top-right beside the
+  impact chip — sky blue for Coventry stories.
+- Club detection (`latestStoryShirtTeam`, lib.ts) is conservative:
+  single-club headline wins; multi-club headlines hide the shirt;
+  no club in the headline falls back to the detail's first-sentence
+  subject only (possessive/Coventry-person subjects keep their
+  shirt with an opponent later in the sentence). Ambiguous or
+  unknown stories show no shirt rather than a wrong one.
+- Tests: lib.test.ts story-shirt cases, tests/ui-v1173.test.mjs,
+  E2E rendered teaser-shirt check.
+
 ## 29 December 2026 — v1.17.2 Latest teaser hype (Ops 63)
 - Header "Latest in the scrap — who's helping, who's hurting?",
   explicit "See every twist →" CTA, whole strip clickable,
