@@ -82,19 +82,19 @@
         "xPts": 0.97,
         "kickoff": "19:30",
         "marketXPts": 0.97,
-        "formXPts": 0.85,
-        "formExpectedGoalsFor": 1.082,
-        "formExpectedGoalsAgainst": 1.925,
-        "blendedXPts": 0.91,
+        "formXPts": 0.848,
+        "formExpectedGoalsFor": 1.083,
+        "formExpectedGoalsAgainst": 1.93,
+        "blendedXPts": 0.909,
         "leverage": {
-          "winSurvivalPct": 58.2,
-          "drawSurvivalPct": 45.9,
-          "lossSurvivalPct": 40.3,
+          "winSurvivalPct": 57.4,
+          "drawSurvivalPct": 45.5,
+          "lossSurvivalPct": 39.6,
           "swingPp": 17.8,
-          "winDeltaPp": 12.2,
-          "drawDeltaPp": -0.1,
-          "lossDeltaPp": -5.7,
-          "rank": 18,
+          "winDeltaPp": 12,
+          "drawDeltaPp": 0,
+          "lossDeltaPp": -5.9,
+          "rank": 20,
           "label": "Big swing"
         },
         "drawOdds": "31/10"
@@ -109,19 +109,19 @@
         "xPts": 0.48,
         "kickoff": "15:00",
         "marketXPts": 0.48,
-        "formXPts": 0.552,
-        "formExpectedGoalsFor": 0.818,
-        "formExpectedGoalsAgainst": 2.229,
-        "blendedXPts": 0.516,
+        "formXPts": 0.55,
+        "formExpectedGoalsFor": 0.819,
+        "formExpectedGoalsAgainst": 2.235,
+        "blendedXPts": 0.515,
         "leverage": {
-          "winSurvivalPct": 61,
-          "drawSurvivalPct": 49,
-          "lossSurvivalPct": 43.2,
-          "swingPp": 17.8,
+          "winSurvivalPct": 60.4,
+          "drawSurvivalPct": 48.4,
+          "lossSurvivalPct": 42.5,
+          "swingPp": 17.9,
           "winDeltaPp": 15,
           "drawDeltaPp": 3,
-          "lossDeltaPp": -2.8,
-          "rank": 19,
+          "lossDeltaPp": -3,
+          "rank": 16,
           "label": "Big swing"
         },
         "drawOdds": "17/4"
@@ -136,16 +136,16 @@
         "kickoff": "19:30",
         "marketXPts": 1.34,
         "formXPts": 1.063,
-        "formExpectedGoalsFor": 1.34,
-        "formExpectedGoalsAgainst": 1.849,
+        "formExpectedGoalsFor": 1.343,
+        "formExpectedGoalsAgainst": 1.853,
         "blendedXPts": 1.202,
         "leverage": {
-          "winSurvivalPct": 57.5,
-          "drawSurvivalPct": 44.2,
-          "lossSurvivalPct": 36.5,
-          "swingPp": 21,
-          "winDeltaPp": 11.4,
-          "drawDeltaPp": -1.8,
+          "winSurvivalPct": 57,
+          "drawSurvivalPct": 44,
+          "lossSurvivalPct": 35.9,
+          "swingPp": 21.2,
+          "winDeltaPp": 11.6,
+          "drawDeltaPp": -1.5,
           "lossDeltaPp": -9.6,
           "rank": 4,
           "label": "Season-defining swing"
@@ -160,19 +160,19 @@
         "xPts": 1.4,
         "kickoff": "12:30",
         "marketXPts": 1.4,
-        "formXPts": 1.367,
-        "formExpectedGoalsFor": 1.389,
-        "formExpectedGoalsAgainst": 1.398,
-        "blendedXPts": 1.384,
+        "formXPts": 1.364,
+        "formExpectedGoalsFor": 1.338,
+        "formExpectedGoalsAgainst": 1.348,
+        "blendedXPts": 1.382,
         "leverage": {
-          "winSurvivalPct": 56,
-          "drawSurvivalPct": 43.4,
-          "lossSurvivalPct": 37.1,
+          "winSurvivalPct": 55.6,
+          "drawSurvivalPct": 43.1,
+          "lossSurvivalPct": 36.7,
           "swingPp": 18.9,
-          "winDeltaPp": 10,
-          "drawDeltaPp": -2.6,
-          "lossDeltaPp": -8.9,
-          "rank": 6,
+          "winDeltaPp": 10.1,
+          "drawDeltaPp": -2.4,
+          "lossDeltaPp": -8.8,
+          "rank": 7,
           "label": "Huge swing"
         }
       },
@@ -185,18 +185,18 @@
         "xPts": 1.17,
         "kickoff": "14:00",
         "marketXPts": 1.17,
-        "formXPts": 0.93,
-        "formExpectedGoalsFor": 1.05,
-        "formExpectedGoalsAgainst": 1.723,
+        "formXPts": 0.929,
+        "formExpectedGoalsFor": 1.052,
+        "formExpectedGoalsAgainst": 1.726,
         "blendedXPts": 1.05,
         "leverage": {
-          "winSurvivalPct": 58.6,
-          "drawSurvivalPct": 45.3,
-          "lossSurvivalPct": 37.7,
-          "swingPp": 20.9,
-          "winDeltaPp": 12.6,
-          "drawDeltaPp": -0.8,
-          "lossDeltaPp": -8.3,
+          "winSurvivalPct": 57.9,
+          "drawSurvivalPct": 44.8,
+          "lossSurvivalPct": 37.3,
+          "swingPp": 20.7,
+          "winDeltaPp": 12.5,
+          "drawDeltaPp": -0.6,
+          "lossDeltaPp": -8.2,
           "rank": 5,
           "label": "Season-defining swing"
         }
@@ -210,20 +210,20 @@
         "xPts": 1.12,
         "kickoff": "14:00",
         "marketXPts": 1.12,
-        "formXPts": 0.825,
-        "formExpectedGoalsFor": 0.93,
-        "formExpectedGoalsAgainst": 1.759,
-        "blendedXPts": 0.973,
+        "formXPts": 0.823,
+        "formExpectedGoalsFor": 0.931,
+        "formExpectedGoalsAgainst": 1.764,
+        "blendedXPts": 0.972,
         "leverage": {
-          "winSurvivalPct": 57.3,
-          "drawSurvivalPct": 45.2,
-          "lossSurvivalPct": 39.3,
-          "swingPp": 18.1,
+          "winSurvivalPct": 56.8,
+          "drawSurvivalPct": 44.7,
+          "lossSurvivalPct": 38.9,
+          "swingPp": 17.9,
           "winDeltaPp": 11.3,
-          "drawDeltaPp": -0.8,
-          "lossDeltaPp": -6.8,
-          "rank": 9,
-          "label": "Huge swing"
+          "drawDeltaPp": -0.7,
+          "lossDeltaPp": -6.6,
+          "rank": 15,
+          "label": "Big swing"
         }
       },
       {
@@ -235,18 +235,18 @@
         "xPts": 1.31,
         "kickoff": "15:00",
         "marketXPts": 1.31,
-        "formXPts": 0.975,
-        "formExpectedGoalsFor": 1.456,
-        "formExpectedGoalsAgainst": 2.166,
-        "blendedXPts": 1.143,
+        "formXPts": 0.974,
+        "formExpectedGoalsFor": 1.459,
+        "formExpectedGoalsAgainst": 2.171,
+        "blendedXPts": 1.142,
         "leverage": {
-          "winSurvivalPct": 57.8,
-          "drawSurvivalPct": 44.7,
-          "lossSurvivalPct": 36.6,
-          "swingPp": 21.2,
+          "winSurvivalPct": 57.3,
+          "drawSurvivalPct": 44.1,
+          "lossSurvivalPct": 36.1,
+          "swingPp": 21.3,
           "winDeltaPp": 11.8,
-          "drawDeltaPp": -1.3,
-          "lossDeltaPp": -9.5,
+          "drawDeltaPp": -1.4,
+          "lossDeltaPp": -9.4,
           "rank": 3,
           "label": "Season-defining swing"
         }
@@ -260,19 +260,19 @@
         "xPts": 0.83,
         "kickoff": "20:00",
         "marketXPts": 0.83,
-        "formXPts": 0.973,
-        "formExpectedGoalsFor": 1.082,
-        "formExpectedGoalsAgainst": 1.685,
-        "blendedXPts": 0.902,
+        "formXPts": 0.971,
+        "formExpectedGoalsFor": 1.083,
+        "formExpectedGoalsAgainst": 1.69,
+        "blendedXPts": 0.901,
         "leverage": {
-          "winSurvivalPct": 59,
-          "drawSurvivalPct": 46.7,
-          "lossSurvivalPct": 41,
-          "swingPp": 17.9,
-          "winDeltaPp": 12.9,
-          "drawDeltaPp": 0.7,
-          "lossDeltaPp": -5,
-          "rank": 16,
+          "winSurvivalPct": 58.2,
+          "drawSurvivalPct": 46.4,
+          "lossSurvivalPct": 40.5,
+          "swingPp": 17.7,
+          "winDeltaPp": 12.8,
+          "drawDeltaPp": 0.9,
+          "lossDeltaPp": -4.9,
+          "rank": 21,
           "label": "Big swing"
         },
         "drawOdds": "17/4"
@@ -286,19 +286,19 @@
         "xPts": 0.84,
         "kickoff": "15:00",
         "marketXPts": 0.84,
-        "formXPts": 0.449,
-        "formExpectedGoalsFor": 0.818,
-        "formExpectedGoalsAgainst": 2.546,
-        "blendedXPts": 0.645,
+        "formXPts": 0.448,
+        "formExpectedGoalsFor": 0.819,
+        "formExpectedGoalsAgainst": 2.553,
+        "blendedXPts": 0.644,
         "leverage": {
-          "winSurvivalPct": 59,
-          "drawSurvivalPct": 46.8,
-          "lossSurvivalPct": 41,
+          "winSurvivalPct": 58.5,
+          "drawSurvivalPct": 46.5,
+          "lossSurvivalPct": 40.5,
           "swingPp": 18,
           "winDeltaPp": 13,
-          "drawDeltaPp": 0.8,
+          "drawDeltaPp": 1,
           "lossDeltaPp": -5,
-          "rank": 11,
+          "rank": 10,
           "label": "Huge swing"
         },
         "drawOdds": "3/1"
@@ -312,18 +312,18 @@
         "xPts": 1.22,
         "kickoff": "15:00",
         "marketXPts": 1.22,
-        "formXPts": 1.192,
-        "formExpectedGoalsFor": 1.312,
-        "formExpectedGoalsAgainst": 1.59,
+        "formXPts": 1.191,
+        "formExpectedGoalsFor": 1.314,
+        "formExpectedGoalsAgainst": 1.594,
         "blendedXPts": 1.206,
         "leverage": {
-          "winSurvivalPct": 56.8,
-          "drawSurvivalPct": 44.4,
-          "lossSurvivalPct": 38.6,
+          "winSurvivalPct": 56.3,
+          "drawSurvivalPct": 44.1,
+          "lossSurvivalPct": 38.1,
           "swingPp": 18.2,
           "winDeltaPp": 10.8,
-          "drawDeltaPp": -1.6,
-          "lossDeltaPp": -7.5,
+          "drawDeltaPp": -1.4,
+          "lossDeltaPp": -7.4,
           "rank": 8,
           "label": "Huge swing"
         }
@@ -336,20 +336,20 @@
         "venue": "A",
         "xPts": 0.78,
         "marketXPts": 0.78,
-        "formXPts": 0.566,
-        "formExpectedGoalsFor": 1.195,
-        "formExpectedGoalsAgainst": 2.799,
+        "formXPts": 0.565,
+        "formExpectedGoalsFor": 1.198,
+        "formExpectedGoalsAgainst": 2.807,
         "blendedXPts": 0.673,
         "leverage": {
-          "winSurvivalPct": 59.3,
-          "drawSurvivalPct": 47.1,
-          "lossSurvivalPct": 41.3,
+          "winSurvivalPct": 58.7,
+          "drawSurvivalPct": 46.7,
+          "lossSurvivalPct": 40.7,
           "swingPp": 18,
-          "winDeltaPp": 13.3,
-          "drawDeltaPp": 1.1,
-          "lossDeltaPp": -4.7,
-          "rank": 13,
-          "label": "Big swing"
+          "winDeltaPp": 13.2,
+          "drawDeltaPp": 1.2,
+          "lossDeltaPp": -4.8,
+          "rank": 9,
+          "label": "Huge swing"
         },
         "drawOdds": "7/2",
         "oddsNote": "Bookies: us 7/2, draw 7/2, Chelsea 13/20"
@@ -362,19 +362,19 @@
         "venue": "H",
         "xPts": 0.77,
         "marketXPts": 0.77,
-        "formXPts": 0.861,
-        "formExpectedGoalsFor": 1.274,
-        "formExpectedGoalsAgainst": 2.164,
-        "blendedXPts": 0.816,
+        "formXPts": 0.867,
+        "formExpectedGoalsFor": 1.227,
+        "formExpectedGoalsAgainst": 2.087,
+        "blendedXPts": 0.819,
         "leverage": {
-          "winSurvivalPct": 59.3,
-          "drawSurvivalPct": 47.4,
-          "lossSurvivalPct": 41.4,
+          "winSurvivalPct": 58.7,
+          "drawSurvivalPct": 46.8,
+          "lossSurvivalPct": 40.8,
           "swingPp": 17.9,
-          "winDeltaPp": 13.3,
-          "drawDeltaPp": 1.4,
-          "lossDeltaPp": -4.6,
-          "rank": 14,
+          "winDeltaPp": 13.2,
+          "drawDeltaPp": 1.3,
+          "lossDeltaPp": -4.7,
+          "rank": 13,
           "label": "Big swing"
         }
       },
@@ -386,17 +386,17 @@
         "venue": "A",
         "xPts": 0.52,
         "marketXPts": 0.52,
-        "formXPts": 0.275,
-        "formExpectedGoalsFor": 0.647,
-        "formExpectedGoalsAgainst": 2.935,
-        "blendedXPts": 0.398,
+        "formXPts": 0.273,
+        "formExpectedGoalsFor": 0.648,
+        "formExpectedGoalsAgainst": 2.944,
+        "blendedXPts": 0.397,
         "leverage": {
-          "winSurvivalPct": 60.8,
-          "drawSurvivalPct": 48.8,
-          "lossSurvivalPct": 42.9,
+          "winSurvivalPct": 60.3,
+          "drawSurvivalPct": 48.4,
+          "lossSurvivalPct": 42.4,
           "swingPp": 17.9,
           "winDeltaPp": 14.8,
-          "drawDeltaPp": 2.7,
+          "drawDeltaPp": 3,
           "lossDeltaPp": -3.1,
           "rank": 17,
           "label": "Big swing"
@@ -410,19 +410,19 @@
         "venue": "H",
         "xPts": 0.54,
         "marketXPts": 0.54,
-        "formXPts": 0.798,
-        "formExpectedGoalsFor": 1.005,
-        "formExpectedGoalsAgainst": 1.925,
-        "blendedXPts": 0.669,
+        "formXPts": 0.796,
+        "formExpectedGoalsFor": 1.006,
+        "formExpectedGoalsAgainst": 1.93,
+        "blendedXPts": 0.668,
         "leverage": {
-          "winSurvivalPct": 60.7,
-          "drawSurvivalPct": 48.7,
-          "lossSurvivalPct": 42.7,
+          "winSurvivalPct": 60.1,
+          "drawSurvivalPct": 48.2,
+          "lossSurvivalPct": 42.2,
           "swingPp": 17.9,
-          "winDeltaPp": 14.6,
-          "drawDeltaPp": 2.6,
+          "winDeltaPp": 14.7,
+          "drawDeltaPp": 2.7,
           "lossDeltaPp": -3.3,
-          "rank": 15,
+          "rank": 14,
           "label": "Big swing"
         }
       },
@@ -434,19 +434,19 @@
         "venue": "A",
         "xPts": 0.96,
         "marketXPts": 0.96,
-        "formXPts": 0.676,
-        "formExpectedGoalsFor": 0.926,
-        "formExpectedGoalsAgainst": 2.082,
-        "blendedXPts": 0.818,
+        "formXPts": 0.674,
+        "formExpectedGoalsFor": 0.928,
+        "formExpectedGoalsAgainst": 2.088,
+        "blendedXPts": 0.817,
         "leverage": {
-          "winSurvivalPct": 58.2,
-          "drawSurvivalPct": 45.9,
-          "lossSurvivalPct": 40.2,
+          "winSurvivalPct": 57.8,
+          "drawSurvivalPct": 45.7,
+          "lossSurvivalPct": 39.8,
           "swingPp": 18,
-          "winDeltaPp": 12.2,
-          "drawDeltaPp": -0.1,
-          "lossDeltaPp": -5.8,
-          "rank": 12,
+          "winDeltaPp": 12.3,
+          "drawDeltaPp": 0.2,
+          "lossDeltaPp": -5.7,
+          "rank": 11,
           "label": "Huge swing"
         }
       },
@@ -458,19 +458,19 @@
         "venue": "A",
         "xPts": 0.8,
         "marketXPts": 0.8,
-        "formXPts": 0.502,
-        "formExpectedGoalsFor": 0.992,
-        "formExpectedGoalsAgainst": 2.672,
-        "blendedXPts": 0.651,
+        "formXPts": 0.5,
+        "formExpectedGoalsFor": 0.994,
+        "formExpectedGoalsAgainst": 2.68,
+        "blendedXPts": 0.65,
         "leverage": {
-          "winSurvivalPct": 59,
-          "drawSurvivalPct": 46.9,
-          "lossSurvivalPct": 41.2,
-          "swingPp": 17.8,
-          "winDeltaPp": 13,
-          "drawDeltaPp": 0.9,
-          "lossDeltaPp": -4.8,
-          "rank": 20,
+          "winSurvivalPct": 58.6,
+          "drawSurvivalPct": 46.7,
+          "lossSurvivalPct": 40.8,
+          "swingPp": 17.9,
+          "winDeltaPp": 13.2,
+          "drawDeltaPp": 1.3,
+          "lossDeltaPp": -4.7,
+          "rank": 19,
           "label": "Big swing"
         }
       },
@@ -483,18 +483,18 @@
         "xPts": 1.48,
         "marketXPts": 1.48,
         "formXPts": 1.471,
-        "formExpectedGoalsFor": 1.773,
-        "formExpectedGoalsAgainst": 1.638,
+        "formExpectedGoalsFor": 1.776,
+        "formExpectedGoalsAgainst": 1.642,
         "blendedXPts": 1.476,
         "leverage": {
-          "winSurvivalPct": 56.6,
-          "drawSurvivalPct": 43.4,
-          "lossSurvivalPct": 35.3,
+          "winSurvivalPct": 56.1,
+          "drawSurvivalPct": 42.8,
+          "lossSurvivalPct": 34.8,
           "swingPp": 21.3,
           "winDeltaPp": 10.6,
           "drawDeltaPp": -2.7,
           "lossDeltaPp": -10.7,
-          "rank": 1,
+          "rank": 2,
           "label": "Season-defining swing"
         }
       },
@@ -506,19 +506,19 @@
         "venue": "A",
         "xPts": 0.91,
         "marketXPts": 0.91,
-        "formXPts": 0.609,
-        "formExpectedGoalsFor": 0.992,
-        "formExpectedGoalsAgainst": 2.356,
-        "blendedXPts": 0.76,
+        "formXPts": 0.608,
+        "formExpectedGoalsFor": 0.994,
+        "formExpectedGoalsAgainst": 2.362,
+        "blendedXPts": 0.759,
         "leverage": {
-          "winSurvivalPct": 58.7,
-          "drawSurvivalPct": 46.4,
-          "lossSurvivalPct": 40.6,
-          "swingPp": 18.1,
-          "winDeltaPp": 12.6,
-          "drawDeltaPp": 0.3,
+          "winSurvivalPct": 58,
+          "drawSurvivalPct": 46,
+          "lossSurvivalPct": 40,
+          "swingPp": 18,
+          "winDeltaPp": 12.5,
+          "drawDeltaPp": 0.5,
           "lossDeltaPp": -5.4,
-          "rank": 10,
+          "rank": 12,
           "label": "Huge swing"
         }
       },
@@ -530,19 +530,19 @@
         "venue": "H",
         "xPts": 1.25,
         "marketXPts": 1.25,
-        "formXPts": 1.142,
-        "formExpectedGoalsFor": 1.077,
-        "formExpectedGoalsAgainst": 1.39,
+        "formXPts": 1.141,
+        "formExpectedGoalsFor": 1.079,
+        "formExpectedGoalsAgainst": 1.394,
         "blendedXPts": 1.196,
         "leverage": {
-          "winSurvivalPct": 56.4,
-          "drawSurvivalPct": 44.3,
-          "lossSurvivalPct": 38.7,
-          "swingPp": 17.8,
+          "winSurvivalPct": 55.8,
+          "drawSurvivalPct": 43.7,
+          "lossSurvivalPct": 38,
+          "swingPp": 17.9,
           "winDeltaPp": 10.4,
-          "drawDeltaPp": -1.7,
-          "lossDeltaPp": -7.4,
-          "rank": 21,
+          "drawDeltaPp": -1.8,
+          "lossDeltaPp": -7.5,
+          "rank": 18,
           "label": "Big swing"
         }
       },
@@ -555,18 +555,18 @@
         "xPts": 1.29,
         "marketXPts": 1.29,
         "formXPts": 1.006,
-        "formExpectedGoalsFor": 1.108,
-        "formExpectedGoalsAgainst": 1.659,
+        "formExpectedGoalsFor": 1.11,
+        "formExpectedGoalsAgainst": 1.663,
         "blendedXPts": 1.148,
         "leverage": {
-          "winSurvivalPct": 57.9,
-          "drawSurvivalPct": 44.7,
-          "lossSurvivalPct": 36.6,
-          "swingPp": 21.3,
-          "winDeltaPp": 11.9,
+          "winSurvivalPct": 57.6,
+          "drawSurvivalPct": 44.2,
+          "lossSurvivalPct": 36,
+          "swingPp": 21.6,
+          "winDeltaPp": 12.1,
           "drawDeltaPp": -1.3,
           "lossDeltaPp": -9.4,
-          "rank": 2,
+          "rank": 1,
           "label": "Season-defining swing"
         }
       },
@@ -579,18 +579,18 @@
         "xPts": 1.39,
         "marketXPts": 1.39,
         "formXPts": 1.343,
-        "formExpectedGoalsFor": 1.312,
-        "formExpectedGoalsAgainst": 1.35,
+        "formExpectedGoalsFor": 1.314,
+        "formExpectedGoalsAgainst": 1.353,
         "blendedXPts": 1.366,
         "leverage": {
-          "winSurvivalPct": 56.2,
-          "drawSurvivalPct": 43.6,
-          "lossSurvivalPct": 37.3,
-          "swingPp": 18.8,
-          "winDeltaPp": 10.1,
-          "drawDeltaPp": -2.4,
-          "lossDeltaPp": -8.7,
-          "rank": 7,
+          "winSurvivalPct": 55.6,
+          "drawSurvivalPct": 43.2,
+          "lossSurvivalPct": 36.6,
+          "swingPp": 19,
+          "winDeltaPp": 10.2,
+          "drawDeltaPp": -2.3,
+          "lossDeltaPp": -8.8,
+          "rank": 6,
           "label": "Huge swing"
         }
       }
@@ -1102,10 +1102,6 @@
     ],
     "sources": [
       {
-        "label": "Opta supercomputer predicted points for all 20 clubs and relegation probabilities where published, Christmas Day 25 December 2026",
-        "url": "https://www.livescore.com/en/news/football/premier-league/supercomputer-predicts-final-premier-league-standings-on-christmas-day-si/"
-      },
-      {
         "label": "Opta Christmas Day table including Everton and Nottingham Forest relegation percentages, 25 December 2026",
         "url": "https://api2.lufcmot.com/news/supercomputer-predicts-final-premier-league-standings-on-christmas-day"
       },
@@ -1220,6 +1216,10 @@
       {
         "label": "Coventry City v Chelsea margin-free win and draw percentages for 27 December 2026 fixture",
         "url": "https://sportsbetscout.com/predictions/football/premier-league/coventry-city-vs-chelsea-2026-12-27"
+      },
+      {
+        "label": "Coventry v Chelsea match odds us 7/2, draw 7/2, Chelsea 13/20, 24 December 2026",
+        "url": "https://footballgroundguide.com/mrfixitstips/football/previews/coventry-vs-chelsea-prediction-and-betting-tips.html"
       }
     ],
     "table": [
@@ -1243,6 +1243,25 @@
         "won": 11
       },
       {
+        "drawn": 5,
+        "form": [
+          "D",
+          "D",
+          "W",
+          "W",
+          "D"
+        ],
+        "ga": 22,
+        "gd": 12,
+        "gf": 34,
+        "lost": 3,
+        "played": 18,
+        "points": 35,
+        "pos": 2,
+        "team": "Manchester City",
+        "won": 10
+      },
+      {
         "drawn": 4,
         "form": [
           "D",
@@ -1257,27 +1276,8 @@
         "lost": 4,
         "played": 18,
         "points": 34,
-        "pos": 2,
-        "team": "Brighton",
-        "won": 10
-      },
-      {
-        "drawn": 4,
-        "form": [
-          "W",
-          "D",
-          "D",
-          "W",
-          "W"
-        ],
-        "ga": 22,
-        "gd": 12,
-        "gf": 34,
-        "lost": 3,
-        "played": 17,
-        "points": 34,
         "pos": 3,
-        "team": "Manchester City",
+        "team": "Brighton",
         "won": 10
       },
       {
@@ -1452,6 +1452,25 @@
         "won": 6
       },
       {
+        "drawn": 7,
+        "form": [
+          "D",
+          "L",
+          "L",
+          "L",
+          "D"
+        ],
+        "ga": 25,
+        "gd": -7,
+        "gf": 18,
+        "lost": 7,
+        "played": 18,
+        "points": 19,
+        "pos": 13,
+        "team": "Everton",
+        "won": 4
+      },
+      {
         "drawn": 6,
         "form": [
           "D",
@@ -1466,27 +1485,8 @@
         "lost": 7,
         "played": 17,
         "points": 18,
-        "pos": 13,
-        "team": "Nottingham Forest",
-        "won": 4
-      },
-      {
-        "drawn": 6,
-        "form": [
-          "L",
-          "D",
-          "L",
-          "L",
-          "L"
-        ],
-        "ga": 25,
-        "gd": -7,
-        "gf": 18,
-        "lost": 7,
-        "played": 17,
-        "points": 18,
         "pos": 14,
-        "team": "Everton",
+        "team": "Nottingham Forest",
         "won": 4
       },
       {
@@ -2126,8 +2126,12 @@
         "fixtures": [
           {
             "away": "Manchester City",
+            "awayGoals": 0,
+            "awayScore": 0,
             "date": "Tue 29 Dec",
             "home": "Everton",
+            "homeGoals": 0,
+            "homeScore": 0,
             "kickoff": "20:15",
             "wanted": "away",
             "kickoffAt": "2026-12-29T20:15:00.000Z"
@@ -2194,131 +2198,131 @@
     },
     "formRatings": {
       "Arsenal": {
-        "attack": 1.1479,
-        "defenceLeak": 0.7482,
-        "gfPerGameShrunk": 1.6084,
-        "gaPerGameShrunk": 1.0484
-      },
-      "Brighton": {
-        "attack": 1.3233,
-        "defenceLeak": 0.6371,
-        "gfPerGameShrunk": 1.8542,
-        "gaPerGameShrunk": 0.8927
+        "attack": 1.1527,
+        "defenceLeak": 0.7507,
+        "gfPerGameShrunk": 1.6058,
+        "gaPerGameShrunk": 1.0458
       },
       "Manchester City": {
-        "attack": 1.2906,
-        "defenceLeak": 0.948,
-        "gfPerGameShrunk": 1.8084,
-        "gaPerGameShrunk": 1.3284
+        "attack": 1.2464,
+        "defenceLeak": 0.9151,
+        "gfPerGameShrunk": 1.7363,
+        "gaPerGameShrunk": 1.2748
+      },
+      "Brighton": {
+        "attack": 1.3292,
+        "defenceLeak": 0.639,
+        "gfPerGameShrunk": 1.8517,
+        "gaPerGameShrunk": 0.8902
       },
       "Leeds United": {
-        "attack": 1.0488,
-        "defenceLeak": 0.692,
-        "gfPerGameShrunk": 1.4696,
-        "gaPerGameShrunk": 0.9696
+        "attack": 1.0531,
+        "defenceLeak": 0.6942,
+        "gfPerGameShrunk": 1.4671,
+        "gaPerGameShrunk": 0.9671
       },
       "Liverpool": {
-        "attack": 1.0051,
-        "defenceLeak": 0.8053,
-        "gfPerGameShrunk": 1.4084,
-        "gaPerGameShrunk": 1.1284
+        "attack": 1.0091,
+        "defenceLeak": 0.8081,
+        "gfPerGameShrunk": 1.4058,
+        "gaPerGameShrunk": 1.1258
       },
       "Aston Villa": {
-        "attack": 1.205,
-        "defenceLeak": 0.9766,
-        "gfPerGameShrunk": 1.6884,
-        "gaPerGameShrunk": 1.3684
+        "attack": 1.2101,
+        "defenceLeak": 0.9804,
+        "gfPerGameShrunk": 1.6858,
+        "gaPerGameShrunk": 1.3658
       },
       "Brentford": {
-        "attack": 1.1479,
-        "defenceLeak": 0.8053,
-        "gfPerGameShrunk": 1.6084,
-        "gaPerGameShrunk": 1.1284
+        "attack": 1.1527,
+        "defenceLeak": 0.8081,
+        "gfPerGameShrunk": 1.6058,
+        "gaPerGameShrunk": 1.1258
       },
       "Chelsea": {
-        "attack": 1.2621,
-        "defenceLeak": 1.1764,
-        "gfPerGameShrunk": 1.7684,
-        "gaPerGameShrunk": 1.6484
+        "attack": 1.2676,
+        "defenceLeak": 1.1814,
+        "gfPerGameShrunk": 1.7658,
+        "gaPerGameShrunk": 1.6458
       },
       "Newcastle United": {
-        "attack": 1.0622,
-        "defenceLeak": 0.9766,
-        "gfPerGameShrunk": 1.4884,
-        "gaPerGameShrunk": 1.3684
+        "attack": 1.0666,
+        "defenceLeak": 0.9804,
+        "gfPerGameShrunk": 1.4858,
+        "gaPerGameShrunk": 1.3658
       },
       "Hull City": {
-        "attack": 0.939,
-        "defenceLeak": 0.9116,
-        "gfPerGameShrunk": 1.3157,
-        "gaPerGameShrunk": 1.2773
+        "attack": 0.9427,
+        "defenceLeak": 0.9151,
+        "gfPerGameShrunk": 1.3133,
+        "gaPerGameShrunk": 1.2748
       },
       "Tottenham Hotspur": {
-        "attack": 0.8292,
-        "defenceLeak": 0.8018,
-        "gfPerGameShrunk": 1.1619,
-        "gaPerGameShrunk": 1.1234
+        "attack": 0.8323,
+        "defenceLeak": 0.8047,
+        "gfPerGameShrunk": 1.1594,
+        "gaPerGameShrunk": 1.1209
       },
       "AFC Bournemouth": {
-        "attack": 0.948,
-        "defenceLeak": 0.9766,
-        "gfPerGameShrunk": 1.3284,
-        "gaPerGameShrunk": 1.3684
-      },
-      "Nottingham Forest": {
-        "attack": 0.8053,
-        "defenceLeak": 0.9766,
-        "gfPerGameShrunk": 1.1284,
-        "gaPerGameShrunk": 1.3684
+        "attack": 0.9517,
+        "defenceLeak": 0.9804,
+        "gfPerGameShrunk": 1.3258,
+        "gaPerGameShrunk": 1.3658
       },
       "Everton": {
-        "attack": 0.8339,
-        "defenceLeak": 1.0337,
-        "gfPerGameShrunk": 1.1684,
-        "gaPerGameShrunk": 1.4484
+        "attack": 0.8047,
+        "defenceLeak": 0.9979,
+        "gfPerGameShrunk": 1.1209,
+        "gaPerGameShrunk": 1.3902
+      },
+      "Nottingham Forest": {
+        "attack": 0.8081,
+        "defenceLeak": 0.9804,
+        "gfPerGameShrunk": 1.1258,
+        "gaPerGameShrunk": 1.3658
       },
       "Sunderland": {
-        "attack": 0.7768,
-        "defenceLeak": 1.0337,
-        "gfPerGameShrunk": 1.0884,
-        "gaPerGameShrunk": 1.4484
+        "attack": 0.7794,
+        "defenceLeak": 1.0378,
+        "gfPerGameShrunk": 1.0858,
+        "gaPerGameShrunk": 1.4458
       },
       "Coventry City": {
-        "attack": 0.8339,
-        "defenceLeak": 1.3763,
-        "gfPerGameShrunk": 1.1684,
-        "gaPerGameShrunk": 1.9284
+        "attack": 0.8368,
+        "defenceLeak": 1.3824,
+        "gfPerGameShrunk": 1.1658,
+        "gaPerGameShrunk": 1.9258
       },
       "Manchester United": {
-        "attack": 0.9766,
-        "defenceLeak": 1.3192,
-        "gfPerGameShrunk": 1.3684,
-        "gaPerGameShrunk": 1.8484
+        "attack": 0.9804,
+        "defenceLeak": 1.325,
+        "gfPerGameShrunk": 1.3658,
+        "gaPerGameShrunk": 1.8458
       },
       "Fulham": {
-        "attack": 0.7482,
-        "defenceLeak": 1.0908,
-        "gfPerGameShrunk": 1.0484,
-        "gaPerGameShrunk": 1.5284
+        "attack": 0.7507,
+        "defenceLeak": 1.0953,
+        "gfPerGameShrunk": 1.0458,
+        "gaPerGameShrunk": 1.5258
       },
       "Crystal Palace": {
-        "attack": 0.9766,
-        "defenceLeak": 1.4334,
-        "gfPerGameShrunk": 1.3684,
-        "gaPerGameShrunk": 2.0084
+        "attack": 0.9804,
+        "defenceLeak": 1.4398,
+        "gfPerGameShrunk": 1.3658,
+        "gaPerGameShrunk": 2.0058
       },
       "Ipswich Town": {
-        "attack": 0.8339,
-        "defenceLeak": 1.3192,
-        "gfPerGameShrunk": 1.1684,
-        "gaPerGameShrunk": 1.8484
+        "attack": 0.8368,
+        "defenceLeak": 1.325,
+        "gfPerGameShrunk": 1.1658,
+        "gaPerGameShrunk": 1.8458
       }
     },
     "formModel": {
       "available": true,
       "label": "Form xPts — goals scored/conceded this season, shrunk toward the league average. Not xG.",
       "priorGames": 8,
-      "leagueAvgGoalsPerTeamGame": 1.4012,
+      "leagueAvgGoalsPerTeamGame": 1.3931,
       "homeMultiplier": 1.15,
       "awayMultiplier": 0.8696,
       "marketWeight": 0.5,
@@ -2326,8 +2330,8 @@
       "totals": {
         "fixtures": 21,
         "marketXPts": 21.37,
-        "formXPts": 18.43,
-        "blendedXPts": 19.9
+        "formXPts": 18.4,
+        "blendedXPts": 19.89
       }
     },
     "leverageModel": {
@@ -2335,11 +2339,11 @@
       "asOf": "29 December 2026",
       "runs": 50000,
       "seed": 20261221,
-      "baselineSurvivalPct": 46,
+      "baselineSurvivalPct": 45.5,
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-29T21:44:45.885Z",
+      "mergedAt": "2026-12-29T22:46:15.625Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "17-18",
@@ -3070,8 +3074,8 @@
     "optaAsOf": "25 December 2026"
   },
   "status": {
-    "asOf": "2026-12-29T21:43:54.449Z",
-    "attemptedAt": "2026-12-29T21:42:55.203Z",
+    "asOf": "2026-12-29T22:44:38.584Z",
+    "attemptedAt": "2026-12-29T22:42:47.055Z",
     "error": null,
     "items": {
       "core": {
@@ -3080,7 +3084,7 @@
       },
       "editorial": {
         "fixtureOdds": "ok (0 completed, 0 partial/decimal stripped)",
-        "latest": "ok (62 stored)",
+        "latest": "kept stored (latest extraction exceeded 109s deadline)",
         "matchStats": "not full-time yet (no stats captured)",
         "odds": "kept stored (no usable fractional prices)",
         "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 25 December 2026)",
@@ -3091,6 +3095,6 @@
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-29T21:44:45.889Z"
+    "checkedAt": "2026-12-29T22:46:15.629Z"
   }
 }

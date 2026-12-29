@@ -106,7 +106,11 @@ describe("validate-data gate", () => {
         { home: "Everton", away: "Manchester City", date: "Tue 29 Dec", kickoff: "20:15", kickoffAt: "2026-12-29T20:15:00.000Z", wanted: "away" },
         { home: "Coventry City", away: "Brentford", date: "Wed 30 Dec", kickoff: "19:30", kickoffAt: "2026-12-30T19:30:00.000Z", wanted: "home" },
       ] };
+      // Pin both status times inside the next-round window: pinning
+      // checkedAt alone breaks once live status.asOf (last material
+      // change) advances past it (22:45 publish, 29 Dec 2026).
       d.status.checkedAt = "2026-12-29T21:44:45.889Z";
+      d.status.asOf = d.status.checkedAt;
       d.snapshot.provenance.mergedAt = d.status.checkedAt;
     });
     const r = run("validate-data.mjs", [path, path, "--allow-stale"]);
