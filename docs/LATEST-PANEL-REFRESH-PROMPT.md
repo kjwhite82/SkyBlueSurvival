@@ -22,6 +22,17 @@ Weekend panel must flip in the first run after round end/halfway.
 Trial monitoring: full runs logged per day; report runs/day in the
 morning briefing site section and Ops until Kevin ends the trial.
 
+Latest freshness (29 Dec 2026 incident): every refresh MUST
+search dated sources from the last 48 hours first (Coventry team
+news/press conference, next-opponent team news, rival manager/
+injury/transfer/odds stories) and emit any credible new story
+dated today/yesterday. Returning the stored feed unchanged is a
+FAILURE, never "ok": if no story newer than 36 hours (from end of
+its date) can be found, status must say editorial stale/failed
+with the newest date, so publish alerts Kevin. Date filter is
+publication date on the page, not crawl date; do not re-date old
+stories to look fresh.
+
 Core results rule (26 Dec 2026): the Fantasy Premier League API
 can leave `finished: false` after full-time while setting
 `finished_provisional: true` and `minutes: 90`. Treat that as a

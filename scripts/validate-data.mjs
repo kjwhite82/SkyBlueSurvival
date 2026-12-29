@@ -18,7 +18,8 @@
 // Provenance/stale checks: snapshot asOf (>36h error), refresh status
 // (>12h error), odds asOf (warns past 48h, never blocks core), Opta
 // asOf (warns past 7d / when missing, error past 14d), editorial newest
-// date (warns past 7d, error past 14d), and sources carrying a date
+// date (ALERT warning when newest story day ended >36h before
+// status.checkedAt — 29 Dec 2026 stale-Latest incident; error past 14d), and sources carrying a date
 // (undated sources warn; no dated source at all fails). Malformed
 // garbage of any shape is rejected with FAIL lines, never a stack trace.
 import { readFileSync } from "node:fs";
@@ -471,6 +472,12 @@ if (!editorial.length) {
   editorialSummary = `editorial newest ${new Date(editorialNewest).toISOString().slice(0, 10)}`;
   if (editorialDates.length < editorial.length)
     warnings.push(`${editorial.length - editorialDates.length} editorial item(s) have missing/unparseable dates`);
+  const checkedMs = parseDate(plain(data.status) ? data.status.checkedAt : null) ?? asOf;
+  // Day-granular dates: age from END of newest story day, so a
+  // yesterday story checked tonight does not false-alert, but
+  // 27 Dec newest checked 29 Dec evening (42h+) does.
+  if (checkedMs !== null && checkedMs - (editorialNewest + DAY) > 36 * 3600e3)
+    warnings.push(`EDITORIAL STALE ALERT: newest Latest item ${editorialSummary.slice(17)} is over 36h old at publish check; editorial extraction returned stored/no fresh stories — alert Kevin, do not report ok`);
   if (asOf !== null && asOf - editorialNewest > 14 * DAY)
     staleError(`newest editorial item ${editorialSummary.slice(17)} lags snapshot ${snap.asOf} by over 14 days`);
   else if (asOf !== null && asOf - editorialNewest > 7 * DAY)

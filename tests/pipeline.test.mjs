@@ -433,6 +433,14 @@ describe("provenance / stale checks", () => {
     expect(relaxed.status).toBe(0); // downgraded, but visible
     expect(relaxed.stderr).toContain("--allow-stale: warning only");
   });
+  test("editorial stale alert fires when newest Latest over 36h old (29 Dec incident)", () => {
+    const stale = tmpData((d) => freshen(d, 0, 3));
+    const r = run("validate-data.mjs", [stale.path, join(root, "data.json"), "--allow-spread"]);
+    expect(r.stderr).toContain("EDITORIAL STALE ALERT");
+    const fresh = tmpData((d) => freshen(d, 0, 1));
+    const r2 = run("validate-data.mjs", [fresh.path, join(root, "data.json"), "--allow-spread"]);
+    expect(r2.stderr).not.toContain("EDITORIAL STALE ALERT");
+  });
   test("sources: undated warn, none dated fails, garbage explicit date fails", () => {
     const current = run("validate-data.mjs",
       [join(root, "data.json"), join(root, "data.json"), "--allow-stale", "--allow-spread"]);

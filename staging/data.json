@@ -1102,10 +1102,6 @@
     ],
     "sources": [
       {
-        "label": "Premier League title odds supporting market strength, accurate as of 22 December 2026",
-        "url": "https://Oddspedia.com/insights/football/premier-league-winner-odds"
-      },
-      {
         "label": "Coventry City v Chelsea margin-free win and draw percentages for 27 December 2026 fixture",
         "url": "https://sportsbetscout.com/predictions/football/premier-league/coventry-city-vs-chelsea-2026-12-27"
       },
@@ -1202,7 +1198,7 @@
         "url": "https://allsport.com.ng/2026/12/20/supercomputer-has-updated-its-prediction-for-the-final-2026-27-premier-league-table-following-the-last-month-of-2026-27-season/"
       },
       {
-        "label": "Relegation odds via bet365 including Ipswich Town, Manchester City, Coventry City, Crystal Palace and Fulham, checked 29 December 2026",
+        "label": "Relegation odds via bet365 including Sunderland and Crystal Palace",
         "url": "https://www.compare.bet/betting/football/english-premier-league/relegation-odds"
       },
       {
@@ -1220,6 +1216,10 @@
       {
         "label": "Coventry City v Chelsea bookmakers' match odds, 22 December 2026",
         "url": "https://www.tipmantips.com/news/premier-league-christmas-fixtures-odds/"
+      },
+      {
+        "label": "Coventry City v Chelsea margin-free market percentages, updated 25 December 2026",
+        "url": "https://tipskick.com/premier-league/coventry-vs-chelsea-2026-12-27/"
       }
     ],
     "table": [
@@ -2121,65 +2121,67 @@
       ],
       "matchweek": 17,
       "next": {
-        "matchweek": 18,
+        "cushionAfter": 3,
+        "cushionBefore": 3,
         "fixtures": [
           {
-            "home": "Everton",
             "away": "Manchester City",
             "date": "Tue 29 Dec",
+            "home": "Everton",
             "kickoff": "20:15",
-            "kickoffAt": "2026-12-29T20:15:00.000Z",
-            "wanted": "away"
+            "wanted": "away",
+            "kickoffAt": "2026-12-29T20:15:00.000Z"
           },
           {
-            "home": "Coventry City",
             "away": "Brentford",
             "date": "Wed 30 Dec",
+            "home": "Coventry City",
             "kickoff": "19:30",
-            "kickoffAt": "2026-12-30T19:30:00.000Z",
-            "wanted": "home"
+            "wanted": "home",
+            "kickoffAt": "2026-12-30T19:30:00.000Z"
           },
           {
-            "home": "Crystal Palace",
             "away": "AFC Bournemouth",
             "date": "Wed 30 Dec",
+            "home": "Crystal Palace",
             "kickoff": "19:30",
-            "kickoffAt": "2026-12-30T19:30:00.000Z",
-            "wanted": "away"
+            "wanted": "draw",
+            "kickoffAt": "2026-12-30T19:30:00.000Z"
           },
           {
-            "home": "Fulham",
             "away": "Arsenal",
             "date": "Wed 30 Dec",
+            "home": "Fulham",
             "kickoff": "19:30",
-            "kickoffAt": "2026-12-30T19:30:00.000Z",
-            "wanted": "away"
+            "wanted": "away",
+            "kickoffAt": "2026-12-30T19:30:00.000Z"
           },
           {
-            "home": "Manchester United",
             "away": "Sunderland",
             "date": "Wed 30 Dec",
+            "home": "Manchester United",
             "kickoff": "19:30",
-            "kickoffAt": "2026-12-30T19:30:00.000Z",
-            "wanted": "away"
+            "wanted": "draw",
+            "kickoffAt": "2026-12-30T19:30:00.000Z"
           },
           {
-            "home": "Newcastle United",
             "away": "Nottingham Forest",
             "date": "Wed 30 Dec",
+            "home": "Newcastle United",
             "kickoff": "19:30",
-            "kickoffAt": "2026-12-30T19:30:00.000Z",
-            "wanted": "home"
+            "wanted": "home",
+            "kickoffAt": "2026-12-30T19:30:00.000Z"
           },
           {
-            "home": "Ipswich Town",
             "away": "Chelsea",
             "date": "Wed 30 Dec",
+            "home": "Ipswich Town",
             "kickoff": "20:15",
-            "kickoffAt": "2026-12-30T20:15:00.000Z",
-            "wanted": "away"
+            "wanted": "away",
+            "kickoffAt": "2026-12-30T20:15:00.000Z"
           }
-        ]
+        ],
+        "matchweek": 18
       },
       "flipsAt": "2026-12-28T20:37:30.000Z"
     },
@@ -2337,19 +2339,76 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-29T18:43:12.318Z",
+      "mergedAt": "2026-12-29T19:42:41.066Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "17-17",
-      "editorialItemsAdded": 3,
+      "editorialItemsAdded": 8,
       "kickoffWarnings": [],
       "optaAsOf": "25 December 2026",
       "oddsAsOf": "29 December 2026",
-      "editorialNewestDate": "2026-12-27",
-      "sourcesDated": 25,
-      "sourcesUndated": 5
+      "editorialNewestDate": "2026-12-29",
+      "sourcesDated": 24,
+      "sourcesUndated": 6
     },
     "latest": [
+      {
+        "category": "Team news",
+        "date": "29 Dec 2026",
+        "headline": "Rudoni major Brentford doubt",
+        "detail": "Lampard says Rudoni still has shoulder bone-bruising pain and will be assessed in the final 24 hours before Brentford, Hayters reports. Lose our four-goal creator and staying clear of the drop zone gets harder.",
+        "impact": "watch",
+        "sourceLabel": "Hayters",
+        "sourceUrl": "https://hayters.com/lampard-provides-update-on-rudonis-injury-ahead-of-brentford-clash/",
+        "tags": [
+          "injury"
+        ]
+      },
+      {
+        "category": "Suspension",
+        "date": "29 Dec 2026",
+        "headline": "Yirenkyi banned for Brentford",
+        "detail": "Yirenkyi is suspended against Brentford after his fifth yellow card against Chelsea, Sports Mole reports. One fewer option as we defend a three-point cushion above the drop zone.",
+        "impact": "helps",
+        "sourceLabel": "Sports Mole",
+        "sourceUrl": "https://www.sportsmole.co.uk/football/coventry-city/injury-news/team-news/coventry-vs-brentford-injury-suspension-list-predicted-xis_612032.html"
+      },
+      {
+        "category": "Team news",
+        "date": "29 Dec 2026",
+        "headline": "Brentford lose Jensen for Wednesday",
+        "detail": "Brentford midfielder Mathias Jensen misses Wednesday at our place with a knock, though goalkeeper Kelleher returns from suspension. Their midfield is weaker — that helps us in a three-point cushion defence.",
+        "impact": "helps",
+        "sourceLabel": "Football Toyoong",
+        "sourceUrl": "https://football.toyoong.com/premier-league/mathias-jensen-out-as-brentford-visit-coventry-with-kelleher-back/",
+        "tags": [
+          "injury"
+        ]
+      },
+      {
+        "category": "Manager pressure",
+        "date": "29 Dec 2026",
+        "headline": "Moyes scrutiny grows at Everton",
+        "detail": "Sky Sports say Moyes is under increasing scrutiny after seven league games without a win, with fans booing the Sunderland defeat. Everton sit two points above us — their slide is our target.",
+        "impact": "watch",
+        "sourceLabel": "Sky Sports",
+        "sourceUrl": "https://www.skysports.com/football/news/13628032/premier-league-talking-p",
+        "tags": [
+          "pressure"
+        ]
+      },
+      {
+        "category": "Transfer rumour",
+        "date": "29 Dec 2026",
+        "headline": "West Ham Simms move gathers pace",
+        "detail": "West Ham Zone report West Ham see a clear route to Simms in January after he missed our last three squads. Unconfirmed — a fringe exit only helps if January money strengthens us.",
+        "impact": "watch",
+        "sourceLabel": "West Ham Zone",
+        "sourceUrl": "https://www.westhamzone.com/transfers/west-ham-have-clear-ellis-simms-tap-in-after-recent-coventry-developments",
+        "tags": [
+          "transfer"
+        ]
+      },
       {
         "category": "Team news",
         "date": "27 Dec 2026",
@@ -2367,18 +2426,6 @@
         "date": "27 Dec 2026",
         "detail": "Fulham's 4-0 home defeat by Brighton stretched their winless league run to nine and made Arbeloa the 1/2 sack-race favourite. Turmoil at a club level on points with the drop zone could suit us, unless a change sparks them.",
         "headline": "Arbeloa favourite for sack",
-        "impact": "watch",
-        "sourceLabel": "Squawka",
-        "sourceUrl": "https://www.squawka.com/en/outright-markets/next-premier-league-manager-sacked-odds-27-12-2026/",
-        "tags": [
-          "pressure"
-        ]
-      },
-      {
-        "category": "Manager pressure",
-        "date": "27 Dec 2026",
-        "detail": "Everton have lost three straight and taken two points from six, pulling Moyes in from 28/1 to 8/1 in the sack race. With them only two points above us, their slide gives us a clear target to chase.",
-        "headline": "Moyes pressure grows",
         "impact": "watch",
         "sourceLabel": "Squawka",
         "sourceUrl": "https://www.squawka.com/en/outright-markets/next-premier-league-manager-sacked-odds-27-12-2026/",
@@ -3023,8 +3070,8 @@
     "optaAsOf": "25 December 2026"
   },
   "status": {
-    "asOf": "2026-12-29T18:30:13.415Z",
-    "attemptedAt": "2026-12-29T18:28:58.651Z",
+    "asOf": "2026-12-29T19:41:04.475Z",
+    "attemptedAt": "2026-12-29T19:40:28.912Z",
     "error": null,
     "items": {
       "core": {
@@ -3034,8 +3081,8 @@
       "editorial": {
         "fixtureOdds": "ok (0 completed, 0 partial/decimal stripped)",
         "latest": "ok (62 stored)",
-        "matchStats": "preserved published (FotMob, asOf 2026-12-28)",
-        "odds": "ok (asOf 28 December 2026)",
+        "matchStats": "not full-time yet (no stats captured)",
+        "odds": "kept stored (no usable fractional prices)",
         "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 25 December 2026)",
         "pundits": "ok (30 stored)"
       }
@@ -3044,6 +3091,6 @@
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-29T18:43:12.321Z"
+    "checkedAt": "2026-12-29T19:42:41.069Z"
   }
 }

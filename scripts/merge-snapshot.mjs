@@ -638,7 +638,7 @@ function mergeItems(pubItems, incItems, cap) {
     if (!/£|\bfee\b|wage|salary|squad cost|\bscr\b|\bpsr\b|headroom|budget|must sell|sell.*first|trim|owner.*fund|war chest|spending|overspend|threshold/.test(`${category} ${text}`)) tags.delete("money");
     if (/transfer|confirmed signing|confirmed sale/.test(category)
         || (/team news/.test(category) && /\blink\b|interest in a .*move|january move|left out amid/.test(text))) tags.add("transfer");
-    const injuryEvidence = /injur|\bdoubt|out until|out with|ankle|hamstring|\bquad\b|\bknee\b|\bcalf\b|shoulder blow|injured list|sweating on|monitored after|not in full training/.test(text);
+    const injuryEvidence = /injur|\bdoubt|out until|out with|ankle|hamstring|\bquad\b|\bknee\b|\bcalf\b|shoulder blow|bone bruising|\bknock\b|injured list|sweating on|monitored after|not in full training/.test(text);
     if (/injur/.test(category)
         || (/team news|club voice/.test(category) && injuryEvidence)) tags.add("injury");
     // Suspensions are not injuries (27 Dec 2026): Garner/Fulham pair/
@@ -821,8 +821,9 @@ report.optaAsOf = out.optaAsOf ?? null;
   report.editorialNewestDate = newest === null ? null : new Date(newest).toISOString().slice(0, 10);
   if (newest === null)
     report.provenanceWarnings.push("no dated editorial items (latest/updates/tracker)");
-  else if (outAsOfMs !== null && outAsOfMs - newest > 7 * 24 * 3600e3)
-    report.provenanceWarnings.push(`newest editorial item ${report.editorialNewestDate} lags snapshot ${out.asOf} by over 7 days`);
+  else if (outAsOfMs !== null && outAsOfMs - (newest + 24 * 3600e3) > 36 * 3600e3)
+    report.provenanceWarnings.push(`EDITORIAL STALE ALERT: newest Latest item ${report.editorialNewestDate} is over 36h old; editorial extraction returned stored/no fresh stories — alert Kevin`);
+  report.editorialStale = newest === null || (outAsOfMs !== null && outAsOfMs - (newest + 24 * 3600e3) > 36 * 3600e3);
   const sourceDated = s => {
     if (parseDate(s.date) !== null || parseDate(s.asOf) !== null || parseDate(s.checkedAt) !== null) return true;
     return typeof s.label === "string" &&

@@ -5,6 +5,17 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 29 December 2026 — v1.17.5 Latest freshness guard
+- Latest went stale at 27 Dec: editorial extraction timed out
+  28 Dec, then refreshes returned the stored feed while reporting
+  "ok (62 stored)" — no freshness check existed (7-day warning only).
+- Merge + validator now raise EDITORIAL STALE ALERT when the newest
+  Latest story day ended over 36h before publish check; refresh
+  prompt requires last-48h dated search and stale = failure, not ok.
+- Fresh 29 Dec stories published: Rudoni doubt, Yirenkyi ban,
+  Brentford Jensen out, Moyes scrutiny, Simms/West Ham update.
+- Injury tag evidence now includes knock/bone bruising.
+
 ## 29 December 2026 — v1.17.4 Weekend flip fix (stuck MW17 verdict)
 - Root causes: (1) update-schedule gate required the exact :45
   minute, but cron dispatch starts up to 5 minutes early, so the
