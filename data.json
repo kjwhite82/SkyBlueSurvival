@@ -1,6 +1,6 @@
 {
   "snapshot": {
-    "asOf": "29 December 2026",
+    "asOf": "30 December 2026",
     "cumulativePoints": [
       {
         "matchweek": 1,
@@ -619,7 +619,7 @@
     },
     "marketStrengthAsOf": "26 December 2026",
     "odds": {
-      "asOf": "29 December 2026",
+      "asOf": "30 December 2026",
       "coventry": "8/11",
       "ipswich": "4/11",
       "manCity": "4/6",
@@ -766,6 +766,17 @@
     ],
     "season": "2026/27 Premier League",
     "pundits": [
+      {
+        "pundit": "Adam Bate",
+        "background": "Sky Sports writer",
+        "outlet": "Sky Sports",
+        "date": "29 Dec 2026",
+        "sortDate": "2026-12-29",
+        "paraphrase": "Says our five wins are why we are still three points clear despite the league’s worst goal difference and heavy home defeats, and that Gus Hamer’s form is our likeliest route to a result against Brentford with Jack Rudoni struggling.",
+        "sentiment": "worried",
+        "kicker": "Hamer is the hope",
+        "sourceUrl": "https://www.skysports.com/football/news/13628032/premier-league-talking-points-as-spurs"
+      },
       {
         "background": "BBC CWR commentator",
         "date": "28 Dec 2026",
@@ -1087,24 +1098,9 @@
         "sentiment": "writing-off",
         "kicker": "All three go down",
         "sourceUrl": "https://www.skysports.com/football/news/13576703/premier-league-season-predictions-jamie-carragher-and-gary-neville-pick-the-title-winner-and-players-to-watch-in-2026-27"
-      },
-      {
-        "pundit": "Jamie Carragher",
-        "background": "Liverpool legend",
-        "outlet": "Sky Sports",
-        "date": "24 Aug 2026",
-        "sortDate": "2026-08-24",
-        "paraphrase": "Split with Neville on us: his relegated three were Ipswich, Hull and Sunderland. We survive in his book.",
-        "sentiment": "backing",
-        "kicker": "Not in his bottom 3",
-        "sourceUrl": "https://www.skysports.com/football/news/13576703/premier-league-season-predictions-jamie-carragher-and-gary-neville-pick-the-title-winner-and-players-to-watch-in-2026-27"
       }
     ],
     "sources": [
-      {
-        "label": "Opta Christmas Day table including Everton and Nottingham Forest relegation percentages, 25 December 2026",
-        "url": "https://api2.lufcmot.com/news/supercomputer-predicts-final-premier-league-standings-on-christmas-day"
-      },
       {
         "label": "Opta relegation percentage and predicted points for Ipswich Town",
         "url": "https://www.livescore.com/en/news/football/premier-league/supercomputer-predicts-man-utd-final-premier-league-standings-after-big-coventry-win-si/"
@@ -1186,7 +1182,7 @@
         "url": "https://allsport.com.ng/2026/12/20/supercomputer-has-updated-its-prediction-for-the-final-2026-27-premier-league-table-following-the-last-month-of-2026-27-season/"
       },
       {
-        "label": "Relegation odds via bet365 including Sunderland and Crystal Palace",
+        "label": "Relegation odds rechecked 30 December 2026 via bet365 — Ipswich 4/11, Man City 4/6, Coventry 8/11, Crystal Palace 6/4, Fulham 2/1",
         "url": "https://www.compare.bet/betting/football/english-premier-league/relegation-odds"
       },
       {
@@ -1220,6 +1216,10 @@
       {
         "label": "Coventry v Chelsea match odds us 7/2, draw 7/2, Chelsea 13/20, 24 December 2026",
         "url": "https://footballgroundguide.com/mrfixitstips/football/previews/coventry-vs-chelsea-prediction-and-betting-tips.html"
+      },
+      {
+        "label": "Opta supercomputer predicted points for all 20 clubs and relegation probabilities where published, Christmas Day 25 December 2026",
+        "url": "https://www.livescore.com/en/news/football/premier-league/supercomputer-predicts-final-premier-league-standings-on-christmas-day-si/"
       }
     ],
     "table": [
@@ -2336,24 +2336,24 @@
     },
     "leverageModel": {
       "available": true,
-      "asOf": "29 December 2026",
+      "asOf": "30 December 2026",
       "runs": 50000,
       "seed": 20261221,
       "baselineSurvivalPct": 45.5,
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-29T22:46:15.625Z",
+      "mergedAt": "2026-12-30T06:44:57.936Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "17-18",
-      "editorialItemsAdded": 4,
+      "editorialItemsAdded": 5,
       "kickoffWarnings": [],
       "optaAsOf": "25 December 2026",
-      "oddsAsOf": "29 December 2026",
+      "oddsAsOf": "30 December 2026",
       "editorialNewestDate": "2026-12-29",
-      "sourcesDated": 24,
-      "sourcesUndated": 6
+      "sourcesDated": 25,
+      "sourcesUndated": 5
     },
     "latest": [
       {
@@ -3057,25 +3057,13 @@
         "tags": [
           "pressure"
         ]
-      },
-      {
-        "category": "Must sell first",
-        "date": "15 Dec 2026",
-        "detail": "Chairman Mark Ashton says Ipswich will be active, but the squad is too big and must be trimmed to create Squad Cost Ratio headroom after ~£180–190m of summer spending.",
-        "headline": "Ipswich must trim first",
-        "impact": "helps",
-        "sourceLabel": "TWTD",
-        "sourceUrl": "https://www.twtd.co.uk/ipswich-town-news/53407/",
-        "tags": [
-          "money"
-        ]
       }
     ],
     "optaAsOf": "25 December 2026"
   },
   "status": {
-    "asOf": "2026-12-29T22:44:38.584Z",
-    "attemptedAt": "2026-12-29T22:42:47.055Z",
+    "asOf": "2026-12-30T06:26:12.475Z",
+    "attemptedAt": "2026-12-30T06:25:40.654Z",
     "error": null,
     "items": {
       "core": {
@@ -3084,7 +3072,7 @@
       },
       "editorial": {
         "fixtureOdds": "ok (0 completed, 0 partial/decimal stripped)",
-        "latest": "kept stored (latest extraction exceeded 109s deadline)",
+        "latest": "ok (62 stored)",
         "matchStats": "not full-time yet (no stats captured)",
         "odds": "kept stored (no usable fractional prices)",
         "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 25 December 2026)",
@@ -3095,6 +3083,6 @@
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-29T22:46:15.629Z"
+    "checkedAt": "2026-12-30T06:44:57.939Z"
   }
 }
