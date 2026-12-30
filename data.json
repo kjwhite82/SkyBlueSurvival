@@ -622,17 +622,17 @@
       "asOf": "30 December 2026",
       "coventry": "8/11",
       "ipswich": "4/11",
-      "manCity": "4/6",
+      "manCity": "8/13",
       "rivals": {
         "Coventry City": "8/11",
         "Crystal Palace": "6/4",
-        "Everton": "10/1",
+        "Everton": "7/1",
         "Fulham": "2/1",
-        "Hull City": "8/1",
+        "Hull City": "10/1",
         "Ipswich Town": "4/11",
-        "Manchester City": "4/6",
-        "Manchester United": "5/1",
-        "Sunderland": "10/3"
+        "Manchester City": "8/13",
+        "Manchester United": "8/1",
+        "Sunderland": "3/1"
       }
     },
     "opta": [
@@ -1102,18 +1102,6 @@
     ],
     "sources": [
       {
-        "label": "Coventry City v Chelsea bookmakers' averaged win and draw percentages, predicted 26 December 2026",
-        "url": "https://tablepredictor.co.uk/premier-league/2026-27/coventry-city-vs-chelsea/"
-      },
-      {
-        "label": "Coventry City v Chelsea best match prices checked on 26 December 2026",
-        "url": "https://sportsbuddy.ng/match-preview/coventry-city-vs-chelsea-prediction"
-      },
-      {
-        "label": "Opta Christmas Day predicted points and relegation chances for Nottingham Forest, Everton, Fulham, Coventry City and Manchester United, 25 December 2026",
-        "url": "https://lufcmot.com/news/supercomputer-predicts-final-premier-league-standings-on-christmas-day"
-      },
-      {
         "label": "Coventry City v Chelsea fixture odds and chances, refreshed 26 December 2026",
         "url": "https://www.oddvora.com/match/1557528-coventry-vs-chelsea"
       },
@@ -1162,7 +1150,7 @@
         "url": "https://allsport.com.ng/2026/12/20/supercomputer-has-updated-its-prediction-for-the-final-2026-27-premier-league-table-following-the-last-month-of-2026-27-season/"
       },
       {
-        "label": "Relegation odds rechecked 30 December 2026 via bet365 — Ipswich 4/11, Man City 4/6, Coventry 8/11",
+        "label": "Relegation odds via bet365 including Sunderland and Crystal Palace",
         "url": "https://www.compare.bet/betting/football/english-premier-league/relegation-odds"
       },
       {
@@ -1220,6 +1208,18 @@
       {
         "label": "Title odds for Arsenal, Liverpool, Manchester City and Brighton supporting market strength, 21 December 2026",
         "url": "https://www.squawka.com/en/outright-markets/premier-league-title-odds-21-12-2026/"
+      },
+      {
+        "label": "Opta supercomputer Everton relegation chance and predicted points",
+        "url": "https://www.everton.news/evertons-chance-of-premier-league-relegation-according-to-optas-supercomputer/"
+      },
+      {
+        "label": "Premier League title odds supporting market strength, read on 25 December 2026",
+        "url": "https://allay.pro/guides/premier-league-title-odds-christmas-2026"
+      },
+      {
+        "label": "Relegation odds rechecked 30 December 2026 — Ipswich 4/11, Manchester City 8/13, Coventry 8/11, Crystal Palace 6/4, Fulham 2/1 (bet365 via Oddspedia)",
+        "url": "https://oddspedia.com/insights/football/premier-league-relegation-odds"
       }
     ],
     "table": [
@@ -2343,7 +2343,7 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-30T19:46:54.716Z",
+      "mergedAt": "2026-12-30T20:45:49.124Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "17-18",
@@ -2352,8 +2352,8 @@
       "optaAsOf": "25 December 2026",
       "oddsAsOf": "30 December 2026",
       "editorialNewestDate": "2026-12-29",
-      "sourcesDated": 26,
-      "sourcesUndated": 4
+      "sourcesDated": 24,
+      "sourcesUndated": 6
     },
     "latest": [
       {
@@ -3062,8 +3062,8 @@
     "optaAsOf": "25 December 2026"
   },
   "status": {
-    "asOf": "2026-12-30T19:45:01.180Z",
-    "attemptedAt": "2026-12-30T19:43:09.395Z",
+    "asOf": "2026-12-30T20:44:23.435Z",
+    "attemptedAt": "2026-12-30T20:42:32.105Z",
     "error": null,
     "items": {
       "core": {
@@ -3071,11 +3071,11 @@
         "warnings": []
       },
       "editorial": {
-        "fixtureOdds": "ok (0 completed, 0 partial/decimal stripped)",
-        "latest": "kept stored (latest extraction exceeded 109s deadline)",
+        "fixtureOdds": "kept stored",
+        "latest": "ok (62 stored)",
         "matchStats": "not full-time yet (no stats captured)",
-        "odds": "kept stored (no usable fractional prices)",
-        "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 25 December 2026)",
+        "odds": "kept stored (odds/opta extraction exceeded 108s deadline)",
+        "opta": "kept stored",
         "pundits": "ok (30 stored)"
       }
     },
@@ -3083,6 +3083,6 @@
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-30T19:46:54.720Z"
+    "checkedAt": "2026-12-30T20:45:49.127Z"
   }
 }
