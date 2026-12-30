@@ -1102,14 +1102,6 @@
     ],
     "sources": [
       {
-        "label": "Opta supercomputer Everton relegation chance and predicted points",
-        "url": "https://www.everton.news/evertons-chance-of-premier-league-relegation-according-to-optas-supercomputer/"
-      },
-      {
-        "label": "Premier League title odds supporting market strength, read on 25 December 2026",
-        "url": "https://allay.pro/guides/premier-league-title-odds-christmas-2026"
-      },
-      {
         "label": "Coventry City v Chelsea bookmakers' averaged win and draw percentages, predicted 26 December 2026",
         "url": "https://tablepredictor.co.uk/premier-league/2026-27/coventry-city-vs-chelsea/"
       },
@@ -1170,7 +1162,7 @@
         "url": "https://allsport.com.ng/2026/12/20/supercomputer-has-updated-its-prediction-for-the-final-2026-27-premier-league-table-following-the-last-month-of-2026-27-season/"
       },
       {
-        "label": "Relegation odds via bet365 including Sunderland and Crystal Palace",
+        "label": "Relegation odds rechecked 30 December 2026 via bet365 — Ipswich 4/11, Man City 4/6, Coventry 8/11",
         "url": "https://www.compare.bet/betting/football/english-premier-league/relegation-odds"
       },
       {
@@ -1220,6 +1212,14 @@
       {
         "label": "Relegation odds rechecked 30 December 2026 — Ipswich 4/11, Manchester City 4/6, Coventry 8/11, Crystal Palace 6/4, Fulham 2/1 (Squawka)",
         "url": "https://www.squawka.com/en/outright-markets/premier-league-relegation-odds-27-12-2026/"
+      },
+      {
+        "label": "Relegation odds including Crystal Palace at 11/8, 20 December 2026",
+        "url": "https://www.squawka.com/en/outright-markets/premier-league-relegation-odds-20-12-2026/"
+      },
+      {
+        "label": "Title odds for Arsenal, Liverpool, Manchester City and Brighton supporting market strength, 21 December 2026",
+        "url": "https://www.squawka.com/en/outright-markets/premier-league-title-odds-21-12-2026/"
       }
     ],
     "table": [
@@ -2343,7 +2343,7 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-30T18:43:31.974Z",
+      "mergedAt": "2026-12-30T19:46:54.716Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "17-18",
@@ -2352,8 +2352,8 @@
       "optaAsOf": "25 December 2026",
       "oddsAsOf": "30 December 2026",
       "editorialNewestDate": "2026-12-29",
-      "sourcesDated": 24,
-      "sourcesUndated": 6
+      "sourcesDated": 26,
+      "sourcesUndated": 4
     },
     "latest": [
       {
@@ -3062,8 +3062,8 @@
     "optaAsOf": "25 December 2026"
   },
   "status": {
-    "asOf": "2026-12-30T18:31:06.234Z",
-    "attemptedAt": "2026-12-30T18:29:14.420Z",
+    "asOf": "2026-12-30T19:45:01.180Z",
+    "attemptedAt": "2026-12-30T19:43:09.395Z",
     "error": null,
     "items": {
       "core": {
@@ -3071,11 +3071,11 @@
         "warnings": []
       },
       "editorial": {
-        "fixtureOdds": "kept stored",
-        "latest": "ok (62 stored)",
+        "fixtureOdds": "ok (0 completed, 0 partial/decimal stripped)",
+        "latest": "kept stored (latest extraction exceeded 109s deadline)",
         "matchStats": "not full-time yet (no stats captured)",
-        "odds": "kept stored (odds/opta extraction exceeded 109s deadline)",
-        "opta": "kept stored",
+        "odds": "kept stored (no usable fractional prices)",
+        "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 25 December 2026)",
         "pundits": "ok (30 stored)"
       }
     },
@@ -3083,6 +3083,6 @@
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-30T18:43:31.978Z"
+    "checkedAt": "2026-12-30T19:46:54.720Z"
   }
 }
