@@ -123,22 +123,34 @@ describe("v1.14.4 weekend verdicts are specific, never duplicative", () => {
 
   test("merge cleans generic/duplicative verdicts, validator fails closed", () => {
     const dir = mkdtempSync(join(tmpdir(), "v1144-"));
-    const incoming = structuredClone(data);
+    // Synthetic published verdicts (30 Dec 2026): the stored round
+    // flips, so which fixtures carry verdicts must not be assumed.
+    const published = structuredClone(data);
+    const covFixture = published.snapshot.weekend.fixtures
+      .find((f) => f.home === "Coventry City" || f.away === "Coventry City");
+    const otherFixture = published.snapshot.weekend.fixtures
+      .find((f) => f !== covFixture);
+    covFixture.verdict = "Specific published line for our game.";
+    otherFixture.verdict = "Specific published line for theirs.";
+    const incoming = structuredClone(published);
     for (const f of incoming.snapshot.weekend.fixtures) {
-      if (f.home === "Coventry City") f.verdict = "That hurts us.";
-      if (f.home === "Everton") f.verdict = "Sunderland leapfrog us — hurts.";
+      if (f.home === covFixture.home && f.away === covFixture.away) f.verdict = "That hurts us.";
+      if (f.home === otherFixture.home && f.away === otherFixture.away) f.verdict = "Sunderland leapfrog us — hurts.";
     }
-    const incPath = join(dir, "inc.json"), outPath = join(dir, "out.json");
+    const incPath = join(dir, "inc.json"), pubPath = join(dir, "pub.json"), outPath = join(dir, "out.json");
     writeFileSync(incPath, JSON.stringify(incoming));
+    writeFileSync(pubPath, JSON.stringify(published));
     execFileSync("node",
-      [join(root, "scripts/merge-snapshot.mjs"), incPath, join(root, "data.json"), outPath],
+      [join(root, "scripts/merge-snapshot.mjs"), incPath, pubPath, outPath],
       { encoding: "utf8" });
     const merged = JSON.parse(readFileSync(outPath, "utf8"));
-    const byHome = new Map(merged.snapshot.weekend.fixtures.map((f) => [f.home, f]));
+    const byPair = new Map(merged.snapshot.weekend.fixtures
+      .map((f) => [`${f.home}|${f.away}`, f]));
     // Generic incoming falls back to the published specific line.
-    expect(byHome.get("Coventry City").verdict)
-      .toBe("Chelsea too strong; cushion down to three.");
-    expect(byHome.get("Everton").verdict).toBe("Sunderland leapfrog us.");
+    expect(byPair.get(`${covFixture.home}|${covFixture.away}`).verdict)
+      .toBe("Specific published line for our game.");
+    expect(byPair.get(`${otherFixture.home}|${otherFixture.away}`).verdict)
+      .toBe("Sunderland leapfrog us.");
 
     const bad = structuredClone(data);
     bad.snapshot.weekend.fixtures[0].verdict = "That hurts us.";

@@ -97,19 +97,31 @@ describe("validate-data gate", () => {
   });
   test("played spread 1 passes while weekend.next round window is open", () => {
     const { path } = tmpData((d) => {
+      // Relative to the live table (30 Dec 2026: hard-coded MW17/18
+      // targets broke once Coventry played 18 and fixtures shrank).
+      // Coventry played stays live so fixture count stays valid;
+      // two other clubs sit one game behind for a spread of 1.
+      const cov = d.snapshot.table.find((x) => x.team === "Coventry City");
+      let behind = 0;
       for (const t of d.snapshot.table) {
-        const target = ["Brighton", "Leeds United"].includes(t.team) ? 18 : 17;
+        const target = t.team !== "Coventry City" && behind < 2 && t.lost > 0
+          ? (behind++, cov.played - 1) : cov.played;
         t.lost += target - t.played; t.played = target;
       }
       for (const f of d.snapshot.weekend.fixtures) { f.homeGoals ??= 0; f.awayGoals ??= 0; }
-      d.snapshot.weekend.next = { matchweek: 18, fixtures: [
-        { home: "Everton", away: "Manchester City", date: "Tue 29 Dec", kickoff: "20:15", kickoffAt: "2026-12-29T20:15:00.000Z", wanted: "away" },
-        { home: "Coventry City", away: "Brentford", date: "Wed 30 Dec", kickoff: "19:30", kickoffAt: "2026-12-30T19:30:00.000Z", wanted: "home" },
+      d.snapshot.weekend.matchweek = cov.played;
+      const now = Date.now();
+      const label = d.snapshot.weekend.fixtures[0];
+      d.snapshot.weekend.next = { matchweek: cov.played + 1, fixtures: [
+        { home: label.home, away: label.away, date: label.date, kickoff: label.kickoff,
+          kickoffAt: new Date(now - 3_600_000).toISOString(), wanted: "away" },
+        { home: "Coventry City", away: d.snapshot.table.find((x) => x.team !== "Coventry City").team, date: label.date, kickoff: label.kickoff,
+          kickoffAt: new Date(now + 3_600_000).toISOString(), wanted: "home" },
       ] };
       // Pin both status times inside the next-round window: pinning
       // checkedAt alone breaks once live status.asOf (last material
       // change) advances past it (22:45 publish, 29 Dec 2026).
-      d.status.checkedAt = "2026-12-29T21:44:45.889Z";
+      d.status.checkedAt = new Date(now).toISOString();
       d.status.asOf = d.status.checkedAt;
       d.snapshot.provenance.mergedAt = d.status.checkedAt;
     });
@@ -171,6 +183,38 @@ describe("merge-snapshot monotonicity", () => {
     expect(r.status).toBe(0);
     expect(JSON.parse(r.stdout).coreAccepted).toBe(true);
     expect(readJson(out).snapshot.pundits.length).toBeGreaterThan(0);
+  });
+  test("incoming round promotes once Coventry have played it, even with a late fixture pending", () => {
+    // 30 Dec 2026: Coventry's MW18 result was in but Ipswich v
+    // Chelsea (20:15) was still pending, so merge wrapped MW18 as
+    // weekend.next, weekend stayed MW17 behind Coventry played 18,
+    // and validation blocked the 21:45 publish. Relative to the
+    // live table so the test survives the season moving on.
+    const published = tmpData((d) => {
+      const cov = d.snapshot.table.find((x) => x.team === "Coventry City");
+      const others = d.snapshot.table.filter((x) => x.team !== "Coventry City");
+      d.snapshot.weekend = { matchweek: cov.played - 1, fixtures: [
+        { home: "Coventry City", away: others[0].team, date: "Sat 1 Jan", kickoff: "15:00",
+          wanted: "home", homeGoals: 0, awayGoals: 0 },
+      ] };
+    });
+    const incoming = tmpData((d) => {
+      const cov = d.snapshot.table.find((x) => x.team === "Coventry City");
+      const others = d.snapshot.table.filter((x) => x.team !== "Coventry City");
+      d.snapshot.weekend = { matchweek: cov.played, fixtures: [
+        { home: "Coventry City", away: others[0].team, date: "Wed 30 Dec", kickoff: "19:30",
+          wanted: "home", homeGoals: 1, awayGoals: 3 },
+        { home: others[1].team, away: others[2].team, date: "Wed 30 Dec", kickoff: "20:15",
+          wanted: "draw" },
+      ] };
+    });
+    const out = join(scratch, `merged-${seq++}.json`);
+    const r = run("merge-snapshot.mjs", [incoming.path, published.path, out]);
+    expect(r.status).toBe(0);
+    const merged = readJson(out);
+    const cov = merged.snapshot.table.find((x) => x.team === "Coventry City");
+    expect(merged.snapshot.weekend.matchweek).toBe(cov.played);
+    expect(merged.snapshot.weekend.fixtures[0].homeGoals).toBe(1);
   });
   test("quiet merge advances checkedAt, preserves last change; material merge advances both", () => {
     const published = readJson(join(root, "data.json"));

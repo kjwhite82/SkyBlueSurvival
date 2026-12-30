@@ -399,7 +399,14 @@ if (incWeekendValid) {
     return { ...round, fixtures };
   };
   const pubFs = arr(pub.weekend?.fixtures).filter(plain);
+  // Wrap-as-next only while Coventry have not played the incoming
+  // round. Once they have (30 Dec 2026: Brentford result in, one
+  // late kick-off still pending), keeping the previous round as
+  // current left weekend.matchweek behind Coventry played, the
+  // validator rightly blocked the publish, and the hero skipped
+  // the result — promote the incoming round instead.
   if (plain(pub.weekend) && inc.weekend.matchweek === pub.weekend.matchweek + 1 &&
+      cov.played < inc.weekend.matchweek &&
       (!allSettled(pubFs) || (allScored(pubFs) && !allScored(inc.weekend.fixtures)))) {
     out.weekend = { ...structuredClone(pub.weekend), next: clean(inc.weekend, { freezeRanks: false }) };
   } else {

@@ -917,13 +917,27 @@ describe("stale transfer + sack-race guards (v1.14.1)", () => {
 });
 
 describe("weekend result verdicts specific (v1.14.4)", () => {
-  const table = snap.table;
-  const fx = (home: string, away: string) =>
-    snap.weekend!.fixtures.find((f) => f.home === home && f.away === away)!;
+  // Synthetic table/fixtures (30 Dec 2026): reading the live round
+  // broke once the weekend flipped past MW17 — expectations below
+  // are for this fixed shape, not today's data.
+  const table = [
+    { team: "Sunderland", pos: 15, points: 17 },
+    { team: "Coventry City", pos: 16, points: 16 },
+    { team: "Manchester United", pos: 17, points: 14 },
+    { team: "Fulham", pos: 18, points: 13 },
+    { team: "Ipswich Town", pos: 20, points: 13 },
+    { team: "Chelsea", pos: 8, points: 26 },
+    { team: "Nottingham Forest", pos: 13, points: 19 },
+    { team: "Brighton", pos: 3, points: 34 },
+    { team: "Brentford", pos: 6, points: 29 },
+    { team: "Everton", pos: 14, points: 19 },
+  ];
+  const fx = (home: string, away: string, verdict: string) =>
+    ({ home, away, date: "Sun 27 Dec", homeGoals: 1, awayGoals: 3, wanted: "home" as const, verdict });
   test("stored specific lines, tails cleaned, generic rejected", () => {
-    expect(weekendResultVerdict(fx("Coventry City", "Chelsea"), table, 3))
+    expect(weekendResultVerdict(fx("Coventry City", "Chelsea", "Chelsea too strong; cushion down to three."), table, 3))
       .toBe("Chelsea too strong; cushion down to three.");
-    expect(weekendResultVerdict(fx("Manchester United", "Nottingham Forest"), table, 3))
+    expect(weekendResultVerdict(fx("Manchester United", "Nottingham Forest", "United climb out, two behind us."), table, 3))
       .toBe("United climb out, two behind us.");
     expect(cleanWeekendVerdict("Sunderland leapfrog us — hurts.")).toBe("Sunderland leapfrog us.");
     expect(cleanWeekendVerdict("That hurts us.")).toBeNull();

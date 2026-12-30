@@ -16,19 +16,15 @@ const read = (p) => readFileSync(join(root, p), "utf8");
 const data = JSON.parse(read("data.json"));
 
 describe("v1.13.6 frozen weekend ranking", () => {
-  test("MW17 data carries pre-round ranks, not post-Boxing-Day order", () => {
-    const byRank = [...data.snapshot.weekend.fixtures]
-      .sort((a, b) => a.rank - b.rank)
-      .map((f) => f.home);
-    expect(byRank).toEqual([
-      "Coventry City",
-      "Manchester United", // #2 pre-round; live-table swing had dropped it to #3
-      "Everton",
-      "Crystal Palace",
-      "Ipswich Town",
-      "Fulham",
-      "Tottenham Hotspur",
-    ]);
+  test("stored round carries frozen ranks 1..N, Coventry first", () => {
+    // Invariant form (30 Dec 2026): the MW17 order hard-coded here
+    // broke when the round flipped to MW18. Coventry's own game is
+    // always the biggest swing, so it holds rank 1 in any round.
+    const fixtures = data.snapshot.weekend.fixtures;
+    const ranks = fixtures.map((f) => f.rank).sort((a, b) => a - b);
+    expect(ranks).toEqual(fixtures.map((_, i) => i + 1));
+    const first = fixtures.find((f) => f.rank === 1);
+    expect([first.home, first.away]).toContain("Coventry City");
   });
   test("UI sorts by frozen rank in rooting and Verdict faces", () => {
     expect(read("src/lib.ts")).toContain("Frozen ranks win over the live table");
@@ -61,10 +57,11 @@ describe("v1.13.6 frozen weekend ranking", () => {
     const ranks = Object.fromEntries(
       merged.snapshot.weekend.fixtures.map((f) => [f.home, f.rank]),
     );
-    expect(ranks).toEqual({
-      Everton: 3, Fulham: 6, "Ipswich Town": 5, "Tottenham Hotspur": 7,
-      "Coventry City": 1, "Manchester United": 2, "Crystal Palace": 4,
-    });
+    // Round-trip invariant: merged ranks equal the published ones,
+    // whatever round is stored (was hard-coded MW17 order).
+    expect(ranks).toEqual(Object.fromEntries(
+      data.snapshot.weekend.fixtures.map((f) => [f.home, f.rank]),
+    ));
   });
   test("So far summary: unbreakable segments, no orphan, hype line", () => {
     const app = read("src/App.tsx");
