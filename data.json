@@ -1102,14 +1102,6 @@
     ],
     "sources": [
       {
-        "label": "Relegation odds including Crystal Palace at 11/8, 20 December 2026",
-        "url": "https://www.squawka.com/en/outright-markets/premier-league-relegation-odds-20-12-2026/"
-      },
-      {
-        "label": "Title odds for Arsenal, Liverpool, Manchester City and Brighton supporting market strength, 21 December 2026",
-        "url": "https://www.squawka.com/en/outright-markets/premier-league-title-odds-21-12-2026/"
-      },
-      {
         "label": "Opta supercomputer Everton relegation chance and predicted points",
         "url": "https://www.everton.news/evertons-chance-of-premier-league-relegation-according-to-optas-supercomputer/"
       },
@@ -1178,7 +1170,7 @@
         "url": "https://allsport.com.ng/2026/12/20/supercomputer-has-updated-its-prediction-for-the-final-2026-27-premier-league-table-following-the-last-month-of-2026-27-season/"
       },
       {
-        "label": "Relegation odds via bet365: Ipswich 4/11, Manchester City 4/6, Coventry 8/11, Crystal Palace 6/4, Fulham 2/1, checked 30 December 2026",
+        "label": "Relegation odds via bet365 including Sunderland and Crystal Palace",
         "url": "https://www.compare.bet/betting/football/english-premier-league/relegation-odds"
       },
       {
@@ -1220,6 +1212,14 @@
       {
         "label": "Opta Christmas Day table including Everton and Nottingham Forest relegation percentages, 25 December 2026",
         "url": "https://api2.lufcmot.com/news/supercomputer-predicts-final-premier-league-standings-on-christmas-day"
+      },
+      {
+        "label": "Opta relegation percentage and predicted points for Ipswich Town",
+        "url": "https://www.livescore.com/en/news/football/premier-league/supercomputer-predicts-man-utd-final-premier-league-standings-after-big-coventry-win-si/"
+      },
+      {
+        "label": "Relegation odds rechecked 30 December 2026 — Ipswich 4/11, Manchester City 4/6, Coventry 8/11, Crystal Palace 6/4, Fulham 2/1 (Squawka)",
+        "url": "https://www.squawka.com/en/outright-markets/premier-league-relegation-odds-27-12-2026/"
       }
     ],
     "table": [
@@ -2343,7 +2343,7 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-30T12:43:14.031Z",
+      "mergedAt": "2026-12-30T18:43:31.974Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "17-18",
@@ -2352,8 +2352,8 @@
       "optaAsOf": "25 December 2026",
       "oddsAsOf": "30 December 2026",
       "editorialNewestDate": "2026-12-29",
-      "sourcesDated": 26,
-      "sourcesUndated": 4
+      "sourcesDated": 24,
+      "sourcesUndated": 6
     },
     "latest": [
       {
@@ -3062,8 +3062,8 @@
     "optaAsOf": "25 December 2026"
   },
   "status": {
-    "asOf": "2026-12-30T06:26:12.475Z",
-    "attemptedAt": "2026-12-30T06:25:40.654Z",
+    "asOf": "2026-12-30T18:31:06.234Z",
+    "attemptedAt": "2026-12-30T18:29:14.420Z",
     "error": null,
     "items": {
       "core": {
@@ -3071,11 +3071,11 @@
         "warnings": []
       },
       "editorial": {
-        "fixtureOdds": "ok (0 completed, 0 partial/decimal stripped)",
+        "fixtureOdds": "kept stored",
         "latest": "ok (62 stored)",
         "matchStats": "not full-time yet (no stats captured)",
-        "odds": "kept stored (no usable fractional prices)",
-        "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 25 December 2026)",
+        "odds": "kept stored (odds/opta extraction exceeded 109s deadline)",
+        "opta": "kept stored",
         "pundits": "ok (30 stored)"
       }
     },
@@ -3083,6 +3083,6 @@
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-30T12:43:14.034Z"
+    "checkedAt": "2026-12-30T18:43:31.978Z"
   }
 }
