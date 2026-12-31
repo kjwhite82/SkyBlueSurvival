@@ -832,6 +832,16 @@ if (pundits == null || (Array.isArray(pundits) && pundits.length === 0)) {
     seen.add(key);
   }
   punditSummary = `pundits ${pundits.length} (${tally.backing} backing / ${tally.worried} worried / ${tally["writing-off"]} writing off)`;
+  // Pundits stale guard (31 Dec 2026 Warnock miss): warn when the
+  // newest take is over 72h old at publish check (from end of its
+  // day), so a missed post-match MOTD/Sky capture surfaces instead
+  // of a silent "pundits ok".
+  const punditDates = pundits.filter(plain)
+    .map(i => parseDate(i.sortDate) ?? parseDate(i.date)).filter(t => t !== null);
+  const punditNewest = punditDates.length ? Math.max(...punditDates) : null;
+  const punditCheckedMs = parseDate(plain(data.status) ? data.status.checkedAt : null) ?? asOf;
+  if (punditNewest !== null && punditCheckedMs !== null && punditCheckedMs - (punditNewest + DAY) > 72 * 3600e3)
+    warnings.push(`PUNDITS STALE ALERT: newest pundit take ${new Date(punditNewest).toISOString().slice(0, 10)} is over 72h old at publish check; post-match MOTD/Sky named-pundit capture may have been missed — alert Kevin, do not report pundits ok`);
 }
 // Every outbound link must be https: source URLs arrive via LLM
 // extraction, and a javascript:/data: URL must never publish.

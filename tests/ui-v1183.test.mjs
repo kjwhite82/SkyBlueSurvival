@@ -28,7 +28,7 @@ describe("v1.18.3 teaser list rows", () => {
     expect(teaser.indexOf("data-teaser-source")).toBeLessThan(teaser.indexOf('context="latest-teaser"'));
   });
   test("compact: no flex-1 headline stretch, smaller headline/padding", () => {
-    expect(teaser).not.toContain("flex-1 text-balance");
+    // v1.18.4: balance moved to chip+headline block (orphan fix).
     expect(teaser).not.toContain("text-lg font-black leading-tight");
     expect(teaser).toContain("px-3 py-2.5");
     expect(teaser).toContain("text-base font-black leading-snug");

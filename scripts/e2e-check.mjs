@@ -358,7 +358,12 @@ async function main() {
       window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: "instant" }); })()`);
     await waitFor(`function() { return document.querySelector('.sticky-nav a[aria-current="true"]')?.getAttribute("href") === "#pundits"; }`,
       "scroll-spy highlights Pundits", 4000);
-    await sleep(400); // let the pill colour transition settle
+    // Wait for the pill colour transition to actually settle —
+    // a fixed sleep raced headless transition throttling and read
+    // transparent bg with correct aria-current (31 Dec 2026).
+    await waitFor(`function() { const a = document.querySelector('.sticky-nav a[aria-current="true"]');
+      return a && getComputedStyle(a).backgroundColor === "rgb(108, 180, 228)"; }`,
+      "scroll-spy pill background settles", 4000);
     const s = await ev(`(() => { const nav = document.querySelector(".sticky-nav");
       const act = [...nav.querySelectorAll('a[aria-current="true"]')];
       const a = act[0]; const cs = a ? getComputedStyle(a) : null;

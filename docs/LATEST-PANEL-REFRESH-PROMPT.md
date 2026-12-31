@@ -274,6 +274,28 @@ tracker" instructions with one feed:
 > the claim: no invented quotes, no stronger verdict than the
 > source gave, attribution (pundit, outlet, date, source link)
 > always intact.
+>
+> Post-match pundits (Kevin, 31 Dec 2026 — Stephen Warnock on
+> Match of the Day was blunt about our defending after Brentford,
+> "error after error", and extraction missed him because the old
+> rule only counted explicit survival predictions): after every
+> Coventry match, search specifically for named post-match pundit
+> verdicts — BBC Match of the Day / BBC Sport clips and analysis,
+> Sky Sports pundits and talking points, TNT/Amazon where they
+> covered us, plus local BBC C&W / Telegraph voices. A named
+> pundit's dated verdict on our performance, defending, attack,
+> manager or survival prospects counts for `pundits` even without
+> an explicit stay-up/go-down prediction; sentiment follows the
+> verdict (backing / worried / writing-off — blunt defending
+> criticism after a defeat is `worried`, not `writing-off`, unless
+> they actually tip us down). Verify before adding: the pundit's
+> name, outlet, date and the actual quote/paraphrase must come
+> from the BBC/Sky/local source page or clip itself (or a
+> reputable outlet quoting it directly) — never an aggregator
+> rewrite alone, never an invented or strengthened quote. Link
+> that source. Returning stored pundits unchanged after a
+> Coventry match without this post-match search is a failure to
+> report, never "pundits ok".
 
 ## Pipeline contract (already implemented locally)
 
@@ -422,8 +444,14 @@ never lift copy, never scrape around a paywall or access control:
   unconfirmed, and seek a corroborating outlet for anything
   directional (Helps/Hurts) unless it is an official club post.
 - **Pundits**: named pundits in broadcast/print/X with an explicit
-  dated verdict; local voices hunted by name (above). Opinion is
-  paraphrased with attribution, never invented or strengthened.
+  dated verdict; local voices hunted by name (above). After every
+  Coventry match this MUST include a post-match search of BBC
+  Match of the Day / BBC Sport and Sky Sports named pundits
+  (31 Dec 2026 Warnock miss): a dated verdict on our performance
+  or defending counts even without a survival prediction, quote
+  and source verified from the outlet page/clip before adding.
+  Opinion is paraphrased with attribution, never invented or
+  strengthened.
 
 ### Named X accounts (Kevin's list, 26 Dec 2026)
 

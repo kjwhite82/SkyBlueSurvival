@@ -5,6 +5,28 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 31 December 2026 — v1.18.4 Teaser headline orphan fix
+- Kevin screenshot: PC Latest teaser headlines wrapped leaving
+  "Fernandez", "again, 1-3" and "4/6" alone on line two.
+  text-balance sat on the inline headline span, which cannot see
+  the inline impact chip eating the first line. Balance now sits
+  on the block wrapping chip + headline, and noOrphanHeadline
+  joins each headline's last two words with a non-breaking space
+  so a single word can never wrap alone. Tests: lib.test.ts
+  no-orphan cases, tests/ui-v1184.test.mjs; PC + mobile teaser
+  screenshotted before publish.
+- Pundit extraction fix (Kevin, same batch): post-match named
+  pundits must be captured — after every Coventry match,
+  extraction searches BBC Match of the Day / BBC Sport and Sky
+  Sports pundits specifically, and a dated verdict on our
+  performance/defending counts even without an explicit survival
+  prediction (Stephen Warnock "error after error" after Brentford
+  was missed under the old rule). Quote/source verified from the
+  outlet page/clip, never aggregator-only, never strengthened.
+  Repo prompt updated and synced to the refresh Space; merge +
+  validator now raise PUNDITS STALE ALERT when the newest take is
+  over 72h old instead of reporting pundits ok.
+
 ## 31 December 2026 — v1.18.3 Latest teaser list rows (item 69)
 - Kevin picked BBC/Sky list-row option from teaser benchmark.
   Latest teaser is now compact list rows: headline left, small

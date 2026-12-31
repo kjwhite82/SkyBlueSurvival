@@ -199,6 +199,19 @@ export function shortTeamNamesInText(text: string): string {
   return out.replace(/\bTottenham\b/g, "Spurs");
 }
 
+/** Join a headline's last two words with a non-breaking space so a
+ * wrapped teaser headline can never leave one orphaned word alone
+ * on its last line ("Fernandez", "4/6" — Kevin, 31 Dec 2026).
+ * text-balance alone could not fix it: the impact chip sits inline
+ * before the headline, so balancing the headline span in isolation
+ * never sees the chip eating the first line. */
+export function noOrphanHeadline(text: string): string {
+  const trimmed = text.trim();
+  const words = trimmed.split(/\s+/);
+  if (words.length < 3) return trimmed;
+  return `${words.slice(0, -2).join(" ")} ${words.at(-2)}\u00a0${words.at(-1)}`;
+}
+
 /**
  * One definition of "the scrap" everywhere — simulator, rooting guide,
  * six-pointers and rival risk: the bottom nine clubs (12th–20th) in the

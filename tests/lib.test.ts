@@ -5,7 +5,7 @@ import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, effectiveNextFixture, gamesLeftTileModel, heroGameweekFocus, weekendFixtureSettled, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   fixturesCollapseLabel, fixturesExpandLabel, formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isStaleTransferStory, latestTags, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
-  ordinal, parseDateLabel, effectiveWanted, resultImpact, resultOutcomeLabel, rootingSide, rootingWanted, roundVerdictHeadline, weekendProgress, cleanWeekendVerdict, weekendResultVerdict, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText, latestStoryShirtTeam, shirtColours,
+  ordinal, parseDateLabel, effectiveWanted, resultImpact, resultOutcomeLabel, rootingSide, rootingWanted, roundVerdictHeadline, weekendProgress, cleanWeekendVerdict, weekendResultVerdict, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText, noOrphanHeadline, latestStoryShirtTeam, shirtColours,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
 
@@ -40,6 +40,18 @@ describe("short team names", () => {
       .toBe("Sunderland interested in Man Utd's Amad Diallo");
     expect(shortTeamNamesInText("the exiled Tottenham forward")).toBe("the exiled Spurs forward");
     expect(formatOddsNote("Bookies: us 4.82, Manchester United 1.75")).toBe("Bookies: Us 15/4, Man Utd 3/4");
+  });
+});
+
+describe("no-orphan teaser headline (v1.18.4)", () => {
+  test("last two words joined so no single word wraps alone", () => {
+    expect(noOrphanHeadline("Everton chase Fernandez")).toBe("Everton chase\u00a0Fernandez");
+    expect(noOrphanHeadline("Coventry odds cut to 4/6")).toBe("Coventry odds cut to\u00a04/6");
+    expect(noOrphanHeadline("Coventry beaten again, 1-3")).toBe("Coventry beaten again,\u00a01-3");
+  });
+  test("short headlines untouched", () => {
+    expect(noOrphanHeadline("Lampard speaks")).toBe("Lampard speaks");
+    expect(noOrphanHeadline("  Coventry win  ")).toBe("Coventry win");
   });
 });
 

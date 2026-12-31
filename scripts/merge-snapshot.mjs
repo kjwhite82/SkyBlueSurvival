@@ -854,6 +854,17 @@ report.optaAsOf = out.optaAsOf ?? null;
   else if (outAsOfMs !== null && outAsOfMs - (newest + 24 * 3600e3) > 36 * 3600e3)
     report.provenanceWarnings.push(`EDITORIAL STALE ALERT: newest Latest item ${report.editorialNewestDate} is over 36h old; editorial extraction returned stored/no fresh stories — alert Kevin`);
   report.editorialStale = newest === null || (outAsOfMs !== null && outAsOfMs - (newest + 24 * 3600e3) > 36 * 3600e3);
+  // Pundits stale guard (31 Dec 2026 Warnock miss): post-match
+  // named pundits were not captured and status still said ok.
+  // Newest take over 72h old (from end of its day) alerts; a
+  // Coventry match in that window makes it a missed capture.
+  const punditDates = arr(out.pundits)
+    .map(i => parseDate(i?.sortDate) ?? parseDate(i?.date)).filter(t => t !== null);
+  const punditNewest = punditDates.length ? Math.max(...punditDates) : null;
+  report.punditNewestDate = punditNewest === null ? null : new Date(punditNewest).toISOString().slice(0, 10);
+  report.punditsStale = punditNewest === null || (outAsOfMs !== null && outAsOfMs - (punditNewest + 24 * 3600e3) > 72 * 3600e3);
+  if (report.punditsStale)
+    report.provenanceWarnings.push(`PUNDITS STALE ALERT: newest pundit take ${report.punditNewestDate ?? "none"} is over 72h old; post-match MOTD/Sky named-pundit capture may have been missed — alert Kevin, do not report pundits ok`);
   const sourceDated = s => {
     if (parseDate(s.date) !== null || parseDate(s.asOf) !== null || parseDate(s.checkedAt) !== null) return true;
     return typeof s.label === "string" &&

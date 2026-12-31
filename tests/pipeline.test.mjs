@@ -506,6 +506,25 @@ describe("provenance / stale checks", () => {
     const r2 = run("validate-data.mjs", [fresh.path, join(root, "data.json"), "--allow-spread"]);
     expect(r2.stderr).not.toContain("EDITORIAL STALE ALERT");
   });
+  test("pundits stale alert fires when newest take over 72h old (Warnock miss)", () => {
+    const stale = tmpData((d) => {
+      freshen(d);
+      const old = Date.now() - 5 * 86400e3;
+      d.snapshot.pundits.forEach((p, idx) => {
+        const t = new Date(old - idx * 86400e3);
+        p.date = fmt(t.getTime()); p.sortDate = t.toISOString().slice(0, 10);
+      });
+    });
+    const r = run("validate-data.mjs", [stale.path, join(root, "data.json"), "--allow-spread"]);
+    expect(r.stderr).toContain("PUNDITS STALE ALERT");
+    const fresh = tmpData((d) => {
+      freshen(d);
+      d.snapshot.pundits[0].date = fmt(Date.now());
+      d.snapshot.pundits[0].sortDate = new Date().toISOString().slice(0, 10);
+    });
+    const r2 = run("validate-data.mjs", [fresh.path, join(root, "data.json"), "--allow-spread"]);
+    expect(r2.stderr).not.toContain("PUNDITS STALE ALERT");
+  });
   test("sources: undated warn, none dated fails, garbage explicit date fails", () => {
     const current = run("validate-data.mjs",
       [join(root, "data.json"), join(root, "data.json"), "--allow-stale", "--allow-spread"]);
