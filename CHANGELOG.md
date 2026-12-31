@@ -5,6 +5,34 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 31 December 2026 — v1.18.1 Verdict headline and rooting wanted fix
+- Kevin spotted MW18 saying "Good round for us. Three clear." after
+  losing 1–3 to Brentford. The verdict headline now leads with
+  Coventry's own result and the cushion movement (win/draw/loss x
+  cushion up/same/down): MW18 reads "Could've been worse. Beaten,
+  but the cushion held. Three clear." Never a good round after a
+  defeat. Coventry's card likewise says "Cushion held at three",
+  not "down to three".
+- Rooting rival redefined by points, not bottom-nine position:
+  below us, or above within six points. Bournemouth (10th, ten
+  clear) are no threat, so Palace 0–2 Bournemouth is wanted
+  Bournemouth and graded helped us — "Palace stay below us.
+  Bournemouth pulling away costs us nothing."
+- Man Utd 2–0 Sunderland: Utd were below us, Sunderland above, so
+  wanted Sunderland (keep Utd below us); the Utd win that leapfrogs
+  us grades hurt us, with the trade-off in the line: "Man Utd jump
+  above us. Sunderland getting nothing is no consolation."
+- Wanted is now deterministic everywhere (lib, merge, next-round
+  builder, validator): played fixtures derive wanted from the
+  reconstructed pre-round table, so a stored extraction guess can
+  never contradict the grade; the validator fails closed on a
+  contradictory stored wanted. Rooting-guide inclusion and ranking
+  swing use the same rival definition. Stored MW18 wanted corrected
+  in data.json (Man City v Spurs next round: no dog in this fight).
+- Tests: lib.test.ts headline matrix + MW18 regression,
+  weekend-next parity/effective-wanted, tests/ui-v1181.test.mjs.
+  Verdict panel screenshotted mobile + PC before publish.
+
 ## 31 December 2026 — v1.18.0 Next batch: owner shirts, rooting copy, Ko-fi, PC balance
 - Latest teaser shirt is now the story-owner club, never the
   opponent mentioned (Ops 64/66): "Yirenkyi banned for Brentford"

@@ -22,7 +22,7 @@ describe("v1.18.0 next batch", () => {
   });
 
   test("Ops 65: rooting templates plain fan voice, no awkward lines", () => {
-    const rooting = app.slice(app.indexOf("const keepBelow"), app.indexOf("const played = f.homeGoals"));
+    const rooting = app.slice(app.indexOf("const pendingWanted"), app.indexOf("const played = f.homeGoals"));
     for (const gone of ["No draw, no lifeline", "No lifeline for", "Starve them",
       "Keep them catchable", "A draw, both drop two", "staring up at us",
       "stay buried", "Watch and shrug", "We breathe."])

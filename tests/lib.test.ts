@@ -5,7 +5,7 @@ import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, effectiveNextFixture, gamesLeftTileModel, heroGameweekFocus, weekendFixtureSettled, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   fixturesCollapseLabel, fixturesExpandLabel, formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isStaleTransferStory, latestTags, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
-  ordinal, parseDateLabel, resultImpact, resultOutcomeLabel, weekendProgress, cleanWeekendVerdict, weekendResultVerdict, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText, latestStoryShirtTeam, shirtColours,
+  ordinal, parseDateLabel, effectiveWanted, resultImpact, resultOutcomeLabel, rootingSide, rootingWanted, roundVerdictHeadline, weekendProgress, cleanWeekendVerdict, weekendResultVerdict, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText, latestStoryShirtTeam, shirtColours,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
 
@@ -982,7 +982,11 @@ describe("weekend result verdicts specific (v1.14.4)", () => {
     expect(weekendResultVerdict({ ...base, home: "Chelsea", away: "Coventry City", homeGoals: 1, awayGoals: 1 }, table, 4))
       .toBe("A point apiece. 16th on 16 points.");
     expect(weekendResultVerdict({ ...base, home: "Coventry City", away: "Chelsea", homeGoals: 1, awayGoals: 3 }, table, 3))
-      .toBe("Chelsea too strong. Cushion down to three.");
+      .toBe("Chelsea too strong. Cushion at three.");
+    expect(weekendResultVerdict({ ...base, home: "Coventry City", away: "Chelsea", homeGoals: 1, awayGoals: 3 }, table, 3, undefined, 3))
+      .toBe("Chelsea too strong. Cushion held at three.");
+    expect(weekendResultVerdict({ ...base, home: "Coventry City", away: "Chelsea", homeGoals: 1, awayGoals: 3 }, table, 2, undefined, 4))
+      .toBe("Chelsea too strong. Cushion down to two.");
     expect(weekendResultVerdict({ ...base, home: "Coventry City", away: "Chelsea", homeGoals: 0, awayGoals: 1 }, table, null))
       .toBe("Chelsea too strong. 16th on 16 points.");
     expect(weekendResultVerdict({ ...base, home: "Manchester United", away: "Nottingham Forest", homeGoals: 2, awayGoals: 0, wanted: "away", verdict: "That hurts us." }, table, 3))
@@ -1002,5 +1006,89 @@ describe("weekend result verdicts specific (v1.14.4)", () => {
     const level = table.map((t) => t.team === "Manchester United" ? { ...t, points: 16 } : t);
     expect(weekendResultVerdict({ ...base, home: "Manchester United", away: "Nottingham Forest", homeGoals: 2, awayGoals: 0, wanted: "away" }, level, 3))
       .toBe("Man Utd level with us, 17th.");
+  });
+});
+
+// v1.18.1 verdict/rooting fix (Kevin, 31 Dec 2026): MW18 headline
+// said "Good round for us" after losing 1-3; Man Utd 2-0 Sunderland
+// and Palace 0-2 Bournemouth both stored wanted=draw and graded
+// neutral. Synthetic tables only — no live positions/counts.
+describe("v1.18.1 verdict headline and rooting wanted", () => {
+  // Post-round table shape: Coventry 16 pts, Utd leapfrogged to 17,
+  // Sunderland 17, Palace 13 below, Bournemouth 26 (ten clear).
+  const table = [
+    { team: "AFC Bournemouth", pos: 10, points: 26, gd: 1, gf: 23 },
+    { team: "Manchester United", pos: 15, points: 17, gd: -10, gf: 25 },
+    { team: "Sunderland", pos: 16, points: 17, gd: -11, gf: 16 },
+    { team: "Coventry City", pos: 17, points: 16, gd: -21, gf: 19 },
+    { team: "Fulham", pos: 18, points: 13, gd: -13, gf: 16 },
+    { team: "Crystal Palace", pos: 19, points: 13, gd: -18, gf: 23 },
+    { team: "Brentford", pos: 6, points: 29, gd: 14, gf: 32 },
+  ];
+  const round = [
+    { home: "Coventry City", away: "Brentford", date: "Wed 30 Dec", homeGoals: 1, awayGoals: 3, wanted: "home" as const },
+    { home: "Manchester United", away: "Sunderland", date: "Wed 30 Dec", homeGoals: 2, awayGoals: 0, wanted: "draw" as const },
+    { home: "Crystal Palace", away: "AFC Bournemouth", date: "Wed 30 Dec", homeGoals: 0, awayGoals: 2, wanted: "draw" as const },
+  ];
+  test("rooting rival: below us, or above within six; further above is no threat", () => {
+    const cov = { team: "Coventry City", pos: 17, points: 16 };
+    expect(rootingSide({ team: "Crystal Palace", pos: 19, points: 13 }, cov)).toBe("below");
+    expect(rootingSide({ team: "Sunderland", pos: 16, points: 22 }, cov)).toBe("above-threat");
+    expect(rootingSide({ team: "AFC Bournemouth", pos: 10, points: 23 }, cov)).toBe("none");
+    expect(rootingSide({ team: "Tottenham Hotspur", pos: 12, points: 24 }, cov)).toBe("none");
+  });
+  test("wanted: keep below-clubs below, back no-threat side, draw only same-side", () => {
+    const pre = [
+      { team: "AFC Bournemouth", pos: 13, points: 23 },
+      { team: "Sunderland", pos: 15, points: 17 },
+      { team: "Coventry City", pos: 16, points: 16 },
+      { team: "Manchester United", pos: 17, points: 14 },
+      { team: "Crystal Palace", pos: 19, points: 13 },
+      { team: "Fulham", pos: 18, points: 13 },
+      { team: "Nottingham Forest", pos: 14, points: 18 },
+      { team: "Arsenal", pos: 1, points: 38 },
+      { team: "Tottenham Hotspur", pos: 12, points: 24 },
+      { team: "Manchester City", pos: 2, points: 34 },
+    ];
+    // Below v above-threat: back the side above, never a draw.
+    expect(rootingWanted("Manchester United", "Sunderland", pre)).toBe("away");
+    // Below v no-threat (Bournemouth seven clear pre-round): back them.
+    expect(rootingWanted("Crystal Palace", "AFC Bournemouth", pre)).toBe("away");
+    expect(rootingWanted("Fulham", "Manchester United", pre)).toBe("draw");
+    expect(rootingWanted("Sunderland", "Nottingham Forest", pre)).toBe("draw");
+    expect(rootingWanted("Nottingham Forest", "Fulham", pre)).toBe("home");
+    expect(rootingWanted("Sunderland", "Arsenal", pre)).toBe("away");
+    expect(rootingWanted("Manchester City", "Tottenham Hotspur", pre)).toBe("none");
+    expect(rootingWanted("Coventry City", "Arsenal", pre)).toBe("home");
+  });
+  test("stored wanted=draw cannot contradict the grade (MW18 regression)", () => {
+    expect(effectiveWanted(round[1]!, table, round)).toBe("away");
+    expect(effectiveWanted(round[2]!, table, round)).toBe("away");
+    expect(resultImpact(round[1]!, table, round)).toBe("hurts");
+    expect(resultImpact(round[2]!, table, round)).toBe("helps");
+    expect(weekendResultVerdict(round[1]!, table, 3, round, 3))
+      .toBe("Man Utd jump above us. Sunderland getting nothing is no consolation.");
+    expect(weekendResultVerdict(round[2]!, table, 3, round, 3))
+      .toBe("Palace stay below us. Bournemouth pulling away costs us nothing.");
+    const progress = weekendProgress(round, table);
+    expect(progress).toEqual({ played: 3, pending: 0, partial: false, helps: 1, neutral: 0, hurts: 2 });
+  });
+  test("headline: Coventry result x cushion, never good after a loss", () => {
+    const fx = (hg: number, ag: number) => [
+      { home: "Coventry City", away: "Brentford", date: "Wed 30 Dec", homeGoals: hg, awayGoals: ag, wanted: "home" as const },
+    ];
+    const head = (hg: number, ag: number, before: number, after: number) =>
+      roundVerdictHeadline({ fixtures: fx(hg, ag), cushionBefore: before, cushionAfter: after, table });
+    expect(head(2, 0, 3, 5)).toBe("Great round for us.");
+    expect(head(2, 0, 3, 3)).toBe("Good round for us.");
+    expect(head(2, 0, 4, 3)).toBe("We won, but ground lost below us.");
+    expect(head(1, 1, 3, 4)).toBe("Good round for us.");
+    expect(head(1, 1, 3, 3)).toBe("A point, and no ground lost.");
+    expect(head(1, 1, 3, 2)).toBe("We drew, but ground lost below us.");
+    expect(head(1, 3, 2, 3)).toBe("Beaten, but the cushion still grew.");
+    expect(head(1, 3, 3, 3)).toBe("Could've been worse. Beaten, but the cushion held.");
+    expect(head(1, 3, 4, 3)).toBe("Rough round for us.");
+    for (const [before, after] of [[3, 5], [3, 3], [5, 3], [0, 0], [-2, -1]])
+      expect(head(0, 2, before, after)).not.toContain("Good round");
   });
 });

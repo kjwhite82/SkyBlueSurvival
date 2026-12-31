@@ -68,7 +68,7 @@ describe("v1.14.4 weekend verdicts are specific, never duplicative", () => {
     const cov = { ...fx("Coventry City", "Chelsea") };
     delete cov.verdict;
     expect(weekendResultVerdict(cov, table, 3))
-      .toBe("Chelsea too strong. Cushion down to three.");
+      .toBe("Chelsea too strong. Cushion at three.");
     const utd = { ...fx("Manchester United", "Nottingham Forest"), verdict: "That hurts us." };
     expect(weekendResultVerdict(utd, table, 3)).toBe("Man Utd 17th, two behind us.");
     const fulham = { ...fx("Fulham", "Brighton") };

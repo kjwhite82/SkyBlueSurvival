@@ -23,6 +23,7 @@
 // (undated sources warn; no dated source at all fails). Malformed
 // garbage of any shape is rejected with FAIL lines, never a stack trace.
 import { readFileSync } from "node:fs";
+import { effectiveWantedFor } from "./weekend-next.mjs";
 
 const argv = process.argv.slice(2);
 const flags = argv.filter(a => a.startsWith("--"));
@@ -198,6 +199,18 @@ for (const f of [...weekendFixtures, ...(plain(snap.weekend?.next) ? arr(snap.we
       /^(that\s+)?(helps|hurts)(\s+us)?\.?$|^could have been worse( for us)?\.?$/i.test(f.verdict.trim()) ||
       /[—–-]\s*(that\s+)?(helps|hurts)(\s+us)?\.?$/i.test(f.verdict.trim())))
     errors.push(`weekend fixture ${f.home} v ${f.away} verdict generic/duplicative: ${f.verdict}`);
+}
+// Wanted must agree with the rooting logic (Kevin, 31 Dec 2026):
+// a played fixture's stored wanted is checked against the wanted
+// derived from the reconstructed pre-round table, so an extraction
+// guess ("draw" for Man Utd v Sunderland, MW18) fails closed
+// instead of contradicting the verdict grade on the card.
+for (const f of weekendFixtures) {
+  if (Number.isInteger(f.homeGoals) && Number.isInteger(f.awayGoals) && f.wanted != null) {
+    const derived = effectiveWantedFor(f, table, weekendFixtures);
+    if (f.wanted !== derived)
+      errors.push(`weekend fixture ${f.home} v ${f.away} wanted ${f.wanted} contradicts rooting logic (${derived})`);
+  }
 }
 // Frozen importance rank (Kevin, 26 Dec 2026): the current round's
 // fixtures all carry a unique rank, set when the round became

@@ -30,7 +30,7 @@
 // published file is not a usable snapshot (garbage incoming data is
 // rejected field-by-field, never an unhandled crash).
 import { readFileSync, writeFileSync } from "node:fs";
-import { buildNextRound, flipsAtFor, stampKickoffAt } from "./weekend-next.mjs";
+import { buildNextRound, effectiveWantedFor, flipsAtFor, rootingSide, stampKickoffAt } from "./weekend-next.mjs";
 
 const [newPath, pubPath, outPath, fplFixturesPath, fplBootstrapPath] = process.argv.slice(2);
 if (!newPath || !pubPath || !outPath) {
@@ -334,15 +334,18 @@ const rootingSwingScore = (f, table) => {
   const covRow = table.find(t => t.team === "Coventry City");
   if (!covRow) return 0;
   if (f.home === "Coventry City" || f.away === "Coventry City") return 1000;
-  const scrap = new Set(table.filter(t => t.pos >= 12).map(t => t.team));
+  // Rooting rivals only (below us, or above within six), mirroring
+  // rootingSwingScore in src/lib.ts.
   let score = 0;
+  let rivals = 0;
   for (const team of [f.home, f.away]) {
     const row = table.find(t => t.team === team);
-    if (!row || !scrap.has(team)) continue;
+    if (!row || rootingSide(row, covRow) === "none") continue;
+    rivals++;
     score += 100 - Math.abs(row.points - covRow.points) * 8 - Math.abs(row.pos - 18) * 4;
     if (row.pos >= 18) score += 30;
   }
-  if (scrap.has(f.home) && scrap.has(f.away)) score += 120;
+  if (rivals === 2) score += 120;
   return score;
 };
 const validRank = v => Number.isInteger(v) && v > 0 ? v : undefined;
@@ -382,6 +385,19 @@ if (incWeekendValid) {
         // refresh sends; incoming ranks are never trusted.
         rank: freezeRanks ? validRank(prev?.rank) : undefined };
     });
+    // Wanted is deterministic, never an extraction guess (Kevin,
+    // 31 Dec 2026: MW18 stored "draw" for Man Utd v Sunderland and
+    // Palace v Bournemouth, contradicting the rooting logic and the
+    // grades). Played fixtures derive from the reconstructed
+    // pre-round table; unplayed keep the published capture, else
+    // derive from the current table.
+    for (const f of fixtures) {
+      const played = Number.isInteger(f.homeGoals) && Number.isInteger(f.awayGoals);
+      const prev = prevByPair.get(`${f.home}|${f.away}`);
+      f.wanted = played || !prev?.wanted
+        ? effectiveWantedFor(f, out.table, fixtures)
+        : prev.wanted;
+    }
     if (freezeRanks) {
       const used = new Set(fixtures.map(f => f.rank).filter(r => r !== undefined));
       // Unranked fixtures (new round, or one added mid-round) are

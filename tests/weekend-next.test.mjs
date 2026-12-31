@@ -2,7 +2,8 @@
 // buildable deterministically from FPL-shaped data. Synthetic table
 // only — no live positions/counts.
 import { describe, expect, test } from "bun:test";
-import { buildNextRound, flipsAtFor, stampKickoffAt, wantedFor } from "../scripts/weekend-next.mjs";
+import { buildNextRound, effectiveWantedFor, flipsAtFor, rootingSide, stampKickoffAt, wantedFor } from "../scripts/weekend-next.mjs";
+import { rootingWanted } from "../src/lib.ts";
 
 const table = [
   { pos: 1, team: "Arsenal", points: 40 },
@@ -59,6 +60,50 @@ describe("weekend next round builder", () => {
   test("no fixtures for next round returns null, never invents", () => {
     expect(buildNextRound({ fixtures: [], teams, table, matchweek: 17 })).toBeNull();
     expect(buildNextRound({ fixtures, teams, table, matchweek: 30 })).toBeNull();
+  });
+
+  test("rooting rival is points-based, not bottom-nine scrap (31 Dec 2026)", () => {
+    const cov = { team: "Coventry City", pos: 16, points: 16 };
+    // Bournemouth 12th on 23: bottom-nine "scrap" but seven clear, no threat.
+    expect(rootingSide({ team: "AFC Bournemouth", pos: 12, points: 23 }, cov)).toBe("none");
+    expect(rootingSide({ team: "Sunderland", pos: 15, points: 22 }, cov)).toBe("above-threat");
+    expect(rootingSide({ team: "Crystal Palace", pos: 19, points: 13 }, cov)).toBe("below");
+    // Below v above-threat backs the side above; below v no-threat backs them too.
+    const pre = [
+      { pos: 13, team: "AFC Bournemouth", points: 23 },
+      { pos: 15, team: "Sunderland", points: 17 },
+      { pos: 16, team: "Coventry City", points: 16 },
+      { pos: 17, team: "Manchester United", points: 14 },
+      { pos: 19, team: "Crystal Palace", points: 13 },
+      { pos: 12, team: "Tottenham Hotspur", points: 24 },
+      { pos: 2, team: "Manchester City", points: 34 },
+    ];
+    expect(wantedFor("Manchester United", "Sunderland", pre)).toBe("away");
+    expect(wantedFor("Crystal Palace", "AFC Bournemouth", pre)).toBe("away");
+    expect(wantedFor("Manchester City", "Tottenham Hotspur", pre)).toBe("none");
+    // Parity with src/lib.ts rootingWanted on the same cases.
+    for (const [h, a] of [["Manchester United", "Sunderland"],
+      ["Crystal Palace", "AFC Bournemouth"], ["Manchester City", "Tottenham Hotspur"],
+      ["Sunderland", "Crystal Palace"], ["Crystal Palace", "Manchester United"]])
+      expect(wantedFor(h, a, pre)).toBe(rootingWanted(h, a, pre));
+  });
+
+  test("effective wanted derives from pre-round table, stored draw corrected", () => {
+    const post = [
+      { pos: 10, team: "AFC Bournemouth", points: 26, gd: 1, gf: 23 },
+      { pos: 15, team: "Manchester United", points: 17, gd: -10, gf: 25 },
+      { pos: 16, team: "Sunderland", points: 17, gd: -11, gf: 16 },
+      { pos: 17, team: "Coventry City", points: 16, gd: -21, gf: 19 },
+      { pos: 19, team: "Crystal Palace", points: 13, gd: -18, gf: 23 },
+      { pos: 6, team: "Brentford", points: 29, gd: 14, gf: 32 },
+    ];
+    const round = [
+      { home: "Coventry City", away: "Brentford", homeGoals: 1, awayGoals: 3, wanted: "home" },
+      { home: "Manchester United", away: "Sunderland", homeGoals: 2, awayGoals: 0, wanted: "draw" },
+      { home: "Crystal Palace", away: "AFC Bournemouth", homeGoals: 0, awayGoals: 2, wanted: "draw" },
+    ];
+    expect(effectiveWantedFor(round[1], post, round)).toBe("away");
+    expect(effectiveWantedFor(round[2], post, round)).toBe("away");
   });
 
   test("wanted mirrors rooting logic", () => {

@@ -347,14 +347,103 @@ export function matchweekTiming(
 }
 
 /**
- * Post-round verdict for one fixture (Kevin, 23 Dec 2026): green when
- * we got what we wanted, red when the opposite happened, yellow for
- * neutral — a draw when we wanted a winner, or a winner when we
- * wanted a draw (one rival still dropped points). Coventry's own game
- * is win green / draw yellow / defeat red. `wanted` comes from the
- * pre-round table, never recomputed after the scores land.
+ * Who we root for, and how a result grades (Kevin, 31 Dec 2026).
+ *
+ * A rooting rival is a club below us (keep them below us — three of
+ * them have to finish there) or a club above us within six points
+ * (two wins: still catchable, still a threat). A club further above
+ * is no threat however the bottom-nine "scrap" label reads:
+ * Bournemouth were 10th and ten clear of us after MW18, so Palace
+ * losing to them was simply good for us, never "wanted a draw".
+ *
+ * Wanted follows one rule, in order: minimise points for clubs below
+ * us first, then for threats above us. Below v above-threat: back
+ * the side above (Man Utd below us v Sunderland above us — wanted
+ * Sunderland, so a Utd win that leapfrogs us hurts, it is not half
+ * a favour). Below v no-threat: back the no-threat side. Threat v
+ * no-threat: back the no-threat side and drag the threat down.
+ * Both below or both threats above: back the draw. Neither: no dog.
+ *
+ * Post-round verdict: green when we got what we wanted, red when the
+ * opposite winner happened, yellow for neutral — a draw when we
+ * wanted a winner, or a winner when we wanted a draw (one rival
+ * still dropped points). Coventry's own game is win green / draw
+ * yellow / defeat red. Wanted is a pre-round judgement: for a played
+ * fixture it is derived from the reconstructed pre-round table
+ * (round scores subtracted back out), so a stored `wanted` captured
+ * wrong by extraction — MW18 stored "draw" for both games above —
+ * can never make the label and the grade disagree.
  */
 export type ResultImpact = "helps" | "neutral" | "hurts";
+export type WantedOutcome = "home" | "draw" | "away" | "none";
+export type RootingSide = "below" | "above-threat" | "none";
+/** Above us within this many points = still a rooting threat. */
+export const ROOTING_THREAT_GAP = 6;
+export interface RootingRow { team: string; pos: number; points: number; gd?: number; gf?: number }
+
+export function rootingSide(row: RootingRow | undefined, cov: RootingRow | undefined): RootingSide {
+  if (!row || !cov || row.team === "Coventry City") return "none";
+  if (row.points < cov.points || (row.points === cov.points && row.pos > cov.pos)) return "below";
+  if (row.points - cov.points <= ROOTING_THREAT_GAP) return "above-threat";
+  return "none";
+}
+export function rootingWanted(home: string, away: string, table: readonly RootingRow[]): WantedOutcome {
+  if (home === "Coventry City") return "home";
+  if (away === "Coventry City") return "away";
+  const cov = table.find((t) => t.team === "Coventry City");
+  const homeSide = rootingSide(table.find((t) => t.team === home), cov);
+  const awaySide = rootingSide(table.find((t) => t.team === away), cov);
+  if (homeSide === "none" && awaySide === "none") return "none";
+  if (homeSide === "below" && awaySide === "below") return "draw";
+  if (homeSide === "above-threat" && awaySide === "above-threat") return "draw";
+  if (homeSide === "below") return "away";
+  if (awaySide === "below") return "home";
+  // One threat above, one no-threat: back the no-threat side.
+  return homeSide === "above-threat" ? "away" : "home";
+}
+/** Table as it stood before this round: played scores subtracted. */
+export function preRoundTable(
+  table: readonly RootingRow[],
+  roundFixtures: readonly WeekendFixture[],
+): RootingRow[] {
+  const rows = table.map((t) => ({ ...t }));
+  const byTeam = new Map(rows.map((t) => [t.team, t]));
+  for (const f of roundFixtures) {
+    if (f.homeGoals == null || f.awayGoals == null) continue;
+    const home = byTeam.get(f.home);
+    const away = byTeam.get(f.away);
+    if (home) {
+      home.points -= f.homeGoals > f.awayGoals ? 3 : f.homeGoals === f.awayGoals ? 1 : 0;
+      if (home.gd != null) home.gd -= f.homeGoals - f.awayGoals;
+      if (home.gf != null) home.gf -= f.homeGoals;
+    }
+    if (away) {
+      away.points -= f.awayGoals > f.homeGoals ? 3 : f.homeGoals === f.awayGoals ? 1 : 0;
+      if (away.gd != null) away.gd -= f.awayGoals - f.homeGoals;
+      if (away.gf != null) away.gf -= f.awayGoals;
+    }
+  }
+  rows.sort((a, b) => b.points - a.points || (b.gd ?? 0) - (a.gd ?? 0) || (b.gf ?? 0) - (a.gf ?? 0));
+  rows.forEach((t, i) => { t.pos = i + 1; });
+  return rows;
+}
+/**
+ * The wanted outcome a verdict card should show. Played fixture with
+ * the round known: derived from the pre-round table (see above).
+ * Otherwise the stored capture, falling back to the current table.
+ */
+export function effectiveWanted(
+  f: WeekendFixture,
+  table?: readonly RootingRow[],
+  roundFixtures?: readonly WeekendFixture[],
+): WantedOutcome {
+  if (f.home === "Coventry City") return "home";
+  if (f.away === "Coventry City") return "away";
+  if (table?.length && f.homeGoals != null && f.awayGoals != null)
+    return rootingWanted(f.home, f.away, preRoundTable(table, roundFixtures ?? [f]));
+  if (f.wanted) return f.wanted;
+  return table?.length ? rootingWanted(f.home, f.away, table) : "none";
+}
 
 /** Rotating pill labels by outcome (Kevin's picks, 23 Dec 2026).
  * Rotation counts occurrences within the same outcome, so a panel
@@ -401,15 +490,18 @@ export function rootingSwingScore(
   const cov = table.find((t) => t.team === "Coventry City");
   if (!cov) return 0;
   if (f.home === "Coventry City" || f.away === "Coventry City") return 1000;
-  const scrap = new Set(table.filter((t) => t.pos >= 12).map((t) => t.team));
+  // Rooting rivals only (below us, or above within six): a club ten
+  // clear adds no swing however the bottom-nine label reads.
   let score = 0;
+  let rivals = 0;
   for (const team of [f.home, f.away]) {
     const row = table.find((t) => t.team === team);
-    if (!row || !scrap.has(team)) continue;
+    if (!row || rootingSide(row, cov) === "none") continue;
+    rivals++;
     score += 100 - Math.abs(row.points - cov.points) * 8 - Math.abs(row.pos - 18) * 4;
     if (row.pos >= 18) score += 30;
   }
-  if (scrap.has(f.home) && scrap.has(f.away)) score += 120;
+  if (rivals === 2) score += 120;
   return score;
 }
 export function sortRootingFixtures<T extends WeekendFixture>(
@@ -429,17 +521,69 @@ export function sortRootingFixtures<T extends WeekendFixture>(
     .sort((a, b) => b.score - a.score || a.i - b.i)
     .map((x) => x.f);
 }
-export function resultImpact(f: WeekendFixture): ResultImpact | null {
+export function resultImpact(
+  f: WeekendFixture,
+  table?: readonly RootingRow[],
+  roundFixtures?: readonly WeekendFixture[],
+): ResultImpact | null {
   if (f.homeGoals == null || f.awayGoals == null) return null;
   const outcome = f.homeGoals > f.awayGoals ? "home" : f.homeGoals < f.awayGoals ? "away" : "draw";
   if (f.home === "Coventry City" || f.away === "Coventry City") {
     const ours = f.home === "Coventry City" ? "home" : "away";
     return outcome === ours ? "helps" : outcome === "draw" ? "neutral" : "hurts";
   }
-  if (!f.wanted || f.wanted === "none") return "neutral";
-  if (outcome === f.wanted) return "helps";
-  if (outcome === "draw" || f.wanted === "draw") return "neutral";
+  const wanted = effectiveWanted(f, table, roundFixtures);
+  if (wanted === "none") return "neutral";
+  if (outcome === wanted) return "helps";
+  if (outcome === "draw" || wanted === "draw") return "neutral";
   return "hurts";
+}
+
+/**
+ * Whole-round verdict headline (Kevin, 31 Dec 2026): Coventry's own
+ * result leads, the cushion movement qualifies it — never "Good
+ * round for us" after a defeat, however kind the other results
+ * were. MW18: lost 1–3 to Brentford, cushion held at three, so
+ * "Could've been worse. Beaten, but the cushion held." The
+ * helped/could've-been-worse/hurt counts sit under the headline;
+ * they only decide it when Coventry did not play in the round.
+ */
+export function roundVerdictHeadline(args: {
+  fixtures: readonly WeekendFixture[];
+  cushionBefore?: number | null;
+  cushionAfter?: number | null;
+  table?: readonly RootingRow[];
+}): string {
+  const { fixtures, cushionBefore, cushionAfter, table } = args;
+  const ours = fixtures.find(
+    (f) => (f.home === "Coventry City" || f.away === "Coventry City")
+      && f.homeGoals != null && f.awayGoals != null,
+  );
+  const delta = cushionBefore != null && cushionAfter != null
+    ? Math.sign(cushionAfter - cushionBefore) : null;
+  if (ours) {
+    const ourGoals = ours.home === "Coventry City" ? ours.homeGoals! : ours.awayGoals!;
+    const oppGoals = ours.home === "Coventry City" ? ours.awayGoals! : ours.homeGoals!;
+    if (ourGoals > oppGoals) {
+      if (delta != null && delta < 0) return "We won, but ground lost below us.";
+      return delta != null && delta > 0 ? "Great round for us." : "Good round for us.";
+    }
+    if (ourGoals === oppGoals) {
+      if (delta != null && delta > 0) return "Good round for us.";
+      if (delta != null && delta < 0) return "We drew, but ground lost below us.";
+      return cushionAfter != null && cushionAfter <= 0
+        ? "A point, but still in the drop." : "A point, and no ground lost.";
+    }
+    if (delta != null && delta > 0) return "Beaten, but the cushion still grew.";
+    if (delta != null && delta < 0) return "Rough round for us.";
+    return cushionAfter != null && cushionAfter <= 0
+      ? "Beaten, and no ground made up."
+      : "Could've been worse. Beaten, but the cushion held.";
+  }
+  const impacts = fixtures.map((f) => resultImpact(f, table, fixtures));
+  const helps = impacts.filter((i) => i === "helps").length;
+  const hurts = impacts.filter((i) => i === "hurts").length;
+  return helps > hurts ? "Good round for us." : hurts > helps ? "Rough round for us." : "Mixed round for us.";
 }
 
 /**
@@ -466,6 +610,8 @@ export function weekendResultVerdict(
   f: WeekendFixture,
   table: { team: string; pos: number; points: number }[],
   cushionAfter?: number | null,
+  roundFixtures?: readonly WeekendFixture[],
+  cushionBefore?: number | null,
 ): string {
   const stored = cleanWeekendVerdict(f.verdict);
   if (stored) return stored;
@@ -490,13 +636,19 @@ export function weekendResultVerdict(
       return `We take the points. ${ordinal(cov.pos)} on ${cov.points} points.`;
     if (ourGoals === oppGoals)
       return `A point apiece. ${ordinal(cov.pos)} on ${cov.points} points.`;
-    return cushionAfter != null && cushionAfter > 0
-      ? `${opp} too strong. Cushion down to ${gapWord(cushionAfter)}.`
-      : `${opp} too strong. ${ordinal(cov.pos)} on ${cov.points} points.`;
+    if (cushionAfter != null && cushionAfter > 0) {
+      // Direction only when known: MW18's cushion held at three, it
+      // did not go "down to three" (Kevin, 31 Dec 2026).
+      const move = cushionBefore == null ? "at"
+        : cushionAfter < cushionBefore ? "down to"
+        : cushionAfter > cushionBefore ? "up to" : "held at";
+      return `${opp} too strong. Cushion ${move} ${gapWord(cushionAfter)}.`;
+    }
+    return `${opp} too strong. ${ordinal(cov.pos)} on ${cov.points} points.`;
   }
   const homeRow = table.find((t) => t.team === f.home);
   const awayRow = table.find((t) => t.team === f.away);
-  const impact = resultImpact(f) ?? "neutral";
+  const impact = resultImpact(f, table, roundFixtures) ?? "neutral";
   if (f.homeGoals === f.awayGoals) {
     const lower = [homeRow, awayRow]
       .filter((r): r is NonNullable<typeof r> => !!r && r.team !== "Coventry City")
@@ -505,6 +657,31 @@ export function weekendResultVerdict(
   }
   const winner = f.homeGoals > f.awayGoals ? homeRow : awayRow;
   const loser = f.homeGoals > f.awayGoals ? awayRow : homeRow;
+  // Trade-off copy (Kevin, 31 Dec 2026): when the round is known,
+  // say which side of the wanted outcome we landed on and what the
+  // consolation / price is, so label, grade and line all agree.
+  if (roundFixtures && winner && loser && cov) {
+    const pre = preRoundTable(table, roundFixtures);
+    const preCov = pre.find((t) => t.team === "Coventry City");
+    const winnerSide = rootingSide(pre.find((t) => t.team === winner.team), preCov);
+    const loserSide = rootingSide(pre.find((t) => t.team === loser.team), preCov);
+    const w = shortTeam(winner.team);
+    const l = shortTeam(loser.team);
+    if (loserSide === "below" && winnerSide === "none")
+      return `${l} stay below us. ${w} pulling away costs us nothing.`;
+    if (loserSide === "below" && winnerSide === "above-threat")
+      return `${l} stay below us. ${w} pulling away is the price.`;
+    if (winnerSide === "below" && loserSide !== "below")
+      return winner.pos < cov.pos
+        ? `${w} jump above us. ${l} getting nothing is no consolation.`
+        : `${w} close in on us. ${l} getting nothing barely helps.`;
+    if (winnerSide === "below" && loserSide === "below")
+      return `${w} take the points, but ${l} stay below us.`;
+    if (winnerSide === "above-threat" && loserSide === "above-threat")
+      return `${w} pull away, but ${l} stay in reach.`;
+    if (winnerSide === "none" && loserSide === "above-threat")
+      return `${l} drop points and stay in reach. ${gapLine(loser)}`;
+  }
   // Helps: the rival we wanted beaten stayed down — name them.
   // Hurts/neutral: the winner is the threat closing in — name them.
   const focus = impact === "helps" ? loser : winner;
@@ -526,10 +703,13 @@ export function weekendResultVerdict(
 /** Partial round (Kevin, 26 Dec 2026): some scores in, some still to
  * play. Played cards must show score + verdict immediately; only the
  * pending cards keep their BACK rooting label. */
-export function weekendProgress(fixtures: readonly WeekendFixture[] | undefined | null) {
+export function weekendProgress(
+  fixtures: readonly WeekendFixture[] | undefined | null,
+  table?: readonly RootingRow[],
+) {
   const all = fixtures ?? [];
   const played = all.filter((f) => f.homeGoals != null && f.awayGoals != null);
-  const impacts = played.map((f) => resultImpact(f));
+  const impacts = played.map((f) => resultImpact(f, table, all));
   return {
     played: played.length,
     pending: all.length - played.length,

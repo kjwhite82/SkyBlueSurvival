@@ -2024,7 +2024,7 @@
           "homeScore": 0,
           "kickoff": "19:30",
           "rank": 5,
-          "wanted": "draw",
+          "wanted": "away",
           "kickoffAt": "2026-12-30T19:30:00.000Z"
         },
         {
@@ -2050,7 +2050,7 @@
           "homeScore": 2,
           "kickoff": "19:30",
           "rank": 2,
-          "wanted": "draw",
+          "wanted": "away",
           "kickoffAt": "2026-12-30T19:30:00.000Z"
         },
         {
@@ -2146,7 +2146,7 @@
             "date": "Sun 3 Jan",
             "kickoff": "16:30",
             "kickoffAt": "2027-01-03T16:30:00.000Z",
-            "wanted": "home"
+            "wanted": "none"
           }
         ]
       },
