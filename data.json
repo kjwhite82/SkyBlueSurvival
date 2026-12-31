@@ -1738,7 +1738,7 @@
       {
         "category": "Transfer",
         "date": "19 Dec 2026",
-        "detail": "Wolves fancy Simms, interest only. Sale frees room or thins squad — Rudoni interest also reported, low likelihood.",
+        "detail": "Wolves fancy Simms, interest only. Sale frees room or thins squad — Rudoni interest also reported, low likelihood. Unconfirmed.",
         "headline": "Wolves interested in Simms",
         "impact": "watch",
         "sourceLabel": "Football League World",
@@ -2311,11 +2311,11 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-31T12:46:42.668Z",
+      "mergedAt": "2026-12-31T18:45:25.715Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "18-18",
-      "editorialItemsAdded": 4,
+      "editorialItemsAdded": 8,
       "kickoffWarnings": [],
       "optaAsOf": "30 December 2026",
       "oddsAsOf": "31 December 2026",
@@ -3051,7 +3051,7 @@
       {
         "category": "Transfer",
         "date": "19 Dec 2026",
-        "detail": "Wolves fancy Simms, interest only. Sale frees room or thins squad — Rudoni interest also reported, low likelihood.",
+        "detail": "Wolves fancy Simms, interest only. Sale frees room or thins squad — Rudoni interest also reported, low likelihood. Unconfirmed.",
         "headline": "Wolves interested in Simms",
         "impact": "watch",
         "sourceLabel": "Football League World",
@@ -3091,6 +3091,15 @@
         ]
       },
       {
+        "category": "Contract",
+        "date": "19 Dec 2026",
+        "detail": "Mateta is out of contract next summer, has not signed a new deal, and Frank insists he will not be sold in January. Keep him and they may lose him for nothing; sell him and they lose their striker.",
+        "headline": "Palace may lose Mateta free",
+        "impact": "watch",
+        "sourceLabel": "Palace briefing",
+        "sourceUrl": "https://everythingsportsnews.com/football/crystal-palace/news/177-palace-daily-briefing-saturday-19th-december-frank-rules-out-january-s"
+      },
+      {
         "category": "Team news",
         "date": "18 Dec 2026",
         "detail": "Timber, Doucoure, Ahanor out until January. Palace squad thinned, four behind us.",
@@ -3115,24 +3124,24 @@
     "optaAsOf": "30 December 2026"
   },
   "status": {
-    "asOf": "2026-12-31T12:30:34.024Z",
-    "attemptedAt": "2026-12-31T12:29:02.452Z",
-    "error": null,
+    "asOf": "2026-12-31T18:30:30.298Z",
+    "attemptedAt": "2026-12-31T18:28:58.423Z",
+    "error": "MATCH STATS MISSING: no FotMob/BBC Sport matchStats captured for Coventry 1-3 Brentford (30 Dec); omitted entirely.",
     "items": {
       "core": {
         "accepted": true,
         "warnings": []
       },
       "editorial": {
-        "fixtureOdds": "ok (0 completed, 2 partial/decimal stripped)",
-        "latest": "partial ok (3 new, 75 stored, newest 31 Dec 2026, 60.0s; 1 batch(es) timed out/failed, completed items kept)",
+        "fixtureOdds": "kept stored",
+        "latest": "Space Latest timed out (60.0s, stored feed unchanged, newest 31 Dec 2026); publish run searched manually, no newer credible story found",
         "latestTiming": "60.0s",
-        "matchStats": "BBC Sport incomplete, omitted entirely",
-        "matchStatsTiming": "21.3s",
-        "odds": "kept stored (no usable fractional prices)",
-        "oddsOptaTiming": "84.4s",
-        "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 30 December 2026)",
-        "pundits": "ok (Space search timed out; publish run did the post-match search manually and added Stephen Warnock, 31 Dec 2026)",
+        "matchStats": "MATCH STATS MISSING ALERT: match-stats capture failed (matchStats BBC Sport extraction exceeded 8s deadline); no matchStats stored for the full-time Coventry fixture.",
+        "matchStatsTiming": "90.0s",
+        "odds": "rechecked manually 31 Dec 2026 (FootballWhispers): Ipswich 1/4, Manchester City 8/13, Coventry 4/6 — unchanged",
+        "oddsOptaTiming": "90.0s",
+        "opta": "kept stored",
+        "pundits": "Space pundits search timed out; publish run searched manually, no new credible named take since Stephen Warnock, 31 Dec 2026",
         "punditsTiming": "90.0s"
       }
     },
@@ -3140,6 +3149,6 @@
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-31T12:46:42.671Z"
+    "checkedAt": "2026-12-31T18:45:25.718Z"
   }
 }
