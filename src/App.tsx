@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
-  cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, latestKicker, isLocalPundit, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
+  cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, latestKicker, isLocalPundit, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, gamesLeftExtraModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   effectiveNextFixture, frequencyLine, heroGameweekFocus, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, latestStoryShirtTeam, matchweekPhase, weekendProgress, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, effectiveWanted, resultImpact, resultOutcomeLabel, rootingSide, rootingWanted, roundVerdictHeadline, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, noOrphanHeadline, simulateSteps,
   shirtColours, survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, weekendCushionLine, weekendResultVerdict, type RivalLens, type Fixture, type Pundit, type Result,
@@ -1625,6 +1625,12 @@ export function App() {
   const focus = heroGameweekFocus({ fixtures: snap.fixtures, weekend: snap.weekend, gamesLeft, nowMs: heroNow });
   const nextFixture = focus.fixture;
   const unplayedFixture = effectiveNextFixture(snap.fixtures, snap.weekend);
+  // Extra Games Left fill only while hero shows the FT result tile;
+  // null once it flips to next fixture (Kevin, 31 Dec 2026).
+  const gamesLeftExtra = gamesLeftExtraModel({
+    phase: focus.phase, nextFixture: unplayedFixture,
+    points: cov.points, gamesLeft,
+  });
   const unplayedIndex = unplayedFixture ? snap.fixtures.indexOf(unplayedFixture) : snap.fixtures.length;
   const remainingFixtures = snap.fixtures.slice(Math.max(0, unplayedIndex));
   const verdict = computedVerdict({
@@ -1853,7 +1859,15 @@ export function App() {
                     <p data-hero-oneliner className="mt-auto border-t border-[var(--border)] pt-2 text-sm font-semibold leading-snug text-white lg:hidden">{cushionTile.headline}</p>
                   )}
                   {"pace" in stat && stat.pace && (
-                    <p data-hero-oneliner className="mt-auto border-t border-[var(--border)] pt-2 text-sm font-semibold leading-snug text-white lg:hidden">{gamesLeftTile.headline}</p>
+                    <div data-hero-oneliner className="mt-auto border-t border-[var(--border)] pt-2 lg:hidden">
+                      {gamesLeftExtra && (
+                        <div data-games-left-extra className="mb-1.5">
+                          <p className="text-balance text-sm font-semibold leading-snug text-white">{noOrphanHeadline(gamesLeftExtra.nextLine)}</p>
+                          <p className="mt-0.5 text-xs font-semibold leading-snug text-[var(--hero-dim)]">{gamesLeftExtra.paceLine}</p>
+                        </div>
+                      )}
+                      <p className="text-sm font-semibold leading-snug text-white">{gamesLeftTile.headline}</p>
+                    </div>
                   )}
                   {"positionFill" in stat && stat.positionFill && (
                     /* Balances the cushion fill
@@ -1947,6 +1961,9 @@ export function App() {
                       <p className="mt-0.5 whitespace-pre-line text-xs font-semibold leading-snug text-[var(--hero-dim)]">
                         {gamesLeftTile.sub}
                       </p>
+                      {gamesLeftExtra && (
+                        <p data-games-left-extra className="mt-1.5 text-balance text-sm font-semibold leading-snug text-white">{noOrphanHeadline(gamesLeftExtra.nextLine)}</p>
+                      )}
                     </div>
                   )}
                   {"countdown" in stat && stat.countdown && (

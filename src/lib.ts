@@ -2375,6 +2375,33 @@ export function gamesLeftTileModel(args: { points: number; gamesLeft: number }) 
   };
 }
 
+/** Extra Games Left fill (Kevin, 31 Dec 2026): while the hero tile
+ * beside it shows a full-time result (tall score + match stats), the
+ * Games Left tile has dead space — fill it with the next fixture and
+ * the points-per-game needed to reach 36. The moment the hero flips
+ * to the next gameweek's fixture tile this must disappear, or the
+ * next opponent would be duplicated in two tiles. Null in every
+ * other phase (upcoming/matchday/live/result-pending/season-complete),
+ * when there is no next fixture, or when 36 is already banked. */
+export function gamesLeftExtraModel(args: {
+  phase: HeroFocusPhase;
+  nextFixture?: Fixture | null;
+  points: number;
+  gamesLeft: number;
+}): { nextLine: string; paceLine: string } | null {
+  if (args.phase !== "round-live" && args.phase !== "round-complete") return null;
+  const f = args.nextFixture;
+  if (!f || args.gamesLeft <= 0) return null;
+  const target = 36;
+  const needed = target - args.points;
+  if (needed <= 0) return null;
+  const pace = (needed / args.gamesLeft).toFixed(2).replace(/0$/, "");
+  return {
+    nextLine: `Next: ${shortTeam(f.opponent)} (${f.venue}) · ${f.date}`,
+    paceLine: `${pace} pts/game to ${target}`,
+  };
+}
+
 /** Mobile/tablet fill for the hero cushion (+4) tile (23 Dec 2026):
  * beside the two-line Position label the tile ended in dead space.
  * A mini version of the Rival Risk cushion bar — same −6..+10 scale,

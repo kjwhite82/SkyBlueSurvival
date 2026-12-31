@@ -5,6 +5,17 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 31 December 2026 — v1.18.8 Games Left extra fill
+- Kevin: Games Left tile had dead space beside the tall Brentford
+  full-time tile on mobile. While the hero shows a full-time result
+  (round-live / round-complete) the tile now also shows the next
+  fixture and points-per-game needed to reach 36 ("Next: Liverpool
+  (A) · Sat 2 Jan", "1.0 pts/game to 36"). Conditional in lib
+  (`gamesLeftExtraModel`): the extra lines disappear the moment the
+  hero flips to the next gameweek's fixture tile, so the next
+  opponent is never duplicated. Tests: tests/ui-v1188.test.mjs
+  (both states); PC + mobile hero screenshotted.
+
 ## 31 December 2026 — v1.18.7 Hero match stats fix
 - Kevin screenshot: Brentford full-time hero showed 1–3 with no
   stats. Extraction had reported "BBC Sport incomplete, omitted

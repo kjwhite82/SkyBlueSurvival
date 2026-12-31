@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
-  computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, effectiveNextFixture, gamesLeftTileModel, heroGameweekFocus, weekendFixtureSettled, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
+  computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, effectiveNextFixture, gamesLeftTileModel, gamesLeftExtraModel, heroGameweekFocus, weekendFixtureSettled, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   fixturesCollapseLabel, fixturesExpandLabel, formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isStaleTransferStory, latestTags, latestKicker, LATEST_KICKERS, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, effectiveWanted, resultImpact, resultOutcomeLabel, rootingSide, rootingWanted, roundVerdictHeadline, weekendProgress, cleanWeekendVerdict, weekendResultVerdict, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText, noOrphanHeadline, latestStoryShirtTeam, shirtColours,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
@@ -841,6 +841,19 @@ describe("games left tile pace", () => {
     expect(gamesLeftTileModel({ points: 36, gamesLeft: 3 }).headline).toBe("36 banked. Feet up.");
     expect(gamesLeftTileModel({ points: 40, gamesLeft: 0 }).progressPct).toBe(100);
     expect(gamesLeftTileModel({ points: 30, gamesLeft: 0 }).sub).toBe("Season done");
+  });
+  test("extra fill only while hero FT, gone after flip (v1.18.8)", () => {
+    const next = { matchweek: 19, date: "Sat 2 Jan", kickoff: "15:00", opponent: "Liverpool", venue: "A" as const, fdr: 5 };
+    expect(gamesLeftExtraModel({ phase: "round-complete", nextFixture: next, points: 16, gamesLeft: 20 }))
+      .toEqual({ nextLine: "Next: Liverpool (A) · Sat 2 Jan", paceLine: "1.0 pts/game to 36" });
+    expect(gamesLeftExtraModel({ phase: "round-live", nextFixture: next, points: 16, gamesLeft: 22 })?.paceLine)
+      .toBe("0.91 pts/game to 36");
+    for (const phase of ["upcoming", "matchday", "live", "result-pending", "season-complete"] as const) {
+      expect(gamesLeftExtraModel({ phase, nextFixture: next, points: 16, gamesLeft: 20 })).toBeNull();
+    }
+    expect(gamesLeftExtraModel({ phase: "round-complete", nextFixture: null, points: 16, gamesLeft: 20 })).toBeNull();
+    expect(gamesLeftExtraModel({ phase: "round-complete", nextFixture: next, points: 16, gamesLeft: 0 })).toBeNull();
+    expect(gamesLeftExtraModel({ phase: "round-complete", nextFixture: next, points: 36, gamesLeft: 5 })).toBeNull();
   });
 });
 

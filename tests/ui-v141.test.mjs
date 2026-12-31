@@ -12,7 +12,9 @@ describe("v1.4.1 remaining UI recommendations", () => {
     expect(app.match(/data-hero-oneliner/g)?.length).toBe(3);
     expect(app).toContain("lg:hidden\">{positionTile.headline}");
     expect(app).toContain("lg:hidden\">{cushionTile.headline}");
-    expect(app).toContain("lg:hidden\">{gamesLeftTile.headline}");
+    // v1.18.8: games-left one-liner is a block (conditional extra + headline)
+    expect(app).toContain("data-hero-oneliner className=\"mt-auto border-t border-[var(--border)] pt-2 lg:hidden\"");
+    expect(app).toContain("{gamesLeftTile.headline}");
   });
   test("verdict orphan: tail words bound with nbsp", () => {
     const v = computedVerdict({ pos:15, points:16, cushion:4, gamesLeft:22, optaSurvival:60.8, bookiesSurvival:53, bookiesOdds:"10/11", nextOpponent:"Chelsea", nextVenue:"H", nextDate:"Sun 27 Dec", daysToNext:3 });
