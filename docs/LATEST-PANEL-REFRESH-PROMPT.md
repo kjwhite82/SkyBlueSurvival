@@ -146,12 +146,16 @@ tracker" instructions with one feed:
 > ≤34 characters so it fits the tile cleanly on mobile without
 > a ragged wrap (Kevin, 23 Dec: "Forest in advanced / talks for
 > James McAtee" is too long — "Forest in talks for McAtee");
-> fan voice, "us" for Coventry; outlet names like BBC Coventry & Warwickshire /
+> fan voice: headlines name us "Sky Blues", never "Coventry"
+> ("Sky Blues beaten again", "Sky Blues eye Vagiannidis" — Kevin,
+> 31 Dec 2026; table/fixtures/SEO keep Coventry); outlet names like BBC Coventry & Warwickshire /
 > Coventry Telegraph are never fan-voiced), `detail` (1–2 short punchy sentences, tribal fan
 > voice, not abusive: what happened, attribution, and why it
 > matters to us — end on the survival consequence), `impact`,
 > `category`, `sourceLabel` (plain outlet name only — never "X reporting Y", "X via Y", a descriptor or a date; tiles read "Outlet · 22 Dec 2026"), `sourceUrl`
-> (https). Rumours: say unconfirmed in detail, site labels them.
+> (https). Rumours: say unconfirmed in detail; the site shows a
+> kicker appends RUMOUR ("Transfer rumour") — never put
+> "(rumour)" in the headline, it stays clean.
 > Result tiles (Kevin, 26 Dec 2026): detail must be punchy fan
 > voice, never the generic template "X 0-2 Y. That hurts us: ..."
 > / "That helps us: ...". Say what it does to us with bite, e.g.
@@ -170,10 +174,16 @@ tracker" instructions with one feed:
 > odds moves), `Transfer` (rumours, confirmed signings/sales,
 > contracts — say "unconfirmed" in detail for a rumour and
 > "confirmed signing"/"confirmed sale" in detail for a done deal;
-> the site labels rumours, never add "(rumour)" to headlines),
+> the kicker reads "Transfer rumour", never add "(rumour)" to
+> headlines; contract/new-deal talks with a player's own club are
+> NOT Transfer — `Club voice` (Money only with fee/wage figures;
+> contract expiry alone is not Money), Transfer only when a
+> move/link/exit is the story),
 > `Team news` (injuries, doubts, suspensions, call-ups,
-> postponements, fixture congestion), `Manager / boardroom`
-> (manager pressure/change/rumours, boardroom, fan unrest,
+> postponements — absences only, never fixture congestion),
+> `Manager / boardroom` (manager pressure/change/rumours,
+> boardroom, fan unrest, fixture congestion / schedule load,
+> e.g. "14 games in 45 days" — schedule, not Team news,
 > dressing-room fallouts), `Money` (PSR/SCR, spending headroom,
 > takeover, points deduction, fees/wages/budget), `Club voice`
 > (Lampard/King/Austin/players speaking out). No other category
@@ -257,7 +267,7 @@ tracker" instructions with one feed:
 > call-ups, contracts, fallouts, team news. When in
 > doubt, `watch`. Rumours sit under `Transfer` with "unconfirmed"
 > in the detail — do not add "(rumour)" to headlines, the site
-> labels them.
+> kicker appends RUMOUR instead ("Transfer rumour").
 >
 > Local angle: for Coventry stories prefer the local press —
 > Coventry Telegraph / CoventryLive and BBC Coventry &

@@ -16,7 +16,7 @@ describe("v1.13.4 partial weekend panel", () => {
     expect(app).toContain("data-weekend-pending");
     expect(app).toContain("data-weekend-partial-summary");
     expect(app).toContain("results so far, plus who we still need");
-    expect(app).toContain("${shortTeam(f.home)} ${f.homeGoals}–${f.awayGoals} ${shortTeam(f.away)}");
+    expect(app).toContain("${fanTeamName(f.home)} ${f.homeGoals}–${f.awayGoals} ${fanTeamName(f.away)}");
     // v1.14.4: specific verdict, never generic "That hurts us."
     expect(app).toContain("why = weekendResultVerdict(f, panelTable");
   });

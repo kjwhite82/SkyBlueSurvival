@@ -12,8 +12,8 @@ export type Result = "W" | "D" | "L";
  * names stay only in the league table (desktop) and SEO pages, where
  * they aid clarity/search. Data keys stay formal everywhere — this is
  * display-only, so lookups, odds rivals and model inputs never change.
- * Coventry City displays as "Coventry" (or "Us" where the panel
- * already speaks in first person).
+ * Coventry City displays as "Coventry" in table/fixtures/SEO and
+ * "Sky Blues" in fan-voice lists/cards/headlines (fanTeamName).
  */
 export const SHORT_TEAM_NAMES: Record<string, string> = {
   "Arsenal": "Arsenal",
@@ -199,6 +199,33 @@ export function shortTeamNamesInText(text: string): string {
   return out.replace(/\bTottenham\b/g, "Spurs");
 }
 
+/** Fan-voice team name (Kevin, 31 Dec 2026): verdict/rooting cards
+ * and Latest headlines say "Sky Blues", never "Coventry" — "Sky
+ * Blues 1–3 Brentford", "Sky Blues beaten again". Table, fixtures
+ * and SEO keep Coventry/Coventry City for clarity and search. */
+export function fanTeamName(name: string): string {
+  return name === "Coventry City" ? "Sky Blues" : shortTeam(name);
+}
+
+/** Clean fan-voice headline: short rival names, Coventry -> Sky
+ * Blues (outlet/place names protected), and no "(rumour)" bracket
+ * suffix — rumours carry a RUMOUR tag beside the kicker/impact
+ * instead (Kevin, 31 Dec 2026), so the headline stays clean. */
+export function fanHeadline(text: string): string {
+  const parked: string[] = [];
+  const park = (m: string) => { parked.push(m); return `\u0001${parked.length - 1}\u0002`; };
+  let out = shortTeamNamesInText(text)
+    .replace(/\s*\(rumours?\)\s*$/i, "")
+    .replace(/\s*\(rumors?\)\s*$/i, "")
+    .replace(/\bBBC Coventry(?:\s*&\s*Warwickshire)?\b/g, park)
+    .replace(/\bCoventry (?:Telegraph|Live)\b/g, park)
+    .replace(/\bCoventryLive\b/g, park)
+    .replace(/\bCoventry(?: City)?'s\b/g, "Sky Blues'")
+    .replace(/\bCoventry(?: City)?\b/g, "Sky Blues");
+  parked.forEach((m, i) => { out = out.replace(`\u0001${i}\u0002`, m); });
+  return out.trim();
+}
+
 /** Join a headline's last two words with a non-breaking space so a
  * wrapped teaser headline can never leave one orphaned word alone
  * on its last line ("Fernandez", "4/6" — Kevin, 31 Dec 2026).
@@ -247,8 +274,10 @@ export function formXPts(f: Fixture): number | null {
  * (e.g. "Bookies: us 4.82, Chelsea 1.75") are converted at display time
  * to the nearest standard fractional price; the stored data is untouched.
  * Already-fractional prices ("17/2") pass through unchanged. Display
- * labels are normalised too: Coventry is capitalised "Us" and the draw
- * outcome is capitalised ("Draw"), matching the opponent name.
+ * labels are normalised too: we are "Sky Blues" in this club-name
+ * list (Kevin, 31 Dec 2026: "Us" reads ambiguous beside club
+ * names; sentences keep us/we) and the draw outcome is
+ * capitalised ("Draw"), matching the opponent name.
  */
 export const FRACTIONAL_LADDER: [number, number][] = [
   [1, 10], [1, 9], [1, 8], [1, 7], [1, 6], [1, 5], [2, 9], [1, 4], [2, 7],
@@ -275,10 +304,10 @@ export function decimalToFractional(decimal: number): string {
 export function formatOddsNote(note: string): string {
   return shortTeamNamesInText(note)
     .replace(/\b\d+\.\d+\b/g, (token) => decimalToFractional(Number(token)))
-    .replace(/\bus\b/gi, "Us")
+    .replace(/\b(?:us|coventry(?: city)?)\b/gi, "Sky Blues")
     .replace(/\bdraw\b/gi, "Draw");
 }
-/** Fixture prices always show all three outcomes: Us, Draw, opponent.
+/** Fixture prices always show all three outcomes: Sky Blues, Draw, opponent.
  * A partial price set is hidden rather than shown as if complete
  * (Kevin, 27 Dec 2026: Brentford card had no Coventry win price);
  * the validator/merge guard stops partial sets being published. */
@@ -287,11 +316,11 @@ export function formatFixtureOdds(f: Fixture): string | null {
   const note = formatOddsNote(f.oddsNote).replace(/^Bookies:\s*/i, "");
   const parts = note.split(",").map((x) => x.trim()).filter(Boolean);
   const price = (label: RegExp) => parts.find((x) => label.test(x))?.match(/\d+\/\d+$/)?.[0];
-  const us = price(/^Us\b/i);
+  const us = price(/^(?:Sky Blues|Us)\b/i);
   const draw = price(/^Draw\b/i) ?? (f.drawOdds ? formatOddsNote(f.drawOdds).match(/^\d+\/\d+$/)?.[0] : undefined);
-  const opponent = parts.find((x) => !/^(Us|Draw)\b/i.test(x) && /\d+\/\d+$/.test(x));
+  const opponent = parts.find((x) => !/^(Sky Blues|Us|Draw)\b/i.test(x) && /\d+\/\d+$/.test(x));
   if (!us || !draw || !opponent) return null;
-  return `Bookies: Us ${us}, Draw ${draw}, ${opponent}`;
+  return `Bookies: Sky Blues ${us}, Draw ${draw}, ${opponent}`;
 }
 
 export const MONTHS: Record<string, number> = {
@@ -1134,10 +1163,9 @@ export function dedupeUpdates(updates: Snapshot["updates"]): Snapshot["updates"]
  * fallouts — is always Watch, however the
  * extraction tagged it. Whitelist, not blacklist: a new category
  * defaults to Watch until it is deliberately allowed Helps/Hurts.
- * Rumours are labelled exactly once: the "Transfer rumour" category
- * kicker is the label, so a trailing "(rumour)" is stripped from the
- * headline; only when the category does not say rumour is the suffix
- * added to the headline.
+ * Rumours are labelled exactly once: a RUMOUR tag beside the
+ * kicker/impact (Kevin, 31 Dec 2026), never a "(rumour)" bracket
+ * in the headline — the suffix is stripped wherever it appears.
  */
 /** Fractional odds everywhere (Kevin, 27 Dec 2026): American
  * prices in Latest copy ("cut to -117 from +127") convert to the
@@ -1165,26 +1193,28 @@ export function americanOddsToFractional(text: string): string {
   }).replace(/\babout about\b/g, "about");
 }
 
+/** Is this Latest story a rumour? One definition for impact rules
+ * and the RUMOUR tag: rumour category/headline wording, or an
+ * unconfirmed transfer (confirmed signing/sale is not a rumour). */
+export function isRumourStory(u: Pick<Snapshot["updates"][number], "category" | "headline" | "detail">): boolean {
+  const category = u.category.toLowerCase();
+  const headline = u.headline.toLowerCase();
+  return /rumour|rumor/.test(category)
+    || /\(rumour\)|\(rumor\)|\brumours?\b|\brumors?\b/.test(headline)
+    || (/\btransfer\b/.test(category) && !/confirmed|signing|sale|done deal/.test(category)
+      && !/confirmed (signing|sale)|done deal|officially (joined|signed)/.test(`${headline} ${u.detail.toLowerCase()}`));
+}
+
 export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["updates"] {
   return updates.map((raw) => {
     const u = { ...raw, headline: americanOddsToFractional(raw.headline), detail: americanOddsToFractional(raw.detail) };
     const category = u.category.toLowerCase();
     const headline = u.headline.toLowerCase();
-    const isRumour =
-      /rumour|rumor/.test(category) ||
-      /\(rumour\)|\(rumor\)|\brumours?\b|\brumors?\b/.test(headline) ||
-      (/\btransfer\b/.test(category) && !/confirmed|signing|sale|done deal/.test(category)
-        && !/confirmed (signing|sale)|done deal|officially (joined|signed)/.test(`${headline} ${u.detail.toLowerCase()}`));
-    if (isRumour) {
-      const categoryLabelsRumour = /rumour|rumor/.test(category);
+    if (isRumourStory(u)) {
       return {
         ...u,
         impact: "watch" as const,
-        headline: categoryLabelsRumour
-          ? u.headline.replace(/\s*\(rumours?\)\s*$/i, "").replace(/\s*\(rumors?\)\s*$/i, "")
-          : /rumour|rumor/i.test(u.headline)
-            ? u.headline
-            : `${u.headline} (rumour)`,
+        headline: u.headline.replace(/\s*\(rumours?\)\s*$/i, "").replace(/\s*\(rumors?\)\s*$/i, ""),
       };
     }
     const isManagerChange =
@@ -1458,14 +1488,36 @@ export function latestKicker(u: Snapshot["updates"][number]): LatestKicker {
   const tags = latestTags(u);
   if (/manager|boardroom|board confidence|dressing|fan unrest/.test(c)) return "Manager / boardroom";
   if (/psr|squad cost|spending|takeover|points deduction|deducted|scr|financial/.test(c)) return "Money";
+  // Contract talks with the player's own club are not a transfer
+  // (Sakamoto new-deal talks, Kevin 31 Dec 2026): Club voice
+  // unless a move/link/exit is the story; Money only with
+  // fee/wage figures (contract expiry alone is not Money).
+  const contractTalks = /contract|new deal|extension/.test(`${c} ${u.headline.toLowerCase()}`)
+    && /talks|new deal|extension|tie down|sign a new/.test(`${u.headline} ${u.detail}`.toLowerCase())
+    && !/\blink\b|interest|move to|exit|leave|chase|want|target|free agent/.test(`${u.headline} ${u.detail}`.toLowerCase());
+  if (contractTalks) return "Club voice";
   if (/transfer|confirmed signing|confirmed sale|contract/.test(c)) return "Transfer";
   if (/team news/.test(c) && tags.includes("pressure")) return "Manager / boardroom";
   if (/team news/.test(c) && tags.includes("transfer")) return "Transfer";
-  if (/injur|suspension|suspended|team news|international|postponement|congestion|call-up/.test(c)) return "Team news";
+  // Fixture congestion is schedule/manager territory, not Team
+  // news (Palace 14 games in 45 days, Kevin 31 Dec 2026): Team
+  // news is absences — injuries, doubts, suspensions, call-ups.
+  if (/congestion/.test(c)
+      || /\b\d+ (games|matches) in \d+ days\b|fixture pile-?up|schedule (load|pile)/.test(`${u.headline} ${u.detail}`.toLowerCase()))
+    return "Manager / boardroom";
+  if (/injur|suspension|suspended|team news|international|postponement|call-up/.test(c)) return "Team news";
   if (tags.includes("money")) return "Money";
   if (tags.includes("pressure")) return "Manager / boardroom";
   if (tags.includes("transfer")) return "Transfer";
   return "Team news";
+}
+
+/** Display kicker (Kevin, 31 Dec 2026): rumour stories append
+ * RUMOUR to the kicker — "Transfer rumour" — instead of a
+ * separate tag or "(rumour)" in the headline. */
+export function latestKickerLabel(u: Snapshot["updates"][number]): string {
+  const kicker = latestKicker(u);
+  return isRumourStory(u) ? `${kicker} rumour` : kicker;
 }
 
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

@@ -87,10 +87,10 @@ describe("v1.14.0 fixture odds and Opta Mood", () => {
     const next = data.snapshot.fixtures[0];
     // Opponent and prices move: assert shape/order, not the price.
     if (next.oddsNote) expect(formatFixtureOdds(next))
-      .toMatch(new RegExp(`^Bookies: Us \\d+/\\d+, Draw \\d+/\\d+, ${next.opponent} \\d+/\\d+$`));
+      .toMatch(new RegExp(`^Bookies: Sky Blues \\d+/\\d+, Draw \\d+/\\d+, ${next.opponent} \\d+/\\d+$`));
     expect(formatFixtureOdds({ opponent: "Brentford", oddsNote: "Bookies: Brentford 17/20", drawOdds: "4.16" })).toBeNull();
     expect(formatFixtureOdds({ opponent: "Liverpool", oddsNote: "Bookies: us 17/2, Liverpool 4/13", drawOdds: "17/4" }))
-      .toBe("Bookies: Us 17/2, Draw 17/4, Liverpool 4/13");
+      .toBe("Bookies: Sky Blues 17/2, Draw 17/4, Liverpool 4/13");
   });
 
   test("Mood last point is current Opta set, all 20 clubs", () => {

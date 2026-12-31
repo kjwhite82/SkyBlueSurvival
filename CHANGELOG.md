@@ -5,6 +5,25 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 31 December 2026 — v1.18.11 Rumour tag + Sky Blues naming
+- Kevin: "(rumour)" brackets out of Latest headlines — the
+  kicker appends RUMOUR instead ("Transfer rumour" in panel and
+  teaser), headline clean; still labelled, still Watch.
+  Sakamoto new-deal talks recategorised Club voice, not Transfer
+  (contract talks with own club; Money only with fee/wage
+  figures), prompt + tests updated. Fixture congestion
+  ("Palace 14 games in 45 days") recategorised Manager /
+  boardroom, not Team news (absences only).
+  Merge strips the bracket on the way in, validator fails closed
+  on any survivor, extraction prompt synced.
+- Fan-voice naming: verdict/rooting cards and Latest
+  teaser/panel headlines say "Sky Blues", never "Coventry" ("Sky
+  Blues 1–3 Brentford", "Sky Blues beaten again"). Table,
+  fixtures and SEO keep Coventry. Rivals list in every lens
+  (Risk/Table/Form) and the fixture odds-note list say Sky Blues,
+  never "Us" beside club names; sentences keep us/we. Tests:
+  tests/ui-v11811.test.mjs; PC + mobile screenshotted.
+
 ## 31 December 2026 — v1.18.10 Games Left tile alignment
 - Kevin screenshot: mobile Games Left tile wrapped "Next: Liverpool
   / (A) · Sat 2 Jan", stranding the venue, and the text block sat

@@ -615,10 +615,11 @@ function mergeItems(pubItems, incItems, cap) {
   return { items, added };
 }
 {
-  // Rumour labelled once: "Transfer rumour" category is the label, so
-  // strip a duplicate trailing "(rumour)" from headlines on the way in.
+  // Rumour labelled once with a RUMOUR tag in the UI (Kevin,
+  // 31 Dec 2026): strip any trailing "(rumour)" bracket from
+  // headlines on the way in, whatever the category.
   const stripRumourSuffix = items => arr(items).filter(plain).map(u =>
-    typeof u.category === "string" && /rumour|rumor/i.test(u.category) && typeof u.headline === "string"
+    typeof u.headline === "string"
       ? { ...u, headline: u.headline.replace(/\s*\(rumours?\)\s*$/i, "").replace(/\s*\(rumors?\)\s*$/i, "") }
       : u);
   // Standard Latest attribution: plain outlet only, whatever extraction

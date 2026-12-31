@@ -1153,8 +1153,8 @@ async function main() {
         ctaVisible: cta ? cta.offsetParent!==null && getComputedStyle(cta).display!=="none" : null,
         ctaWeight: cta ? getComputedStyle(cta).fontWeight : null, vals };
     })()`);
-    check("v1.14.0: shown fixture odds complete Us/Draw/opponent fractional",
-      polish.oddsLines.every(t => /Us \d+\/\d+, Draw \d+\/\d+,/.test(t) && !/\d+\.\d+/.test(t)),
+    check("v1.14.0: shown fixture odds complete Sky Blues/Draw/opponent fractional",
+      polish.oddsLines.every(t => /Sky Blues \d+\/\d+, Draw \d+\/\d+,/.test(t) && !/\d+\.\d+/.test(t)),
       JSON.stringify(polish.oddsLines));
     check("v1.13.1: fixtures detail collapsed, metrics visible, no filter star",
       polish.detailOpen === false && polish.paraVisible === false && polish.metricsVisible && !polish.sixHasSvg,
@@ -1688,7 +1688,7 @@ async function main() {
         && !taxonomy.punditBtns.some(b => /^local\b/i.test(b))
         && taxonomy.tagPills === 0
         && taxonomy.kickers.length > 0
-        && taxonomy.kickers.every(k => ["RESULT / ODDS","TRANSFER","TEAM NEWS","MANAGER / BOARDROOM","MONEY","CLUB VOICE"].includes(k)),
+        && taxonomy.kickers.every(k => ["RESULT / ODDS","TRANSFER","TEAM NEWS","MANAGER / BOARDROOM","MONEY","CLUB VOICE"].includes(k.replace(/ RUMOUR$/, ""))),
       JSON.stringify(taxonomy));
     for (const [label, kicker] of [["transfers", "TRANSFER"], ["team news", "TEAM NEWS"]]) {
       await click(btnIn("latest", `^${label}\\b`), `latest ${label} filter`);
@@ -1696,7 +1696,7 @@ async function main() {
         const sec = document.querySelector("#latest");
         const tiles = [...sec.querySelectorAll("ol > li")];
         return { tiles: tiles.length,
-          kicker: tiles.filter(li => li.querySelector("[data-tile-kicker]")?.innerText.trim() === "${kicker}").length,
+          kicker: tiles.filter(li => li.querySelector("[data-tile-kicker]")?.innerText.trim().replace(/ RUMOUR$/, "") === "${kicker}").length,
           empty: /no ${label === "transfers" ? "transfer" : "team news"}/i.test(sec.innerText) };
       })()`);
       check(`v1.18.6: latest ${label} filter shows only ${kicker} tiles`,

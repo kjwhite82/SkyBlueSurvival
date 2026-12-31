@@ -346,6 +346,8 @@ if (Array.isArray(snap.latest)) {
       /points deduction|deducted/.test(category) || (/^money$/.test(category) && /deduction|deducted/.test(`${headline} ${detailText}`)) ||
       /odds/.test(category) ||
       /congestion/.test(category) || /team news|club voice/.test(category));
+    if (/\(rumours?\)\s*$|\(rumors?\)\s*$/i.test(String(item.headline ?? "")))
+      errors.push(`latest[${i}] headline carries "(rumour)" bracket — RUMOUR tag labels it, headline stays clean: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
     if ((item.impact === "helps" || item.impact === "hurts") && !allowed)
       errors.push(`latest[${i}] impact ${item.impact} not allowed for category ${JSON.stringify(item.category)}: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
     // Impact-first taxonomy (31 Dec 2026): every category must map

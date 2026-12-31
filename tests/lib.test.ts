@@ -2,9 +2,9 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
-  applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
+  applyImpactRules, fanHeadline, latestKickerLabel, fanTeamName, isRumourStory, formatFixtureOdds, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, effectiveNextFixture, gamesLeftTileModel, gamesLeftExtraModel, heroGameweekFocus, weekendFixtureSettled, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
-  fixturesCollapseLabel, fixturesExpandLabel, formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isStaleTransferStory, latestTags, latestKicker, LATEST_KICKERS, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
+  fixturesCollapseLabel, fixturesExpandLabel, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isStaleTransferStory, latestTags, latestKicker, LATEST_KICKERS, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, effectiveWanted, resultImpact, resultOutcomeLabel, rootingSide, rootingWanted, roundVerdictHeadline, weekendProgress, cleanWeekendVerdict, weekendResultVerdict, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText, noOrphanHeadline, latestStoryShirtTeam, shirtColours,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
@@ -39,7 +39,7 @@ describe("short team names", () => {
     expect(shortTeamNamesInText("Sunderland interested in Manchester United's Amad Diallo"))
       .toBe("Sunderland interested in Man Utd's Amad Diallo");
     expect(shortTeamNamesInText("the exiled Tottenham forward")).toBe("the exiled Spurs forward");
-    expect(formatOddsNote("Bookies: us 4.82, Manchester United 1.75")).toBe("Bookies: Us 15/4, Man Utd 3/4");
+    expect(formatOddsNote("Bookies: us 4.82, Manchester United 1.75")).toBe("Bookies: Sky Blues 15/4, Man Utd 3/4");
   });
 });
 
@@ -140,12 +140,12 @@ describe("odds conversion", () => {
     expect(decimalToFractional(1000)).toBe("100/1"); // ladder cap
   });
   test("odds notes convert decimals, keep fractional", () => {
-    expect(formatOddsNote("Bookies: us 4.82, Chelsea 1.75")).toBe("Bookies: Us 15/4, Chelsea 3/4");
-    expect(formatOddsNote("Bookies: us 17/2, Liverpool 4/13")).toBe("Bookies: Us 17/2, Liverpool 4/13");
+    expect(formatOddsNote("Bookies: us 4.82, Chelsea 1.75")).toBe("Bookies: Sky Blues 15/4, Chelsea 3/4");
+    expect(formatOddsNote("Bookies: us 17/2, Liverpool 4/13")).toBe("Bookies: Sky Blues 17/2, Liverpool 4/13");
     expect(formatFixtureOdds({ oddsNote: "Bookies: us 4.82, Chelsea 1.75", drawOdds: "10/3" } as never))
-      .toBe("Bookies: Us 15/4, Draw 10/3, Chelsea 3/4");
+      .toBe("Bookies: Sky Blues 15/4, Draw 10/3, Chelsea 3/4");
     expect(formatFixtureOdds({ oddsNote: "Bookies: us 3.80, draw 3.70, Brentford 1.83" } as never))
-      .toBe("Bookies: Us 14/5, Draw 11/4, Brentford 5/6");
+      .toBe("Bookies: Sky Blues 14/5, Draw 11/4, Brentford 5/6");
     expect(formatFixtureOdds({} as never)).toBeNull();
   });
   test("implied percentage", () => {
@@ -256,15 +256,31 @@ describe("xPts accessors", () => {
 
 describe("editorial rules", () => {
   test("rumours forced to Watch and labelled once", () => {
-    // Category kicker is the rumour label: no "(rumour)" suffix repeat.
+    // RUMOUR tag is the label (v1.18.11): no "(rumour)" suffix ever.
     const [r] = applyImpactRules([item({ category: "Transfer rumour", headline: "Coventry eye striker (rumour)", impact: "helps" })]);
     expect(r!.impact).toBe("watch");
     expect(r!.headline).toBe("Coventry eye striker");
     const [again] = applyImpactRules([r!]);
     expect(again!.headline).toBe("Coventry eye striker");
-    // Category does not say rumour: headline carries the label instead.
+    // Category does not say rumour: still no bracket — tag labels it.
     const [t] = applyImpactRules([item({ category: "Transfer", headline: "Coventry eye striker", impact: "helps" })]);
-    expect(t!.headline).toBe("Coventry eye striker (rumour)");
+    expect(t!.headline).toBe("Coventry eye striker");
+    expect(t!.impact).toBe("watch");
+  });
+  test("fan naming: Sky Blues headlines/cards, rumour tag detection (v1.18.11)", () => {
+    expect(fanTeamName("Coventry City")).toBe("Sky Blues");
+    expect(fanTeamName("Crystal Palace")).toBe("Palace");
+    expect(fanHeadline("Coventry beaten again, 1-3")).toBe("Sky Blues beaten again, 1-3");
+    expect(fanHeadline("Coventry City eye Vagiannidis (rumour)")).toBe("Sky Blues eye Vagiannidis");
+    expect(fanHeadline("Coventry's Rudoni wanted")).toBe("Sky Blues' Rudoni wanted");
+    expect(fanHeadline("BBC Coventry & Warwickshire: Lampard")).toBe("BBC Coventry & Warwickshire: Lampard");
+    expect(fanHeadline("CoventryLive: team news")).toBe("CoventryLive: team news");
+    expect(isRumourStory(item({ category: "Transfer", headline: "Everton chase Fernandez", detail: "Unconfirmed." }))).toBe(true);
+    expect(isRumourStory(item({ category: "Transfer", headline: "Sky Blues sign striker", detail: "Confirmed signing." }))).toBe(false);
+    expect(isRumourStory(item({ category: "Result / odds", headline: "Sky Blues beaten", detail: "Full time." }))).toBe(false);
+    expect(latestKickerLabel(item({ category: "Transfer", headline: "Everton chase Fernandez", detail: "Unconfirmed." }))).toBe("Transfer rumour");
+    expect(latestKicker(item({ category: "Contract", headline: "Sakamoto in new-deal talks", detail: "In contract talks with us, tie him down." }))).toBe("Club voice");
+    expect(latestKicker(item({ category: "Team news", headline: "Palace face 14 games in 45 days", detail: "14 matches in 45 days." }))).toBe("Manager / boardroom");
   });
   test("manager changes forced to Watch", () => {
     const [r] = applyImpactRules([item({ category: "Managerial", headline: "Ipswich sack Gary O'Neil", impact: "helps" })]);
@@ -1125,7 +1141,7 @@ describe("latestKicker impact-first taxonomy (v1.18.6)", () => {
       ["Odds move", "Result / odds"], ["Coventry result", "Result / odds"],
       ["Transfer rumour", "Transfer"], ["Confirmed signing", "Transfer"],
       ["Contract expiry", "Transfer"], ["Injury", "Team news"],
-      ["Suspension", "Team news"], ["Fixture congestion", "Team news"],
+      ["Suspension", "Team news"], ["Fixture congestion", "Manager / boardroom"],
       ["Manager pressure", "Manager / boardroom"], ["Manager rumour", "Manager / boardroom"],
       ["Boardroom", "Manager / boardroom"], ["PSR charge", "Money"],
       ["Squad Cost Ratio", "Money"], ["Spending headroom", "Money"],
@@ -1149,7 +1165,7 @@ describe("latestKicker impact-first taxonomy (v1.18.6)", () => {
   test("new Transfer category: rumour watch, confirmed signing allowed", () => {
     const [rumour] = applyImpactRules([item({ category: "Transfer", headline: "Coventry eye striker", detail: "Unconfirmed link.", impact: "helps" })]);
     expect(rumour!.impact).toBe("watch");
-    expect(rumour!.headline).toContain("(rumour)");
+    expect(rumour!.headline).not.toContain("(rumour)");
     const [done] = applyImpactRules([item({ category: "Transfer", headline: "Coventry sign striker", detail: "Confirmed signing announced by the club.", impact: "helps" })]);
     expect(done!.impact).toBe("helps");
   });

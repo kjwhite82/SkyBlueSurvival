@@ -18,7 +18,7 @@ describe("v1.18.4 teaser headline orphans", () => {
     expect(teaser).not.toContain("align-middle");
   });
   test("headline last two words non-breaking joined", () => {
-    expect(teaser).toContain("noOrphanHeadline(shortTeamNamesInText(u.headline))");
+    expect(teaser).toContain("noOrphanHeadline(fanHeadline(u.headline))");
   });
   test("list-row layout otherwise preserved", () => {
     expect(teaser).toContain("sm:grid-cols-3");

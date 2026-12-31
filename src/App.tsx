@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
-  cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, latestKicker, isLocalPundit, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, gamesLeftExtraModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
+  cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, latestKicker, latestKickerLabel, isRumourStory, fanHeadline, fanTeamName, isLocalPundit, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, gamesLeftExtraModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   effectiveNextFixture, frequencyLine, heroGameweekFocus, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, latestStoryShirtTeam, matchweekPhase, weekendProgress, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, effectiveWanted, resultImpact, resultOutcomeLabel, rootingSide, rootingWanted, roundVerdictHeadline, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, noOrphanHeadline, simulateSteps,
   shirtColours, survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, weekendCushionLine, weekendResultVerdict, type RivalLens, type Fixture, type Pundit, type Result,
@@ -2089,12 +2089,15 @@ export function App() {
                 return (
                 <span key={u.headline} data-teaser-item className={`block min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 ${i === 2 ? "hidden sm:block" : ""}`}>
                   <span data-teaser-top className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5">
                     <span data-teaser-chip className="inline-flex w-fit shrink-0 whitespace-nowrap pill px-1.5 py-0.5 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide" style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}>
                       <span className="inline-flex items-center gap-1"><InlineIcon name={u.impact === "helps" ? "up" : u.impact === "hurts" ? "down" : "eye"} />{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
                     </span>
+                    {isRumourStory(u) ? <span data-rumour-tag className="inline-flex w-fit shrink-0 whitespace-nowrap pill border border-dashed border-[var(--sky)] px-1.5 py-0.5 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide text-[var(--sky)]">{latestKickerLabel(u)}</span> : null}
+                    </span>
                     {shirtTeam ? <ShirtIcon team={shirtTeam} context="latest-teaser" /> : null}
                   </span>
-                  <span data-teaser-headline className="mt-1.5 block text-balance font-[family-name:var(--font-display)] text-base font-black leading-snug tracking-tight">{noOrphanHeadline(shortTeamNamesInText(u.headline))}</span>
+                  <span data-teaser-headline className="mt-1.5 block text-balance font-[family-name:var(--font-display)] text-base font-black leading-snug tracking-tight">{noOrphanHeadline(fanHeadline(u.headline))}</span>
                   <span data-teaser-source className="mt-1 block text-xs font-semibold uppercase tracking-[0.06em] text-[var(--sky)]">{source} · {u.date}</span>
                 </span>
                 );
@@ -2203,8 +2206,8 @@ export function App() {
                       const wantedLabel = ours
                         ? "Wanted: us to win"
                         : wanted === "draw" ? "Wanted: a draw"
-                        : wanted === "home" ? `Wanted: ${shortTeam(f.home)}`
-                        : wanted === "away" ? `Wanted: ${shortTeam(f.away)}`
+                        : wanted === "home" ? `Wanted: ${fanTeamName(f.home)}`
+                        : wanted === "away" ? `Wanted: ${fanTeamName(f.away)}`
                         : "No dog in this fight";
                       const gotLabel = resultOutcomeLabel(impact, outcomeOccurrence, panelWeekend.matchweek);
                       return (
@@ -2213,7 +2216,7 @@ export function App() {
                           <span className="min-w-[min(100%,12rem)] flex-1 sm:min-w-0">
                             <span className="flex flex-wrap items-baseline gap-x-2">
                               <span className={`${CLUB_NAME} text-white`}>
-                                {shortTeam(f.home)} {f.homeGoals}–{f.awayGoals} {shortTeam(f.away)}
+                                {fanTeamName(f.home)} {f.homeGoals}–{f.awayGoals} {fanTeamName(f.away)}
                               </span>
                               <span className="whitespace-nowrap text-sm font-medium text-[var(--dim)]">{f.date}</span>
                             </span>
@@ -2341,8 +2344,8 @@ export function App() {
                     const wantedLabel = ours
                       ? "Wanted: us to win"
                       : wanted === "draw" ? "Wanted: a draw"
-                      : wanted === "home" ? `Wanted: ${shortTeam(f.home)}`
-                      : wanted === "away" ? `Wanted: ${shortTeam(f.away)}`
+                      : wanted === "home" ? `Wanted: ${fanTeamName(f.home)}`
+                      : wanted === "away" ? `Wanted: ${fanTeamName(f.away)}`
                       : "No dog in this fight";
                     root = `${wantedLabel} · ${resultOutcomeLabel(impact, outcomeOccurrence, panelWeekend.matchweek)}`;
                     why = weekendResultVerdict(f, panelTable, panelWeekend.cushionAfter, panelWeekend.fixtures, panelWeekend.cushionBefore);
@@ -2356,7 +2359,7 @@ export function App() {
                       <span className="min-w-[min(100%,12rem)] flex-1 sm:min-w-0">
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span className={`${CLUB_NAME} text-white`}>
-                            {played ? `${shortTeam(f.home)} ${f.homeGoals}–${f.awayGoals} ${shortTeam(f.away)}` : `${shortTeam(f.home)} v ${shortTeam(f.away)}`}
+                            {played ? `${fanTeamName(f.home)} ${f.homeGoals}–${f.awayGoals} ${fanTeamName(f.away)}` : `${fanTeamName(f.home)} v ${fanTeamName(f.away)}`}
                           </span>
                           <span className="whitespace-nowrap text-sm font-medium text-[var(--dim)]">{f.date}{!played && f.kickoff ? ` · ${f.kickoff}` : ""}</span>
                         </span>
@@ -2621,7 +2624,7 @@ export function App() {
                         <span className="flex min-w-0 flex-nowrap items-center gap-x-1.5 sm:gap-x-2">
                           <ShirtIcon team={o.team} />
                           <span data-rival-name className={`${CLUB_NAME} max-[430px]:text-sm ${isCov ? "text-[var(--sky)]" : "text-white"}`}>
-                            {isCov ? "Us" : shortTeam(o.team)}
+                            {fanTeamName(o.team)}
                           </span>
                           {row ? <span data-rival-meta className="whitespace-nowrap font-sans text-xs font-medium normal-case tracking-normal text-[var(--dim)] max-[430px]:tracking-[-0.02em] sm:text-sm">{rivalLens !== "table" ? <>{ordinal(row.pos)} · {row.points} pts</> : <span data-table-pos data-pos-zone={tableZone} className="font-black" style={{ color: tableColour }}>{ordinal(row.pos)}</span>}</span> : null}
                         </span>
@@ -3518,8 +3521,8 @@ export function App() {
               {visibleLatest.map((u) => {
                 const c = survivalColour(u.impact === "helps" ? 85 : u.impact === "hurts" ? 15 : 50);
                 const source = cleanSourceLabel(u.sourceLabel);
-                const category = latestKicker(u);
-                const headline = shortTeamNamesInText(u.headline);
+                const category = latestKickerLabel(u);
+                const headline = fanHeadline(u.headline);
                 return (
                   <li
                     key={`${u.date}-${u.headline}`}
@@ -3536,12 +3539,14 @@ export function App() {
                     {/* One impact pill + one kicker (Kevin, 31 Dec
                         2026): six story types only, no topic/source
                         pills repeating the same thing. */}
-                    <p
-                      title={category}
-                      data-tile-kicker
-                      className="mt-2 text-xs font-semibold uppercase tracking-[0.05em] text-[var(--dim)]"
-                    >
-                      {category}
+                    <p className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span
+                        title={category}
+                        data-tile-kicker
+                        className="text-xs font-semibold uppercase tracking-[0.05em] text-[var(--dim)]"
+                      >
+                        {category}
+                      </span>
                     </p>
                     <h3
                       data-latest-headline

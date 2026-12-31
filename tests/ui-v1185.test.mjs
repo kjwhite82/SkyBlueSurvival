@@ -23,7 +23,7 @@ describe("v1.18.5 teaser chip above headline", () => {
     expect(teaser).toContain(
       'data-teaser-headline className="mt-1.5 block text-balance font-[family-name:var(--font-display)] text-base font-black leading-snug tracking-tight"',
     );
-    expect(teaser).toContain("noOrphanHeadline(shortTeamNamesInText(u.headline))");
+    expect(teaser).toContain("noOrphanHeadline(fanHeadline(u.headline))");
     expect(teaser).not.toContain("align-middle");
   });
   test("source under headline, compact card, 3 PC / 2 mobile", () => {
