@@ -5,6 +5,16 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 31 December 2026 — v1.18.12 Contract category
+- Kevin: Sakamoto new-deal talks should be a Contract category,
+  not Club voice. Own-club contract talks/extensions/signed new
+  deals now show the CONTRACT kicker (seventh story type);
+  contract expiry plus a move link stays Transfer, Money only
+  with fee/wage figures. Six Latest filters unchanged. Latest
+  audit: Sakamoto was the only true contract story stored.
+  Prompt, validator, E2E whitelist and tests updated
+  (tests/ui-v11812.test.mjs); PC + mobile screenshotted.
+
 ## 31 December 2026 — v1.18.11 Rumour tag + Sky Blues naming
 - Kevin: "(rumour)" brackets out of Latest headlines — the
   kicker appends RUMOUR instead ("Transfer rumour" in panel and

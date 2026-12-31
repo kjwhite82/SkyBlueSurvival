@@ -53,13 +53,13 @@ describe("rumour tag + Sky Blues naming (v1.18.11)", () => {
     expect(prompt).toContain("kicker appends RUMOUR");
     expect(prompt).toContain("contract/new-deal talks");
   });
-  test("kicker appends RUMOUR; contract talks are Club voice not Transfer", () => {
+  test("kicker appends RUMOUR; contract talks are Contract not Transfer", () => {
     expect(latestKickerLabel(item({ headline: "Everton chase Fernandez", detail: "Unconfirmed link." }))).toBe("Transfer rumour");
     expect(latestKickerLabel(item({ category: "Result / odds", headline: "Sky Blues beaten again, 1-3", detail: "Full time." }))).toBe("Result / odds");
     const sakamoto = item({ category: "Contract", headline: "Sakamoto in new-deal talks",
       detail: "Vital Sakamoto is in contract talks with us. Tie down our hero." });
-    expect(latestKicker(sakamoto)).toBe("Club voice");
-    expect(latestKickerLabel(sakamoto)).toBe("Club voice");
+    expect(latestKicker(sakamoto)).toBe("Contract");
+    expect(latestKickerLabel(sakamoto)).toBe("Contract");
     // Contract expiry + move link stays Transfer.
     expect(latestKicker(item({ category: "Contract", headline: "Mateta open to United move",
       detail: "Contract up in summer, United interest in a move." }))).toBe("Transfer");

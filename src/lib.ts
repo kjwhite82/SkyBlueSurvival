@@ -1474,28 +1474,30 @@ export function latestTags(u: Snapshot["updates"][number]): ("money" | "pressure
 
 
 /** Impact-first taxonomy (Kevin, 31 Dec 2026, option 1): tiles show
- * ONE impact pill + ONE kicker from six story types. Legacy stored
- * categories (18+ near-duplicates) and internal tags map onto the six
+ * ONE impact pill + ONE kicker from seven story types (Contract
+ * added 31 Dec 2026). Legacy stored categories and internal tags
+ * map onto the seven
  * deterministically, so the existing feed needs no migration and
  * extraction tags stay internal-only. */
-export const LATEST_KICKERS = ["Result / odds", "Transfer", "Team news", "Manager / boardroom", "Money", "Club voice"] as const;
+export const LATEST_KICKERS = ["Result / odds", "Transfer", "Contract", "Team news", "Manager / boardroom", "Money", "Club voice"] as const;
 export type LatestKicker = (typeof LATEST_KICKERS)[number];
 export function latestKicker(u: Snapshot["updates"][number]): LatestKicker {
   const c = u.category.trim().toLowerCase();
-  if (u.category.trim() !== "Team news" && (LATEST_KICKERS as readonly string[]).includes(u.category.trim())) return u.category.trim() as LatestKicker;
-  if (c === "club voice") return "Club voice";
+  if (!["Team news", "Contract", "Club voice"].includes(u.category.trim()) && (LATEST_KICKERS as readonly string[]).includes(u.category.trim())) return u.category.trim() as LatestKicker;
   if (/result|odds/.test(c)) return "Result / odds";
   const tags = latestTags(u);
   if (/manager|boardroom|board confidence|dressing|fan unrest/.test(c)) return "Manager / boardroom";
   if (/psr|squad cost|spending|takeover|points deduction|deducted|scr|financial/.test(c)) return "Money";
-  // Contract talks with the player's own club are not a transfer
-  // (Sakamoto new-deal talks, Kevin 31 Dec 2026): Club voice
-  // unless a move/link/exit is the story; Money only with
-  // fee/wage figures (contract expiry alone is not Money).
+  // Contract talks/deals with the player's own club are their own
+  // category (Sakamoto new-deal talks, Kevin 31 Dec 2026): Contract,
+  // not Transfer or Club voice, unless a move/link/exit is the story;
+  // Money only with fee/wage figures (expiry alone is not Money).
   const contractTalks = /contract|new deal|extension/.test(`${c} ${u.headline.toLowerCase()}`)
-    && /talks|new deal|extension|tie down|sign a new/.test(`${u.headline} ${u.detail}`.toLowerCase())
+    && /talks|new deal|extension|tie down|sign a new|signed|signs/.test(`${u.headline} ${u.detail}`.toLowerCase())
     && !/\blink\b|interest|move to|exit|leave|chase|want|target|free agent/.test(`${u.headline} ${u.detail}`.toLowerCase());
-  if (contractTalks) return "Club voice";
+  if (contractTalks) return "Contract";
+  if (c === "contract" && !/\blink\b|interest|move|exit|leave|chase|target|free agent/.test(`${u.headline} ${u.detail}`.toLowerCase())) return "Contract";
+  if (c === "club voice") return "Club voice";
   if (/transfer|confirmed signing|confirmed sale|contract/.test(c)) return "Transfer";
   if (/team news/.test(c) && tags.includes("pressure")) return "Manager / boardroom";
   if (/team news/.test(c) && tags.includes("transfer")) return "Transfer";

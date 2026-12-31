@@ -351,9 +351,9 @@ if (Array.isArray(snap.latest)) {
     if ((item.impact === "helps" || item.impact === "hurts") && !allowed)
       errors.push(`latest[${i}] impact ${item.impact} not allowed for category ${JSON.stringify(item.category)}: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
     // Impact-first taxonomy (31 Dec 2026): every category must map
-    // onto one of the six display kickers (legacy stored categories
-    // map deterministically in lib latestKicker; new extraction
-    // emits the six directly). Unknown category = drift, fail closed.
+    // onto one of the seven display kickers incl. Contract (legacy
+    // categories map in lib latestKicker; new extraction emits the
+    // seven directly). Unknown category = drift, fail closed.
     const KICKER_CATEGORIES = /^(result \/ odds|transfer|team news|manager \/ boardroom|money|club voice|result|weekend result|coventry result|odds move|transfer rumour|confirmed signing|confirmed sale|contract|contract expiry|injury|suspension|international call-up|postponement|fixture congestion|manager change|manager rumour|manager pressure|boardroom|board confidence|dressing room|dressing-room confidence|fan unrest|psr charge|squad cost ratio|spending headroom|takeover|points deduction)$/;
     if (!KICKER_CATEGORIES.test(category))
       errors.push(`latest[${i}] category ${JSON.stringify(item.category)} does not map to a display kicker: ${JSON.stringify(item.headline)?.slice(0, 60)}`);

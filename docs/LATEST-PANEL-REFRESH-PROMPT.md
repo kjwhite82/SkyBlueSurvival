@@ -169,16 +169,18 @@ tracker" instructions with one feed:
 > gets a lot harder."
 >
 > Categories — impact-first taxonomy (Kevin, 31 Dec 2026): use
-> exactly one of six story types, shown as the tile kicker beside
+> exactly one of seven story types, shown as the tile kicker beside
 > the single impact pill: `Result / odds` (results, relegation
-> odds moves), `Transfer` (rumours, confirmed signings/sales,
-> contracts — say "unconfirmed" in detail for a rumour and
-> "confirmed signing"/"confirmed sale" in detail for a done deal;
-> the kicker reads "Transfer rumour", never add "(rumour)" to
-> headlines; contract/new-deal talks with a player's own club are
-> NOT Transfer — `Club voice` (Money only with fee/wage figures;
-> contract expiry alone is not Money), Transfer only when a
-> move/link/exit is the story),
+> odds moves), `Transfer` (rumours, confirmed signings/sales — say
+> "unconfirmed" in detail for a rumour and "confirmed
+> signing"/"confirmed sale" in detail for a done deal; the kicker
+> reads "Transfer rumour", never add "(rumour)" to headlines;
+> Transfer only when a move/link/exit is the story),
+> `Contract` (contract/new-deal talks, extensions and signed new
+> deals with a player's own club, e.g. Sakamoto in new-deal talks
+> — NOT Transfer, NOT Club voice; Money only with fee/wage
+> figures; contract expiry alone is not Money, and expiry plus a
+> move link stays Transfer),
 > `Team news` (injuries, doubts, suspensions, call-ups,
 > postponements — absences only, never fixture congestion),
 > `Manager / boardroom` (manager pressure/change/rumours,
@@ -188,7 +190,7 @@ tracker" instructions with one feed:
 > takeover, points deduction, fees/wages/budget), `Club voice`
 > (Lampard/King/Austin/players speaking out). No other category
 > values: the validator fails closed on anything that does not
-> map to these six. Internal `tags` below still stack for
+> map to these seven. Internal `tags` below still stack for
 > extraction/validation only — they are never shown as pills.
 >
 > Tags — emit `tags` alongside the single `impact`; tags stack,
@@ -339,7 +341,7 @@ tracker" instructions with one feed:
   whitelist at display time (defence in depth).
 - Panel defaults: 4 tiles mobile / 9 desktop, filters All /
   Helps us / Hurts us / Watch / Transfers / Team news with
-  counts, Show more/fewer. One impact pill + one of six kickers
+  counts, Show more/fewer. One impact pill + one of seven kickers
   per tile; tags are internal only, impact never stacks.
   Pundits filters All / Backing us / Worried / Writing us off;
   Local pill on pundit cards only, no Local filter. Merge normalises tags/impact and

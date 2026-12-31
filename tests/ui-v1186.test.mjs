@@ -18,16 +18,16 @@ describe("ui v1.18.6 impact-first categories", () => {
     expect(app).toContain("data-local-pill");
     expect(app).toContain("isLocalPundit(p.pundit, p.outlet, p.sourceUrl)");
   });
-  test("lib six kickers, deterministic legacy mapping", () => {
+  test("lib seven kickers incl Contract, deterministic legacy mapping", () => {
     const lib = read("src/lib.ts");
     expect(lib).toContain("export const LATEST_KICKERS");
     expect(lib).toContain("export function latestKicker");
-    for (const k of ["Result / odds", "Transfer", "Team news", "Manager / boardroom", "Money", "Club voice"])
+    for (const k of ["Result / odds", "Transfer", "Contract", "Team news", "Manager / boardroom", "Money", "Club voice"])
       expect(lib).toContain(`"${k}"`);
   });
-  test("prompt enum reduced to six, tags internal only", () => {
+  test("prompt enum seven story types, tags internal only", () => {
     const prompt = read("docs/LATEST-PANEL-REFRESH-PROMPT.md");
-    expect(prompt).toContain("exactly one of six story types");
+    expect(prompt).toContain("exactly one of seven story types");
     expect(prompt).toContain("never shown as pills");
     expect(prompt).not.toContain("`Transfer rumour`, `Manager change`");
     expect(prompt).not.toContain("Local filter and pill");

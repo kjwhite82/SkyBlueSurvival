@@ -279,7 +279,7 @@ describe("editorial rules", () => {
     expect(isRumourStory(item({ category: "Transfer", headline: "Sky Blues sign striker", detail: "Confirmed signing." }))).toBe(false);
     expect(isRumourStory(item({ category: "Result / odds", headline: "Sky Blues beaten", detail: "Full time." }))).toBe(false);
     expect(latestKickerLabel(item({ category: "Transfer", headline: "Everton chase Fernandez", detail: "Unconfirmed." }))).toBe("Transfer rumour");
-    expect(latestKicker(item({ category: "Contract", headline: "Sakamoto in new-deal talks", detail: "In contract talks with us, tie him down." }))).toBe("Club voice");
+    expect(latestKicker(item({ category: "Contract", headline: "Sakamoto in new-deal talks", detail: "In contract talks with us, tie him down." }))).toBe("Contract");
     expect(latestKicker(item({ category: "Team news", headline: "Palace face 14 games in 45 days", detail: "14 matches in 45 days." }))).toBe("Manager / boardroom");
   });
   test("manager changes forced to Watch", () => {
@@ -1134,8 +1134,8 @@ describe("v1.18.1 verdict headline and rooting wanted", () => {
   });
 });
 
-describe("latestKicker impact-first taxonomy (v1.18.6)", () => {
-  test("legacy categories map deterministically to six kickers", () => {
+describe("latestKicker impact-first taxonomy (v1.18.6, Contract v1.18.12)", () => {
+  test("legacy categories map deterministically to seven kickers", () => {
     const cases: [string, string][] = [
       ["Result", "Result / odds"], ["Weekend result", "Result / odds"],
       ["Odds move", "Result / odds"], ["Coventry result", "Result / odds"],
@@ -1145,8 +1145,8 @@ describe("latestKicker impact-first taxonomy (v1.18.6)", () => {
       ["Manager pressure", "Manager / boardroom"], ["Manager rumour", "Manager / boardroom"],
       ["Boardroom", "Manager / boardroom"], ["PSR charge", "Money"],
       ["Squad Cost Ratio", "Money"], ["Spending headroom", "Money"],
-      ["Club voice", "Club voice"],
-      // New six pass through unchanged.
+      ["Club voice", "Club voice"], ["Contract", "Contract"],
+      // New seven pass through unchanged.
       ["Result / odds", "Result / odds"], ["Transfer", "Transfer"],
       ["Manager / boardroom", "Manager / boardroom"], ["Money", "Money"],
     ];

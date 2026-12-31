@@ -3537,7 +3537,7 @@ export function App() {
                       </span>
                     </p>
                     {/* One impact pill + one kicker (Kevin, 31 Dec
-                        2026): six story types only, no topic/source
+                        2026): seven story types incl. Contract, no topic/source
                         pills repeating the same thing. */}
                     <p className="mt-2 flex flex-wrap items-center gap-1.5">
                       <span

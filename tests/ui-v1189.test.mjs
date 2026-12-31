@@ -40,9 +40,9 @@ describe("Team news / Injury parity (six categories)", () => {
     }
     expect(read("scripts/validate-data.mjs")).toContain("!suspensionOnly && !tags.includes(\"injury\")");
   });
-  test("refresh prompt emits six categories only, suspensions not Injury", () => {
+  test("refresh prompt emits seven categories incl Contract, suspensions not Injury", () => {
     const prompt = read("docs/LATEST-PANEL-REFRESH-PROMPT.md");
-    for (const c of ["Result / odds", "Transfer", "Team news", "Manager / boardroom", "Money", "Club voice"])
+    for (const c of ["Result / odds", "Transfer", "Contract", "Team news", "Manager / boardroom", "Money", "Club voice"])
       expect(prompt).toContain(c);
     expect(prompt).toContain("Suspensions/bans are NOT Injury");
   });

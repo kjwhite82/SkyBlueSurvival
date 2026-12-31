@@ -1667,7 +1667,7 @@ async function main() {
     // Impact-first taxonomy (Kevin, 31 Dec 2026): Latest filters
     // All/Helps/Hurts/Watch/Transfers/Team news only — no Local,
     // Club, Money, Pressure or Injury filters, no topic/source
-    // pills on tiles; one impact pill + one of six kickers.
+    // pills on tiles; one impact pill + one of seven kickers (Contract added v1.18.12; filters stay six).
     // Pundits: All/Backing/Worried/Writing off, Local pill on
     // cards only, no Local filter.
     const taxonomy = await ev(`(() => {
@@ -1688,7 +1688,7 @@ async function main() {
         && !taxonomy.punditBtns.some(b => /^local\b/i.test(b))
         && taxonomy.tagPills === 0
         && taxonomy.kickers.length > 0
-        && taxonomy.kickers.every(k => ["RESULT / ODDS","TRANSFER","TEAM NEWS","MANAGER / BOARDROOM","MONEY","CLUB VOICE"].includes(k.replace(/ RUMOUR$/, ""))),
+        && taxonomy.kickers.every(k => ["RESULT / ODDS","TRANSFER","CONTRACT","TEAM NEWS","MANAGER / BOARDROOM","MONEY","CLUB VOICE"].includes(k.replace(/ RUMOUR$/, ""))),
       JSON.stringify(taxonomy));
     for (const [label, kicker] of [["transfers", "TRANSFER"], ["team news", "TEAM NEWS"]]) {
       await click(btnIn("latest", `^${label}\\b`), `latest ${label} filter`);
