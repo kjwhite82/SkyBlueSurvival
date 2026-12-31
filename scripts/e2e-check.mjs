@@ -1885,7 +1885,7 @@ async function main() {
       !/trial|fictional|\bmeh\b|\bopposite\b/i.test(wk.text),
       wk.pills.slice(0, 3).join(" | "));
     if (isVerdict) {
-      const labels = /^(Got it|Lovely|Perfect|Job done|Get in|Beautiful|Buzzing|Magic|Dreamland|Yes, City) ✓$|^(Could've been worse|No harm done|Fair enough|We'll take it|Not fatal|Damage limited|Still breathing|No disaster|Half a favour|Not the worst)$|^(Hurt us|Backfired|Annoying|Bad news|Ouch|Gut punch|Sickener|Painful|Nightmare|Ugh) ✗$/i;
+      const labels = /^(Got it|Lovely|Perfect|Job done|Get in|Beautiful|Buzzing|Magic|Dreamland|Yes!) ✓$|^(Could've been worse|No harm done|Fair enough|We'll take it|Not fatal|Damage limited|Still breathing|No disaster|Half a favour|Not the worst)$|^(Hurt us|Backfired|Annoying|Bad news|Ouch|Gut punch|Sickener|Painful|Nightmare|Ugh) ✗$/i;
       const outcomes = wk.pills.map((p) => p.split(" · ").at(-1));
       check("verdict pills use Kevin's rotating outcome labels",
         wk.pills.length > 0 && wk.pills.every((p) => /^Wanted:/i.test(p))

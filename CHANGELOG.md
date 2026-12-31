@@ -5,6 +5,16 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 31 December 2026 — v1.18.2 Verdict copy variants
+- Kevin: verdict card text repeated the same template down the
+  panel ("X stay below us. Y pulling away costs us nothing" x3,
+  "Both drop two points" x2). Each outcome category now has
+  fan-voice variants, seeded deterministically by frozen panel
+  rank so adjacent cards differ and renders never flicker.
+- Grade label "YES, CITY" removed — unclear when the wanted team
+  was Chelsea ("City" means Coventry). Replaced with "YES!";
+  "GET IN" already in the rotation.
+
 ## 31 December 2026 — v1.18.1 Verdict headline and rooting wanted fix
 - Kevin spotted MW18 saying "Good round for us. Three clear." after
   losing 1–3 to Brentford. The verdict headline now leads with

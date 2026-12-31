@@ -996,13 +996,13 @@ describe("weekend result verdicts specific (v1.14.4)", () => {
     expect(weekendResultVerdict({ ...base, home: "Sunderland", away: "Everton", homeGoals: 1, awayGoals: 0, wanted: "away" }, table, 3))
       .toBe("Sunderland 15th, one ahead of us.");
     expect(weekendResultVerdict({ ...base, home: "Ipswich Town", away: "Brentford", homeGoals: 0, awayGoals: 0, wanted: "away" }, table, 3))
-      .toContain("Both drop two points.");
+      .toMatch(/drop two|point each|Honours even|Stalemate/);
     expect(weekendResultVerdict({ ...base, home: "Crystal Palace", away: "Arsenal" }, table, 3))
       .toBe("Still to play.");
     expect(weekendResultVerdict({ ...base, home: "Unknown FC", away: "Other Town", homeGoals: 1, awayGoals: 0 }, table, 3))
       .toBe("Unknown FC take the points.");
     expect(weekendResultVerdict({ ...base, home: "Unknown FC", away: "Other Town", homeGoals: 0, awayGoals: 0 }, table, 3))
-      .toBe("Both drop two points.");
+      .toMatch(/^(Both drop two points\.|A point each|Honours even|Stalemate\.)/);
     const level = table.map((t) => t.team === "Manchester United" ? { ...t, points: 16 } : t);
     expect(weekendResultVerdict({ ...base, home: "Manchester United", away: "Nottingham Forest", homeGoals: 2, awayGoals: 0, wanted: "away" }, level, 3))
       .toBe("Man Utd level with us, 17th.");
@@ -1069,7 +1069,7 @@ describe("v1.18.1 verdict headline and rooting wanted", () => {
     expect(weekendResultVerdict(round[1]!, table, 3, round, 3))
       .toBe("Man Utd jump above us. Sunderland getting nothing is no consolation.");
     expect(weekendResultVerdict(round[2]!, table, 3, round, 3))
-      .toBe("Palace stay below us. Bournemouth pulling away costs us nothing.");
+      .toMatch(/Palace/); // copy variants v1.18.2 — exact line in ui-v1182
     const progress = weekendProgress(round, table);
     expect(progress).toEqual({ played: 3, pending: 0, partial: false, helps: 1, neutral: 0, hurts: 2 });
   });

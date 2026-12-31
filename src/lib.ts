@@ -449,7 +449,7 @@ export function effectiveWanted(
  * Rotation counts occurrences within the same outcome, so a panel
  * never repeats a label until that outcome's list is exhausted. */
 export const RESULT_OUTCOME_LABELS: Record<ResultImpact, readonly string[]> = {
-  helps: ["Got it", "Lovely", "Perfect", "Job done", "Get in", "Beautiful", "Buzzing", "Magic", "Dreamland", "Yes, City"],
+  helps: ["Got it", "Lovely", "Perfect", "Job done", "Get in", "Beautiful", "Buzzing", "Magic", "Dreamland", "Yes!"],
   neutral: ["Could've been worse", "No harm done", "Fair enough", "We'll take it", "Not fatal", "Damage limited", "Still breathing", "No disaster", "Half a favour", "Not the worst"],
   hurts: ["Hurt us", "Backfired", "Annoying", "Bad news", "Ouch", "Gut punch", "Sickener", "Painful", "Nightmare", "Ugh"],
 };
@@ -606,6 +606,21 @@ export function cleanWeekendVerdict(verdict: string | null | undefined): string 
   if (!cleaned || GENERIC_WEEKEND_VERDICT.test(cleaned)) return null;
   return /[.!?]$/.test(cleaned) ? cleaned : `${cleaned}.`;
 }
+
+/** Deterministic copy variants (Kevin, 31 Dec 2026): same outcome
+ * template repeated down the panel read robotic. Variant is seeded
+ * by fixture position in the round (adjacent cards always differ)
+ * or fixture names standalone — stable across renders, no flicker. */
+export function verdictVariant<T>(category: string, variants: readonly T[], f: WeekendFixture, roundFixtures?: readonly WeekendFixture[]): T {
+  const found = roundFixtures?.findIndex((x) => x.home === f.home && x.away === f.away) ?? -1;
+  // Panel order is frozen rank, not array order — seed by rank so
+  // adjacent cards on screen differ.
+  const pos = f.rank != null && f.rank > 0 ? f.rank - 1 : found;
+  let seed = 0;
+  const key = pos >= 0 ? category : `${category}|${f.home}|${f.away}`;
+  for (const ch of key) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  return variants[(seed + (pos >= 0 ? pos : 0)) % variants.length]!;
+}
 export function weekendResultVerdict(
   f: WeekendFixture,
   table: { team: string; pos: number; points: number }[],
@@ -653,7 +668,13 @@ export function weekendResultVerdict(
     const lower = [homeRow, awayRow]
       .filter((r): r is NonNullable<typeof r> => !!r && r.team !== "Coventry City")
       .sort((a, b) => b.pos - a.pos)[0];
-    return lower ? `Both drop two points. ${gapLine(lower)}` : "Both drop two points.";
+    const drawLine = verdictVariant("draw", [
+      "Both drop two points.",
+      "A point each — neither side escapes.",
+      "Honours even, ground lost for both.",
+      "Stalemate. Two points dropped apiece.",
+    ], f, roundFixtures);
+    return lower ? `${drawLine} ${gapLine(lower)}` : drawLine;
   }
   const winner = f.homeGoals > f.awayGoals ? homeRow : awayRow;
   const loser = f.homeGoals > f.awayGoals ? awayRow : homeRow;
@@ -668,19 +689,48 @@ export function weekendResultVerdict(
     const w = shortTeam(winner.team);
     const l = shortTeam(loser.team);
     if (loserSide === "below" && winnerSide === "none")
-      return `${l} stay below us. ${w} pulling away costs us nothing.`;
+      return verdictVariant("below-none", [
+        `${l} stay below us. ${w} pulling away costs us nothing.`,
+        `${l} get nothing — exactly what we wanted.`,
+        `No help for ${l}. ${w} were never our problem.`,
+        `${l} stay in the mire. Perfect for us.`,
+      ], f, roundFixtures);
     if (loserSide === "below" && winnerSide === "above-threat")
-      return `${l} stay below us. ${w} pulling away is the price.`;
+      return verdictVariant("below-threat", [
+        `${l} stay below us. ${w} pulling away is the price.`,
+        `${l} get nothing, though ${w} edge further clear.`,
+        `Main thing: ${l} stay below us. ${w} gain is the trade-off.`,
+      ], f, roundFixtures);
     if (winnerSide === "below" && loserSide !== "below")
       return winner.pos < cov.pos
-        ? `${w} jump above us. ${l} getting nothing is no consolation.`
-        : `${w} close in on us. ${l} getting nothing barely helps.`;
+        ? verdictVariant("below-jump", [
+            `${w} jump above us. ${l} getting nothing is no consolation.`,
+            `${w} leapfrog us — that one stings.`,
+            `Bad one: ${w} climb past us.`,
+          ], f, roundFixtures)
+        : verdictVariant("below-close", [
+            `${w} close in on us. ${l} getting nothing barely helps.`,
+            `${w} gain ground on us. Not what we needed.`,
+            `Pressure from below: ${w} win.`,
+          ], f, roundFixtures);
     if (winnerSide === "below" && loserSide === "below")
-      return `${w} take the points, but ${l} stay below us.`;
+      return verdictVariant("both-below", [
+        `${w} take the points, but ${l} stay below us.`,
+        `Mixed bag: ${w} win, ${l} get nothing.`,
+        `${l} stay down there, even if ${w} gain.`,
+      ], f, roundFixtures);
     if (winnerSide === "above-threat" && loserSide === "above-threat")
-      return `${w} pull away, but ${l} stay in reach.`;
+      return verdictVariant("both-threat", [
+        `${w} pull away, but ${l} stay in reach.`,
+        `${l} stay catchable, even as ${w} gain.`,
+        `One escapes a bit, one stays in range: ${l}.`,
+      ], f, roundFixtures);
     if (winnerSide === "none" && loserSide === "above-threat")
-      return `${l} drop points and stay in reach. ${gapLine(loser)}`;
+      return verdictVariant("none-threat", [
+        `${l} drop points and stay in reach. ${gapLine(loser)}`,
+        `${l} slip up — still catchable. ${gapLine(loser)}`,
+        `Good news: ${l} lose. ${gapLine(loser)}`,
+      ], f, roundFixtures);
   }
   // Helps: the rival we wanted beaten stayed down — name them.
   // Hurts/neutral: the winner is the threat closing in — name them.

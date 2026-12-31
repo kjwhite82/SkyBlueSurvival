@@ -76,7 +76,7 @@ describe("v1.14.4 weekend verdicts are specific, never duplicative", () => {
     expect(weekendResultVerdict(fulham, table, 3)).toBe("Fulham 18th, three behind us.");
     const draw = { ...fx("Ipswich Town", "Brentford") };
     delete draw.verdict;
-    expect(weekendResultVerdict(draw, table, 3)).toContain("Both drop two points.");
+    expect(weekendResultVerdict(draw, table, 3)).toMatch(/drop two|point each|Honours even|Stalemate/);
     expect(cleanWeekendVerdict("Sunderland leapfrog us — hurts."))
       .toBe("Sunderland leapfrog us.");
     expect(cleanWeekendVerdict("That helps us.")).toBeNull();
@@ -109,7 +109,7 @@ describe("v1.14.4 weekend verdicts are specific, never duplicative", () => {
       .toBe("Unknown FC take the points.");
     expect(weekendResultVerdict(
       { ...base, home: "Unknown FC", away: "Other Town", homeGoals: 0, awayGoals: 0 }, table, 3))
-      .toBe("Both drop two points.");
+      .toMatch(/^(Both drop two points\.|A point each|Honours even|Stalemate\.)/);
     expect(cleanWeekendVerdict(undefined)).toBeNull();
     expect(cleanWeekendVerdict("Spurs pull clear of us")).toBe("Spurs pull clear of us.");
   });
