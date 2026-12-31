@@ -79,6 +79,15 @@ figure is missing or sources disagree, omit matchStats entirely
 matchStats; validator fails closed on partial/unsourced stats.
 Chelsea 27 Dec 2026 seeded from FotMob: possession 28–72,
 shots 11–13, on target 4–4.
+Mandatory capture (31 Dec 2026 Brentford miss): extraction
+reported "BBC Sport incomplete, omitted entirely" and hero
+showed no stats. After Coventry full-time, run targeted
+FotMob match-page search first (site:fotmob.com Coventry
+opponent), then BBC Sport match page only if FotMob figures
+unavailable. Status must be "ok (FotMob ...)" with figures,
+or "MATCH STATS MISSING ALERT: ..." — never silent omission
+or generic incomplete. Validator/merge raise same alert when
+Coventry fixture is full-time without matchStats.
 
 ## Prompt text to use in the editorial (news) extraction layer
 

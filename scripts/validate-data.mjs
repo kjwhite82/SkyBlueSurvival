@@ -195,6 +195,10 @@ for (const f of [...weekendFixtures, ...(plain(snap.weekend?.next) ? arr(snap.we
     if (f.homeGoals == null)
       errors.push(`weekend fixture ${f.home} v ${f.away} matchStats without a score`);
   }
+  if ((f.home === "Coventry City" || f.away === "Coventry City")
+      && Number.isInteger(f.homeGoals) && Number.isInteger(f.awayGoals)
+      && f.matchStats == null)
+    warnings.push(`MATCH STATS MISSING ALERT: Coventry full-time fixture ${f.home} v ${f.away} has no matchStats; FotMob capture missed or BBC fallback incomplete — alert Kevin, do not report matchStats ok`);
   if (f.verdict != null && (typeof f.verdict !== "string" ||
       /^(that\s+)?(helps|hurts)(\s+us)?\.?$|^could have been worse( for us)?\.?$/i.test(f.verdict.trim()) ||
       /[—–-]\s*(that\s+)?(helps|hurts)(\s+us)?\.?$/i.test(f.verdict.trim())))

@@ -865,6 +865,12 @@ report.optaAsOf = out.optaAsOf ?? null;
   report.punditsStale = punditNewest === null || (outAsOfMs !== null && outAsOfMs - (punditNewest + 24 * 3600e3) > 72 * 3600e3);
   if (report.punditsStale)
     report.provenanceWarnings.push(`PUNDITS STALE ALERT: newest pundit take ${report.punditNewestDate ?? "none"} is over 72h old; post-match MOTD/Sky named-pundit capture may have been missed — alert Kevin, do not report pundits ok`);
+  const covFt = arr(out.weekend?.fixtures).find(f =>
+    (f?.home === "Coventry City" || f?.away === "Coventry City")
+    && Number.isInteger(f?.homeGoals) && Number.isInteger(f?.awayGoals));
+  report.matchStatsMissing = Boolean(covFt && covFt.matchStats == null);
+  if (report.matchStatsMissing)
+    report.provenanceWarnings.push(`MATCH STATS MISSING ALERT: Coventry full-time fixture ${covFt.home} v ${covFt.away} has no matchStats; FotMob capture missed or BBC fallback incomplete — alert Kevin, do not report matchStats ok`);
   const sourceDated = s => {
     if (parseDate(s.date) !== null || parseDate(s.asOf) !== null || parseDate(s.checkedAt) !== null) return true;
     return typeof s.label === "string" &&

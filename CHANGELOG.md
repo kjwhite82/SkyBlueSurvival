@@ -5,6 +5,17 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 31 December 2026 — v1.18.7 Hero match stats fix
+- Kevin screenshot: Brentford full-time hero showed 1–3 with no
+  stats. Extraction had reported "BBC Sport incomplete, omitted
+  entirely" instead of capturing FotMob. Brentford stats now
+  stored from FotMob (possession 29–71, shots 14–17, on target
+  5–8) and render under hero score. Refresh prompt now mandates
+  targeted FotMob match-page search after Coventry full-time;
+  validator and merge raise MATCH STATS MISSING ALERT when a
+  Coventry full-time fixture has no stats, never silent ok.
+  Tests: tests/ui-v1187.test.mjs; PC + mobile hero screenshotted.
+
 ## 31 December 2026 — v1.18.6 Impact-first categories
 - Kevin picked option 1 from the categories review: Latest filters
   are now All / Helps us / Hurts us / Watch / Transfers / Team news
