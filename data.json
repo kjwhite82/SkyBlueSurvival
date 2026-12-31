@@ -1,6 +1,6 @@
 {
   "snapshot": {
-    "asOf": "30 December 2026",
+    "asOf": "31 December 2026",
     "cumulativePoints": [
       {
         "matchweek": 1,
@@ -596,20 +596,20 @@
     },
     "marketStrengthAsOf": "26 December 2026",
     "odds": {
-      "asOf": "30 December 2026",
-      "coventry": "8/11",
-      "ipswich": "4/11",
+      "asOf": "31 December 2026",
+      "coventry": "4/6",
+      "ipswich": "1/4",
       "manCity": "8/13",
       "rivals": {
-        "Coventry City": "8/11",
-        "Crystal Palace": "6/4",
-        "Everton": "7/1",
+        "Coventry City": "4/6",
+        "Crystal Palace": "11/8",
+        "Everton": "8/1",
         "Fulham": "2/1",
         "Hull City": "10/1",
-        "Ipswich Town": "4/11",
+        "Ipswich Town": "1/4",
         "Manchester City": "8/13",
-        "Manchester United": "8/1",
-        "Sunderland": "3/1"
+        "Manchester United": "14/1",
+        "Sunderland": "11/4"
       }
     },
     "opta": [
@@ -1079,22 +1079,6 @@
     ],
     "sources": [
       {
-        "label": "Table, results & fixtures — Fantasy Premier League API, computed from finished results",
-        "url": "https://fantasy.premierleague.com/api/fixtures/"
-      },
-      {
-        "label": "Relegation odds rechecked 26 December 2026 — Sunderland best 10/3, Coventry 10/11, Man City 8/11",
-        "url": "https://www.oddschecker.com/insight/football/cng103-20261226-sunderland-to-be-relegated-from-the-premier-league-odds-drift-to-3-1"
-      },
-      {
-        "label": "Relegation odds rechecked 28 December 2026 — Coventry about 8/11, Fulham 2/1, Crystal Palace about 7/5 (Oddschecker 27 December set; no newer fractional set found)",
-        "url": "https://www.oddschecker.com/us/insight/soccer/cng203-20261227-fulham-to-be-relegated-from-the-premier-league-odds-cut-to-plus-200"
-      },
-      {
-        "label": "Opta bottom-six relegation chances including Ipswich Town, Crystal Palace and Sunderland, 21 December 2026",
-        "url": "https://thefalse9.com/2026/12/man-utd-relegation-chances-opta-38-percent-fifth-21-december.html"
-      },
-      {
         "label": "Best relegation odds for Ipswich Town, Manchester City, Coventry City and Manchester United, 21 December 2026",
         "url": "https://www.oddschecker.com/insight/football/20261221-premier-league-relegation-odds-man-united-5-1-after-arsenal-defeat"
       },
@@ -1197,6 +1181,22 @@
       {
         "label": "Title odds including Chelsea supporting market strength, updated 15 December 2026",
         "url": "https://staging.sportsbookreview.com/picks/soccer/premier-league-championship-odds/"
+      },
+      {
+        "label": "Relegation odds rechecked 31 December 2026 — Squawka 30 December set: Ipswich 1/4, Coventry 4/6, Crystal Palace 11/8",
+        "url": "https://www.squawka.com/en/outright-markets/premier-league-relegation-odds-30-12-2026/"
+      },
+      {
+        "label": "Manchester City title and regulatory relegation market context supporting market strength, December 2026",
+        "url": "https://europeangaming.eu/portal/premier-league-predictions/"
+      },
+      {
+        "label": "Coventry City v Chelsea bookmaker odds and percentages for 27 December 2026 fixture",
+        "url": "https://www.superpronostici.it/en/stats/football/en/premier-league/vs/Coventry/Chelsea"
+      },
+      {
+        "label": "Relegation odds rechecked 26 December 2026 — Sunderland drift to 3/1, Coventry 10/11",
+        "url": "https://www.oddschecker.com/us/insight/soccer/cng203-20261226-sunderland-to-be-relegated-from-the-premier-league-odds-drift-to-plus-300"
       }
     ],
     "table": [
@@ -2299,21 +2299,21 @@
     },
     "leverageModel": {
       "available": true,
-      "asOf": "30 December 2026",
+      "asOf": "31 December 2026",
       "runs": 50000,
       "seed": 20261221,
       "baselineSurvivalPct": 41.7,
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-30T22:46:12.790Z",
+      "mergedAt": "2026-12-31T06:43:54.475Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "18-18",
       "editorialItemsAdded": 5,
       "kickoffWarnings": [],
       "optaAsOf": "25 December 2026",
-      "oddsAsOf": "30 December 2026",
+      "oddsAsOf": "31 December 2026",
       "editorialNewestDate": "2026-12-29",
       "sourcesDated": 25,
       "sourcesUndated": 5
@@ -3025,8 +3025,8 @@
     "optaAsOf": "25 December 2026"
   },
   "status": {
-    "asOf": "2026-12-30T22:45:00.433Z",
-    "attemptedAt": "2026-12-30T22:43:08.801Z",
+    "asOf": "2026-12-31T06:27:32.172Z",
+    "attemptedAt": "2026-12-31T06:25:40.254Z",
     "error": null,
     "items": {
       "core": {
@@ -3034,11 +3034,11 @@
         "warnings": []
       },
       "editorial": {
-        "fixtureOdds": "kept stored",
-        "latest": "kept stored (latest extraction exceeded 108s deadline)",
+        "fixtureOdds": "ok (0 completed, 0 partial/decimal stripped)",
+        "latest": "kept stored (latest extraction exceeded 109s deadline)",
         "matchStats": "BBC Sport incomplete, omitted entirely",
-        "odds": "kept stored (odds/opta extraction exceeded 108s deadline)",
-        "opta": "kept stored",
+        "odds": "kept stored (no usable fractional prices)",
+        "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 25 December 2026)",
         "pundits": "ok (30 stored)"
       }
     },
@@ -3046,6 +3046,6 @@
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-30T22:46:12.794Z"
+    "checkedAt": "2026-12-31T06:43:54.478Z"
   }
 }
