@@ -71,13 +71,44 @@ describe("latest teaser story shirt (v1.17.3)", () => {
     // Single-club first sentence.
     expect(shirt("Moyes pressure grows",
       "Everton have lost three straight and taken two points from six.")).toBe("Everton");
-    // Club buried late in the sentence is not the subject.
+    // Coventry-owner evidence in the detail ("for our Chelsea
+    // clash") names the owner even when buried late (Ops 66).
     expect(shirt("Eccles out with ankle injury",
       "The Football Faithful reports Josh Eccles is out with an ankle injury for our Chelsea clash."))
-      .toBeNull();
+      .toBe("Coventry City");
     // No club anywhere, or empty detail.
     expect(shirt("Sack race hots up", "Something happened somewhere.")).toBeNull();
     expect(shirt("Sack race hots up", "")).toBeNull();
+  });
+  test("story owner, not opponent mentioned (Ops 64/66)", () => {
+    // Our player banned for the next opponent: sky blue, not theirs.
+    expect(shirt("Yirenkyi banned for Brentford",
+      "Yirenkyi is suspended against Brentford after his fifth yellow card against Chelsea, Sports Mole reports. One fewer option as we defend a three-point cushion above the drop zone."))
+      .toBe("Coventry City");
+    expect(shirt("Rudoni a doubt for Brentford",
+      "Rudoni is a doubt after a knock. Lose our key man and it gets harder."))
+      .toBe("Coventry City");
+    expect(shirt("Rudoni a doubt for our Chelsea clash",
+      "Rudoni's a doubt for Chelsea after calf discomfort. Lose our key man Sunday."))
+      .toBe("Coventry City");
+    expect(shirt("Rudoni major Brentford doubt",
+      "Lampard says Rudoni still has shoulder pain before Brentford. Lose our four-goal creator and staying clear gets harder."))
+      .toBe("Coventry City");
+    expect(shirt("Brentford lose Jensen for Wednesday",
+      "Brentford midfielder Mathias Jensen misses Wednesday at our place with a knock. Their midfield is weaker."))
+      .toBe("Brentford");
+    // Rival player: owner club before the opponent in the detail.
+    expect(shirt("Garner suspended v Sunderland",
+      "Garner misses Everton v Sunderland on Boxing Day. Edge to Sunderland below us."))
+      .toBe("Everton");
+    // Opponent named, no owner evidence anywhere: hide, never guess.
+    expect(shirt("Smith banned for Brentford",
+      "Smith is suspended against Brentford after a red card.")).toBeNull();
+    // Rival subject with bare gap wording stays the rival's shirt.
+    expect(shirt("Palace lose three to injury",
+      "Palace lose three to injury, four behind us.")).toBe("Crystal Palace");
+    // Transfer destination is not the owner.
+    expect(shirt("Simms could leave us for Leeds", "Leeds want Simms.")).toBeNull();
   });
 });
 
@@ -947,13 +978,13 @@ describe("weekend result verdicts specific (v1.14.4)", () => {
   test("missing verdicts derive from score + table", () => {
     const base = { date: "Sun 27 Dec", wanted: "home" as const };
     expect(weekendResultVerdict({ ...base, home: "Coventry City", away: "Chelsea", homeGoals: 2, awayGoals: 0 }, table, 6))
-      .toBe("We take the points; 16th on 16.");
+      .toBe("We take the points. 16th on 16 points.");
     expect(weekendResultVerdict({ ...base, home: "Chelsea", away: "Coventry City", homeGoals: 1, awayGoals: 1 }, table, 4))
-      .toBe("A point apiece; 16th on 16.");
+      .toBe("A point apiece. 16th on 16 points.");
     expect(weekendResultVerdict({ ...base, home: "Coventry City", away: "Chelsea", homeGoals: 1, awayGoals: 3 }, table, 3))
-      .toBe("Chelsea too strong; cushion down to three.");
+      .toBe("Chelsea too strong. Cushion down to three.");
     expect(weekendResultVerdict({ ...base, home: "Coventry City", away: "Chelsea", homeGoals: 0, awayGoals: 1 }, table, null))
-      .toBe("Chelsea too strong; 16th on 16.");
+      .toBe("Chelsea too strong. 16th on 16 points.");
     expect(weekendResultVerdict({ ...base, home: "Manchester United", away: "Nottingham Forest", homeGoals: 2, awayGoals: 0, wanted: "away", verdict: "That hurts us." }, table, 3))
       .toBe("Man Utd 17th, two behind us.");
     expect(weekendResultVerdict({ ...base, home: "Fulham", away: "Brighton", homeGoals: 0, awayGoals: 4, wanted: "away" }, table, 3))
@@ -961,13 +992,13 @@ describe("weekend result verdicts specific (v1.14.4)", () => {
     expect(weekendResultVerdict({ ...base, home: "Sunderland", away: "Everton", homeGoals: 1, awayGoals: 0, wanted: "away" }, table, 3))
       .toBe("Sunderland 15th, one ahead of us.");
     expect(weekendResultVerdict({ ...base, home: "Ipswich Town", away: "Brentford", homeGoals: 0, awayGoals: 0, wanted: "away" }, table, 3))
-      .toContain("Both drop two.");
+      .toContain("Both drop two points.");
     expect(weekendResultVerdict({ ...base, home: "Crystal Palace", away: "Arsenal" }, table, 3))
       .toBe("Still to play.");
     expect(weekendResultVerdict({ ...base, home: "Unknown FC", away: "Other Town", homeGoals: 1, awayGoals: 0 }, table, 3))
       .toBe("Unknown FC take the points.");
     expect(weekendResultVerdict({ ...base, home: "Unknown FC", away: "Other Town", homeGoals: 0, awayGoals: 0 }, table, 3))
-      .toBe("Both drop two.");
+      .toBe("Both drop two points.");
     const level = table.map((t) => t.team === "Manchester United" ? { ...t, points: 16 } : t);
     expect(weekendResultVerdict({ ...base, home: "Manchester United", away: "Nottingham Forest", homeGoals: 2, awayGoals: 0, wanted: "away" }, level, 3))
       .toBe("Man Utd level with us, 17th.");

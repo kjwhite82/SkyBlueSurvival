@@ -1491,8 +1491,8 @@ async function main() {
     // the What's new flow below asserts the two pages agree.
     check("v1.5.8: X follow link footer + share modal",
       /utm_source=site&utm_medium=footer/.test(copy.xFollow ?? ""), copy.xFollow ?? "missing");
-    check("v1.11.0: Ko-fi footer link beside Follow on X",
-      /buy us a coffee/i.test(copy.kofi ?? ""), copy.kofi ?? "missing");
+    check("v1.18.0: Ko-fi footer link beside Follow on X",
+      /built by a city fan — chip in for hosting costs/i.test(copy.kofi ?? ""), copy.kofi ?? "missing");
     check("v1.5.8: hero badge webp with dimensions",
       /badge-(160|352)\.webp/.test(copy.badge?.src ?? "")
         && Boolean(copy.badge?.w) && Boolean(copy.badge?.h),
@@ -2013,7 +2013,7 @@ async function main() {
     check("share card headline one exclamation, no duplicate live line",
       !/you're[\s\u00a0]next\./.test(shareHeadline)
         && (shareHeadline.match(/!/g) ?? []).length <= 1
-        && (shareHeadline.match(/come on, City/gi) ?? []).length <= 1
+        && (shareHeadline.match(/PUSB/gi) ?? []).length <= 1 && !/come on, City/i.test(shareHeadline)
         && (!/you're[\s\u00a0]next/.test(shareHeadline) || /you're[\s\u00a0]next!/.test(shareHeadline)),
       card.alt);
     check("share/save buttons enabled once drawn",
@@ -2024,8 +2024,8 @@ async function main() {
     check("v1.5.8: X follow link footer + share modal (modal)",
       /utm_medium=share/.test(xModal ?? ""), xModal ?? "missing");
     const kofiModal = await ev(`document.querySelector('[role="dialog"] a[href="https://ko-fi.com/skybluesurvival"]')?.innerText.trim() ?? null`);
-    check("v1.11.0: Ko-fi link on share card screen",
-      /buy us a coffee/i.test(kofiModal ?? ""), kofiModal ?? "missing");
+    check("v1.18.0: Ko-fi link on share card screen",
+      /built by a city fan — chip in for hosting costs/i.test(kofiModal ?? ""), kofiModal ?? "missing");
     check("share-card-open analytics event fired", card.events.includes("share-card-open"),
       card.events.join(", ") || "none");
     await click({ selector: '[role="dialog"] button', textRe: "^save it$" }, "share card Save it");

@@ -68,7 +68,7 @@ describe("v1.14.4 weekend verdicts are specific, never duplicative", () => {
     const cov = { ...fx("Coventry City", "Chelsea") };
     delete cov.verdict;
     expect(weekendResultVerdict(cov, table, 3))
-      .toBe("Chelsea too strong; cushion down to three.");
+      .toBe("Chelsea too strong. Cushion down to three.");
     const utd = { ...fx("Manchester United", "Nottingham Forest"), verdict: "That hurts us." };
     expect(weekendResultVerdict(utd, table, 3)).toBe("Man Utd 17th, two behind us.");
     const fulham = { ...fx("Fulham", "Brighton") };
@@ -76,7 +76,7 @@ describe("v1.14.4 weekend verdicts are specific, never duplicative", () => {
     expect(weekendResultVerdict(fulham, table, 3)).toBe("Fulham 18th, three behind us.");
     const draw = { ...fx("Ipswich Town", "Brentford") };
     delete draw.verdict;
-    expect(weekendResultVerdict(draw, table, 3)).toContain("Both drop two.");
+    expect(weekendResultVerdict(draw, table, 3)).toContain("Both drop two points.");
     expect(cleanWeekendVerdict("Sunderland leapfrog us — hurts."))
       .toBe("Sunderland leapfrog us.");
     expect(cleanWeekendVerdict("That helps us.")).toBeNull();
@@ -86,13 +86,13 @@ describe("v1.14.4 weekend verdicts are specific, never duplicative", () => {
     const base = { date: "Sun 27 Dec", wanted: "home" };
     expect(weekendResultVerdict(
       { ...base, home: "Coventry City", away: "Chelsea", homeGoals: 2, awayGoals: 0 }, table, 6))
-      .toBe("We take the points; 16th on 16.");
+      .toBe("We take the points. 16th on 16 points.");
     expect(weekendResultVerdict(
       { ...base, home: "Chelsea", away: "Coventry City", homeGoals: 1, awayGoals: 1 }, table, 4))
-      .toBe("A point apiece; 16th on 16.");
+      .toBe("A point apiece. 16th on 16 points.");
     expect(weekendResultVerdict(
       { ...base, home: "Coventry City", away: "Chelsea", homeGoals: 0, awayGoals: 1 }, table, null))
-      .toBe("Chelsea too strong; 16th on 16.");
+      .toBe("Chelsea too strong. 16th on 16 points.");
     expect(weekendResultVerdict(
       { ...base, home: "Crystal Palace", away: "Arsenal" }, table, 3)).toBe("Still to play.");
     // Winner ahead of us / level with us / unknown clubs.
@@ -109,7 +109,7 @@ describe("v1.14.4 weekend verdicts are specific, never duplicative", () => {
       .toBe("Unknown FC take the points.");
     expect(weekendResultVerdict(
       { ...base, home: "Unknown FC", away: "Other Town", homeGoals: 0, awayGoals: 0 }, table, 3))
-      .toBe("Both drop two.");
+      .toBe("Both drop two points.");
     expect(cleanWeekendVerdict(undefined)).toBeNull();
     expect(cleanWeekendVerdict("Spurs pull clear of us")).toBe("Spurs pull clear of us.");
   });

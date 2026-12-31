@@ -838,13 +838,13 @@ function ShareCardButton({ card }: { card: ShareCardModel }) {
             <p aria-live="polite" className="mt-2 min-h-5 text-center text-sm font-medium text-[var(--dim)]">
               {status}
             </p>
-            <p className="mt-1 text-center">
+            <p className="mt-1 flex flex-col items-center gap-1 text-center">
               <a
                 href={X_FOLLOW_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => track("x-follow-click")}
-                className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-[var(--sky)] underline decoration-dotted underline-offset-4"
+                className="inline-flex min-h-11 max-w-full items-center justify-center px-2 text-center text-sm font-semibold text-balance text-[var(--sky)] underline decoration-dotted underline-offset-4"
               >
                 Follow @skybluesurvival on X
               </a>
@@ -853,9 +853,9 @@ function ShareCardButton({ card }: { card: ShareCardModel }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => track("kofi-click")}
-                className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-[var(--sky)] underline decoration-dotted underline-offset-4"
+                className="inline-flex min-h-11 max-w-full items-center justify-center px-2 text-center text-sm font-semibold text-balance text-[var(--sky)] underline decoration-dotted underline-offset-4"
               >
-                Buy us a coffee
+                Built by a City fan — chip in for hosting costs
               </a>
             </p>
           </div>
@@ -2255,7 +2255,7 @@ export function App() {
                   // Scrap v scrap: back the side above us against the side
                   // below us; a draw only when both are on the same side.
                   let root = "No dog in this fight";
-                  let why = "Neither club is in the scrap. Watch and shrug.";
+                  let why = "Neither club is in the scrap. No strong feelings here.";
                   // Rotation index within each wording branch, not the raw
                   // fixture index: branch members can land 5 apart (fi % 5
                   // repeats), so count prior fixtures in the same branch.
@@ -2289,24 +2289,24 @@ export function App() {
                       root = `Back ${shortTeam(above)}`;
                       // Rotate the wording so consecutive cards don't repeat.
                       const keepBelow = [
-                        `${shortTeam(below)} stay below us where they belong. ${ordinal(belowRow.pos)}, ${belowRow.points} pts. No draw, no lifeline.`,
-                        `${shortTeam(above)} keep ${shortTeam(below)} down there. ${ordinal(belowRow.pos)}, ${belowRow.points} pts. Starve them of points.`,
-                        `${shortTeam(below)} below us. As it should be. ${ordinal(belowRow.pos)}, ${belowRow.points} pts. ${shortTeam(above)} keep it that way.`,
-                        `${shortTeam(below)} beneath us, ${ordinal(belowRow.pos)} on ${belowRow.points} pts. They stay down. We breathe.`,
-                        `No lifeline for ${shortTeam(below)}. ${ordinal(belowRow.pos)}, ${belowRow.points} pts, below us and staying there.`,
+                        `${shortTeam(below)} stay below us where they belong. ${ordinal(belowRow.pos)}, ${belowRow.points} pts. ${shortTeam(above)} win, please.`,
+                        `${shortTeam(above)} keep ${shortTeam(below)} down there. ${ordinal(belowRow.pos)}, ${belowRow.points} pts. No points for ${shortTeam(below)}.`,
+                        `${shortTeam(below)} are below us, as it should be. ${ordinal(belowRow.pos)}, ${belowRow.points} pts. ${shortTeam(above)} keep it that way.`,
+                        `${shortTeam(below)} beneath us, ${ordinal(belowRow.pos)} on ${belowRow.points} pts. They stay down, we breathe easier.`,
+                        `Keep ${shortTeam(below)} below us. ${ordinal(belowRow.pos)} on ${belowRow.points} pts — no favours, no points.`,
                       ];
                       why = keepBelow[variant % keepBelow.length] ?? keepBelow[0]!;
                     } else {
                       root = "Back a draw";
                       const drawBelow = [
-                        "Both below us. A draw, both drop two. Lovely.",
-                        "Both beneath us. Stall the pair of them.",
-                        "Two rivals, one point each. Perfect.",
+                        "Both below us. A draw and both drop two points. Lovely.",
+                        "Both below us — a draw stalls the pair of them.",
+                        "Two rivals below us, one point each. Perfect.",
                       ];
                       const drawAbove = [
-                        "Both above us. A draw keeps both in reach.",
-                        "Both ahead of us. Keep them catchable.",
-                        "Let them cancel each other out.",
+                        "Both above us. A draw keeps both within reach.",
+                        "Both ahead of us. A draw keeps the gap as it is.",
+                        "Both above us. Let them cancel each other out.",
                       ];
                       const drawLines = homeBelow ? drawBelow : drawAbove;
                       why = drawLines[variant % drawLines.length] ?? drawLines[0]!;
@@ -2317,9 +2317,10 @@ export function App() {
                     const rivalRow = rowOf(rival);
                     root = `Back ${shortTeam(other)}`;
                     if (rivalRow) {
-                      const gap = `${Math.abs(panelCov.points - rivalRow.points)} ${rivalRow.points >= panelCov.points ? "ahead of" : "behind"} us`;
+                      const gapPts = Math.abs(panelCov.points - rivalRow.points);
+                      const gap = gapPts === 0 ? "level with us" : `${gapPts} point${gapPts === 1 ? "" : "s"} ${rivalRow.points > panelCov.points ? "ahead of" : "behind"} us`;
                       const closings = rivalRow.pos > panelCov.pos
-                        ? [`${shortTeam(other)} beat them and they stay buried below us.`, `${shortTeam(rival)} lose and they stay down there. Good.`, `${shortTeam(rival)} get no points. No panic for us.`, `${shortTeam(other)} keep them staring up at us.`]
+                        ? [`${shortTeam(other)} beat them and they stay below us.`, `${shortTeam(rival)} lose and they stay down there. Good.`, `${shortTeam(rival)} get no points. Just how we like it.`, `${shortTeam(other)} keep them below us.`]
                         : [`${shortTeam(other)} beat them and they stay in reach.`, `${shortTeam(rival)} lose and we hunt them down.`, `${shortTeam(rival)} drop points. Gap shrinks. We close in.`, `${shortTeam(other)} drag them back into the scrap.`];
                       why = `${shortTeam(rival)}: ${ordinal(rivalRow.pos)}, ${rivalRow.points} pts, ${gap}. ${closings[variant % closings.length] ?? closings[0]}`;
                     } else {
@@ -2378,7 +2379,7 @@ export function App() {
             )}
           </div>
 
-          <div data-magic-panel className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col lg:h-auto lg:self-start`}>
+          <div data-magic-panel className={`[&_p]:text-pretty [&_h3]:text-balance ${CARD} flex h-full flex-col lg:sticky lg:top-20 lg:h-auto lg:self-start`}>
             <SectionTitle icon="target" sub="Opta's projected safety line, and what safe by Easter takes.">
               Magic number
             </SectionTitle>

@@ -24,14 +24,15 @@ describe("v1.13.14 live copy fix", () => {
     const focus = heroGameweekFocus({ fixtures, weekend, gamesLeft: 22, nowMs: Date.UTC(2026, 11, 27, 14, 45) });
     expect(focus.phase).toBe("live");
     const verdict = computedVerdict({ pos: 16, points: 16, cushion: 3, gamesLeft: 22, optaSurvival: 60.5, bookiesSurvival: 52, bookiesOdds: "10/11", focus });
-    expect(verdict.lead.replaceAll("\u00a0", " ")).toBe("MW17: Live against Chelsea — come on, City!");
+    expect(verdict.lead.replaceAll("\u00a0", " ")).toBe("MW17: Live against Chelsea — PUSB!");
     // Orphan guard: lead and rest tails bound with nbsp.
-    expect(verdict.lead).toContain("come\u00a0on,\u00a0City!");
+    expect(verdict.lead).toContain("—\u00a0PUSB!");
     expect(verdict.rest).toMatch(/\u00a0\S+\.$/);
     const card = shareCardModel({ season: "2026/27", lead: verdict.lead, optaSurvival: 60.5, modelSurvival: 55, bookiesSurvival: 52, bookiesOdds: "10/11", pos: 16, points: 16, cushion: 3, gamesLeft: 22, nextOpponent: focus.opponent, nextVenue: focus.venue, nextDate: focus.date, asOf: "27 December 2026", focus });
     const headline = `${card.lead} ${card.strap}`.replaceAll("\u00a0", " ");
     expect(headline.match(/!/g)).toHaveLength(1);
-    expect(headline.match(/come on, City/gi)).toHaveLength(1);
+    expect(headline.match(/PUSB/gi)).toHaveLength(1);
+    expect(headline).not.toMatch(/come on, City/i);
     expect(card.strap).toBe("Every point matters now.");
   });
 

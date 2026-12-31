@@ -12,8 +12,8 @@ describe("ui v1.11.0 Ko-fi link", () => {
     const index = read("index.html");
     expect(index).toContain('href="https://ko-fi.com/skybluesurvival"');
     expect(index).toContain("data-kofi-link");
-    expect(index).toContain("Buy us a coffee");
-    expect(index.indexOf("Follow on X")).toBeLessThan(index.indexOf("Buy us a coffee"));
+    expect(index).toContain("Built by a City fan — chip in for hosting costs");
+    expect(index.indexOf("Follow on X")).toBeLessThan(index.indexOf("chip in for hosting costs"));
   });
   test("share screen link + GoatCounter event, no widget", () => {
     const app = read("src/App.tsx");

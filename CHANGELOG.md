@@ -5,6 +5,34 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 31 December 2026 — v1.18.0 Next batch: owner shirts, rooting copy, Ko-fi, PC balance
+- Latest teaser shirt is now the story-owner club, never the
+  opponent mentioned (Ops 64/66): "Yirenkyi banned for Brentford"
+  and "Rudoni a doubt for Brentford" get Coventry sky blue from
+  Coventry-owner evidence in the detail ("one fewer option as we
+  defend…", "lose our key man"); a rival player's shirt comes
+  from the owner club named before the opponent ("Garner misses
+  Everton v Sunderland" = Everton); opponent-only with no owner
+  evidence hides the shirt rather than guessing. Ambiguous and
+  multi-club match reports still show no shirt.
+- Rooting-guide copy audit (Ops 65): every verdict/detail template
+  rewritten in plain fan voice — "No draw, no lifeline" and
+  similar awkward lines gone, draw lines say "both drop two
+  points", rival gap reads "level with us" / "1 point behind us"
+  correctly. Weekend result verdicts use full sentences.
+- Ko-fi wording (Ops 67): "Buy us a coffee" is now "Built by a
+  City fan — chip in for hosting costs" in the footer and the
+  share modal (links stack and wrap on mobile, no overflow); the
+  share-card image itself stays clean. Tracking unchanged.
+- PC layout (Ops 70): the Magic number panel is sticky on large
+  screens, so the right column travels with the rooting guide
+  instead of leaving empty navy space below it. Mobile unchanged.
+- In-play copy (Kevin, 30 Dec): hero tile reads "Live now — PUSB"
+  and the live verdict lead "Live against X — PUSB!".
+- Tests: lib.test.ts owner-shirt cases, tests/ui-v1180.test.mjs,
+  updated Ko-fi/live-copy expectations, E2E PUSB duplicate check.
+  Teaser redesign benchmark (Ops 69) deliberately not in this batch.
+
 ## 29 December 2026 — v1.17.6 Yirenkyi ban impact fix
 - "Yirenkyi banned for Brentford" shipped as Helps us; he is our
   player, so Hurts us (Kevin spotted it). Root cause: confirmed-

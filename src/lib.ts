@@ -126,18 +126,65 @@ function shirtSignals(text: string): ShirtSignal[] {
 export function latestStoryShirtTeam(
   item: Pick<Snapshot["updates"][number], "headline" | "detail">,
 ): string | null {
-  const headlineTeams = [...new Set(shirtSignals(item.headline).map((s) => s.team))];
-  if (headlineTeams.length === 1) return headlineTeams[0]!;
-  if (headlineTeams.length > 1) return null;
+  // Story owner, not opponent mentioned (Kevin, 29-30 Dec 2026,
+  // Ops 64/66): "Yirenkyi banned for Brentford" is our player, so
+  // sky blue, not Brentford stripes. A club named only as the
+  // opponent/destination ("banned for X", "doubt against X",
+  // "suspended v X", "move to X") never owns the shirt; the owner
+  // then comes from the detail's first sentence (Coventry signals
+  // anywhere in it, else its subject club), or no shirt at all.
+  const opponentContext = (text: string, s: ShirtSignal) => {
+    const before = text.slice(0, s.index).trimEnd().toLowerCase();
+    // "our Chelsea clash": the named club is the opponent.
+    if (/(^|\s)our$/.test(before) && /^\s+(clash|game|match|trip)\b/i.test(text.slice(s.end))) return true;
+    if (/(^|\s)(against|v|vs|at|facing|by)$/.test(before) || /to face$/.test(before)) return true;
+    if (/(^|\s)for$/.test(before)
+      && /\b(banned|suspended|doubt|injured|out|fit|return|miss|missing)\b/i.test(text)) return true;
+    if (/(^|\s)to$/.test(before)
+      && /\b(move|join|sign|loan|leave|chase|want|target)\b/i.test(text)) return true;
+    return false;
+  };
+  const detailText = (item.detail ?? "").toLowerCase();
+  const coventryEvidence = /lampard|our (key man|creator|talisman|injured list|fight|squad|options|cushion)|one fewer (option|player|man) as we|as we (defend|fight|protect|chase)|we (are|'re) (shorter|thinner|without)|for our \w+ clash/.test(detailText);
+  const headlineSignals = shirtSignals(item.headline);
+  const headlineOwners = [...new Set(
+    headlineSignals.filter((s) => !opponentContext(item.headline, s)).map((s) => s.team),
+  )];
+  if (headlineOwners.length === 1 && headlineSignals.every(
+    (s) => s.team === headlineOwners[0] || opponentContext(item.headline, s))) {
+    // One owner club; any other club is only the opponent named.
+    // But a Coventry owner signal beside a rival owner is a match
+    // report ("Chelsea beat us"), not a story about one club.
+    if (headlineOwners[0] !== "Coventry City"
+      && headlineSignals.some((s) => s.team === "Coventry City")) return null;
+    // "Rudoni major Brentford doubt" (detail: "Lampard says… lose
+    // our four-goal creator"): the headline club is the opponent,
+    // not the subject — Coventry evidence wins. A rival named as
+    // headline subject ("Brentford lose Jensen") keeps its shirt.
+    if (coventryEvidence && headlineOwners[0] !== "Coventry City"
+      && headlineSignals.every((s) => s.team !== headlineOwners[0] || s.index > 0)) return "Coventry City";
+    return headlineOwners[0]!;
+  }
+  if (headlineOwners.length > 1) return null;
+  // Coventry-owner evidence anywhere in the detail (same phrasing
+  // family as the confirmed-absence rules): "one fewer option as
+  // we defend…", "lose our key man", "for our Chelsea clash".
+  // Bare gap wording ("three behind us") never counts.
+  if (coventryEvidence) return "Coventry City";
   const firstSentence = (item.detail ?? "").split(/(?<=[.!?])\s+/)[0] ?? "";
   const signals = shirtSignals(firstSentence);
-  const first = signals[0];
-  if (!first) return null;
+  if (!signals.length) return null;
+  if (signals.some((s) => s.team === "Coventry City")) return "Coventry City";
+  const first = signals[0]!;
+  if (opponentContext(firstSentence, first)) return null;
   const wordsBefore = firstSentence.slice(0, first.index).trim().split(/\s+/).filter(Boolean).length;
-  if (wordsBefore > 4) return null;
-  const teams = new Set(signals.map((s) => s.team));
-  if (teams.size > 1 && !first.possessive && !first.person) return null;
-  return first.team;
+  const others = signals.slice(1).filter((s) => s.team !== first.team);
+  if (wordsBefore <= 4 && (first.possessive || first.person || !others.length
+    || others.every((s) => opponentContext(firstSentence, s)))) return first.team;
+  // "Garner misses Everton v Sunderland": owner club named before
+  // the opponent, even though the player is the sentence subject.
+  if (others.length && others.every((s) => opponentContext(firstSentence, s))) return first.team;
+  return null;
 }
 /** Shorten formal club names inside prose (headlines, tile copy,
  * odds notes). Longest names first so "Manchester United" wins over
@@ -440,12 +487,12 @@ export function weekendResultVerdict(
     const ourGoals = f.home === "Coventry City" ? f.homeGoals : f.awayGoals;
     const oppGoals = f.home === "Coventry City" ? f.awayGoals : f.homeGoals;
     if (ourGoals > oppGoals)
-      return `We take the points; ${ordinal(cov.pos)} on ${cov.points}.`;
+      return `We take the points. ${ordinal(cov.pos)} on ${cov.points} points.`;
     if (ourGoals === oppGoals)
-      return `A point apiece; ${ordinal(cov.pos)} on ${cov.points}.`;
+      return `A point apiece. ${ordinal(cov.pos)} on ${cov.points} points.`;
     return cushionAfter != null && cushionAfter > 0
-      ? `${opp} too strong; cushion down to ${gapWord(cushionAfter)}.`
-      : `${opp} too strong; ${ordinal(cov.pos)} on ${cov.points}.`;
+      ? `${opp} too strong. Cushion down to ${gapWord(cushionAfter)}.`
+      : `${opp} too strong. ${ordinal(cov.pos)} on ${cov.points} points.`;
   }
   const homeRow = table.find((t) => t.team === f.home);
   const awayRow = table.find((t) => t.team === f.away);
@@ -454,7 +501,7 @@ export function weekendResultVerdict(
     const lower = [homeRow, awayRow]
       .filter((r): r is NonNullable<typeof r> => !!r && r.team !== "Coventry City")
       .sort((a, b) => b.pos - a.pos)[0];
-    return lower ? `Both drop two. ${gapLine(lower)}` : "Both drop two.";
+    return lower ? `Both drop two points. ${gapLine(lower)}` : "Both drop two points.";
   }
   const winner = f.homeGoals > f.awayGoals ? homeRow : awayRow;
   const loser = f.homeGoals > f.awayGoals ? awayRow : homeRow;
@@ -1758,7 +1805,7 @@ export function countdownState(
   }
   // Kicked off: "live" for a normal match duration, then honest
   // "result pending" until the hourly refresh rolls fixtures[0] on.
-  if (diff > -2.25 * 3_600_000) return { phase: "live", text: "Live now — come on, City" };
+  if (diff > -2.25 * 3_600_000) return { phase: "live", text: "Live now — PUSB" };
   return { phase: "pending", text: "Result pending" };
 }
 
@@ -1838,7 +1885,7 @@ export function computedVerdict(args: {
   }
   if (focus?.phase === "live" && focus.opponent) {
     return {
-      lead: bindTail(`${mw}Live against ${shortTeam(focus.opponent)} — come on, City!`),
+      lead: bindTail(`${mw}Live against ${shortTeam(focus.opponent)} — PUSB!`),
       rest: bindTail(`${ordinal(pos)} on ${args.points} points, ${gamesLeft} games left including this one. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.`),
     };
   }
