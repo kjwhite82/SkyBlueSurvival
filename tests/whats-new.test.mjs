@@ -52,7 +52,7 @@ describe("what's new cards (Kevin, 23 Dec 2026)", () => {
     }
   });
 
-  test("functionality only — no fix/polish cards (Kevin, 24 Dec 2026)", () => {
+  test("user-facing only — no fix/polish cards (Kevin, 24 + 31 Dec 2026)", () => {
     const html = read("whats-new.html");
     for (const gone of ["Housekeeping fix", "Final polish", "Tidy pundit filters",
       "Steady rival panel", "Calmer, cleaner type", "Filter buttons that fit"])
@@ -60,7 +60,28 @@ describe("what's new cards (Kevin, 23 Dec 2026)", () => {
     // Full detail lives in the changelog instead.
     const changelog = read("CHANGELOG.md");
     for (const v of ["v1.5.4", "v1.5.3", "v1.5.2", "v1.5.1"]) expect(changelog).toContain(v);
-    expect(read("README.md")).toContain("functionality only");
+    expect(read("README.md")).toContain("user-facing only");
+  });
+
+  test("newest release updates What's new or explicitly opts out (Kevin, 31 Dec 2026)", () => {
+    // Guard against drift: page sat at 29 Dec / v1.17.3 while many
+    // user-facing changes shipped 30-31 Dec. Every release batch
+    // (newest CHANGELOG entry) must either name its version on
+    // What's new, or carry the explicit marker below with a reason
+    // (e.g. "No What's new card (internal plumbing only)").
+    const firstEntry = read("CHANGELOG.md").split(/^## /m)[1] ?? "";
+    const version = firstEntry.match(/v\d+\.\d+\.\d+/)?.[0];
+    expect(version).toBeTruthy();
+    if (!firstEntry.includes("No What's new card"))
+      expect(read("whats-new.html")).toContain(version);
+    // The 31 Dec catch-up itself must stay covered.
+    const html = read("whats-new.html");
+    for (const feature of ["Latest, easier to scan", "Sky Blues, said like fans",
+      "A verdict that reads the round properly", "The hero tells you more",
+      "Built by a City fan", "Transfer rumour", "Contract label",
+      "chip in for hosting costs"])
+      expect(html).toContain(feature);
+    expect(html.indexOf("31 December 2026")).toBeLessThan(html.indexOf("29 December 2026"));
   });
 
   test("card titles never shrink below body text (UI17 #16)", () => {

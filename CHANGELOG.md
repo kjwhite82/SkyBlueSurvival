@@ -5,6 +5,19 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 31 December 2026 — v1.18.13 What's new caught up + drift guard
+- Kevin: What's new sat at 29 Dec / v1.17.3 despite many
+  user-facing changes 30-31 Dec. Page now carries plain-English
+  cards for teaser list rows, impact-first categories, rumour
+  kicker, Contract category, Sky Blues naming, verdict logic and
+  copy variants, hero match stats, Games Left next fixture, and
+  the Ko-fi hosting-costs line. User-facing only, no plumbing.
+- Guard (tests/whats-new.test.mjs): newest CHANGELOG entry must
+  either name its version on What's new or carry an explicit
+  "No What's new card" marker with a reason, so a user-facing
+  release can never silently skip the page again. README and
+  bump-version reminder updated to match.
+
 ## 31 December 2026 — v1.18.12 Contract category
 - Kevin: Sakamoto new-deal talks should be a Contract category,
   not Club voice. Own-club contract talks/extensions/signed new

@@ -195,10 +195,14 @@ Bump once per release batch — `node scripts/bump-version.mjs patch`
 for bug-fix/copy batches, `minor` for feature/layout batches, `major`
 for a redesign/new season; routine data never bumps it — then add the
 changelog entry (naming the new version). What's new is
-functionality only (Kevin, 24 Dec 2026): add a card only for a
-new feature fans can use — bug fixes, polish and layout tweaks
-go in the full CHANGELOG.md, not What's new. Tests
-enforce footer, What's new and changelog agree with `package.json`.
+user-facing only, in plain English: every user-facing release
+adds a card there in the same batch. A release with nothing
+fans can see must instead carry an explicit
+"No What's new card" marker with a reason in its changelog
+entry (Kevin, 31 Dec 2026, after the page sat at 29 Dec while
+changes shipped). Tests enforce footer, What's new and
+changelog agree with `package.json`, and that the newest
+changelog entry either appears on What's new or opts out.
 Every code or methodology publish: bump, changelog entry, then
 generate a highlights pack for social/forum posts:
 

@@ -14,8 +14,10 @@
 // the three can never drift; tests/version.test.mjs enforces the
 // match on every gate. Routine data refreshes never bump the version.
 // Run this as part of a release batch, then add the CHANGELOG entry
-// (full). What's new is functionality only (Kevin, 24 Dec 2026):
-// card only for new features, never fixes/polish.
+// (full). What's new is user-facing only (Kevin, 31 Dec 2026): every
+// user-facing release adds a card in the same batch; a release
+// with nothing fans can see carries an explicit "No What's new
+// card" marker with a reason in its changelog entry (test-enforced).
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -72,4 +74,4 @@ writeFileSync(whatsNewPath, whatsNew.replace(
 ));
 
 console.log(`Site version v${current} -> v${next} (${date}). Synced package.json, index.html footer, whats-new.html.`);
-console.log("Now add the CHANGELOG entry (full detail). What's new card ONLY if new functionality — fixes/polish stay in the changelog.");
+console.log("Now add the CHANGELOG entry (full detail) AND a What's new card if user-facing — or an explicit \"No What's new card\" marker with a reason in the changelog entry.");
