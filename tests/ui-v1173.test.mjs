@@ -14,9 +14,9 @@ describe("latest teaser shirts", () => {
     expect(app).toContain("function ShirtIcon");
     expect(teaser).not.toContain("crest");
   });
-  test("chip inline, shirt right of headline (v1.18.3 list row)", () => {
+  test("chip top row, shirt right, headline below (v1.18.5)", () => {
     expect(teaser).toContain("data-teaser-headline");
-    expect(teaser.indexOf("data-teaser-headline")).toBeLessThan(teaser.indexOf('context="latest-teaser"'));
+    expect(teaser.indexOf('context="latest-teaser"')).toBeLessThan(teaser.indexOf("data-teaser-headline"));
     expect(teaser).toContain("data-teaser-chip");
     expect(teaser).not.toContain("truncate");
   });

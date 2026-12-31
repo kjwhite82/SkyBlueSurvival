@@ -5,6 +5,16 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 31 December 2026 — v1.18.5 Teaser chip above headline
+- Kevin screenshot: v1.18.4 teaser still looked silly on PC and
+  mobile — the inline impact chip forced wraps like "Everton /
+  chase Fernandez". Chip and owner shirt now sit on their own
+  top row (chip left, shirt right) and the headline gets the
+  full card width underneath, balanced with the no-orphan join,
+  source+date under. Tests: tests/ui-v1185.test.mjs, v1.17.2/
+  v1.17.3/v1.18.3/v1.18.4 layout assertions updated; PC + mobile
+  teaser screenshotted and eyeballed before publish.
+
 ## 31 December 2026 — v1.18.4 Teaser headline orphan fix
 - Kevin screenshot: PC Latest teaser headlines wrapped leaving
   "Fernandez", "again, 1-3" and "4/6" alone on line two.
