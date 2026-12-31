@@ -331,17 +331,26 @@ if (Array.isArray(snap.latest)) {
     if (!plain(item)) { errors.push(`latest[${i}] is not an object`); continue; }
     const category = typeof item.category === "string" ? item.category.toLowerCase() : "";
     const headline = typeof item.headline === "string" ? item.headline.toLowerCase() : "";
+    const detailText = typeof item.detail === "string" ? item.detail.toLowerCase() : "";
     const rumour = /rumour|rumor/.test(category) || /\brumours?\b|\brumors?\b/.test(headline) ||
-      (/\btransfer\b/.test(category) && !/confirmed|signing|sale|done deal/.test(category));
+      (/\btransfer\b/.test(category) && !/confirmed|signing|sale|done deal/.test(category)
+        && !/confirmed (signing|sale)|done deal|officially (joined|signed)/.test(`${headline} ${detailText}`));
     const allowed = !rumour && (/result/.test(category) ||
       /transfer budget|must sell|squad cost|spending headroom|contract expiry|board confidence|dressing-room confidence/.test(category) ||
-      /confirmed (signing|sale)|done deal/.test(category) ||
+      /confirmed (signing|sale)|done deal/.test(category) || (/^transfer$/.test(category) && /confirmed (signing|sale)|done deal|officially (joined|signed)/.test(`${headline} ${detailText}`)) ||
       /injur|suspension|suspended/.test(category) ||
-      /points deduction|deducted/.test(category) ||
-      /odds move/.test(category) ||
+      /points deduction|deducted/.test(category) || (/^money$/.test(category) && /deduction|deducted/.test(`${headline} ${detailText}`)) ||
+      /odds/.test(category) ||
       /congestion/.test(category) || /team news|club voice/.test(category));
     if ((item.impact === "helps" || item.impact === "hurts") && !allowed)
       errors.push(`latest[${i}] impact ${item.impact} not allowed for category ${JSON.stringify(item.category)}: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
+    // Impact-first taxonomy (31 Dec 2026): every category must map
+    // onto one of the six display kickers (legacy stored categories
+    // map deterministically in lib latestKicker; new extraction
+    // emits the six directly). Unknown category = drift, fail closed.
+    const KICKER_CATEGORIES = /^(result \/ odds|transfer|team news|manager \/ boardroom|money|club voice|result|weekend result|coventry result|odds move|transfer rumour|confirmed signing|confirmed sale|contract|contract expiry|injury|suspension|international call-up|postponement|fixture congestion|manager change|manager rumour|manager pressure|boardroom|board confidence|dressing room|dressing-room confidence|fan unrest|psr charge|squad cost ratio|spending headroom|takeover|points deduction)$/;
+    if (!KICKER_CATEGORIES.test(category))
+      errors.push(`latest[${i}] category ${JSON.stringify(item.category)} does not map to a display kicker: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
     // Transfer/Injury/Pressure + confirmed-absence direction
     // (Kevin, 27 Dec 2026): fail closed on the exact miscategorisations
     // he spotted, mirroring lib/merge normalisation.
@@ -391,7 +400,7 @@ if (Array.isArray(snap.latest)) {
     if (candidate && !incumbentPressure && tags.includes("pressure"))
       errors.push(`latest[${i}] candidate rumour wrongly tagged Pressure: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
     const pressureAllowed = incumbentPressure
-      || /^(manager change|boardroom|dressing room|fan unrest|dressing-room confidence|board confidence)$/.test(category)
+      || /^(manager change|manager \/ boardroom|boardroom|dressing room|fan unrest|dressing-room confidence|board confidence)$/.test(category)
       || /\bsack(s|ed|ing)?\b/.test(headline);
     if (!pressureAllowed && tags.includes("pressure"))
       errors.push(`latest[${i}] Pressure tag without incumbent-manager evidence: ${JSON.stringify(item.headline)?.slice(0, 60)}`);

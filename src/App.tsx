@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
-  cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, isClubVoice, latestTags, isLocalPundit, isLocalSource, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
+  cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, latestKicker, isLocalPundit, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
   effectiveNextFixture, frequencyLine, heroGameweekFocus, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, latestStoryShirtTeam, matchweekPhase, weekendProgress, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, effectiveWanted, resultImpact, resultOutcomeLabel, rootingSide, rootingWanted, roundVerdictHeadline, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, noOrphanHeadline, simulateSteps,
   shirtColours, survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, weekendCushionLine, weekendResultVerdict, type RivalLens, type Fixture, type Pundit, type Result,
@@ -988,22 +988,11 @@ function FilterSectionTitle({
 }
 
 /** The one card treatment used by every section. */
-// Local press colour: ONE definition shared by the ⌂ Local filter
-// buttons and the ⌂ Local tile pills in Latest + Pundits, so they
-// can never drift apart (Kevin, 23 Dec 2026).
+// Local press colour: pundit tile Local pill only (Kevin, 31 Dec
+// 2026: Local/Club filters removed, impact-first taxonomy).
 const LOCAL_COLOUR = survivalColour(65);
-// Club voices (Latest only): sky-blue, one definition shared by the
-// Club filter button and the Club tile pill, same anti-drift rule
-// as LOCAL_COLOUR above.
-const CLUB_COLOUR = {
-  text: "#8fd0f5", border: "var(--sky-45)",
-  borderStrong: "#6cb4e4", bg: "var(--sky-16)",
-  bgStrong: "var(--sky-28)", glow: "var(--sky-45)",
-};
-const MONEY_COLOUR = { text: "#c6f06a", border: "rgba(198,240,106,.45)", borderStrong: "#c6f06a", bg: "rgba(198,240,106,.12)", bgStrong: "rgba(198,240,106,.24)", glow: "rgba(198,240,106,.45)" };
-const PRESSURE_COLOUR = { text: "#f49ac1", border: "rgba(244,154,193,.45)", borderStrong: "#f49ac1", bg: "rgba(244,154,193,.12)", bgStrong: "rgba(244,154,193,.24)", glow: "rgba(244,154,193,.45)" };
 const TRANSFER_COLOUR = { text: "#c4b5fd", border: "rgba(196,181,253,.45)", borderStrong: "#c4b5fd", bg: "rgba(196,181,253,.12)", bgStrong: "rgba(196,181,253,.24)", glow: "rgba(196,181,253,.45)" };
-const INJURY_COLOUR = { text: "#fdba74", border: "rgba(253,186,116,.45)", borderStrong: "#fdba74", bg: "rgba(253,186,116,.12)", bgStrong: "rgba(253,186,116,.24)", glow: "rgba(253,186,116,.45)" };
+const TEAM_NEWS_COLOUR = { text: "#fdba74", border: "rgba(253,186,116,.45)", borderStrong: "#fdba74", bg: "rgba(253,186,116,.12)", bgStrong: "rgba(253,186,116,.24)", glow: "rgba(253,186,116,.45)" };
 const CARD = "relative overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[linear-gradient(155deg,#0e365c_0%,#0b2a4a_52%,#08223d_100%)] p-4 shadow-[var(--shadow-card)] sm:p-6";
 /** The one inner-panel treatment used inside cards. */
 const INNER = "rounded-xl border border-[var(--border)] bg-[var(--hero-chip)] p-4";
@@ -1420,15 +1409,14 @@ export function App() {
   // fan unrest, boardroom, deductions, odds moves, the lot.
   // Pundits stay separate: opinion is not news.
   const latestItems = useMemo(() => (snap ? latestBattleItems(snap) : []), [snap]);
-  const [latestFilter, setLatestFilter] = useState<"all" | "helps" | "hurts" | "watch" | "transfer" | "injury" | "money" | "pressure" | "local" | "club">("all");
+  const [latestFilter, setLatestFilter] = useState<"all" | "helps" | "hurts" | "watch" | "transfers" | "team-news">("all");
   const [latestExpanded, setLatestExpanded] = useState(false);
   const [moodSelected, setMoodSelected] = useState<number | null>(null);
   const [rivalLens, setRivalLens] = useState<RivalLens>("risk");
   const filteredLatest = useMemo(
     () => (latestFilter === "all" ? latestItems
-      : latestFilter === "local" ? latestItems.filter((u) => isLocalSource(u.sourceLabel, u.sourceUrl))
-      : latestFilter === "club" ? latestItems.filter((u) => isClubVoice(u.category))
-      : latestFilter === "money" || latestFilter === "pressure" || latestFilter === "transfer" || latestFilter === "injury" ? latestItems.filter((u) => latestTags(u).includes(latestFilter))
+      : latestFilter === "transfers" ? latestItems.filter((u) => latestKicker(u) === "Transfer")
+      : latestFilter === "team-news" ? latestItems.filter((u) => latestKicker(u) === "Team news")
       : latestItems.filter((u) => u.impact === latestFilter)),
     [latestItems, latestFilter],
   );
@@ -1447,7 +1435,7 @@ export function App() {
     },
     [snap],
   );
-  const [punditFilter, setPunditFilter] = useState<"all" | Pundit["sentiment"] | "local">("all");
+  const [punditFilter, setPunditFilter] = useState<"all" | Pundit["sentiment"]>("all");
   // Pundit and Latest tiles share one format and paging:
   // four by default on single-column mobile (nine single-column
   // tiles would bury everything below), nine on wider screens; the
@@ -1530,9 +1518,7 @@ export function App() {
     return () => mq.removeEventListener("change", apply);
   }, []);
   const filteredPundits = useMemo(
-    () => (punditFilter === "all" ? pundits
-      : punditFilter === "local" ? pundits.filter((p) => isLocalPundit(p.pundit, p.outlet, p.sourceUrl))
-      : pundits.filter((p) => p.sentiment === punditFilter)),
+    () => (punditFilter === "all" ? pundits : pundits.filter((p) => p.sentiment === punditFilter)),
     [pundits, punditFilter],
   );
   const visiblePundits = punditExpanded ? filteredPundits : filteredPundits.slice(0, tilePage);
@@ -3449,25 +3435,20 @@ export function App() {
           <span id="window" aria-hidden="true" className="absolute -top-20" />
           <FilterSectionTitle icon="flame"
             filters={
-              <div data-filter-grid className="grid w-full grid-cols-2 gap-2 sm:grid-cols-5 xl:flex xl:w-auto xl:flex-wrap xl:gap-1" role="group" aria-label="Filter latest in the relegation battle">
+              <div data-filter-grid className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 xl:flex xl:w-auto xl:flex-wrap xl:gap-1" role="group" aria-label="Filter latest in the relegation battle">
               {(
                 [
                   { key: "all", label: "All", icon: null, colour: null },
                   { key: "helps", label: "Helps us", icon: "up" as const, colour: survivalColour(85) },
                   { key: "hurts", label: "Hurts us", icon: "down" as const, colour: survivalColour(15) },
                   { key: "watch", label: "Watch", icon: "eye" as const, colour: survivalColour(50) },
-                  { key: "transfer", label: "Transfer", icon: "swap" as const, colour: TRANSFER_COLOUR },
-                  { key: "injury", label: "Injury", icon: "injury" as const, colour: INJURY_COLOUR },
-                  { key: "money", label: "£ Money", icon: null, colour: MONEY_COLOUR },
-                  { key: "pressure", label: "Pressure", icon: "pressure" as const, colour: PRESSURE_COLOUR },
-                  { key: "local", label: "Local", icon: "home" as const, colour: LOCAL_COLOUR },
-                  { key: "club", label: "Club", icon: "shield" as const, colour: CLUB_COLOUR },
+                  { key: "transfers", label: "Transfers", icon: "swap" as const, colour: TRANSFER_COLOUR },
+                  { key: "team-news", label: "Team news", icon: "injury" as const, colour: TEAM_NEWS_COLOUR },
                 ] as const
               ).map((f) => {
                 const count = f.key === "all" ? latestItems.length
-                  : f.key === "local" ? latestItems.filter((u) => isLocalSource(u.sourceLabel, u.sourceUrl)).length
-                  : f.key === "club" ? latestItems.filter((u) => isClubVoice(u.category)).length
-                  : f.key === "money" || f.key === "pressure" || f.key === "transfer" || f.key === "injury" ? latestItems.filter((u) => latestTags(u).includes(f.key)).length
+                  : f.key === "transfers" ? latestItems.filter((u) => latestKicker(u) === "Transfer").length
+                  : f.key === "team-news" ? latestItems.filter((u) => latestKicker(u) === "Team news").length
                   : latestItems.filter((u) => u.impact === f.key).length;
                 const active = latestFilter === f.key;
                 return (
@@ -3503,18 +3484,10 @@ export function App() {
           </FilterSectionTitle>
           {filteredLatest.length === 0 ? (
             <p className={BODY}>
-              {latestFilter === "local"
-                ? "No local angle in the last fortnight. The Telegraph and BBC C&W will fill this."
-                : latestFilter === "club"
-                  ? "No word from the club in the last fortnight. Lampard will have plenty to say soon enough."
-                  : latestFilter === "money"
-                    ? "No money stories in the last fortnight. January will fix that."
-                    : latestFilter === "pressure"
-                      ? "No pressure stories in the last fortnight. Give it a weekend."
-                    : latestFilter === "transfer"
-                      ? "No transfer stories in the last fortnight. January will fix that."
-                    : latestFilter === "injury"
-                      ? "No injury stories in the last fortnight. Long may that last."
+              {latestFilter === "transfers"
+                ? "No transfer stories in the last fortnight. January will fix that."
+                : latestFilter === "team-news"
+                  ? "No team news in the last fortnight. Long may that last."
                   : "Quiet fortnight down there. Too quiet."}
             </p>
           ) : (
@@ -3523,7 +3496,7 @@ export function App() {
               {visibleLatest.map((u) => {
                 const c = survivalColour(u.impact === "helps" ? 85 : u.impact === "hurts" ? 15 : 50);
                 const source = cleanSourceLabel(u.sourceLabel);
-                const category = u.category === "Coventry result" ? "Our result" : u.category;
+                const category = latestKicker(u);
                 const headline = shortTeamNamesInText(u.headline);
                 return (
                   <li
@@ -3537,31 +3510,10 @@ export function App() {
                       >
                         <span className="inline-flex items-center gap-1.5"><InlineIcon name={u.impact === "helps" ? "up" : u.impact === "hurts" ? "down" : "eye"} />{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
                       </span>
-                      {latestTags(u).map((tag) => { const tc = tag === "money" ? MONEY_COLOUR : tag === "pressure" ? PRESSURE_COLOUR : tag === "transfer" ? TRANSFER_COLOUR : INJURY_COLOUR; return (
-                        <span key={tag} data-tag-pill={tag} className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide" style={{ background: tc.bg, color: tc.text, boxShadow: `inset 0 0 0 1px ${tc.border}` }}><span className="inline-flex items-center gap-1.5">{tag === "pressure" ? <InlineIcon name="pressure" /> : tag === "transfer" ? <InlineIcon name="swap" /> : tag === "injury" ? <InlineIcon name="injury" /> : null}{tag === "money" ? "£ Money" : tag === "pressure" ? "Pressure" : tag === "transfer" ? "Transfer" : "Injury"}</span></span> ); })}
-                      {isClubVoice(u.category) ? (
-                        <span
-                          data-club-pill
-                          className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide"
-                          style={{ background: CLUB_COLOUR.bg, color: CLUB_COLOUR.text, boxShadow: `inset 0 0 0 1px ${CLUB_COLOUR.border}` }}
-                        >
-                          <span className="inline-flex items-center gap-1.5"><InlineIcon name="shield" />Club</span>
-                        </span>
-                      ) : null}
-                      {isLocalSource(u.sourceLabel, u.sourceUrl) ? (
-                        <span
-                          data-local-pill
-                          className="shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide"
-                          style={{ background: LOCAL_COLOUR.bg, color: LOCAL_COLOUR.text, boxShadow: `inset 0 0 0 1px ${LOCAL_COLOUR.border}` }}
-                        >
-                          <span className="inline-flex items-center gap-1.5"><InlineIcon name="home" />Local</span>
-                        </span>
-                      ) : null}
                     </p>
-                    {/* Kicker always on its own line under the pills
-                        (Kevin, 23 Dec): beside Club/Local pills it
-                        slid to the next line only sometimes, so
-                        tiles looked inconsistent. Same in Pundits. */}
+                    {/* One impact pill + one kicker (Kevin, 31 Dec
+                        2026): six story types only, no topic/source
+                        pills repeating the same thing. */}
                     <p
                       title={category}
                       data-tile-kicker
@@ -3627,16 +3579,14 @@ export function App() {
           <FilterSectionTitle icon="mic"
             filters={
               pundits.length === 0 ? null : (
-                <div data-filter-grid className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 xl:flex xl:w-auto xl:flex-wrap xl:gap-1" role="group" aria-label="Filter pundit sentiment">
+                <div data-filter-grid className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4 xl:flex xl:w-auto xl:flex-wrap xl:gap-1" role="group" aria-label="Filter pundit sentiment">
                 {(
                   [
                     { key: "all", label: "All", icon: null, colour: null },
                     ...PUNDIT_SENTIMENTS.map((s) => ({ key: s.key, label: s.label, icon: PUNDIT_ICONS[s.key] ?? null, colour: survivalColour(s.colourPct) })),
-                    { key: "local", label: "Local", icon: "home" as const, colour: LOCAL_COLOUR },
                   ] as const
                 ).map((f) => {
                   const count = f.key === "all" ? pundits.length
-                    : f.key === "local" ? pundits.filter((p) => isLocalPundit(p.pundit, p.outlet, p.sourceUrl)).length
                     : pundits.filter((p) => p.sentiment === f.key).length;
                   const active = punditFilter === f.key;
                   return (
@@ -3645,12 +3595,7 @@ export function App() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => { setPunditFilter(f.key); setPunditExpanded(false); track(`pundits-filter-${f.key}`); }}
-                      className={`flex min-h-11 items-center justify-center whitespace-nowrap pill px-1.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition xl:px-2.5 focus-visible:outline-2 focus-visible:outline-[var(--sky)] ${f.key === "local"
-                        /* 5 filters in a 2-col mobile grid: Local was an
-                           orphan half-row at left (v1.5.4). Centre it at
-                           the same width as the others. */
-                        ? "col-span-2 w-[calc(50%-4px)] justify-self-center sm:col-span-1 sm:w-full xl:w-auto"
-                        : "w-full xl:w-auto"}`}
+                      className="flex min-h-11 w-full items-center justify-center whitespace-nowrap pill px-1.5 py-2 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-normal transition xl:w-auto xl:px-2.5 focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
                       style={
                         f.colour
                           ? {
@@ -3681,7 +3626,7 @@ export function App() {
           ) : (
             <>
               {filteredPundits.length === 0 ? (
-                <p className={BODY}>{punditFilter === "local" ? "No local voices yet. Give the Telegraph and BBC C&W time." : "No one's said it yet. Give them time."}</p>
+                <p className={BODY}>No one's said it yet. Give them time.</p>
               ) : (
               <>
               <ol className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">

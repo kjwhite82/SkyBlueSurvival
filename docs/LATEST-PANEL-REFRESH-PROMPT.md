@@ -142,7 +142,7 @@ tracker" instructions with one feed:
 > voice, not abusive: what happened, attribution, and why it
 > matters to us — end on the survival consequence), `impact`,
 > `category`, `sourceLabel` (plain outlet name only — never "X reporting Y", "X via Y", a descriptor or a date; tiles read "Outlet · 22 Dec 2026"), `sourceUrl`
-> (https). Rumours: say unconfirmed in detail, category labels it.
+> (https). Rumours: say unconfirmed in detail, site labels them.
 > Result tiles (Kevin, 26 Dec 2026): detail must be punchy fan
 > voice, never the generic template "X 0-2 Y. That hurts us: ..."
 > / "That helps us: ...". Say what it does to us with bite, e.g.
@@ -155,13 +155,22 @@ tracker" instructions with one feed:
 > we'd sell for silly money. Unconfirmed — lose him and survival
 > gets a lot harder."
 >
-> Categories — use exactly one of: `Result`, `Confirmed signing`,
-> `Confirmed sale`, `Injury`, `Suspension`, `Points deduction`,
-> `Transfer rumour`, `Manager change`, `Manager rumour`,
-> `Fan unrest`, `Boardroom`, `Takeover`, `PSR charge`,
-> `Postponement`, `International call-up`, `Contract`,
-> `Dressing room`, `Fixture congestion`, `Odds move`, `Team news`,
-> `Club voice`.
+> Categories — impact-first taxonomy (Kevin, 31 Dec 2026): use
+> exactly one of six story types, shown as the tile kicker beside
+> the single impact pill: `Result / odds` (results, relegation
+> odds moves), `Transfer` (rumours, confirmed signings/sales,
+> contracts — say "unconfirmed" in detail for a rumour and
+> "confirmed signing"/"confirmed sale" in detail for a done deal;
+> the site labels rumours, never add "(rumour)" to headlines),
+> `Team news` (injuries, doubts, suspensions, call-ups,
+> postponements, fixture congestion), `Manager / boardroom`
+> (manager pressure/change/rumours, boardroom, fan unrest,
+> dressing-room fallouts), `Money` (PSR/SCR, spending headroom,
+> takeover, points deduction, fees/wages/budget), `Club voice`
+> (Lampard/King/Austin/players speaking out). No other category
+> values: the validator fails closed on anything that does not
+> map to these six. Internal `tags` below still stack for
+> extraction/validation only — they are never shown as pills.
 >
 > Tags — emit `tags` alongside the single `impact`; tags stack,
 > impact never does. `transfer`: transfer rumours, confirmed
@@ -237,8 +246,9 @@ tracker" instructions with one feed:
 > rumours, fan unrest/protests, board confidence statements,
 > takeovers, PSR charges (until a deduction lands), postponements,
 > call-ups, contracts, fallouts, team news. When in
-> doubt, `watch`. Rumours are labelled by the `Transfer rumour`
-> category — do not add "(rumour)" to headlines.
+> doubt, `watch`. Rumours sit under `Transfer` with "unconfirmed"
+> in the detail — do not add "(rumour)" to headlines, the site
+> labels them.
 >
 > Local angle: for Coventry stories prefer the local press —
 > Coventry Telegraph / CoventryLive and BBC Coventry &
@@ -246,7 +256,7 @@ tracker" instructions with one feed:
 > report the same story (one tile per story, most local credible
 > source wins). Keep `sourceLabel` the plain outlet name
 > ("Coventry Telegraph", "BBC Coventry & Warwickshire") so the
-> site's Local filter and pill tag it automatically. Likewise
+> source label carries the local angle (no Local filter). Likewise
 > hunt local pundit voices by name for the pundits feed when they
 > give an explicit dated survival verdict — Steve Ogrizovic, Rob
 > Gurney, Clive Eakin, Dave Bennett, Danny Fox, Geoff Foster,
@@ -261,9 +271,9 @@ tracker" instructions with one feed:
 > player speaks out on the survival fight, January, ambition or
 > the run-in, add it as category `Club voice`, impact `watch`,
 > paraphrased with attribution (no invented quotes). The site
-> tags it with the Club filter/pill from the category alone, so
-> use that exact category — a rumour merely mentioning Lampard is
-> not a club voice.
+> shows it under the `Club voice` kicker from the category alone,
+> so use that exact category — a rumour merely mentioning Lampard
+> is not a club voice.
 >
 > Pundit sentiment stays a separate feed (`pundits`, panel title
 > "Doubters and believers") with its existing rules. Opinion never
@@ -309,9 +319,11 @@ tracker" instructions with one feed:
   windows to 14 days, caps 100, and re-applies the impact
   whitelist at display time (defence in depth).
 - Panel defaults: 4 tiles mobile / 9 desktop, filters All /
-  Helps us / Hurts us / Watch / Transfer / Injury / £ Money /
-  Pressure / Local / Club with counts, Show more/fewer. Tags
-  stack; impact never does. Merge normalises tags/impact and
+  Helps us / Hurts us / Watch / Transfers / Team news with
+  counts, Show more/fewer. One impact pill + one of six kickers
+  per tile; tags are internal only, impact never stacks.
+  Pundits filters All / Backing us / Worried / Writing us off;
+  Local pill on pundit cards only, no Local filter. Merge normalises tags/impact and
   the validator fails closed on missing Transfer/Injury/Pressure
   tags, candidate Pressure, wrong confirmed-absence impact and
   stale/resurfaced transfer stories; merge drops the stale
@@ -329,16 +341,13 @@ Hunt club financials and pressure every refresh. Emit `tags`
   a breach; 115% Red is the points line), owner/takeover funding,
   academy/fringe pure-profit sales to reinvest, wage pressure,
   contract expiries forcing a sale, sell-on windfalls, loan
-  obligations eating budget. Categories: `Transfer budget`,
-  `Must sell first`, `Squad Cost Ratio`, `Spending headroom`,
-  `Contract expiry`.
+  obligations eating budget. Category: `Money` (or `Transfer`
+  when the story is a specific move/contract).
 - `pressure`: INCUMBENT only — the sitting manager under
   sack-race pressure or sacked, board confidence in the incumbent,
-  dressing-room unrest. Categories: `Manager change`,
-  `Manager pressure`, `Boardroom`, `Dressing room`,
-  `Dressing-room confidence`, `Board confidence`.
+  dressing-room unrest. Category: `Manager / boardroom`.
   NOT pressure: candidate rumours / talks / appointment stories
-  (`Manager rumour`, e.g. Barry in talks with Ipswich) — nobody
+  (e.g. Barry in talks with Ipswich, still `Manager / boardroom`) — nobody
   incumbent is under pressure there; emit no `pressure` tag.
 Categorisation: Helps = rival constrained (sell first, no money,
 over Green, forced key sale) or we gain confirmed headroom;
@@ -349,7 +358,7 @@ generic accounts, and manager/board/unrest rumours alone.
 Pressure moves off Watch only with a concrete consequence:
 on-record dressing-room admission (Helps if a rival), board
 explicitly backing manager AND funding January (Hurts).
-A tile may also be Club/Local at the same time — tags stack,
+Tags stack internally,
 impact never does.
 
 

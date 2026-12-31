@@ -1173,7 +1173,8 @@ export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["update
     const isRumour =
       /rumour|rumor/.test(category) ||
       /\(rumour\)|\(rumor\)|\brumours?\b|\brumors?\b/.test(headline) ||
-      (/\btransfer\b/.test(category) && !/confirmed|signing|sale|done deal/.test(category));
+      (/\btransfer\b/.test(category) && !/confirmed|signing|sale|done deal/.test(category)
+        && !/confirmed (signing|sale)|done deal|officially (joined|signed)/.test(`${headline} ${u.detail.toLowerCase()}`));
     if (isRumour) {
       const categoryLabelsRumour = /rumour|rumor/.test(category);
       return {
@@ -1210,9 +1211,9 @@ export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["update
     const helpsHurtsAllowed =
       /result/.test(category) ||
       /transfer budget|must sell|squad cost|spending headroom|contract expiry|board confidence|dressing-room confidence/.test(category) ||
-      /confirmed (signing|sale)|done deal/.test(category) ||
+      /confirmed (signing|sale)|done deal/.test(category) || (/^transfer$/.test(category) && /confirmed (signing|sale)|done deal|officially (joined|signed)/.test(`${headline} ${u.detail.toLowerCase()}`)) ||
       /injur|suspension|suspended/.test(category) ||
-      /points deduction|deducted/.test(category) ||
+      /points deduction|deducted/.test(category) || (/^money$/.test(category) && /points deduction|deducted|deduction/.test(`${headline} ${u.detail.toLowerCase()}`)) ||
       /odds move/.test(category) ||
       /congestion/.test(category) || /team news|club voice/.test(category);
     if (!helpsHurtsAllowed) return { ...u, impact: "watch" as const };
@@ -1426,12 +1427,38 @@ export function latestTags(u: Snapshot["updates"][number]): ("money" | "pressure
     || /sack race|next manager out|favourite for (the )?sack|manager to be sacked/.test(text)
     || (/manager/.test(c) && /sack|pressure|crucial|owners unimpressed|board unhappy|unimpressed|next two|must win|fighting for (his|their) job/.test(text));
   const pressureAllowed = incumbentPressure
-    || /^(manager change|boardroom|dressing room|fan unrest|dressing-room confidence|board confidence)$/.test(c)
+    || /^(manager change|manager \/ boardroom|boardroom|dressing room|fan unrest|dressing-room confidence|board confidence)$/.test(c)
     || /\bsack(s|ed|ing)?\b/.test(u.headline.toLowerCase());
   if (candidate && !incumbentPressure) tags.delete("pressure");
   else if (pressureAllowed) tags.add("pressure");
   else tags.delete("pressure"); // "eases the pressure" in an odds tile is not Pressure
   return [...tags];
+}
+
+
+/** Impact-first taxonomy (Kevin, 31 Dec 2026, option 1): tiles show
+ * ONE impact pill + ONE kicker from six story types. Legacy stored
+ * categories (18+ near-duplicates) and internal tags map onto the six
+ * deterministically, so the existing feed needs no migration and
+ * extraction tags stay internal-only. */
+export const LATEST_KICKERS = ["Result / odds", "Transfer", "Team news", "Manager / boardroom", "Money", "Club voice"] as const;
+export type LatestKicker = (typeof LATEST_KICKERS)[number];
+export function latestKicker(u: Snapshot["updates"][number]): LatestKicker {
+  const c = u.category.trim().toLowerCase();
+  if (u.category.trim() !== "Team news" && (LATEST_KICKERS as readonly string[]).includes(u.category.trim())) return u.category.trim() as LatestKicker;
+  if (c === "club voice") return "Club voice";
+  if (/result|odds/.test(c)) return "Result / odds";
+  const tags = latestTags(u);
+  if (/manager|boardroom|board confidence|dressing|fan unrest/.test(c)) return "Manager / boardroom";
+  if (/psr|squad cost|spending|takeover|points deduction|deducted|scr|financial/.test(c)) return "Money";
+  if (/transfer|confirmed signing|confirmed sale|contract/.test(c)) return "Transfer";
+  if (/team news/.test(c) && tags.includes("pressure")) return "Manager / boardroom";
+  if (/team news/.test(c) && tags.includes("transfer")) return "Transfer";
+  if (/injur|suspension|suspended|team news|international|postponement|congestion|call-up/.test(c)) return "Team news";
+  if (tags.includes("money")) return "Money";
+  if (tags.includes("pressure")) return "Manager / boardroom";
+  if (tags.includes("transfer")) return "Transfer";
+  return "Team news";
 }
 
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

@@ -11,8 +11,9 @@ const app = readFileSync(join(root, "src/App.tsx"), "utf8");
 
 describe("ui v1.9.1 money icon", () => {
   test("£ Money filter and pill keep £, no coin icon", () => {
-    expect(app).toContain('{ key: "money", label: "£ Money", icon: null, colour: MONEY_COLOUR }');
-    expect(app).toContain('{tag === "money" ? "£ Money" : tag === "pressure" ? "Pressure" : tag === "transfer" ? "Transfer" : "Injury"}');
+    // Superseded v1.18.6: Money filter/pill removed entirely.
+    expect(app).not.toContain('label: "£ Money"');
+    expect(app).not.toContain("data-tag-pill");
     expect(app).not.toContain('icon: "money"');
     expect(app).not.toContain('"money" as const');
     expect(app).not.toMatch(/InlineIconName =[^;]*"money"/);

@@ -42,9 +42,10 @@ describe("ui v1.9.0 queued batch", () => {
     expect(app).toContain("whitespace-nowrap font-[family-name:var(--font-display)] text-2xl");
   });
   test("icons: eye Watch, pressure, shield Club, pundits, All bare", () => {
+    // v1.18.6: Pressure/Club filters gone; Transfers/Team news icons.
     expect(app).toContain('icon: "eye" as const');
-    expect(app).toContain('icon: "pressure" as const');
-    expect(app).toContain('icon: "shield" as const');
+    expect(app).toContain('icon: "swap" as const');
+    expect(app).toContain('icon: "injury" as const');
     expect(app).toContain('backing: "thumbs-up", worried: "worried", "writing-off": "thumbs-down"');
     expect(app).toContain("{ key: \"all\", label: \"All\", icon: null, colour: null }");
     expect(app).toContain("capitaliseTag(p.background)");

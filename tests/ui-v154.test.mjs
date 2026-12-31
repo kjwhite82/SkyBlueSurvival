@@ -11,8 +11,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
 describe("ui v1.5.4 pundits local orphan", () => {
   test("Local centred on mobile, normal at sm/xl", () => {
+    // Superseded v1.18.6: Local filter removed, 4 pundit filters
+    // fill the 2-col grid evenly, no orphan centring needed.
     const app = read("src/App.tsx");
-    expect(app).toContain("col-span-2 w-[calc(50%-4px)] justify-self-center sm:col-span-1 sm:w-full xl:w-auto");
-    expect(read("scripts/e2e-check.mjs")).toContain("v1.5.4: pundits Local orphan centred mobile");
+    expect(app).not.toContain("col-span-2 w-[calc(50%-4px)]");
+    expect(app).toContain("sm:grid-cols-4");
   });
 });

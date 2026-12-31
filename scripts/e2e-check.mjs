@@ -299,7 +299,7 @@ async function main() {
     const tiles = [...sec.querySelectorAll('ol > li')];
     const show = [...sec.querySelectorAll('button')].find(b => /^Show (\\d+ more|fewer)$/i.test(b.innerText.trim()));
     return { filters, tileCount: tiles.length,
-      badges: tiles.map(li => [...li.querySelectorAll('span')].map(s => s.innerText.trim())),
+      badges: tiles.map(li => [...li.querySelectorAll('span,[data-tile-kicker]')].map(s => s.innerText.trim())),
       showText: show?.innerText.trim() ?? null,
       showExpanded: show?.getAttribute("aria-expanded") ?? null,
       innerWidth };
@@ -716,8 +716,9 @@ async function main() {
       check(`${label}: filter "${badge}" narrows tiles`,
         filtered.tileCount === Math.min(targetCount, tilePage),
         `${filtered.tileCount} tile(s), filter count ${targetCount}, page ${tilePage}`);
+      const badgeLabel = badge === "Transfers" ? "Transfer" : badge;
       check(`${label}: filtered tile badges match`,
-        filtered.badges.length > 0 && filtered.badges.every((b) => b.includes(badge)),
+        filtered.badges.length > 0 && filtered.badges.every((b) => b.some((x) => x.toLowerCase() === badgeLabel.toLowerCase())),
         [...new Set(filtered.badges.flat())].join(", "));
       // Filter counts are the full set, never collapsed by filtering.
       const allAfter = filtered.filters.find((f) => /^all\b/i.test(f.text));
@@ -860,8 +861,8 @@ async function main() {
     check("v1.9.0: distribution tiles centred, values one line",
       m.dist.length === 3 && m.dist.every(x => x.align === "center" && x.h <= 40),
       JSON.stringify(m.dist));
-    check("v1.9.0: icons eye/pressure/shield/pundits, H/A, copy",
-      m.latestIcons.includes("eye") && m.latestIcons.includes("shield") && !m.latestIcons.includes("money")
+    check("v1.9.0: icons eye/swap/injury/pundits, H/A, copy",
+      m.latestIcons.includes("eye") && m.latestIcons.includes("swap") && m.latestIcons.includes("injury") && !m.latestIcons.includes("money") && !m.latestIcons.includes("shield")
         && m.punditIcons.some(i => ["thumbs-up", "worried", "thumbs-down"].includes(i))
         && m.rivalSub && m.simHA && !m.simLong && m.sixHA && m.perGame,
       JSON.stringify(m));
@@ -1663,81 +1664,44 @@ async function main() {
     await collapseTiles("pundits");
 
 
-    // Local press angle: Local filter in both panels narrows to
-    // Telegraph / BBC C&W tiles carrying the Local pill.
-    for (const id of ["latest", "pundits"]) {
-      await click(btnIn(id, "^local\\b"), `${id} Local filter`);
-      const local = await ev(`(() => {
-        const sec = document.querySelector("#${id}");
-        const tiles = [...sec.querySelectorAll("ol > li")];
-        return { tiles: tiles.length,
-          pill: tiles.filter(li => /local/i.test(li.innerText)).length,
-          empty: /no local/i.test(sec.innerText) };
-      })()`);
-      check(`${id}: Local filter shows only local tiles`,
-        (local.tiles > 0 && local.pill === local.tiles) || (local.tiles === 0 && local.empty),
-        JSON.stringify(local));
-      // Tile Local pills must match the Local filter button colour
-      // exactly, in both panels (Kevin, 23 Dec 2026).
-      const pillColour = await ev(`(() => {
-        const sec = document.querySelector("#${id}");
-        const btn = [...sec.querySelectorAll("button")]
-          .find(b => /^local\\b/i.test(b.innerText.trim()));
-        const pill = sec.querySelector("[data-local-pill]");
-        if (!btn || !pill) return { btn: !!btn, pill: !!pill };
-        const b = getComputedStyle(btn), p = getComputedStyle(pill);
-        return { btnColour: b.color, pillColour: p.color,
-          btnBg: b.backgroundColor, pillBg: p.backgroundColor };
-      })()`);
-      check(`${id}: Local pill colour matches Local filter button`,
-        pillColour.pill === false
-          || (pillColour.btnColour === pillColour.pillColour
-            // Same hue; alpha differs (active filter bgStrong vs
-            // tile pill bg), so compare RGB channels only.
-            && pillColour.btnBg.replace(/,[^,)]+\)$/, ")")
-              === pillColour.pillBg.replace(/,[^,)]+\)$/, ")")),
-        JSON.stringify(pillColour));
-      await click(btnIn(id, "^all\\b"), `${id} filter All (restore)`);
-    }
-
-    // Club voices (Latest only): Club filter narrows to Club-voice
-    // tiles carrying the Club pill; pundits never get a Club filter
-    // (Lampard/King/Austin/players are the club, not pundits).
-    await click(btnIn("latest", "^club\\b"), "latest Club filter");
-    const club = await ev(`(() => {
-      const sec = document.querySelector("#latest");
-      const tiles = [...sec.querySelectorAll("ol > li")];
-      return { tiles: tiles.length,
-        pill: tiles.filter(li => li.querySelector("[data-club-pill]")).length,
-        empty: /no word from the club/i.test(sec.innerText),
-        punditClubBtn: [...document.querySelectorAll("#pundits button")]
-          .some(b => /club/i.test(b.innerText)) };
+    // Impact-first taxonomy (Kevin, 31 Dec 2026): Latest filters
+    // All/Helps/Hurts/Watch/Transfers/Team news only — no Local,
+    // Club, Money, Pressure or Injury filters, no topic/source
+    // pills on tiles; one impact pill + one of six kickers.
+    // Pundits: All/Backing/Worried/Writing off, Local pill on
+    // cards only, no Local filter.
+    const taxonomy = await ev(`(() => {
+      const btns = id => [...document.querySelectorAll("#"+id+" button")]
+        .filter(b => b.getAttribute("aria-pressed") !== null)
+        .map(b => b.innerText.trim().replace(/\\s+/g, " "));
+      const latest = document.querySelector("#latest");
+      const kickers = [...latest.querySelectorAll("[data-tile-kicker]")].map(e => e.innerText.trim());
+      return { latestBtns: btns("latest"), punditBtns: btns("pundits"), kickers,
+        tagPills: latest.querySelectorAll("[data-tag-pill],[data-club-pill],[data-local-pill]").length };
     })()`);
-    check("latest: Club filter shows only club-voice tiles, no Club filter in pundits",
-      ((club.tiles > 0 && club.pill === club.tiles) || (club.tiles === 0 && club.empty))
-        && !club.punditClubBtn,
-      JSON.stringify(club));
-    await click(btnIn("latest", "^all\\b"), "latest filter All (restore club)");
-
-    // v1.14.0 Transfer + Injury stacked tags/filters (Kevin):
-    // each filter shows only tiles carrying that pill; grid tidy.
-    for (const [label, pill] of [["transfer", "data-tag-pill='transfer'"], ["injury", "data-tag-pill='injury'"]]) {
+    check("v1.18.6: latest filters impact-first six, pundits four, no topic/source pills",
+      taxonomy.latestBtns.length === 6
+        && taxonomy.latestBtns.some(b => /^transfers\b/i.test(b))
+        && taxonomy.latestBtns.some(b => /^team news\b/i.test(b))
+        && !taxonomy.latestBtns.some(b => /^(local|club|money|pressure|injury)\b/i.test(b))
+        && taxonomy.punditBtns.length === 4
+        && !taxonomy.punditBtns.some(b => /^local\b/i.test(b))
+        && taxonomy.tagPills === 0
+        && taxonomy.kickers.length > 0
+        && taxonomy.kickers.every(k => ["RESULT / ODDS","TRANSFER","TEAM NEWS","MANAGER / BOARDROOM","MONEY","CLUB VOICE"].includes(k)),
+      JSON.stringify(taxonomy));
+    for (const [label, kicker] of [["transfers", "TRANSFER"], ["team news", "TEAM NEWS"]]) {
       await click(btnIn("latest", `^${label}\\b`), `latest ${label} filter`);
-      const tagged = await ev(`(() => {
+      const filtered = await ev(`(() => {
         const sec = document.querySelector("#latest");
         const tiles = [...sec.querySelectorAll("ol > li")];
-        const btns = [...sec.querySelectorAll("button")]
-          .filter(b => b.getAttribute("aria-pressed") !== null)
-          .map(b => { const r = b.getBoundingClientRect();
-            return { text: b.innerText.trim().split(/\\s+/)[0], top: Math.round(r.top), left: Math.round(r.left) }; });
         return { tiles: tiles.length,
-          pill: tiles.filter(li => li.querySelector("[${pill}]")).length,
-          empty: /no ${label}/i.test(sec.innerText), btns, innerWidth };
+          kicker: tiles.filter(li => li.querySelector("[data-tile-kicker]")?.innerText.trim() === "${kicker}").length,
+          empty: /no ${label === "transfers" ? "transfer" : "team news"}/i.test(sec.innerText) };
       })()`);
-      check(`v1.14.0: latest ${label} filter shows only ${label} tiles, grid tidy`,
-        ((tagged.tiles > 0 && tagged.pill === tagged.tiles) || (tagged.tiles === 0 && tagged.empty))
-          && tagged.btns.length === 10,
-        JSON.stringify(tagged));
+      check(`v1.18.6: latest ${label} filter shows only ${kicker} tiles`,
+        (filtered.tiles > 0 && filtered.kicker === filtered.tiles) || (filtered.tiles === 0 && filtered.empty),
+        JSON.stringify(filtered));
       await click(btnIn("latest", "^all\\b"), `latest filter All (restore ${label})`);
     }
     const cushionLine = await ev(`document.querySelector("[data-weekend-cushion-line]")?.innerText.trim().replace(/\\s+/g, " ") ?? null`);

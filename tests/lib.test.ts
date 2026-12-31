@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   applyImpactRules, blendedXPts, bookiesFair, cleanSourceLabel,
   computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, effectiveNextFixture, gamesLeftTileModel, heroGameweekFocus, weekendFixtureSettled, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
-  fixturesCollapseLabel, fixturesExpandLabel, formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isStaleTransferStory, latestTags, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
+  fixturesCollapseLabel, fixturesExpandLabel, formatFixtureOdds, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isStaleTransferStory, latestTags, latestKicker, LATEST_KICKERS, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, effectiveWanted, resultImpact, resultOutcomeLabel, rootingSide, rootingWanted, roundVerdictHeadline, weekendProgress, cleanWeekendVerdict, weekendResultVerdict, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText, noOrphanHeadline, latestStoryShirtTeam, shirtColours,
   shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
@@ -1102,5 +1102,42 @@ describe("v1.18.1 verdict headline and rooting wanted", () => {
     expect(head(1, 3, 4, 3)).toBe("Rough round for us.");
     for (const [before, after] of [[3, 5], [3, 3], [5, 3], [0, 0], [-2, -1]])
       expect(head(0, 2, before, after)).not.toContain("Good round");
+  });
+});
+
+describe("latestKicker impact-first taxonomy (v1.18.6)", () => {
+  test("legacy categories map deterministically to six kickers", () => {
+    const cases: [string, string][] = [
+      ["Result", "Result / odds"], ["Weekend result", "Result / odds"],
+      ["Odds move", "Result / odds"], ["Coventry result", "Result / odds"],
+      ["Transfer rumour", "Transfer"], ["Confirmed signing", "Transfer"],
+      ["Contract expiry", "Transfer"], ["Injury", "Team news"],
+      ["Suspension", "Team news"], ["Fixture congestion", "Team news"],
+      ["Manager pressure", "Manager / boardroom"], ["Manager rumour", "Manager / boardroom"],
+      ["Boardroom", "Manager / boardroom"], ["PSR charge", "Money"],
+      ["Squad Cost Ratio", "Money"], ["Spending headroom", "Money"],
+      ["Club voice", "Club voice"],
+      // New six pass through unchanged.
+      ["Result / odds", "Result / odds"], ["Transfer", "Transfer"],
+      ["Manager / boardroom", "Manager / boardroom"], ["Money", "Money"],
+    ];
+    for (const [category, kicker] of cases)
+      expect(latestKicker(item({ category }))).toBe(kicker as never);
+  });
+  test("team-news sub-types follow internal tags", () => {
+    expect(latestKicker(item({ category: "Team news", headline: "Lampard 7/1 in sack race", detail: "Sack race pricing.", tags: ["pressure"] }))).toBe("Manager / boardroom");
+    expect(latestKicker(item({ category: "Team news", headline: "Simms left out amid West Ham link", detail: "Left out amid a link.", tags: ["transfer"] }))).toBe("Transfer");
+    expect(latestKicker(item({ category: "Team news", headline: "Rudoni a doubt", detail: "Injury doubt.", tags: ["injury"] }))).toBe("Team news");
+    expect(latestKicker(item({ category: "Club voice", headline: "Lampard: budget is tight", detail: "Budget is tight, £0 to spend.", tags: ["money"] }))).toBe("Club voice");
+  });
+  test("every stored latest item maps to a kicker", () => {
+    for (const u of snap.latest ?? []) expect(LATEST_KICKERS).toContain(latestKicker(u));
+  });
+  test("new Transfer category: rumour watch, confirmed signing allowed", () => {
+    const [rumour] = applyImpactRules([item({ category: "Transfer", headline: "Coventry eye striker", detail: "Unconfirmed link.", impact: "helps" })]);
+    expect(rumour!.impact).toBe("watch");
+    expect(rumour!.headline).toContain("(rumour)");
+    const [done] = applyImpactRules([item({ category: "Transfer", headline: "Coventry sign striker", detail: "Confirmed signing announced by the club.", impact: "helps" })]);
+    expect(done!.impact).toBe("helps");
   });
 });

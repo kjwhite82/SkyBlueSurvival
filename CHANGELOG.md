@@ -5,6 +5,22 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 31 December 2026 — v1.18.6 Impact-first categories
+- Kevin picked option 1 from the categories review: Latest filters
+  are now All / Helps us / Hurts us / Watch / Transfers / Team news
+  (was ten, mixing impact + topic + source). Tiles show one impact
+  pill + one kicker from six story types — Result / odds, Transfer,
+  Team news, Manager / boardroom, Money, Club voice — with topic
+  and source pills removed; internal tags stay extraction-only.
+  Legacy stored categories map deterministically (lib
+  `latestKicker`), so the existing feed needed no migration.
+  Pundits filters All / Backing us / Worried / Writing us off;
+  Local pill stays on pundit cards, Local filter gone. Refresh
+  prompt category enum reduced to the six; validator fails closed
+  on any category that does not map to a kicker. Tests: lib
+  latestKicker mapping, tests/ui-v1186.test.mjs, e2e taxonomy
+  checks; PC + mobile Latest/Pundits screenshotted before publish.
+
 ## 31 December 2026 — v1.18.5 Teaser chip above headline
 - Kevin screenshot: v1.18.4 teaser still looked silly on PC and
   mobile — the inline impact chip forced wraps like "Everton /

@@ -675,7 +675,7 @@ function mergeItems(pubItems, incItems, cap) {
       || /sack race|next manager out|favourite for (the )?sack|manager to be sacked/.test(text)
       || (/manager/.test(category) && /sack|pressure|crucial|owners unimpressed|board unhappy|unimpressed|next two|must win|fighting for (his|their) job/.test(text));
     const pressureAllowed = incumbentPressure
-      || /^(manager change|boardroom|dressing room|fan unrest|dressing-room confidence|board confidence)$/.test(category)
+      || /^(manager change|manager \/ boardroom|boardroom|dressing room|fan unrest|dressing-room confidence|board confidence)$/.test(category)
       || /\bsack(s|ed|ing)?\b/.test(String(u.headline ?? "").toLowerCase());
     if (candidate && !incumbentPressure) tags.delete("pressure");
     else if (pressureAllowed) tags.add("pressure");

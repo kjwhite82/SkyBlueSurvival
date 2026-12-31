@@ -77,7 +77,7 @@ describe("v1.14.0 Latest tags and impact", () => {
         expect(u.tags ?? []).not.toContain("injury");
     }
     const app = read("src/App.tsx");
-    for (const s of ['key: "transfer", label: "Transfer"', 'key: "injury", label: "Injury"', "TRANSFER_COLOUR", "INJURY_COLOUR", "sm:grid-cols-5"])
+    for (const s of ['key: "transfers", label: "Transfers"', 'key: "team-news", label: "Team news"', "TRANSFER_COLOUR", "TEAM_NEWS_COLOUR", "sm:grid-cols-3"]) // v1.18.6
       expect(app).toContain(s);
   });
 });
