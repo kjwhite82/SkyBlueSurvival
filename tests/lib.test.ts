@@ -845,7 +845,7 @@ describe("games left tile pace", () => {
   test("extra fill only while hero FT, gone after flip (v1.18.8)", () => {
     const next = { matchweek: 19, date: "Sat 2 Jan", kickoff: "15:00", opponent: "Liverpool", venue: "A" as const, fdr: 5 };
     expect(gamesLeftExtraModel({ phase: "round-complete", nextFixture: next, points: 16, gamesLeft: 20 }))
-      .toEqual({ nextLine: "Next: Liverpool (A) · Sat 2 Jan", paceLine: "1.0 pts/game to 36" });
+      .toEqual({ nextLine: "Next: Liverpool (A) · Sat 2 Jan", nextTeamLine: "Next: Liverpool\u00a0(A)", nextDateLine: "Sat\u00a02\u00a0Jan", paceLine: "1.0 pts/game to 36" });
     expect(gamesLeftExtraModel({ phase: "round-live", nextFixture: next, points: 16, gamesLeft: 22 })?.paceLine)
       .toBe("0.91 pts/game to 36");
     for (const phase of ["upcoming", "matchday", "live", "result-pending", "season-complete"] as const) {

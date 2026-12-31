@@ -36,6 +36,6 @@ describe("games left extra fill (Kevin, 31 Dec 2026)", () => {
     expect(app).toContain("phase: focus.phase, nextFixture: unplayedFixture");
     expect(app.match(/data-games-left-extra/g)?.length).toBe(2);
     expect(app).toContain("gamesLeftExtra.paceLine");
-    expect(app).toContain("gamesLeftExtra.nextLine");
+    expect(app).toContain("gamesLeftExtra.nextTeamLine");
   });
 });

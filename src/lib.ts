@@ -2395,7 +2395,7 @@ export function gamesLeftExtraModel(args: {
   nextFixture?: Fixture | null;
   points: number;
   gamesLeft: number;
-}): { nextLine: string; paceLine: string } | null {
+}): { nextLine: string; nextTeamLine: string; nextDateLine: string; paceLine: string } | null {
   if (args.phase !== "round-live" && args.phase !== "round-complete") return null;
   const f = args.nextFixture;
   if (!f || args.gamesLeft <= 0) return null;
@@ -2405,6 +2405,11 @@ export function gamesLeftExtraModel(args: {
   const pace = (needed / args.gamesLeft).toFixed(2).replace(/0$/, "");
   return {
     nextLine: `Next: ${shortTeam(f.opponent)} (${f.venue}) · ${f.date}`,
+    // Venue bound to the team with a non-breaking space and the date
+    // kept on its own line (Kevin, 31 Dec 2026): text-balance wrapped
+    // "Next: Liverpool / (A) · Sat 2 Jan" on mobile, stranding (A).
+    nextTeamLine: `Next: ${shortTeam(f.opponent)}\u00a0(${f.venue})`,
+    nextDateLine: f.date.replaceAll(" ", "\u00a0"),
     paceLine: `${pace} pts/game to ${target}`,
   };
 }

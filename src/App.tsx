@@ -1865,9 +1865,10 @@ export function App() {
                   {"pace" in stat && stat.pace && (
                     <div data-hero-oneliner className="mt-auto border-t border-[var(--border)] pt-2 lg:hidden">
                       {gamesLeftExtra && (
-                        <div data-games-left-extra className="mb-1.5">
-                          <p className="text-balance text-sm font-semibold leading-snug text-white">{noOrphanHeadline(gamesLeftExtra.nextLine)}</p>
-                          <p className="mt-0.5 text-xs font-semibold leading-snug text-[var(--hero-dim)]">{gamesLeftExtra.paceLine}</p>
+                        <div data-games-left-extra className="mb-1.5 space-y-0.5">
+                          <p className="text-sm font-semibold leading-snug text-white">{gamesLeftExtra.nextTeamLine}</p>
+                          <p className="text-xs font-semibold leading-snug text-[var(--hero-dim)]">{gamesLeftExtra.nextDateLine}</p>
+                          <p className="text-xs font-semibold leading-snug text-[var(--hero-dim)]">{gamesLeftExtra.paceLine}</p>
                         </div>
                       )}
                       <p className="text-sm font-semibold leading-snug text-white">{gamesLeftTile.headline}</p>
@@ -1966,7 +1967,7 @@ export function App() {
                         {gamesLeftTile.sub}
                       </p>
                       {gamesLeftExtra && (
-                        <p data-games-left-extra className="mt-1.5 text-balance text-sm font-semibold leading-snug text-white">{noOrphanHeadline(gamesLeftExtra.nextLine)}</p>
+                        <p data-games-left-extra className="mt-1.5 text-sm font-semibold leading-snug text-white"><span className="whitespace-nowrap">{gamesLeftExtra.nextTeamLine}</span>{" · "}<span className="whitespace-nowrap">{gamesLeftExtra.nextDateLine}</span></p>
                       )}
                     </div>
                   )}

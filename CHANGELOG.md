@@ -5,6 +5,15 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 31 December 2026 — v1.18.10 Games Left tile alignment
+- Kevin screenshot: mobile Games Left tile wrapped "Next: Liverpool
+  / (A) · Sat 2 Jan", stranding the venue, and the text block sat
+  ragged. Venue now bound to the team with a non-breaking space,
+  date on its own line, deliberate left-aligned stack on mobile;
+  PC keeps team+venue and date as unbreakable spans. No
+  text-balance on the block. Tests: tests/ui-v11810.test.mjs;
+  PC + mobile hero screenshotted.
+
 ## 31 December 2026 — v1.18.9 Publish-bug parity fixes
 - 12:45 publish bugs: six-category Team news items now earn the
   internal Injury tag on absence wording alone (Xhaka timeline /
