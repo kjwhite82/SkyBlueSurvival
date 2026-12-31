@@ -22,8 +22,15 @@ Weekend panel must flip in the first run after round end/halfway.
 Trial monitoring: full runs logged per day; report runs/day in the
 morning briefing site section and Ops until Kevin ends the trial.
 
-Latest freshness (29 Dec 2026 incident): every refresh MUST
-search dated sources from the last 48 hours first (Coventry team
+Latest extraction budget (31 Dec 2026 fix — 109s deadline
+exceeded 29-31 Dec, newest story stuck 29 Dec): Latest layer
+searches ONLY last 48 hours, max 12 NEW items per refresh;
+merge union keeps stored 14-day feed, never re-extract whole
+100-item feed. Cap searches, internal deadline well inside
+109s, return partial completed items safely; timeout with
+partial = partial ok + count, timeout/no new items/stored
+unchanged = editorial stale failure + EDITORIAL STALE alert.
+Every refresh MUST search dated sources from last 48 hours first (Coventry team
 news/press conference, next-opponent team news, rival manager/
 injury/transfer/odds stories) and emit any credible new story
 dated today/yesterday. Returning the stored feed unchanged is a

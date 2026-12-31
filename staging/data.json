@@ -91,14 +91,14 @@
         "formExpectedGoalsAgainst": 2.491,
         "blendedXPts": 0.478,
         "leverage": {
-          "winSurvivalPct": 56.9,
-          "drawSurvivalPct": 44.8,
-          "lossSurvivalPct": 38.9,
-          "swingPp": 18,
-          "winDeltaPp": 15.2,
+          "winSurvivalPct": 57.9,
+          "drawSurvivalPct": 46,
+          "lossSurvivalPct": 40,
+          "swingPp": 17.9,
+          "winDeltaPp": 15.1,
           "drawDeltaPp": 3.1,
-          "lossDeltaPp": -2.8,
-          "rank": 16,
+          "lossDeltaPp": -2.9,
+          "rank": 19,
           "label": "Big swing"
         },
         "drawOdds": "17/4"
@@ -117,14 +117,14 @@
         "formExpectedGoalsAgainst": 1.811,
         "blendedXPts": 1.229,
         "leverage": {
-          "winSurvivalPct": 53.2,
-          "drawSurvivalPct": 40,
-          "lossSurvivalPct": 32.1,
-          "swingPp": 21.1,
-          "winDeltaPp": 11.5,
-          "drawDeltaPp": -1.8,
-          "lossDeltaPp": -9.6,
-          "rank": 4,
+          "winSurvivalPct": 54.5,
+          "drawSurvivalPct": 40.9,
+          "lossSurvivalPct": 33.1,
+          "swingPp": 21.4,
+          "winDeltaPp": 11.7,
+          "drawDeltaPp": -1.9,
+          "lossDeltaPp": -9.8,
+          "rank": 3,
           "label": "Season-defining swing"
         }
       },
@@ -142,13 +142,13 @@
         "formExpectedGoalsAgainst": 1.369,
         "blendedXPts": 1.37,
         "leverage": {
-          "winSurvivalPct": 52,
-          "drawSurvivalPct": 39.2,
-          "lossSurvivalPct": 32.8,
-          "swingPp": 19.2,
-          "winDeltaPp": 10.2,
-          "drawDeltaPp": -2.5,
-          "lossDeltaPp": -8.9,
+          "winSurvivalPct": 53.3,
+          "drawSurvivalPct": 40.2,
+          "lossSurvivalPct": 33.6,
+          "swingPp": 19.7,
+          "winDeltaPp": 10.5,
+          "drawDeltaPp": -2.6,
+          "lossDeltaPp": -9.2,
           "rank": 6,
           "label": "Huge swing"
         }
@@ -167,14 +167,14 @@
         "formExpectedGoalsAgainst": 1.687,
         "blendedXPts": 1.062,
         "leverage": {
-          "winSurvivalPct": 54.7,
-          "drawSurvivalPct": 41,
-          "lossSurvivalPct": 33.3,
-          "swingPp": 21.4,
-          "winDeltaPp": 13,
-          "drawDeltaPp": -0.8,
-          "lossDeltaPp": -8.5,
-          "rank": 2,
+          "winSurvivalPct": 55.5,
+          "drawSurvivalPct": 42,
+          "lossSurvivalPct": 34.6,
+          "swingPp": 21,
+          "winDeltaPp": 12.7,
+          "drawDeltaPp": -0.9,
+          "lossDeltaPp": -8.3,
+          "rank": 4,
           "label": "Season-defining swing"
         }
       },
@@ -192,14 +192,14 @@
         "formExpectedGoalsAgainst": 1.79,
         "blendedXPts": 0.963,
         "leverage": {
-          "winSurvivalPct": 53,
-          "drawSurvivalPct": 40.7,
-          "lossSurvivalPct": 35,
-          "swingPp": 18,
+          "winSurvivalPct": 54.1,
+          "drawSurvivalPct": 41.7,
+          "lossSurvivalPct": 36,
+          "swingPp": 18.1,
           "winDeltaPp": 11.3,
-          "drawDeltaPp": -1,
-          "lossDeltaPp": -6.7,
-          "rank": 15,
+          "drawDeltaPp": -1.1,
+          "lossDeltaPp": -6.8,
+          "rank": 13,
           "label": "Big swing"
         }
       },
@@ -217,14 +217,14 @@
         "formExpectedGoalsAgainst": 2.12,
         "blendedXPts": 1.15,
         "leverage": {
-          "winSurvivalPct": 53.4,
-          "drawSurvivalPct": 40.2,
-          "lossSurvivalPct": 32.3,
-          "swingPp": 21.2,
-          "winDeltaPp": 11.7,
-          "drawDeltaPp": -1.5,
-          "lossDeltaPp": -9.5,
-          "rank": 3,
+          "winSurvivalPct": 54.7,
+          "drawSurvivalPct": 41.2,
+          "lossSurvivalPct": 33.2,
+          "swingPp": 21.5,
+          "winDeltaPp": 11.9,
+          "drawDeltaPp": -1.6,
+          "lossDeltaPp": -9.6,
+          "rank": 2,
           "label": "Season-defining swing"
         }
       },
@@ -242,12 +242,12 @@
         "formExpectedGoalsAgainst": 1.884,
         "blendedXPts": 0.858,
         "leverage": {
-          "winSurvivalPct": 54.9,
-          "drawSurvivalPct": 42.7,
-          "lossSurvivalPct": 36.8,
-          "swingPp": 18.1,
-          "winDeltaPp": 13.2,
-          "drawDeltaPp": 1,
+          "winSurvivalPct": 56,
+          "drawSurvivalPct": 43.6,
+          "lossSurvivalPct": 37.8,
+          "swingPp": 18.2,
+          "winDeltaPp": 13.1,
+          "drawDeltaPp": 0.8,
           "lossDeltaPp": -5,
           "rank": 9,
           "label": "Huge swing"
@@ -268,14 +268,14 @@
         "formExpectedGoalsAgainst": 2.677,
         "blendedXPts": 0.624,
         "leverage": {
-          "winSurvivalPct": 54.8,
-          "drawSurvivalPct": 42.7,
-          "lossSurvivalPct": 36.8,
+          "winSurvivalPct": 55.9,
+          "drawSurvivalPct": 43.7,
+          "lossSurvivalPct": 38,
           "swingPp": 18,
           "winDeltaPp": 13.1,
-          "drawDeltaPp": 1,
+          "drawDeltaPp": 0.8,
           "lossDeltaPp": -4.9,
-          "rank": 14,
+          "rank": 18,
           "label": "Big swing"
         },
         "drawOdds": "3/1"
@@ -294,15 +294,15 @@
         "formExpectedGoalsAgainst": 1.65,
         "blendedXPts": 1.167,
         "leverage": {
-          "winSurvivalPct": 52.4,
-          "drawSurvivalPct": 39.9,
-          "lossSurvivalPct": 34.3,
-          "swingPp": 18.1,
-          "winDeltaPp": 10.6,
+          "winSurvivalPct": 53.3,
+          "drawSurvivalPct": 41.1,
+          "lossSurvivalPct": 35.4,
+          "swingPp": 18,
+          "winDeltaPp": 10.5,
           "drawDeltaPp": -1.8,
           "lossDeltaPp": -7.5,
-          "rank": 11,
-          "label": "Huge swing"
+          "rank": 17,
+          "label": "Big swing"
         }
       },
       {
@@ -318,14 +318,14 @@
         "formExpectedGoalsAgainst": 2.986,
         "blendedXPts": 0.631,
         "leverage": {
-          "winSurvivalPct": 55,
-          "drawSurvivalPct": 42.8,
-          "lossSurvivalPct": 36.9,
+          "winSurvivalPct": 56.1,
+          "drawSurvivalPct": 43.8,
+          "lossSurvivalPct": 38,
           "swingPp": 18.1,
-          "winDeltaPp": 13.3,
-          "drawDeltaPp": 1.1,
-          "lossDeltaPp": -4.8,
-          "rank": 10,
+          "winDeltaPp": 13.2,
+          "drawDeltaPp": 1,
+          "lossDeltaPp": -4.9,
+          "rank": 12,
           "label": "Huge swing"
         },
         "drawOdds": "7/2",
@@ -344,14 +344,14 @@
         "formExpectedGoalsAgainst": 2.117,
         "blendedXPts": 0.808,
         "leverage": {
-          "winSurvivalPct": 55,
-          "drawSurvivalPct": 42.9,
-          "lossSurvivalPct": 37.1,
-          "swingPp": 17.9,
+          "winSurvivalPct": 56.1,
+          "drawSurvivalPct": 43.9,
+          "lossSurvivalPct": 38.2,
+          "swingPp": 18,
           "winDeltaPp": 13.3,
-          "drawDeltaPp": 1.2,
-          "lossDeltaPp": -4.6,
-          "rank": 19,
+          "drawDeltaPp": 1.1,
+          "lossDeltaPp": -4.7,
+          "rank": 15,
           "label": "Big swing"
         }
       },
@@ -368,12 +368,12 @@
         "formExpectedGoalsAgainst": 2.986,
         "blendedXPts": 0.392,
         "leverage": {
-          "winSurvivalPct": 56.6,
-          "drawSurvivalPct": 44.5,
-          "lossSurvivalPct": 38.7,
-          "swingPp": 17.9,
-          "winDeltaPp": 14.9,
-          "drawDeltaPp": 2.8,
+          "winSurvivalPct": 57.6,
+          "drawSurvivalPct": 45.5,
+          "lossSurvivalPct": 39.8,
+          "swingPp": 17.8,
+          "winDeltaPp": 14.8,
+          "drawDeltaPp": 2.7,
           "lossDeltaPp": -3,
           "rank": 20,
           "label": "Big swing"
@@ -392,15 +392,15 @@
         "formExpectedGoalsAgainst": 1.977,
         "blendedXPts": 0.654,
         "leverage": {
-          "winSurvivalPct": 56.5,
-          "drawSurvivalPct": 44.3,
-          "lossSurvivalPct": 38.4,
-          "swingPp": 18.1,
-          "winDeltaPp": 14.8,
-          "drawDeltaPp": 2.6,
+          "winSurvivalPct": 57.5,
+          "drawSurvivalPct": 45.3,
+          "lossSurvivalPct": 39.6,
+          "swingPp": 18,
+          "winDeltaPp": 14.7,
+          "drawDeltaPp": 2.5,
           "lossDeltaPp": -3.3,
-          "rank": 12,
-          "label": "Huge swing"
+          "rank": 16,
+          "label": "Big swing"
         }
       },
       {
@@ -416,14 +416,14 @@
         "formExpectedGoalsAgainst": 2.12,
         "blendedXPts": 0.808,
         "leverage": {
-          "winSurvivalPct": 53.9,
-          "drawSurvivalPct": 41.6,
-          "lossSurvivalPct": 35.9,
+          "winSurvivalPct": 55,
+          "drawSurvivalPct": 42.6,
+          "lossSurvivalPct": 36.9,
           "swingPp": 18,
           "winDeltaPp": 12.1,
-          "drawDeltaPp": -0.1,
-          "lossDeltaPp": -5.8,
-          "rank": 17,
+          "drawDeltaPp": -0.3,
+          "lossDeltaPp": -5.9,
+          "rank": 14,
           "label": "Big swing"
         }
       },
@@ -440,15 +440,15 @@
         "formExpectedGoalsAgainst": 2.738,
         "blendedXPts": 0.665,
         "leverage": {
-          "winSurvivalPct": 54.9,
-          "drawSurvivalPct": 42.8,
-          "lossSurvivalPct": 37,
-          "swingPp": 17.9,
+          "winSurvivalPct": 56,
+          "drawSurvivalPct": 43.8,
+          "lossSurvivalPct": 37.9,
+          "swingPp": 18.1,
           "winDeltaPp": 13.2,
-          "drawDeltaPp": 1,
-          "lossDeltaPp": -4.8,
-          "rank": 18,
-          "label": "Big swing"
+          "drawDeltaPp": 0.9,
+          "lossDeltaPp": -5,
+          "rank": 10,
+          "label": "Huge swing"
         }
       },
       {
@@ -464,13 +464,13 @@
         "formExpectedGoalsAgainst": 1.697,
         "blendedXPts": 1.432,
         "leverage": {
-          "winSurvivalPct": 52.1,
-          "drawSurvivalPct": 38.6,
-          "lossSurvivalPct": 31.4,
-          "swingPp": 20.7,
-          "winDeltaPp": 10.4,
-          "drawDeltaPp": -3.2,
-          "lossDeltaPp": -10.4,
+          "winSurvivalPct": 52.9,
+          "drawSurvivalPct": 39.5,
+          "lossSurvivalPct": 32.7,
+          "swingPp": 20.2,
+          "winDeltaPp": 10.1,
+          "drawDeltaPp": -3.4,
+          "lossDeltaPp": -10.1,
           "rank": 5,
           "label": "Season-defining swing"
         }
@@ -488,15 +488,15 @@
         "formExpectedGoalsAgainst": 2.429,
         "blendedXPts": 0.749,
         "leverage": {
-          "winSurvivalPct": 54.2,
-          "drawSurvivalPct": 42.1,
-          "lossSurvivalPct": 36.1,
+          "winSurvivalPct": 55.4,
+          "drawSurvivalPct": 43.1,
+          "lossSurvivalPct": 37.2,
           "swingPp": 18.1,
           "winDeltaPp": 12.5,
-          "drawDeltaPp": 0.3,
+          "drawDeltaPp": 0.2,
           "lossDeltaPp": -5.6,
-          "rank": 13,
-          "label": "Big swing"
+          "rank": 11,
+          "label": "Huge swing"
         }
       },
       {
@@ -512,13 +512,13 @@
         "formExpectedGoalsAgainst": 1.416,
         "blendedXPts": 1.185,
         "leverage": {
-          "winSurvivalPct": 52.3,
-          "drawSurvivalPct": 40,
-          "lossSurvivalPct": 34.1,
-          "swingPp": 18.2,
-          "winDeltaPp": 10.6,
-          "drawDeltaPp": -1.7,
-          "lossDeltaPp": -7.6,
+          "winSurvivalPct": 53.4,
+          "drawSurvivalPct": 41,
+          "lossSurvivalPct": 35.1,
+          "swingPp": 18.3,
+          "winDeltaPp": 10.5,
+          "drawDeltaPp": -1.9,
+          "lossDeltaPp": -7.8,
           "rank": 8,
           "label": "Huge swing"
         }
@@ -536,13 +536,13 @@
         "formExpectedGoalsAgainst": 1.687,
         "blendedXPts": 1.142,
         "leverage": {
-          "winSurvivalPct": 54,
-          "drawSurvivalPct": 40.1,
-          "lossSurvivalPct": 32.2,
-          "swingPp": 21.9,
-          "winDeltaPp": 12.3,
-          "drawDeltaPp": -1.7,
-          "lossDeltaPp": -9.5,
+          "winSurvivalPct": 55.3,
+          "drawSurvivalPct": 41.3,
+          "lossSurvivalPct": 33,
+          "swingPp": 22.3,
+          "winDeltaPp": 12.4,
+          "drawDeltaPp": -1.6,
+          "lossDeltaPp": -9.8,
           "rank": 1,
           "label": "Season-defining swing"
         }
@@ -560,13 +560,13 @@
         "formExpectedGoalsAgainst": 1.416,
         "blendedXPts": 1.35,
         "leverage": {
-          "winSurvivalPct": 51.8,
-          "drawSurvivalPct": 39.1,
-          "lossSurvivalPct": 33,
-          "swingPp": 18.8,
-          "winDeltaPp": 10,
+          "winSurvivalPct": 52.9,
+          "drawSurvivalPct": 40.3,
+          "lossSurvivalPct": 33.9,
+          "swingPp": 19,
+          "winDeltaPp": 10.1,
           "drawDeltaPp": -2.6,
-          "lossDeltaPp": -8.8,
+          "lossDeltaPp": -8.9,
           "rank": 7,
           "label": "Huge swing"
         }
@@ -614,104 +614,104 @@
     },
     "opta": [
       {
-        "predictedPoints": 78.88,
-        "relegationPct": null,
-        "team": "Arsenal"
+        "team": "Arsenal",
+        "predictedPoints": 78,
+        "relegationPct": null
       },
       {
-        "predictedPoints": 68.57,
-        "relegationPct": null,
-        "team": "Manchester City"
+        "team": "Manchester City",
+        "predictedPoints": 69,
+        "relegationPct": null
       },
       {
-        "predictedPoints": 65.2,
-        "relegationPct": null,
-        "team": "Brighton"
+        "team": "Brighton",
+        "predictedPoints": 67,
+        "relegationPct": null
       },
       {
-        "predictedPoints": 64.16,
-        "relegationPct": null,
-        "team": "Liverpool"
+        "team": "Liverpool",
+        "predictedPoints": 65,
+        "relegationPct": null
       },
       {
-        "predictedPoints": 58.99,
-        "relegationPct": null,
-        "team": "Leeds United"
+        "team": "Leeds United",
+        "predictedPoints": 60,
+        "relegationPct": null
       },
       {
-        "predictedPoints": 58.54,
-        "relegationPct": null,
-        "team": "Aston Villa"
+        "team": "Aston Villa",
+        "predictedPoints": 58,
+        "relegationPct": null
       },
       {
-        "predictedPoints": 56.76,
-        "relegationPct": null,
-        "team": "Brentford"
+        "team": "Brentford",
+        "predictedPoints": 57,
+        "relegationPct": null
       },
       {
-        "predictedPoints": 56.2,
-        "relegationPct": null,
-        "team": "Newcastle United"
+        "team": "Newcastle United",
+        "predictedPoints": 53,
+        "relegationPct": null
       },
       {
-        "predictedPoints": 54.04,
-        "relegationPct": null,
-        "team": "Chelsea"
+        "team": "Chelsea",
+        "predictedPoints": 57,
+        "relegationPct": null
       },
       {
-        "predictedPoints": 53.57,
-        "relegationPct": null,
-        "team": "AFC Bournemouth"
+        "team": "AFC Bournemouth",
+        "predictedPoints": 53,
+        "relegationPct": null
       },
       {
-        "predictedPoints": 51.6,
-        "relegationPct": null,
-        "team": "Hull City"
+        "team": "Hull City",
+        "predictedPoints": 48,
+        "relegationPct": null
       },
       {
-        "predictedPoints": 50.08,
-        "relegationPct": 1.99,
-        "team": "Tottenham Hotspur"
+        "team": "Tottenham Hotspur",
+        "predictedPoints": 51,
+        "relegationPct": null
       },
       {
-        "predictedPoints": 47.06,
-        "relegationPct": 5.75,
-        "team": "Nottingham Forest"
+        "team": "Nottingham Forest",
+        "predictedPoints": 45.48,
+        "relegationPct": 5.52
       },
       {
-        "predictedPoints": 46.58,
-        "relegationPct": 6.27,
-        "team": "Everton"
+        "team": "Everton",
+        "predictedPoints": 43.75,
+        "relegationPct": 9.98
       },
       {
-        "predictedPoints": 39.04,
-        "relegationPct": 39.45,
-        "team": "Coventry City"
+        "team": "Coventry City",
+        "predictedPoints": 35.97,
+        "relegationPct": 55.14
       },
       {
-        "predictedPoints": 38.82,
-        "relegationPct": 36.45,
-        "team": "Fulham"
+        "team": "Fulham",
+        "predictedPoints": 35.79,
+        "relegationPct": 52.14
       },
       {
-        "predictedPoints": 38.57,
-        "relegationPct": 39.3,
-        "team": "Manchester United"
+        "team": "Manchester United",
+        "predictedPoints": 41.67,
+        "relegationPct": 17.2
       },
       {
-        "predictedPoints": 37.84,
-        "relegationPct": 45,
-        "team": "Sunderland"
+        "team": "Sunderland",
+        "predictedPoints": 40,
+        "relegationPct": 25.4
       },
       {
-        "predictedPoints": 35.9,
-        "relegationPct": 58.1,
-        "team": "Crystal Palace"
+        "team": "Crystal Palace",
+        "predictedPoints": 35.03,
+        "relegationPct": 59.47
       },
       {
-        "predictedPoints": 34.6,
-        "relegationPct": 65.9,
-        "team": "Ipswich Town"
+        "team": "Ipswich Town",
+        "predictedPoints": 33.24,
+        "relegationPct": 72.42
       }
     ],
     "optaTrend": [
@@ -739,6 +739,11 @@
         "label": "25 Dec",
         "predictedPoints": 39.04,
         "relegationPct": 39.45
+      },
+      {
+        "label": "30 Dec",
+        "predictedPoints": 35.97,
+        "relegationPct": 55.14
       }
     ],
     "season": "2026/27 Premier League",
@@ -1123,12 +1128,12 @@
         "url": "https://footballgroundguide.com/mrfixitstips/football/previews/coventry-vs-chelsea-prediction-and-betting-tips.html"
       },
       {
-        "label": "Opta supercomputer predicted points for all 20 clubs and relegation probabilities where published, Christmas Day 25 December 2026",
-        "url": "https://www.livescore.com/en/news/football/premier-league/supercomputer-predicts-final-premier-league-standings-on-christmas-day-si/"
+        "label": "Opta supercomputer predicted points all 20 clubs (rounded top 12), data correct 30 December 2026",
+        "url": "https://www.givemesport.com/supercomputer-predicts-2026-27-premier-league-table/"
       },
       {
-        "label": "Opta Christmas Day table including Everton and Nottingham Forest relegation percentages, 25 December 2026",
-        "url": "https://api2.lufcmot.com/news/supercomputer-predicts-final-premier-league-standings-on-christmas-day"
+        "label": "Opta supercomputer predicted points and relegation chances bottom eight, 30 December 2026",
+        "url": "https://www.livescore.com/en/news/football/premier-league/supercomputer-predicts-man-utd-final-premier-league-standings-after-sunderland-triumph-si/"
       },
       {
         "label": "Opta relegation percentage and predicted points for Ipswich Town",
@@ -2302,23 +2307,135 @@
       "asOf": "31 December 2026",
       "runs": 50000,
       "seed": 20261221,
-      "baselineSurvivalPct": 41.7,
+      "baselineSurvivalPct": 42.8,
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2026-12-31T06:43:54.475Z",
+      "mergedAt": "2026-12-31T08:33:24.384Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "18-18",
-      "editorialItemsAdded": 5,
+      "editorialItemsAdded": 11,
       "kickoffWarnings": [],
-      "optaAsOf": "25 December 2026",
+      "optaAsOf": "30 December 2026",
       "oddsAsOf": "31 December 2026",
-      "editorialNewestDate": "2026-12-29",
+      "editorialNewestDate": "2026-12-31",
       "sourcesDated": 25,
       "sourcesUndated": 5
     },
     "latest": [
+      {
+        "date": "31 Dec 2026",
+        "headline": "Everton chase Fernandez",
+        "detail": "Everything Everton report Everton could trigger Roberto Fernandez's Espanyol release clause, put at £29m-£35m. Unconfirmed — that spend could pull Everton clear of us.",
+        "impact": "watch",
+        "category": "Transfer rumour",
+        "sourceLabel": "Everything Everton",
+        "sourceUrl": "https://everythingsportsnews.com/football/everton/news/288-everton-daily-briefing-thursday-31st-december-barry-and-grealish-set-t",
+        "tags": [
+          "money",
+          "transfer"
+        ]
+      },
+      {
+        "date": "30 Dec 2026",
+        "headline": "Coventry beaten again, 1-3",
+        "detail": "Brentford report Rudoni levelled before a Thiago penalty and Carvalho's late third settled it. We stay 17th on 16 points, only three clear of the drop zone.",
+        "impact": "hurts",
+        "category": "Result",
+        "sourceLabel": "Brentford FC",
+        "sourceUrl": "https://www.brentfordfc.com/en/news/match-reports-coventry-city-1-brentford-3-premier-league-30-12-2026"
+      },
+      {
+        "date": "30 Dec 2026",
+        "headline": "Coventry odds cut to 4/6",
+        "detail": "Squawka list Coventry at 4/6 for relegation after Brentford, shorter than 8/11 earlier on 30 December. The market fancies us for the drop more, not less.",
+        "impact": "hurts",
+        "category": "Odds move",
+        "sourceLabel": "Squawka",
+        "sourceUrl": "https://www.squawka.com/en/outright-markets/premier-league-relegation-odds-30-12-2026/"
+      },
+      {
+        "date": "30 Dec 2026",
+        "headline": "Coventry eye Vagiannidis",
+        "detail": "Inside Futbol via SportFusion say Coventry are keen on Sporting Lisbon full-back Georgios Vagiannidis, with Parma also in contact. Unconfirmed — defensive help would be welcome, no deal yet.",
+        "impact": "watch",
+        "category": "Transfer rumour",
+        "sourceLabel": "SportFusion",
+        "sourceUrl": "https://www.sportfusion.com/news/87335371/coventry-city-namechecked-as-keen-on-international-defender",
+        "tags": [
+          "transfer"
+        ]
+      },
+      {
+        "date": "30 Dec 2026",
+        "headline": "Palace lose 0-2 at home",
+        "detail": "Bournemouth beat Palace 2-0, and Thomas Frank said Palace need window help with Mateta out injured. Palace stay three points behind us. Lovely stuff.",
+        "impact": "helps",
+        "category": "Result",
+        "sourceLabel": "Opera News",
+        "sourceUrl": "https://www.operanewsapp.com/lr/en/soccer/thomas-frank-is-handed-reality-check-after-crystal-palace-s-recent-resurgence-as-bournemouth-show-their-quality-to-finally-get-back-to-winning-ways-writes-will-pickworth?news_id=9aa3404c586ffc11853011635e67b941&news_entry_id=22cedcc2261230en_lr&open_type=transcoded&request_id=SOCCER_4d915ce3-446d-4ccc-b6b9-4c6f75308f45&from=ex_yl_bite"
+      },
+      {
+        "date": "30 Dec 2026",
+        "headline": "Fulham lose again, 1-2",
+        "detail": "NBC Sports report Fulham led Arsenal but lost a fourth league game in a row, some fans heckling Arbeloa at full time. Fulham stay bottom three, three behind us.",
+        "impact": "helps",
+        "category": "Result",
+        "sourceLabel": "NBC Sports",
+        "sourceUrl": "https://www.nbcsports.com/soccer/live/fulham-vs-arsenal-live-updates-score-goals-highlights-stats-2026-december-30"
+      },
+      {
+        "date": "30 Dec 2026",
+        "headline": "Ipswich thrashed 0-4",
+        "detail": "Chelsea hit four at Portman Road to leave Ipswich winless in 12 and bottom, AccumulatorBonus citing Sky Sports reports. A promoted rival stays three points below us.",
+        "impact": "helps",
+        "category": "Result",
+        "sourceLabel": "AccumulatorBonus",
+        "sourceUrl": "https://www.accumulatorbonus.com/news/ipswich-0-4-chelsea-caicedo-aluko-corberan-30-december-2026/"
+      },
+      {
+        "date": "30 Dec 2026",
+        "headline": "Ipswich still managerless",
+        "detail": "Sports Mole report interim Sone Aluko is expected to stay in charge while Carlos Corberan talks continue. Ipswich host us on 6 January — a settled dugout could change them.",
+        "impact": "watch",
+        "category": "Boardroom",
+        "sourceLabel": "Sports Mole",
+        "sourceUrl": "https://www.sportsmole.co.uk/football/ipswich-town/news/aluko-likely-to-remain-in-ipswich-dugout-for-arsenal-clash_612089.html",
+        "tags": [
+          "pressure"
+        ]
+      },
+      {
+        "date": "30 Dec 2026",
+        "headline": "Man Utd win again, 2-0",
+        "detail": "TNT Sports report back-to-back wins lifted United to 15th. They jump a point above us — exactly what we did not need.",
+        "impact": "hurts",
+        "category": "Result",
+        "sourceLabel": "TNT Sports",
+        "sourceUrl": "https://www.tntsports.co.uk/football/premier-league/2026-2027/manchester-united-mauricio-pochettino-kobbie-mainoo-sunderland-best-midfielders-world-marcus-rashford-renaissance_sto23368620/story.shtml"
+      },
+      {
+        "date": "30 Dec 2026",
+        "headline": "Sunderland still miss Xhaka",
+        "detail": "NBC Sports report Le Bris cannot put a timeline on Granit Xhaka's return, with Sunderland missing a dozen players. They sit a point above us, so their captain staying out helps.",
+        "impact": "helps",
+        "category": "Injury",
+        "sourceLabel": "NBC Sports",
+        "sourceUrl": "https://www.nbcsports.com/soccer/live/manchester-united-vs-sunderland-live-updates-score-goals-highlights-stats-2026-december-30",
+        "tags": [
+          "injury"
+        ]
+      },
+      {
+        "date": "30 Dec 2026",
+        "headline": "Forest fight back for draw",
+        "detail": "The Gazette report Forest came from 2-0 down to draw at Newcastle, Glasner praising their belief. That point takes Forest three above us.",
+        "impact": "hurts",
+        "category": "Result",
+        "sourceLabel": "The Gazette",
+        "sourceUrl": "https://www.the-gazette.co.uk/sport/national/26856262.oliver-glasner-happy-spirit-forest-newcastle-draw/"
+      },
       {
         "category": "Team news",
         "date": "29 Dec 2026",
@@ -3008,21 +3125,9 @@
         "impact": "helps",
         "sourceLabel": "ESPN",
         "sourceUrl": "https://www.espn.ph/football/story/_/id/50819852/thomas-frank-crystal-palace-fixture-congestion"
-      },
-      {
-        "category": "Dressing-room confidence",
-        "date": "17 Dec 2026",
-        "detail": "Matheus Cunha admitted self-doubt and outside noise have got inside United's dressing room during their collapse to the bottom. A player confirming the problem, not anonymous gossip.",
-        "headline": "Cunha: doubt inside United",
-        "impact": "watch",
-        "sourceLabel": "Yardbarker",
-        "sourceUrl": "https://www.yardbarker.com/soccer/articles/cunha_reveals_secret_behind_manchester_uniteds_collapse_and_issues_challenge_we_can_beat_arsenal/s1_17790_44724599",
-        "tags": [
-          "pressure"
-        ]
       }
     ],
-    "optaAsOf": "25 December 2026"
+    "optaAsOf": "30 December 2026"
   },
   "status": {
     "asOf": "2026-12-31T06:27:32.172Z",
@@ -3038,7 +3143,7 @@
         "latest": "kept stored (latest extraction exceeded 109s deadline)",
         "matchStats": "BBC Sport incomplete, omitted entirely",
         "odds": "kept stored (no usable fractional prices)",
-        "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 25 December 2026)",
+        "opta": "ok (full 20 clubs, optaAsOf 30 December 2026; precise bottom eight, rounded top 12)",
         "pundits": "ok (30 stored)"
       }
     },
@@ -3046,6 +3151,6 @@
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2026-12-31T06:43:54.478Z"
+    "checkedAt": "2026-12-31T08:33:24.388Z"
   }
 }

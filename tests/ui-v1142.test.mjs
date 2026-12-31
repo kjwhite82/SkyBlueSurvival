@@ -98,7 +98,7 @@ describe("v1.14.2 fractional odds everywhere", () => {
     writeFileSync(incPath, JSON.stringify(incoming));
     execFileSync("node", [join(root, "scripts/merge-snapshot.mjs"), incPath, join(root, "data.json"), outPath], { encoding: "utf8" });
     const merged = JSON.parse(readFileSync(outPath, "utf8"));
-    expect(merged.snapshot.latest.find((u) => u.headline.startsWith("Palace lose")))
+    expect(merged.snapshot.latest.find((u) => u.headline === "Palace lose three to injury"))
       .toMatchObject({ impact: "helps", tags: ["injury"] });
     expect(merged.snapshot.latest.find((u) => u.headline.includes("relegation odds cut")).headline)
       .toBe("Our relegation odds cut to about 5/6");
