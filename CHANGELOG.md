@@ -5,6 +5,14 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 31 December 2026 — v1.18.3 Latest teaser list rows (item 69)
+- Kevin picked BBC/Sky list-row option from teaser benchmark.
+  Latest teaser is now compact list rows: headline left, small
+  story-owner shirt right, source+date under, impact chip inline
+  with headline. Natural row height (items-start) fixes tall/empty
+  PC cards; mobile shows 2 compact rows, PC 3 columns. Owner
+  shirts and balanced headlines (no orphaned words) preserved.
+
 ## 31 December 2026 — v1.18.2 Verdict copy variants
 - Kevin: verdict card text repeated the same template down the
   panel ("X stay below us. Y pulling away costs us nothing" x3,

@@ -2051,12 +2051,13 @@ export function App() {
         </header>
 
         {/* Latest teaser (Kevin, 29 Dec 2026, hype v1.17.2; shirts
-            v1.17.3): whole strip clickable, explicit CTA, impact
-            chips use same survivalColour + icons as Latest panel,
-            headlines fill cards PC (3) and mobile (2, no
-            truncation). Generic club shirt top-right of each card
-            when the story's club is unambiguous (latestStoryShirtTeam
-            in lib.ts; sky blue for ours), hidden when multi-club. */}
+            v1.17.3; list-row redesign item 69, v1.18.3): BBC/Sky
+            list rows — headline left, small owner shirt right,
+            source+date under, impact chip inline. Compact rows,
+            natural height (items-start) so PC cards are no longer
+            tall/empty; mobile shows 2 rows, PC 3 columns of rows.
+            Whole strip clickable, explicit CTA. Shirt hidden when
+            story club ambiguous (latestStoryShirtTeam in lib.ts). */}
         {latestItems.length > 0 ? (
           // biome-ignore lint/a11y/useValidAnchor: in-page jump to #latest is navigation
           <a
@@ -2069,21 +2070,21 @@ export function App() {
               <span className="min-w-0 font-[family-name:var(--font-display)] text-base font-black uppercase leading-tight tracking-[0.08em] text-[var(--sky)] sm:text-xl">Latest in the scrap — who&apos;s helping, who&apos;s hurting?</span>
               <span data-teaser-cta className="inline-flex min-h-11 shrink-0 items-center pill bg-[var(--sky)] px-4 py-2 font-[family-name:var(--font-display)] text-sm font-black uppercase tracking-wide text-[#06263f] transition group-hover:bg-white">See every twist →</span>
             </span>
-            <span className="mt-3 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
+            <span data-teaser-list className="mt-3 grid items-start gap-2 sm:grid-cols-3 sm:gap-2.5">
               {latestItems.slice(0, 3).map((u, i) => {
                 const c = survivalColour(u.impact === "helps" ? 85 : u.impact === "hurts" ? 15 : 50);
                 const rawSource = cleanSourceLabel(u.sourceLabel); const source = rawSource === "BBC Coventry & Warwickshire" ? "BBC C&W" : rawSource;
                 const shirtTeam = latestStoryShirtTeam(u);
                 return (
-                <span key={u.headline} data-teaser-item className={`flex min-w-0 flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 ${i === 2 ? "hidden sm:flex" : ""}`}>
-                  <span className="flex items-center justify-between gap-3">
-                    <span data-teaser-chip className="inline-flex w-fit shrink-0 whitespace-nowrap pill px-2 py-1 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide" style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}>
-                      <span className="inline-flex items-center gap-1.5"><InlineIcon name={u.impact === "helps" ? "up" : u.impact === "hurts" ? "down" : "eye"} />{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
+                <span key={u.headline} data-teaser-item className={`flex min-w-0 items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 ${i === 2 ? "hidden sm:flex" : ""}`}>
+                  <span className="min-w-0 flex-1">
+                    <span data-teaser-chip className="mr-1.5 inline-flex w-fit shrink-0 align-middle whitespace-nowrap pill px-1.5 py-0.5 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide" style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}>
+                      <span className="inline-flex items-center gap-1"><InlineIcon name={u.impact === "helps" ? "up" : u.impact === "hurts" ? "down" : "eye"} />{u.impact === "helps" ? "Helps us" : u.impact === "hurts" ? "Hurts us" : "Watch"}</span>
                     </span>
-                    {shirtTeam ? <ShirtIcon team={shirtTeam} context="latest-teaser" /> : null}
+                    <span data-teaser-headline className="text-balance align-middle font-[family-name:var(--font-display)] text-base font-black leading-snug tracking-tight">{shortTeamNamesInText(u.headline)}</span>
+                    <span data-teaser-source className="mt-1 block text-xs font-semibold uppercase tracking-[0.06em] text-[var(--sky)]">{source} · {u.date}</span>
                   </span>
-                  <span className="mt-2 block flex-1 text-balance font-[family-name:var(--font-display)] text-lg font-black leading-tight tracking-tight sm:text-xl">{shortTeamNamesInText(u.headline)}</span>
-                  <span className="mt-2 block text-xs font-semibold uppercase tracking-[0.06em] text-[var(--sky)]">{source} · {u.date}</span>
+                  {shirtTeam ? <ShirtIcon team={shirtTeam} context="latest-teaser" /> : null}
                 </span>
                 );
               })}

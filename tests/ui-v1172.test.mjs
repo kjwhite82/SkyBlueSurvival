@@ -22,10 +22,12 @@ describe("latest teaser hype", () => {
     expect(teaser).not.toContain("rose-");
     expect(teaser).not.toContain("amber-");
   });
-  test("PC 3 mobile 2, bigger headlines, date/source, no truncation", () => {
+  test("PC 3 mobile 2, list-row headlines, date/source, no truncation", () => {
     expect(teaser).toContain("sm:grid-cols-3");
     expect(teaser).toContain('i === 2 ? "hidden sm:flex"');
-    expect(teaser).toContain("text-lg font-black");
+    // v1.18.3 item 69: compact list rows supersede bigger card headlines.
+    expect(teaser).toContain("data-teaser-list");
+    expect(teaser).toContain("text-base font-black");
     expect(teaser).toContain("{source} · {u.date}");
     expect(teaser).not.toContain("truncate");
   });

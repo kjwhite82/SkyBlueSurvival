@@ -14,8 +14,9 @@ describe("latest teaser shirts", () => {
     expect(app).toContain("function ShirtIcon");
     expect(teaser).not.toContain("crest");
   });
-  test("chip and shirt share the top row, headline untouched", () => {
-    expect(teaser).toContain('className="flex items-center justify-between gap-3"');
+  test("chip inline, shirt right of headline (v1.18.3 list row)", () => {
+    expect(teaser).toContain("data-teaser-headline");
+    expect(teaser.indexOf("data-teaser-headline")).toBeLessThan(teaser.indexOf('context="latest-teaser"'));
     expect(teaser).toContain("data-teaser-chip");
     expect(teaser).not.toContain("truncate");
   });
