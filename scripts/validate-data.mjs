@@ -376,9 +376,15 @@ if (Array.isArray(snap.latest)) {
     if (/injur/.test(category) && !tags.includes("injury"))
       errors.push(`latest[${i}] injury story missing Injury tag: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
     // Suspensions are not injuries (27 Dec 2026).
-    const injuryEvidence = /injur|\bdoubt|out until|out with|ankle|hamstring|\bquad\b|\bknee\b|\bcalf\b|shoulder blow|injured list|sweating on|monitored after|not in full training/.test(text);
-    if ((/suspension|suspended|\bbanned\b|\bban\b/.test(category) || /\bsuspended\b|\bbanned\b/.test(headline))
-        && !injuryEvidence && tags.includes("injury"))
+    // Six-category parity (31 Dec 2026), mirroring lib/merge:
+    // Team news absence wording counts (Xhaka/Mateta); a pure
+    // suspension is exempt from the Injury tag entirely.
+    const explicitInjury = /injur|ankle|hamstring|\bquad\b|\bknee\b|\bcalf\b|\bgroin\b|\bthigh\b|shoulder blow|bone bruising|\bknock\b|injured list/.test(text);
+    const injuryEvidence = explicitInjury
+      || /\bdoubt|doubtful|\bsweat|sweating on|racing to (be fit|face)|timeline on .*return|staying out|still miss|out until|out with|out for|ruled out|sidelined|unavailable|monitored after|not in full training|fitness test|late test/.test(text);
+    const suspensionOnly = (/suspension|suspended|\bbanned\b|\bban\b/.test(category) || /\bsuspended\b|\bbanned\b/.test(headline))
+        && !explicitInjury;
+    if (suspensionOnly && tags.includes("injury"))
       errors.push(`latest[${i}] suspension wrongly tagged Injury: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
     // Directional odds moves: impact must follow direction/subject.
     const oddsMove = !/manager/.test(category) && !/sack race/.test(text) && (/odds move/.test(category)
@@ -446,7 +452,7 @@ if (Array.isArray(snap.latest)) {
         : (doubt || /team news|club voice/.test(category) ? "watch" : null);
       if (expected && item.impact !== expected)
         errors.push(`latest[${i}] confirmed-absence impact should be ${expected}, got ${item.impact}: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
-      if ((confirmedOut || doubt) && /team news|club voice|injur/.test(category) && !tags.includes("injury"))
+      if ((confirmedOut || doubt) && /team news|club voice|injur/.test(category) && !suspensionOnly && !tags.includes("injury"))
         errors.push(`latest[${i}] injury/doubt story missing Injury tag: ${JSON.stringify(item.headline)?.slice(0, 60)}`);
     }
   }

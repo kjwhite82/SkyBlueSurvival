@@ -1701,8 +1701,12 @@ export function App() {
   const playedSpread = Math.max(...playedCounts) - Math.min(...playedCounts);
   const checkedDate = refreshStatus?.checkedAt ? new Date(refreshStatus.checkedAt) : updatedDate;
   const statusAgeHrs = checkedDate && !Number.isNaN(checkedDate.getTime()) ? (Date.now() - checkedDate.getTime()) / 3_600_000 : 0;
+  // Partial-editorial error on a successful publish (31 Dec 2026):
+  // checkedAt advanced, so data is fresh — error alone must not
+  // brand it stale or hide hero freshness. Genuine failure stops
+  // checkedAt advancing and age/staleDays catch it.
   const isStale =
-    Boolean(refreshStatus?.error || refreshStatus?.late) ||
+    Boolean(refreshStatus?.late) ||
     staleDays >= 2 || statusAgeHrs > 12 || playedSpread > 1;
 
   return (
@@ -2037,8 +2041,8 @@ export function App() {
             <div className="mt-5 border-t border-[var(--border)] pt-4 text-center text-xs font-medium leading-relaxed text-[var(--hero-dim)] sm:text-xs">
               <p className="inline">
                 <span className="whitespace-nowrap">As of {snap.asOf}</span> · <span className="whitespace-nowrap">after matchweek {cov.played}</span>
-                {!showRefreshLine && checkedLabel ? <> · <span data-freshness-hero className="whitespace-nowrap font-semibold text-white">Last checked {checkedLabel}</span></> : ""}
-                {!showRefreshLine && updatedLabel ? <> · <span className="whitespace-nowrap">Last change {updatedLabel}</span></> : ""}
+                {checkedLabel ? <> · <span data-freshness-hero className="whitespace-nowrap font-semibold text-white">Last checked {checkedLabel}</span></> : ""}
+                {updatedLabel ? <> · <span className="whitespace-nowrap">Last change {updatedLabel}</span></> : ""}
               </p>
               {showRefreshLine && (
                 <>

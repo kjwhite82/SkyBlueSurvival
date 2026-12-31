@@ -1409,13 +1409,20 @@ export function latestTags(u: Snapshot["updates"][number]): ("money" | "pressure
   // Awoniyi/Eccles/Rudoni doubt = Injury).
   if (/transfer|confirmed signing|confirmed sale/.test(c)
       || (/team news/.test(c) && /\blink\b|interest in a .*move|january move|left out amid/.test(text))) tags.add("transfer");
-  const injuryEvidence = /injur|\bdoubt|out until|out with|ankle|hamstring|\bquad\b|\bknee\b|\bcalf\b|shoulder blow|injured list|sweating on|monitored after|not in full training/.test(text);
+  // Six-category parity (31 Dec 2026): Team news now carries what
+  // legacy Injury did, so absence wording alone is evidence —
+  // Xhaka "cannot put a timeline on return / staying out", Mateta
+  // "sweat / racing to face". Mirrored in merge + validator.
+  const explicitInjury = /injur|ankle|hamstring|\bquad\b|\bknee\b|\bcalf\b|\bgroin\b|\bthigh\b|shoulder blow|bone bruising|\bknock\b|injured list/.test(text);
+  const injuryEvidence = explicitInjury
+    || /\bdoubt|doubtful|\bsweat|sweating on|racing to (be fit|face)|timeline on .*return|staying out|still miss|out until|out with|out for|ruled out|sidelined|unavailable|monitored after|not in full training|fitness test|late test/.test(text);
+  const suspensionOnly = (/suspension|suspended|\bbanned\b|\bban\b/.test(c)
+      || /\bsuspended\b|\bbanned\b/.test(u.headline.toLowerCase())) && !explicitInjury;
   if (/injur/.test(c)
-      || (/team news|club voice/.test(c) && injuryEvidence)) tags.add("injury");
+      || (/team news|club voice/.test(c) && injuryEvidence && !suspensionOnly)) tags.add("injury");
   // Suspensions are not injuries (27 Dec 2026): bans keep their
   // impact but never the Injury tag unless also injured.
-  if ((/suspension|suspended|\bbanned\b|\bban\b/.test(c)
-      || /\bsuspended\b|\bbanned\b/.test(u.headline.toLowerCase())) && !injuryEvidence) tags.delete("injury");
+  if (suspensionOnly) tags.delete("injury");
   // Pressure is incumbent-only (Kevin, 24 Dec 2026): the sitting
   // manager under sack pressure / sacked, board confidence, or
   // dressing-room unrest. Candidate rumours (Barry in talks with

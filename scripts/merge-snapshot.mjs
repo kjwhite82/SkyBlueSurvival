@@ -661,14 +661,17 @@ function mergeItems(pubItems, incItems, cap) {
     if (!/£|\bfee\b|wage|salary|squad cost|\bscr\b|\bpsr\b|headroom|budget|must sell|sell.*first|trim|owner.*fund|war chest|spending|overspend|threshold/.test(`${category} ${text}`)) tags.delete("money");
     if (/transfer|confirmed signing|confirmed sale/.test(category)
         || (/team news/.test(category) && /\blink\b|interest in a .*move|january move|left out amid/.test(text))) tags.add("transfer");
-    const injuryEvidence = /injur|\bdoubt|out until|out with|ankle|hamstring|\bquad\b|\bknee\b|\bcalf\b|shoulder blow|bone bruising|\bknock\b|injured list|sweating on|monitored after|not in full training/.test(text);
-    if (/injur/.test(category)
-        || (/team news|club voice/.test(category) && injuryEvidence)) tags.add("injury");
-    // Suspensions are not injuries (27 Dec 2026): Garner/Fulham pair/
-    // Kelleher bans arrived tagged Injury from the Space. Keep the
-    // impact, drop Injury unless the tile also reports an injury.
+    // Six-category parity (31 Dec 2026): Team news absence wording
+    // is injury evidence (Xhaka timeline/staying out, Mateta
+    // sweat/racing); suspensions exempt unless explicitly injured.
+    // Mirrored in lib latestTags + validator.
+    const explicitInjury = /injur|ankle|hamstring|\bquad\b|\bknee\b|\bcalf\b|\bgroin\b|\bthigh\b|shoulder blow|bone bruising|\bknock\b|injured list/.test(text);
+    const injuryEvidence = explicitInjury
+      || /\bdoubt|doubtful|\bsweat|sweating on|racing to (be fit|face)|timeline on .*return|staying out|still miss|out until|out with|out for|ruled out|sidelined|unavailable|monitored after|not in full training|fitness test|late test/.test(text);
     const suspensionOnly = (/suspension|suspended|\bbanned\b|\bban\b/.test(category)
-      || /\bsuspended\b|\bbanned\b/.test(String(u.headline ?? "").toLowerCase())) && !injuryEvidence;
+      || /\bsuspended\b|\bbanned\b/.test(String(u.headline ?? "").toLowerCase())) && !explicitInjury;
+    if (/injur/.test(category)
+        || (/team news|club voice/.test(category) && injuryEvidence && !suspensionOnly)) tags.add("injury");
     if (suspensionOnly) tags.delete("injury");
     const candidate = category === "manager rumour" || /candidate|in talks|appointment rumour|talks with|set to be appointed|next manager(?! out)/.test(`${category} ${text}`);
     const incumbentPressure = /manager pressure|board confidence|dressing-room confidence/.test(category)

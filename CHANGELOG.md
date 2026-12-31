@@ -5,6 +5,18 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 31 December 2026 — v1.18.9 Publish-bug parity fixes
+- 12:45 publish bugs: six-category Team news items now earn the
+  internal Injury tag on absence wording alone (Xhaka timeline /
+  staying out, Mateta sweat / racing to face) identically in lib,
+  merge and validator; pure suspensions are exempt from the Injury
+  tag in validator as in merge/lib, so a Team-news ban can no
+  longer fail validation. Refresh Space aligned to emit exactly
+  the six categories, never legacy Injury/Suspension/Odds move.
+- Partial-editorial status.error on a successful publish no longer
+  hides hero Last checked / Last change, and error alone no longer
+  brands fresh-checked data stale. Tests: tests/ui-v1189.test.mjs.
+
 ## 31 December 2026 — v1.18.8 Games Left extra fill
 - Kevin: Games Left tile had dead space beside the tall Brentford
   full-time tile on mobile. While the hero shows a full-time result
