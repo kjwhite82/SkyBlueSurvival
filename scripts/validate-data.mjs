@@ -451,7 +451,10 @@ if (Array.isArray(snap.latest)) {
       // ban shipped Helps, 29 Dec 2026).
       const opponentReturn = /\b(back|returns?|returning|fit again|available again)\b[^.]*\b(strengthening them|strengthens them|against us|to face us|for our (clash|game|match|trip))\b/.test(text)
         || /\b(get|gets|welcome|welcomes)\b[^.]*\bback\b[^.]*\bstrengthening them\b/.test(text);
-      const expected = opponentReturn && !doubt ? "hurts"
+      const rallyingCall = /club voice/.test(category)
+        && /rallying call|stick together|stay with the team|unity we need/.test(text);
+      const expected = rallyingCall && !doubt && !confirmedOut ? "helps"
+        : opponentReturn && !doubt ? "hurts"
         : confirmedOut && !doubt
         ? (ours || beneficiaryHurts ? "hurts" : rivalAbsence ? "helps" : "watch")
         : (doubt || /team news|club voice/.test(category) ? "watch" : null);

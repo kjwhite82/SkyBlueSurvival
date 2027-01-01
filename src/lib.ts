@@ -1279,6 +1279,11 @@ export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["update
       // Kevin 1 Jan 2027); a possible return/doubt stays Watch.
       const opponentReturn = /\b(back|returns?|returning|fit again|available again)\b[^.]*\b(strengthening them|strengthens them|against us|to face us|for our (clash|game|match|trip))\b/.test(text)
         || /\b(get|gets|welcome|welcomes)\b[^.]*\bback\b[^.]*\bstrengthening them\b/.test(text);
+      // Owner/club rallying call urging unity Helps us (Doug King
+      // New Year message, Kevin 1 Jan 2027); other club voices Watch.
+      const rallyingCall = /club voice/.test(category)
+        && /rallying call|stick together|stay with the team|unity we need/.test(text);
+      if (rallyingCall && !doubt && !confirmedOut) return { ...u, impact: "helps" as const };
       if (opponentReturn && !doubt) return { ...u, impact: "hurts" as const };
       if (confirmedOut && !doubt) {
         // Subject, not gap wording: "Palace lose three to injury …

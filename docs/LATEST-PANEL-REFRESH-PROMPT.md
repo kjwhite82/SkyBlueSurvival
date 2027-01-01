@@ -298,7 +298,9 @@ tracker" instructions with one feed:
 > Club voices go in `latest`, never in `pundits` (Kevin, 23 Dec
 > 2026): when Frank Lampard, Doug King, Dean Austin or a Coventry
 > player speaks out on the survival fight, January, ambition or
-> the run-in, add it as category `Club voice`, impact `watch`,
+> the run-in, add it as category `Club voice`, impact `watch`
+> (an owner/club rallying call urging fans to stick together is
+> `helps` — Doug King, 1 Jan 2027),
 > paraphrased with attribution (no invented quotes). The site
 > shows it under the `Club voice` kicker from the category alone,
 > so use that exact category — a rumour merely mentioning Lampard

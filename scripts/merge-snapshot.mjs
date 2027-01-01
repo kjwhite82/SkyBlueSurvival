@@ -729,7 +729,10 @@ function mergeItems(pubItems, incItems, cap) {
       const confirmedOut = /\bout (until|with|for)\b|\bruled out\b|\bmiss(es|ing)?\b|\bsuspended\b|\bbanned\b|\bsidelined\b|\bunavailable\b|\blose(s)?\b.*\binjur|remain(s)? on .*injured list|not expect .* back before/.test(text);
       const opponentReturn = /\b(back|returns?|returning|fit again|available again)\b[^.]*\b(strengthening them|strengthens them|against us|to face us|for our (clash|game|match|trip))\b/.test(text)
         || /\b(get|gets|welcome|welcomes)\b[^.]*\bback\b[^.]*\bstrengthening them\b/.test(text);
-      if (opponentReturn && !doubt) impact = "hurts";
+      const rallyingCall = /club voice/.test(category)
+        && /rallying call|stick together|stay with the team|unity we need/.test(text);
+      if (rallyingCall && !doubt && !confirmedOut) impact = "helps";
+      else if (opponentReturn && !doubt) impact = "hurts";
       else if (confirmedOut && !doubt) {
 
         // Rival headline subject = Helps even when detail says

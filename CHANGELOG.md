@@ -5,6 +5,16 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 1 January 2027 — v1.18.21 The King's Speech
+- Kevin asked for Doug King's New Year message to supporters in
+  Latest: "The King's Speech", Club voice, Helps us,
+  sourced to ccfc.co.uk, dated 1 Jan 2027.
+- Impact rule: an owner/club rallying call urging fans to stick
+  together is Helps us in lib/merge/validator (three mirrored
+  copies) and the refresh prompt; other club voices stay Watch.
+  Tests ui-v11821 (lib, merge, validator fail-closed, stored audit).
+- What's new card added (visible new Latest story).
+
 ## 1 January 2027 — v1.18.20 Onyeka/Kerkez impact direction
 - Kevin spotted "Onyeka banned for Liverpool" under Watch: a
   Coventry absence is Hurts. Ownership signals now include

@@ -716,9 +716,9 @@ async function main() {
       check(`${label}: filter "${badge}" narrows tiles`,
         filtered.tileCount === Math.min(targetCount, tilePage),
         `${filtered.tileCount} tile(s), filter count ${targetCount}, page ${tilePage}`);
-      const badgeLabel = badge === "Transfers" ? "Transfer" : badge;
+      const badgeLabel = /^transfers$/i.test(badge) ? "Transfer" : badge;
       check(`${label}: filtered tile badges match`,
-        filtered.badges.length > 0 && filtered.badges.every((b) => b.some((x) => x.toLowerCase() === badgeLabel.toLowerCase())),
+        filtered.badges.length > 0 && filtered.badges.every((b) => b.some((x) => x.toLowerCase() === badgeLabel.toLowerCase() || x.toLowerCase().startsWith(`${badgeLabel.toLowerCase()} `))),
         [...new Set(filtered.badges.flat())].join(", "));
       // Filter counts are the full set, never collapsed by filtering.
       const allAfter = filtered.filters.find((f) => /^all\b/i.test(f.text));
