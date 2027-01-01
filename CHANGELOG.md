@@ -5,6 +5,21 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 1 January 2027 — v1.18.22 Official club site monitored
+- Kevin asked whether we monitor the official club site for
+  comments and updates: the refresh prompt mentioned club
+  statements generically, but no mandatory ccfc.co.uk check —
+  which is how Doug King's message reached Kevin first.
+- Refresh prompt now requires checking ccfc.co.uk news every
+  refresh (last 48 hours) for owner/manager/staff/player
+  comments and club updates; survival-relevant items become
+  Latest tiles sourced to the article, routine filler stays
+  out, status states the check or raises OFFICIAL CLUB SITE
+  UNCHECKED ALERT. Refresh Space prompt synced to match.
+  Tests ui-v11822.
+- No What's new card (internal monitoring rule, nothing fans
+  can see beyond the King's Speech tile already carded).
+
 ## 1 January 2027 — v1.18.21 The King's Speech
 - Kevin asked for Doug King's New Year message to supporters in
   Latest: "The King's Speech", Club voice, Helps us,

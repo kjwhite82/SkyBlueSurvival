@@ -6,7 +6,10 @@ sources widened 26 Dec 2026 (xScout context-only, named X
 journalists, BBC/local, Opta/Athletic, Oddschecker, club
 statements — see Sources at the end); Transfer/Injury tags,
 confirmed-absence direction, complete fixture odds and Opta
-Mood append added 27 Dec 2026 (v1.14.0).
+Mood append added 27 Dec 2026 (v1.14.0); official Coventry
+City site (ccfc.co.uk) monitoring made mandatory every refresh
+1 Jan 2027 (v1.18.22, after Kevin spotted Doug King's message
+before extraction did).
 This file is the repo copy of the extraction rules — keep the
 Space refresh prompt in sync with it.
 
@@ -33,7 +36,24 @@ unchanged = editorial stale failure + EDITORIAL STALE alert.
 Every refresh MUST search dated sources from last 48 hours first (Coventry team
 news/press conference, next-opponent team news, rival manager/
 injury/transfer/odds stories) and emit any credible new story
-dated today/yesterday. Returning the stored feed unchanged is a
+dated today/yesterday. Official club site check (Kevin, 1 Jan
+2027): every refresh MUST check the official Coventry City
+site, ccfc.co.uk news (search site:ccfc.co.uk/news plus the
+club news index), for comments and updates from the last 48
+hours — owner/executive chairman (Doug King), manager
+(Frank Lampard), Dean Austin, players and club statements on
+the survival fight, January, ambition, the run-in, team news,
+injuries, contracts, signings/sales and postponements. A
+survival-relevant club-site comment/update is a Latest tile
+(Club voice, or the matching story type for team news/
+contract/transfer), sourced to ccfc.co.uk with the article
+date; routine ticket, retail, community and matchday filler
+with no survival angle is not. Status must state the check
+("official club site checked, nothing survival-relevant" or
+the tile added); if ccfc.co.uk cannot be checked, status must
+say "OFFICIAL CLUB SITE UNCHECKED ALERT: ..." — never silent
+omission. Kevin should never be the one who spots a club-site
+message first again (Doug King, 1 Jan 2027). Returning the stored feed unchanged is a
 FAILURE, never "ok": if no story newer than 36 hours (from end of
 its date) can be found, status must say editorial stale/failed
 with the newest date, so publish alerts Kevin. Date filter is
@@ -296,7 +316,8 @@ tracker" instructions with one feed:
 > credibility bar, no forcing a local card.
 >
 > Club voices go in `latest`, never in `pundits` (Kevin, 23 Dec
-> 2026): when Frank Lampard, Doug King, Dean Austin or a Coventry
+> 2026): check the official club site ccfc.co.uk every refresh
+> for comments and updates (1 Jan 2027); when Frank Lampard, Doug King, Dean Austin or a Coventry
 > player speaks out on the survival fight, January, ambition or
 > the run-in, add it as category `Club voice`, impact `watch`
 > (an owner/club rallying call urging fans to stick together is
@@ -458,6 +479,13 @@ never lift copy, never scrape around a paywall or access control:
   Opta figures feed the mood snapshots with `predictedPoints`.
 - **Oddschecker + GG relegation page**: odds moves (see odds hunt
   above); fractional prices, from/to where reported.
+- **Official Coventry City site — ccfc.co.uk (Kevin, 1 Jan
+  2027)**: checked EVERY refresh for comments and updates
+  (owner, manager, staff, players, club statements) from the
+  last 48 hours; survival-relevant items become Latest tiles
+  sourced to the ccfc.co.uk article, routine filler does not.
+  Status states the check, or OFFICIAL CLUB SITE UNCHECKED
+  ALERT if it could not be checked.
 - **Club statements** (official sites/channels of us and rivals):
   confirmed signings/sales, sackings/appointments, deductions,
   postponements, board confidence. A club statement outranks
