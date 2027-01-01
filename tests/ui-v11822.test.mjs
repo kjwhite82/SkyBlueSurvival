@@ -16,6 +16,7 @@ describe("v1.18.22 official club site monitoring", () => {
   test("refresh prompt mandates ccfc.co.uk check every refresh", () => {
     expect(prompt).toContain("ccfc.co.uk");
     expect(prompt).toContain("site:ccfc.co.uk/news");
+    expect(prompt).toContain("ccfc.co.uk/sitemap.xml");
     expect(prompt).toContain("every refresh MUST check the official Coventry City");
     expect(prompt).toContain("comments and updates");
     expect(prompt).toContain("OFFICIAL CLUB SITE UNCHECKED ALERT");

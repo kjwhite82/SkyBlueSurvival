@@ -38,8 +38,10 @@ news/press conference, next-opponent team news, rival manager/
 injury/transfer/odds stories) and emit any credible new story
 dated today/yesterday. Official club site check (Kevin, 1 Jan
 2027): every refresh MUST check the official Coventry City
-site, ccfc.co.uk news (search site:ccfc.co.uk/news plus the
-club news index), for comments and updates from the last 48
+site, ccfc.co.uk news (club news index via ccfc.co.uk/sitemap.xml
+— current where search lags and article pages are
+client-rendered — plus search site:ccfc.co.uk/news), for
+comments and updates from the last 48
 hours — owner/executive chairman (Doug King), manager
 (Frank Lampard), Dean Austin, players and club statements on
 the survival fight, January, ambition, the run-in, team news,

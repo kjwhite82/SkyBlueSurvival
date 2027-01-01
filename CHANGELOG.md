@@ -5,6 +5,13 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 1 January 2027 — v1.18.23 Club-site check via sitemap
+- Refresh Engine sync proved search alone misses fresh
+  ccfc.co.uk articles (index lag, client-rendered pages);
+  the club sitemap lists them with dates. Prompt now checks
+  ccfc.co.uk/sitemap.xml first, search second. Tests ui-v11822.
+- No What's new card (internal monitoring plumbing).
+
 ## 1 January 2027 — v1.18.22 Official club site monitored
 - Kevin asked whether we monitor the official club site for
   comments and updates: the refresh prompt mentioned club
