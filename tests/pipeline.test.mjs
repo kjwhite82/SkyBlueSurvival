@@ -84,6 +84,14 @@ describe("validate-data gate", () => {
   });
   test("played spread fails without --allow-spread", () => {
     const { path } = tmpData((d) => {
+      // Normalise first: live data may already carry a legitimate
+      // spread 1 mid-round (MW19, 1 Jan 2027: Leeds/Everton on 19,
+      // the rest on 18), and decrementing from there made spread 2.
+      const maxPlayed = Math.max(...d.snapshot.table.map((x) => x.played));
+      for (const x of d.snapshot.table) {
+        const diff = maxPlayed - x.played;
+        x.played += diff; x.lost += diff; // arithmetic stays valid
+      }
       const t = d.snapshot.table.find((x) => x.lost > 0);
       t.played -= 1; t.lost -= 1; // arithmetic stays valid, spread = 1
       // A genuinely in-progress round legitimately allows spread 1;
