@@ -1590,11 +1590,16 @@ export function impliedPct(fractional: string): number {
 }
 
 /**
- * Margin-adjusted bookmaker probability. Raw implied percentages across a
- * relegation book sum to more than the three places available (the
- * bookmakers' margin) — or slightly less when best prices from several
- * books are combined. Scaling every club so the book sums to exactly
- * three relegations gives the market's fair read on us.
+ * Margin-adjusted bookmaker probability (power de-vigging, 1 Jan
+ * 2027, after r/ccfc feedback). Raw implied percentages across a
+ * single book's relegation market sum to more than the three places
+ * available — the margin. Proportional scaling spreads that margin
+ * evenly, which bookmakers do not: longshots carry more of it.
+ * Raising every implied probability to one exponent k (solved so
+ * the priced book sums to the places it contests) allocates more
+ * margin to longshots and less to favourites. Still an estimate:
+ * the market also prices Man City legal risk, unlike the headline
+ * site model.
  */
 export function bookiesFair(snap: Snapshot): { rawRelegation: number; fairRelegation: number; fairSurvival: number; bookTotal: number | null; residual: number } {
   const rawRelegation = impliedPct(snap.odds.coventry);
@@ -1602,14 +1607,26 @@ export function bookiesFair(snap: Snapshot): { rawRelegation: number; fairRelega
   if (!rivals || Object.keys(rivals).length < 5) {
     return { rawRelegation, fairRelegation: rawRelegation, fairSurvival: 100 - rawRelegation, bookTotal: null, residual: 0 };
   }
-  const bookTotal = Object.values(rivals).reduce((sum, price) => sum + impliedPct(price), 0);
+  const implied = Object.values(rivals).map((price) => impliedPct(price) / 100);
+  const bookTotal = implied.reduce((sum, p) => sum + p, 0) * 100;
   // Residual chance for clubs the book does not price, taken from Opta's
   // relegation % for those clubs (not an arbitrary allowance), so the
-  // priced book is scaled to the places it actually contests.
+  // priced book is de-vigged to the places it actually contests.
   const residual = snap.opta
     .filter((o) => !(o.team in rivals) && o.relegationPct != null)
     .reduce((sum, o) => sum + (o.relegationPct ?? 0), 0);
-  const fairRelegation = Math.min(97, Math.max(3, (rawRelegation * (300 - residual)) / bookTotal));
+  const target = (300 - residual) / 100;
+  // No margin to remove (or a nonsensical target): never invent one.
+  if (!(target > 0) || bookTotal / 100 <= target) {
+    return { rawRelegation, fairRelegation: rawRelegation, fairSurvival: 100 - rawRelegation, bookTotal, residual };
+  }
+  const totalAt = (k: number) => implied.reduce((sum, p) => sum + p ** k, 0);
+  let lo = 1, hi = 10;
+  for (let i = 0; i < 80; i++) {
+    const mid = (lo + hi) / 2;
+    if (totalAt(mid) > target) lo = mid; else hi = mid;
+  }
+  const fairRelegation = Math.min(97, Math.max(3, (rawRelegation / 100) ** ((lo + hi) / 2) * 100));
   return { rawRelegation, fairRelegation, fairSurvival: 100 - fairRelegation, bookTotal, residual };
 }
 

@@ -4013,13 +4013,15 @@ export function App() {
                 ties. Three estimates, one truth: nobody knows. Treat it as a range.
               </li>
               <li>
-                <strong className="text-[var(--text)]">Bookmakers&apos; margin:</strong> a single book&apos;s
+                <strong className="text-[var(--text)]">Bookmakers&apos; margin:</strong> one book&apos;s
                 implied percentages sum to more than the three relegation places — that excess is the margin.
-                We use best prices across books{fair.bookTotal != null ? ` (the priced clubs currently sum to ${fair.bookTotal.toFixed(0)}%)` : ""},
-                then scale the priced book to the three relegation places, less Opta&apos;s relegation
-                percentage for the clubs the book does not price ({fair.residual.toFixed(1)}% currently) —
-                no arbitrary allowance. Best-price shopping flatters us, so the fair figure can land
-                gloomier than the raw price.
+                We take a single book&apos;s full priced market where possible{fair.bookTotal != null ? ` (the priced clubs currently sum to ${fair.bookTotal.toFixed(0)}%)` : ""},
+                then remove the margin by power de-vigging: every price is raised to one exponent so the
+                book sums to the three places, less Opta&apos;s relegation percentage for clubs the book
+                does not price ({fair.residual.toFixed(1)}% currently). That allocates more margin to
+                longshots than simple proportional scaling, which flattered us. It is still a
+                margin-adjusted estimate, and the market prices Man City legal risk that our headline
+                model leaves out — so the figures are not perfectly like-for-like.
               </li>
               <li>
                 <strong className="text-[var(--text)]">Match stats.</strong> Possession, shots

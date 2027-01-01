@@ -136,6 +136,10 @@ tracker" instructions with one feed:
 >   move through odds-on/evens, or a rival becoming clear
 >   favourites. Check Oddschecker insight pieces and the GG
 >   relegation-odds page (the site's odds source) at minimum.
+>   Snapshot odds.rivals must be ONE book's full priced market
+>   (name the book/source), never a best-price composite across
+>   books: the Bookmakers % power de-vigs that single book
+>   (1 Jan 2027), and mixing books distorts the margin.
 >   One tile per club per move, fractional prices only, say
 >   from-price and to-price where reported; ignore one-book
 >   noise and unchanged prices.

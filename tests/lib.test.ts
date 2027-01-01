@@ -171,6 +171,29 @@ describe("odds conversion", () => {
     moved.odds.rivals["Coventry City"] = "8/11";
     expect(bookiesFair(moved).rawRelegation).toBeCloseTo(57.895, 2);
   });
+  test("bookies fair power de-vigging (r/ccfc feedback, 1 Jan 2027)", () => {
+    // Fixture: one book's priced market as published 31 Dec 2026.
+    const fix = structuredClone(snap);
+    fix.odds.coventry = "4/6";
+    fix.odds.rivals = { "Ipswich Town": "1/4", "Manchester City": "8/13", "Coventry City": "4/6",
+      "Crystal Palace": "11/8", "Fulham": "2/1", "Sunderland": "11/4", "Everton": "8/1",
+      "Hull City": "10/1", "Manchester United": "14/1" };
+    fix.opta = fix.opta.filter((o) => o.team in fix.odds.rivals || o.team === "Nottingham Forest");
+    for (const o of fix.opta) if (o.team === "Nottingham Forest") o.relegationPct = 4.53;
+    const fair = bookiesFair(fix);
+    expect(fair.rawRelegation).toBeCloseTo(60, 6);
+    expect(fair.fairRelegation).toBeGreaterThan(54);
+    expect(fair.fairRelegation).toBeLessThan(57);
+    expect(fair.fairSurvival).toBeGreaterThan(43);
+    expect(fair.fairSurvival).toBeLessThan(46);
+    // Gloomier than old proportional scaling (53.6 down / 46.4 up).
+    expect(fair.fairRelegation).toBeGreaterThan((60 * (300 - fair.residual)) / (fair.bookTotal ?? 1));
+    // No margin to remove: never invent one.
+    const flat = structuredClone(fix);
+    flat.odds.rivals = { "Coventry City": "4/6", A: "4/1", B: "4/1", C: "4/1", D: "4/1", E: "4/1" };
+    flat.opta = [];
+    expect(bookiesFair(flat).fairRelegation).toBeCloseTo(60, 6);
+  });
   test("bookies fair falls back to raw with too few rivals", () => {
     const thin = structuredClone(snap);
     thin.odds.rivals = { "Coventry City": "10/11" };

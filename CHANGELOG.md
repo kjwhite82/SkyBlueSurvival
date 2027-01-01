@@ -5,6 +5,20 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 1 January 2027 — v1.18.15 Bookmakers % power de-vigging
+- r/ccfc feedback (MarcusWhittingham): proportional scaling of a
+  best-price composite flattered Coventry (46.4% stay up vs
+  exchange ~40-41%). bookiesFair now power de-vigs one book's
+  priced market: exponent k solves sum(implied^k) to the three
+  places less Opta residual; Coventry 4/6 raw 60% down becomes
+  ~55.4% down / ~44.6% stay up on current prices. No-margin and
+  thin-book fallbacks return raw. Methodology copy updated
+  (single book, margin-adjusted estimate, Man City legal risk in
+  market unlike headline model); refresh prompt now requires one
+  named book's full market, never best-price composite. Tests:
+  lib power de-vig fixture + tests/ui-v11815.test.mjs.
+  What's new card added (number fans see changed).
+
 ## 1 January 2027 — v1.18.14 Merge dedupe normalised categories
 - 31 Dec 18:45 publish: Space snapshot normalised Latest
   categories (Injury/Suspension to Team news, Odds move to
