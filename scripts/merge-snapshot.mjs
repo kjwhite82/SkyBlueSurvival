@@ -558,8 +558,10 @@ function mergeItems(pubItems, incItems, cap) {
   let added = 0;
   for (const i of arr(incItems)) {
     if (!usable(i)) continue;
-    if (!byKey.has(key(i))) added++;
-    byKey.set(key(i), i);
+    // Exact headline+date already published: published wins, so a
+    // manual recategorisation/impact correction is never overwritten
+    // by the Space's stored copy on the next union merge.
+    if (!byKey.has(key(i))) { added++; byKey.set(key(i), i); }
   }
   const sorted = [...byKey.values()]
     .sort((a, b) => (parseDate(b.date) ?? 0) - (parseDate(a.date) ?? 0));
@@ -569,15 +571,30 @@ function mergeItems(pubItems, incItems, cap) {
   const TEAMS = ["arsenal","aston villa","villa","bournemouth","brentford","brighton","chelsea","coventry","crystal palace","palace","everton","fulham","hull","ipswich","leeds","liverpool","manchester city","man city","manchester united","man utd","man united","united","newcastle","nottingham forest","forest","sunderland","tottenham","spurs"];
   const teamWords = new Set(TEAMS.flatMap((t) => t.split(" ")));
   const GENERIC = new Set(["banned","suspended","suspension","injured","injury","doubt","doubtful","sweat","hamstring","thigh","misses","missing","ruled","fitness","return","returns","back","trip","game","match","clash","lose","loses","lost","draw","late","rescues","blow","lead","bottom","christmas","leapfrog","weekend","result","beat","defeat","earn","point","points","target","targets","linked","move","talks","deal","open","leave","could","sign","signing","sale","exit","bookies","odds","relegation","drop","ease","eases","easing","cut","drift","drifts","shorten","shortens","lengthen","price","sack","sacked","appointed","interim","face","games","days","still","three","pair","minute","banked","clear","first","away","season","week","after","rival","below","above","weakened","edge","side","need","them","they","behind","exactly","break","until","from","with","that","this","will","would","could","have","been","were","their","there","about","into","over","under","more","than","then","when","what","only","also","just","like","make","makes","keep","keeps","stay","stays","help","helps","hurt","hurts","watch","confirmed","absence","talisman","racing","limped","problem","pressure","eases","grows","favourite","crucial","manager","sack","race"]);
-  const familyOf = (c) => {
-    const k = String(c ?? "").toLowerCase();
-    if (/suspension|suspended|\bban/.test(k)) return "ban";
-    if (/injur/.test(k)) return "injury";
+  // Mutable classification is NOT identity (1 Jan 2027): Space now
+  // emits normalised labels (Team news, Result / odds) while stored
+  // items carry legacy ones (Suspension, Injury, Odds move). Derive
+  // the event family from category + content + tags through one
+  // mapping on both sides, or one story dedupes as two.
+  const familyOf = (u) => {
+    const k = String(u?.category ?? "").toLowerCase();
+    const text = `${u?.headline ?? ""} ${u?.detail ?? ""}`.toLowerCase();
+    const tags = Array.isArray(u?.tags) ? u.tags : [];
+    if (/suspension|suspended|\bban/.test(k)
+        || (/team news|club voice/.test(k) && /\bsuspended\b|\bbanned\b|\bsuspension\b/.test(text))) return "ban";
+    if (/injur/.test(k) || tags.includes("injury")
+        || (/team news|club voice/.test(k)
+          && /\bdoubt|doubtful|\bsweat|sweating on|racing to (be fit|face)|thigh|hamstring|ankle|\bknee\b|\bcalf\b|\bgroin\b|\bquad\b|ruled out|sidelined|fitness test|late test|out (until|with|for)\b/.test(text))) return "injury";
+    if (/odds move/.test(k)
+        || (/result \/ odds|odds/.test(k)
+          && /\bodds\b|bookies|shorten|\bcut\b|drift|ease|lengthen|\d+\/\d+|evens/.test(text)
+          && /relegation|drop|go down|odds|bookies|price/.test(text))) return "odds";
     if (/result/.test(k)) return "result";
-    if (/transfer|signing|sale/.test(k)) return "transfer";
-    if (/odds/.test(k)) return "odds";
-    if (/manager/.test(k)) return "manager";
-    return k.trim() || null;
+    if (/transfer|signing|sale/.test(k) || tags.includes("transfer")) return "transfer";
+    if (/contract/.test(k)) return "contract";
+    if (/manager|boardroom|board confidence|dressing/.test(k) || tags.includes("pressure")) return "manager";
+    if (/money|psr|financial|budget/.test(k) || tags.includes("money")) return "money";
+    return k.replace(/\s*rumours?\s*$/, "").trim() || null;
   };
   const entitiesOf = (h, fam) => new Set(String(h ?? "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/)
     .filter((w) => w.length >= 4 && !teamWords.has(w) && !/^\d+$/.test(w)
@@ -587,11 +604,18 @@ function mergeItems(pubItems, incItems, cap) {
   const sameStory = (a, b) => {
     const norm = (h) => String(h ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
     if (norm(a.headline) && norm(a.headline) === norm(b.headline)) return true;
-    const fam = familyOf(a.category);
-    if (fam === null || fam !== familyOf(b.category)) return false;
+    const fam = familyOf(a);
+    if (fam === null || fam !== familyOf(b)) return false;
     const entityText = (u) => (fam === "result" || fam === "ban" || fam === "injury")
       ? `${u.headline} ${u.detail ?? ""}` : u.headline;
-    const sharedEntity = [...entitiesOf(entityText(a), fam)].some((w) => entitiesOf(entityText(b), fam).has(w));
+    // Entity must anchor in a headline (1 Jan 2027): detail-only
+    // shared words ("Lampard", "options") merged distinct Coventry
+    // injury stories once families normalised.
+    const headA = entitiesOf(a.headline, fam), headB = entitiesOf(b.headline, fam);
+    const sharedEntity = [...headA].some((w) => entitiesOf(entityText(b), fam).has(w))
+      || [...headB].some((w) => entitiesOf(entityText(a), fam).has(w))
+      || ((headA.size === 0 || headB.size === 0)
+        && [...entitiesOf(entityText(a), fam)].some((w) => entitiesOf(entityText(b), fam).has(w)));
     const teamsB = teamsInText(`${b.headline} ${b.detail ?? ""}`);
     const sharedTeams = [...teamsInText(`${a.headline} ${a.detail ?? ""}`)].filter((t) => teamsB.has(t)).length;
     const wa = parseDate(a.date), wb = parseDate(b.date);
@@ -763,7 +787,19 @@ function mergeItems(pubItems, incItems, cap) {
   // and older clients; the panel reads latest.
   const pubLatest = [...arr(pub.latest), ...arr(pub.updates), ...arr(pub.tracker)];
   const incLatest = [...arr(inc.latest), ...arr(inc.updates), ...arr(inc.tracker)];
-  const mergedLatest = mergeItems(normaliseEditorial(pubLatest), normaliseEditorial(incLatest), 100);
+  // Resurfaced stale guard (1 Jan 2027): extraction only searches
+  // 48h, so an incoming Latest item unseen in published data and
+  // over 7 days old is a stored Space copy of something manually
+  // removed/corrected — dropping it makes removals survive union.
+  const pubKeys = new Set(pubLatest.filter(plain).map(i => `${String(i.headline ?? "").toLowerCase().trim()}|${i.date ?? ""}`));
+  const incRefMs = Math.max(parseDate(inc.asOf) ?? 0, parseDate(pub.asOf) ?? 0);
+  const freshIncLatest = incLatest.filter(i => {
+    if (!plain(i) || incRefMs === 0) return true;
+    if (pubKeys.has(`${String(i.headline ?? "").toLowerCase().trim()}|${i.date ?? ""}`)) return true;
+    const when = parseDate(i.date);
+    return when === null || incRefMs - when <= 7 * 86_400_000;
+  });
+  const mergedLatest = mergeItems(normaliseEditorial(pubLatest), normaliseEditorial(freshIncLatest), 100);
   const refMs = Math.max(parseDate(inc.asOf) ?? 0, parseDate(pub.asOf) ?? 0,
     ...mergedLatest.items.map(i => parseDate(i.date) ?? 0));
   out.latest = refMs > 0

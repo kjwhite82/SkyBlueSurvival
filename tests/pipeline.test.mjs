@@ -282,9 +282,9 @@ describe("merge-snapshot monotonicity", () => {
   });
   test("editorial source labels normalised to plain outlet on merge", () => {
     const incoming = tmpData((d) => {
-      d.snapshot.latest = [{ date: "22 Dec 2026", headline: "Source label merge test story",
+      d.snapshot.latest = [{ date: "30 Dec 2026", headline: "Source label merge test story",
         detail: "x", impact: "watch", category: "Transfer rumour",
-        sourceLabel: "EPL News reporting Sky Sports News, 22 Dec 2026",
+        sourceLabel: "EPL News reporting Sky Sports News, 30 Dec 2026",
         sourceUrl: "https://example.com/source-label" }, ...d.snapshot.latest];
     });
     const out = join(scratch, `merged-${seq++}.json`);
@@ -347,6 +347,82 @@ describe("merge-snapshot monotonicity", () => {
       && u.category === "Injury")).toHaveLength(1);
     // Validator fails closed if duplicates reach storage anyway.
     const stored = tmpData((d) => { d.snapshot.latest = [...dup, ...d.snapshot.latest]; });
+    const r = run("validate-data.mjs", [stored.path, join(root, "data.json"), "--allow-stale"]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("latest duplicate story");
+  });
+  test("normalised incoming categories dedupe vs legacy stored, removals survive (1 Jan 2027)", () => {
+    // Published carries legacy labels + a manual recategorisation;
+    // incoming Space copy carries normalised labels for same stories,
+    // plus a stale unseen item that was manually removed.
+    const published = tmpData((d) => {
+      d.snapshot.latest = [
+        { date: "31 Dec 2026", headline: "Zebedee banned at Ipswich", impact: "helps",
+          category: "Suspension", sourceLabel: "Test",
+          detail: "Zebedee banned at Ipswich. Edge to side below us.",
+          sourceUrl: "https://example.com/zeb-a" },
+        { date: "31 Dec 2026", headline: "Palace sweat on Zebedee", impact: "watch",
+          category: "Injury", sourceLabel: "Test", tags: ["injury"],
+          detail: "Zebedee racing to face Arsenal Sunday.",
+          sourceUrl: "https://example.com/zeb-b" },
+        { date: "31 Dec 2026", headline: "Everton odds cut for the drop", impact: "helps",
+          category: "Odds move", sourceLabel: "Test",
+          detail: "Bookies cut Everton to 4/6 for relegation.",
+          sourceUrl: "https://example.com/zeb-c" },
+        { date: "31 Dec 2026", headline: "Manual correction headline", impact: "watch",
+          category: "Contract", sourceLabel: "Test",
+          detail: "Manually recategorised; Space copy says Transfer.",
+          sourceUrl: "https://example.com/zeb-d" },
+      ];
+      d.snapshot.updates = []; d.snapshot.tracker = [];
+    });
+    const incoming = tmpData((d) => {
+      d.snapshot.asOf = "2027-01-01T06:30:00.000Z";
+      d.snapshot.latest = [
+        { date: "31 Dec 2026", headline: "Zebedee suspended for Brentford", impact: "helps",
+          category: "Team news", sourceLabel: "Test",
+          detail: "Zebedee sent off, misses Ipswich trip.",
+          sourceUrl: "https://example.com/zeb-a2" },
+        { date: "31 Dec 2026", headline: "Zebedee doubtful for Palace", impact: "watch",
+          category: "Team news", sourceLabel: "Test",
+          detail: "Zebedee doubtful, thigh problem.",
+          sourceUrl: "https://example.com/zeb-b2" },
+        { date: "31 Dec 2026", headline: "Everton relegation odds shorten", impact: "helps",
+          category: "Result / odds", sourceLabel: "Test",
+          detail: "Everton odds shorten to 4/6 for the drop.",
+          sourceUrl: "https://example.com/zeb-c2" },
+        { date: "31 Dec 2026", headline: "Manual correction headline", impact: "watch",
+          category: "Transfer", sourceLabel: "Test",
+          detail: "Manually recategorised; Space copy says Transfer.",
+          sourceUrl: "https://example.com/zeb-d" },
+        { date: "19 Dec 2026", headline: "Stale removed story resurfaces", impact: "watch",
+          category: "Contract", sourceLabel: "Test",
+          detail: "Manually removed; stored Space copy only.",
+          sourceUrl: "https://example.com/zeb-e" },
+      ];
+      d.snapshot.updates = []; d.snapshot.tracker = [];
+    });
+    const out = join(scratch, `merged-${seq++}.json`);
+    expect(run("merge-snapshot.mjs", [incoming.path, published.path, out]).status).toBe(0);
+    const merged = readJson(out);
+    const latest = merged.snapshot.latest;
+    expect(latest.filter((u) => u.headline.includes("Zebedee"))).toHaveLength(2);
+    expect(latest.filter((u) => /Everton.*odds/i.test(u.headline))).toHaveLength(1);
+    expect(latest.find((u) => u.headline === "Manual correction headline").category).toBe("Contract");
+    expect(latest.some((u) => u.headline.includes("Stale removed"))).toBe(false);
+    // Validator agrees normalised duplicates are duplicates.
+    const stored = tmpData((d) => {
+      d.snapshot.latest = [
+        { date: "31 Dec 2026", headline: "Zebedee banned at Ipswich", impact: "helps",
+          category: "Suspension", sourceLabel: "Test",
+          detail: "Zebedee banned at Ipswich. Edge to side below us.",
+          sourceUrl: "https://example.com/zeb-a" },
+        { date: "31 Dec 2026", headline: "Zebedee suspended for Brentford", impact: "helps",
+          category: "Team news", sourceLabel: "Test",
+          detail: "Zebedee sent off, misses Ipswich trip.",
+          sourceUrl: "https://example.com/zeb-a2" },
+      ];
+    });
     const r = run("validate-data.mjs", [stored.path, join(root, "data.json"), "--allow-stale"]);
     expect(r.status).toBe(1);
     expect(r.stderr).toContain("latest duplicate story");

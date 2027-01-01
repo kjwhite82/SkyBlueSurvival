@@ -61,7 +61,8 @@ describe("v1.14.3 suspensions are not Injury", () => {
       .toMatchObject({ category: "Odds move", impact: "helps" });
     expect(byHeadline.get("Fulham cut to 2/1 to go down").tags ?? []).not.toContain("pressure");
     expect(byHeadline.get("Le Bris pressure eases"))
-      .toMatchObject({ category: "Manager pressure", impact: "watch", tags: ["pressure"] });
+      // Published manual category wins exact headline+date (v1.18.14).
+      .toMatchObject({ category: "Manager / boardroom", impact: "watch", tags: ["pressure"] });
     expect(byHeadline.get("We lose to Chelsea, odds shorten"))
       .toMatchObject({ category: "Odds move", impact: "hurts" });
 

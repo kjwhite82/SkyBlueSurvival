@@ -1070,7 +1070,8 @@ export function isSameStory(a: Snapshot["updates"][number], b: Snapshot["updates
   if (norm(a.headline) === norm(b.headline)) return true;
   // Odds arc (cut one day, ease the next) is two stories, however
   // similar the headlines — never dedupe opposite directions.
-  if (/odds/i.test(a.category) && /odds/i.test(b.category)) {
+  if (/odds/i.test(a.category) && /odds/i.test(b.category)
+      && /odds|bookies|shorten|cut|drift|ease|lengthen/i.test(`${a.headline} ${b.headline}`)) {
     const direction = (u: Snapshot["updates"][number]) =>
       /ease|drift|lengthen/.test(`${u.headline} ${u.detail}`.toLowerCase()) ? "ease"
       : /cut|shorten/.test(`${u.headline} ${u.detail}`.toLowerCase()) ? "cut" : null;
@@ -1088,17 +1089,31 @@ export function isSameStory(a: Snapshot["updates"][number], b: Snapshot["updates
   // event family, a shared non-team entity token (player name) in
   // the headlines, a shared team across headline+detail, close in
   // time. Keep in sync with merge-snapshot.mjs + validate-data.mjs.
-  const family = (c: string) => {
-    const k = c.toLowerCase();
-    if (/suspension|suspended|\bban/.test(k)) return "ban";
-    if (/injur/.test(k)) return "injury";
+  // Mutable classification is NOT identity (1 Jan 2027): normalised
+  // labels (Team news, Result / odds) and legacy labels (Suspension,
+  // Injury, Odds move) map through one content-aware family, mirrored
+  // in merge-snapshot.mjs + validate-data.mjs.
+  const family = (u: Snapshot["updates"][number]) => {
+    const k = u.category.toLowerCase();
+    const text = `${u.headline} ${u.detail}`.toLowerCase();
+    const tags = u.tags ?? [];
+    if (/suspension|suspended|\bban/.test(k)
+        || (/team news|club voice/.test(k) && /\bsuspended\b|\bbanned\b|\bsuspension\b/.test(text))) return "ban";
+    if (/injur/.test(k) || tags.includes("injury")
+        || (/team news|club voice/.test(k)
+          && /\bdoubt|doubtful|\bsweat|sweating on|racing to (be fit|face)|thigh|hamstring|ankle|\bknee\b|\bcalf\b|\bgroin\b|\bquad\b|ruled out|sidelined|fitness test|late test|out (until|with|for)\b/.test(text))) return "injury";
+    if (/odds move/.test(k)
+        || (/result \/ odds|odds/.test(k)
+          && /\bodds\b|bookies|shorten|\bcut\b|drift|ease|lengthen|\d+\/\d+|evens/.test(text)
+          && /relegation|drop|go down|odds|bookies|price/.test(text))) return "odds";
     if (/result/.test(k)) return "result";
-    if (/transfer|signing|sale/.test(k)) return "transfer";
-    if (/odds/.test(k)) return "odds";
-    if (/manager/.test(k)) return "manager";
-    return k.trim() || null;
+    if (/transfer|signing|sale/.test(k) || tags.includes("transfer")) return "transfer";
+    if (/contract/.test(k)) return "contract";
+    if (/manager|boardroom|board confidence|dressing/.test(k) || tags.includes("pressure")) return "manager";
+    if (/money|psr|financial|budget/.test(k) || tags.includes("money")) return "money";
+    return k.replace(/\s*rumours?\s*$/, "").trim() || null;
   };
-  const famA = family(a.category); const famB = family(b.category);
+  const famA = family(a); const famB = family(b);
   if (famA !== null && famA === famB) {
     const generic = new Set(["banned","suspended","suspension","injured","injury","doubt","doubtful","sweat","hamstring","thigh","misses","missing","ruled","fitness","return","returns","back","trip","game","match","clash","lose","loses","lost","draw","late","rescues","blow","lead","bottom","christmas","leapfrog","weekend","result","beat","defeat","earn","point","points","target","targets","linked","move","talks","deal","open","leave","could","sign","signing","sale","exit","bookies","odds","relegation","drop","ease","eases","easing","cut","drift","drifts","shorten","shortens","lengthen","price","sack","sacked","appointed","interim","face","games","days","still","three","pair","minute","banked","clear","first","away","season","week","after","rival","below","above","weakened","edge","side","need","them","they","behind","exactly","break","until","from","with","that","this","will","would","could","have","been","were","their","there","about","into","over","under","more","than","then","when","what","only","also","just","like","make","makes","keep","keeps","stay","stays","help","helps","hurt","hurts","watch","confirmed","absence","talisman","racing","limped","problem","pressure","eases","grows","favourite","crucial","manager","sack","race","racing"]);
     const teamWords = new Set(TEAM_ALIASES.flatMap(([, aliases]) => aliases.flatMap((x) => x.split(" "))));
@@ -1112,7 +1127,10 @@ export function isSameStory(a: Snapshot["updates"][number], b: Snapshot["updates
     const entityText = (u: Snapshot["updates"][number], t: Set<string>) =>
       famA === "result" || famA === "ban" || famA === "injury"
         ? entities(updateTokens(`${u.headline} ${u.detail}`)) : entities(t);
-    const sharedEntity = entityText(a, ta).some((w) => entityText(b, tb).includes(w));
+    const sharedEntity = entities(ta).some((w) => entityText(b, tb).includes(w))
+      || entities(tb).some((w) => entityText(a, ta).includes(w))
+      || ((entities(ta).length === 0 || entities(tb).length === 0)
+        && entityText(a, ta).some((w) => entityText(b, tb).includes(w)));
     const teamsA = teamsIn(`${a.headline} ${a.detail}`);
     const teamsB = teamsIn(`${b.headline} ${b.detail}`);
     const sharedTeams = [...teamsA].filter((t) => teamsB.has(t)).length;

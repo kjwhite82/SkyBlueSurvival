@@ -464,15 +464,30 @@ if (Array.isArray(snap.latest)) {
   const TEAMS = ["arsenal","aston villa","villa","bournemouth","brentford","brighton","chelsea","coventry","crystal palace","palace","everton","fulham","hull","ipswich","leeds","liverpool","manchester city","man city","manchester united","man utd","man united","united","newcastle","nottingham forest","forest","sunderland","tottenham","spurs"];
   const teamWords = new Set(TEAMS.flatMap((t) => t.split(" ")));
   const GENERIC = new Set(["banned","suspended","suspension","injured","injury","doubt","doubtful","sweat","hamstring","thigh","misses","missing","ruled","fitness","return","returns","back","trip","game","match","clash","lose","loses","lost","draw","late","rescues","blow","lead","bottom","christmas","leapfrog","weekend","result","beat","defeat","earn","point","points","target","targets","linked","move","talks","deal","open","leave","could","sign","signing","sale","exit","bookies","odds","relegation","drop","ease","eases","easing","cut","drift","drifts","shorten","shortens","lengthen","price","sack","sacked","appointed","interim","face","games","days","still","three","pair","minute","banked","clear","first","away","season","week","after","rival","below","above","weakened","edge","side","need","them","they","behind","exactly","break","until","from","with","that","this","will","would","could","have","been","were","their","there","about","into","over","under","more","than","then","when","what","only","also","just","like","make","makes","keep","keeps","stay","stays","help","helps","hurt","hurts","watch","confirmed","absence","talisman","racing","limped","problem","pressure","eases","grows","favourite","crucial","manager","sack","race"]);
-  const familyOf = (c) => {
-    const k = String(c ?? "").toLowerCase();
-    if (/suspension|suspended|\bban/.test(k)) return "ban";
-    if (/injur/.test(k)) return "injury";
+  // Mutable classification is NOT identity (1 Jan 2027): Space now
+  // emits normalised labels (Team news, Result / odds) while stored
+  // items carry legacy ones (Suspension, Injury, Odds move). Derive
+  // the event family from category + content + tags through one
+  // mapping on both sides, or one story dedupes as two.
+  const familyOf = (u) => {
+    const k = String(u?.category ?? "").toLowerCase();
+    const text = `${u?.headline ?? ""} ${u?.detail ?? ""}`.toLowerCase();
+    const tags = Array.isArray(u?.tags) ? u.tags : [];
+    if (/suspension|suspended|\bban/.test(k)
+        || (/team news|club voice/.test(k) && /\bsuspended\b|\bbanned\b|\bsuspension\b/.test(text))) return "ban";
+    if (/injur/.test(k) || tags.includes("injury")
+        || (/team news|club voice/.test(k)
+          && /\bdoubt|doubtful|\bsweat|sweating on|racing to (be fit|face)|thigh|hamstring|ankle|\bknee\b|\bcalf\b|\bgroin\b|\bquad\b|ruled out|sidelined|fitness test|late test|out (until|with|for)\b/.test(text))) return "injury";
+    if (/odds move/.test(k)
+        || (/result \/ odds|odds/.test(k)
+          && /\bodds\b|bookies|shorten|\bcut\b|drift|ease|lengthen|\d+\/\d+|evens/.test(text)
+          && /relegation|drop|go down|odds|bookies|price/.test(text))) return "odds";
     if (/result/.test(k)) return "result";
-    if (/transfer|signing|sale/.test(k)) return "transfer";
-    if (/odds/.test(k)) return "odds";
-    if (/manager/.test(k)) return "manager";
-    return k.trim() || null;
+    if (/transfer|signing|sale/.test(k) || tags.includes("transfer")) return "transfer";
+    if (/contract/.test(k)) return "contract";
+    if (/manager|boardroom|board confidence|dressing/.test(k) || tags.includes("pressure")) return "manager";
+    if (/money|psr|financial|budget/.test(k) || tags.includes("money")) return "money";
+    return k.replace(/\s*rumours?\s*$/, "").trim() || null;
   };
   const entitiesOf = (h, fam) => new Set(String(h ?? "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/)
     .filter((w) => w.length >= 4 && !teamWords.has(w) && !/^\d+$/.test(w)
@@ -482,11 +497,18 @@ if (Array.isArray(snap.latest)) {
   const sameStory = (a, b) => {
     const norm = (h) => String(h ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
     if (norm(a.headline) && norm(a.headline) === norm(b.headline)) return true;
-    const fam = familyOf(a.category);
-    if (fam === null || fam !== familyOf(b.category)) return false;
+    const fam = familyOf(a);
+    if (fam === null || fam !== familyOf(b)) return false;
     const entityText = (u) => (fam === "result" || fam === "ban" || fam === "injury")
       ? `${u.headline} ${u.detail ?? ""}` : u.headline;
-    const sharedEntity = [...entitiesOf(entityText(a), fam)].some((w) => entitiesOf(entityText(b), fam).has(w));
+    // Entity must anchor in a headline (1 Jan 2027): detail-only
+    // shared words ("Lampard", "options") merged distinct Coventry
+    // injury stories once families normalised.
+    const headA = entitiesOf(a.headline, fam), headB = entitiesOf(b.headline, fam);
+    const sharedEntity = [...headA].some((w) => entitiesOf(entityText(b), fam).has(w))
+      || [...headB].some((w) => entitiesOf(entityText(a), fam).has(w))
+      || ((headA.size === 0 || headB.size === 0)
+        && [...entitiesOf(entityText(a), fam)].some((w) => entitiesOf(entityText(b), fam).has(w)));
     const teamsB = teamsInText(`${b.headline} ${b.detail ?? ""}`);
     const sharedTeams = [...teamsInText(`${a.headline} ${a.detail ?? ""}`)].filter((t) => teamsB.has(t)).length;
     const wa = parseDate(a.date), wb = parseDate(b.date);

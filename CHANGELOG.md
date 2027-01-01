@@ -5,6 +5,19 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 1 January 2027 — v1.18.14 Merge dedupe normalised categories
+- 31 Dec 18:45 publish: Space snapshot normalised Latest
+  categories (Injury/Suspension to Team news, Odds move to
+  Result / odds) broke merge dedupe keys; worker recategorised
+  23 items by hand. Event family now derived from category +
+  content + tags through one mapping in merge, validator and
+  lib, so classification is never identity. Published copy wins
+  exact headline+date (manual recategorisations survive union),
+  and unseen incoming Latest over 3 days old is dropped so
+  manually removed stale items cannot resurface from the Space.
+  Regression tests: tests/ui-v11814.test.mjs + pipeline test.
+  No What's new card (internal plumbing, nothing fans can see).
+
 ## 31 December 2026 — v1.18.13 What's new caught up + drift guard
 - Kevin: What's new sat at 29 Dec / v1.17.3 despite many
   user-facing changes 30-31 Dec. Page now carries plain-English
