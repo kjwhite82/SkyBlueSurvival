@@ -213,15 +213,16 @@ describe("performance budgets (static, no Lighthouse in sandbox)", () => {
   const gz = (f) => gzipSync(readFileSync(join(root, f))).length;
   test("bundle, css and data within budget", () => {
     expect(gz("assets/app.js")).toBeLessThan(160_000);   // ~96KB today
-    expect(gz("assets/app.css")).toBeLessThan(25_000);   // ~8KB today
+    expect(gz("assets/app.css")).toBeLessThan(40_000);   // incl. self-hosted Archivo subset data URIs (v1.18.18)
     expect(gz("data.json")).toBeLessThan(40_000);        // ~11KB today
     expect(statSync(join(root, "assets/badge.png")).size).toBeLessThan(250_000);
     expect(statSync(join(root, "assets/og.png")).size).toBeLessThan(400_000);
   });
-  test("fonts load via link/preconnect, no @import chain (v1.5.8)", () => {
+  test("Archivo self-hosted subset, no Google Fonts (v1.18.18)", () => {
     expect(read("src/theme.css")).not.toContain("@import url");
+    expect(read("src/theme.css")).toContain("data:font/woff2;base64,");
     const html = read("index.html");
-    expect(html).toContain('rel="preconnect" href="https://fonts.googleapis.com"');
-    expect(html.match(/family=Archivo/g)).toHaveLength(1);
+    expect(html).not.toContain("fonts.googleapis.com");
+    expect(html).not.toContain("fonts.gstatic.com");
   });
 });

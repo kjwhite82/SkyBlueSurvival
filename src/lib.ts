@@ -2179,9 +2179,10 @@ export function countdownState(
  * Dynamic hero verdict, generated from live data every render (hourly
  * refresh): gap to the drop, last result, Opta survival %, bookmaker
  * odds, next opponent and how close that game is. Style chosen by
- * Kevin 23 Dec 2026: "Four clear, doubters rattled — Chelsea, you're
- * next." The stored snapshot heroVerdict is no longer used, so the
- * line can never go stale after a result.
+ * Kevin 23 Dec 2026 bravado only when form earns it; 1 Jan 2027:
+ * poor form (<=2 pts from last five) gets honest tone — "Cushion
+ * intact, form alarming — Liverpool away next. Time to respond."
+ * No "doubters rattled / you're next / beat them" on a losing run.
  */
 const NUMBER_WORDS = ["No points","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"];
 export function computedVerdict(args: {
@@ -2196,6 +2197,7 @@ export function computedVerdict(args: {
   nextVenue?: "H" | "A";
   nextDate?: string;
   lastResult?: string;
+  recentForm?: string[];
   daysToNext?: number | null;
   focus?: HeroGameweekFocus;
 }): { lead: string; rest: string } {
@@ -2203,8 +2205,17 @@ export function computedVerdict(args: {
   const opta = `${optaSurvival.toFixed(1)}%`;
   const nextName = args.nextOpponent ? shortTeam(args.nextOpponent) : undefined;
   const gapWord = NUMBER_WORDS[Math.abs(cushion)] ?? `${Math.abs(cushion)}`;
-  const lead =
-    pos >= 18
+  const formPts = (args.recentForm ?? []).slice(-5)
+    .reduce((sum, r) => sum + (r === "W" ? 3 : r === "D" ? 1 : 0), 0);
+  const poorForm = (args.recentForm?.length ?? 0) >= 3 && formPts <= 2;
+  const venueWord = args.nextVenue === "H" ? "at home" : "away";
+  const lead = poorForm
+    ? pos >= 18
+      ? `In the drop, form alarming${nextName ? ` — ${nextName} ${venueWord} next.` : "."}`
+      : cushion === 0
+        ? `Level with the drop, form alarming${nextName ? ` — ${nextName} ${venueWord} next.` : "."}`
+        : `Cushion intact, form alarming${nextName ? ` — ${nextName} ${venueWord} next.` : "."}`
+    : pos >= 18
       ? `In the drop, doubters circling${nextName ? ` — ${nextName}, you're next!` : "."}`
       : cushion === 0
         ? `Level with the drop, doubters rattled${nextName ? ` — ${nextName}, you're next!` : "."}`
@@ -2217,7 +2228,7 @@ export function computedVerdict(args: {
   const dayName = args.nextDate?.match(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/)?.[1];
   const dayFull = dayName ? {Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday",Sat:"Saturday",Sun:"Sunday"}[dayName] : undefined;
   const when = args.daysToNext === 0 ? "today" : args.daysToNext === 1 ? "tomorrow" : dayFull;
-  const approach = !nextName ? ""
+  const approach = !nextName || poorForm ? ""
     : ` ${nextName} ${args.nextVenue === "H" ? "at home" : "away"}${when ? ` ${when}` : ""}. Beat them, and watch them panic below us.`;
   // Orphan guard (v1.4.1): bind the final words of lead/rest with
   // non-breaking spaces so "…panic below / us." can never strand
@@ -2257,7 +2268,9 @@ export function computedVerdict(args: {
   }
   return {
     lead: bindTail(`${mw}${lead}`),
-    rest: bindTail(`${last}${ordinal(pos)} on ${args.points} points, ${gamesLeft} games left. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.${approach}`),
+    rest: bindTail(poorForm
+      ? `${ordinal(pos)} on ${args.points} points, ${gamesLeft} games left. Time to respond. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.`
+      : `${last}${ordinal(pos)} on ${args.points} points, ${gamesLeft} games left. Opta give us ${opta} to stay up; the bookies still price us at ${bookiesOdds} to go down.${approach}`),
   };
 }
 

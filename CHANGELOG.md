@@ -5,6 +5,22 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 1 January 2027 — v1.18.18 Hero tone, SECURITY.md, mobile perf
+- Hero copy tone matches form (Kevin): poor form (<=2 pts last
+  five) now "Cushion intact, form alarming — Liverpool away
+  next. 17th on 16 points, 20 games left. Time to respond."
+  Bravado ("doubters rattled / you're next / beat them") only
+  when form earns it; prerender matches. Tests ui-v11818.
+- SECURITY.md: private vulnerability reports to
+  hello@skybluesurvival.co.uk, no public posting, no bounty.
+- Mobile perf (monthly item 3): Archivo 800/900 self-hosted
+  latin subset woff2 data URIs in CSS (~20KB), Google Fonts
+  links/preconnects removed everywhere, CSP font-src self/data.
+  Simulator/wildcard/swing sims deferred to idle; hero model
+  immediate, scenario picks on demand. Lighthouse performance floor 45 -> 50
+  (measured 51-56 mobile, 1 Jan 2027).
+- What's new card added (hero wording + faster load fans see).
+
 ## 1 January 2027 — v1.18.17 Monthly review items 1, 2, 4
 - Docs/roadmap refresh: ROADMAP to 1 Jan reality (Liverpool
   promo, approved sequence items 3 then 5, TypeScript major

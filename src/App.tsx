@@ -1334,9 +1334,19 @@ function useSimulations(
       jobs.push({ key: "scenario", scenario: picks, cityDeducted: wildcard });
     }
     const nextMw = snap.fixtures[0]?.matchweek;
-    if (nextMw) jobs.push({ key: "win", scenario: { [nextMw]: "W" }, cityDeducted: false });
-    jobs.push({ key: "city", scenario: {}, cityDeducted: true });
+    const deferred: SimJob[] = [];
+    if (nextMw) deferred.push({ key: "win", scenario: { [nextMw]: "W" }, cityDeducted: false });
+    deferred.push({ key: "city", scenario: {}, cityDeducted: true });
+    // Hero model now; simulator/wildcard/swing deferred to idle so
+    // first paint + LCP never compete with 18,000 extra seasons
+    // (v1.18.18 mobile perf). Scenario picks stay on demand.
     postJobsRef.current(snap, jobs, scenarioFor);
+    const runDeferred = () => {
+      if (fingerprintRef.current === fingerprint) postJobsRef.current(snap, deferred);
+    };
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback;
+    if (ric) ric(runDeferred, { timeout: 6000 });
+    else setTimeout(runDeferred, 3000);
   }, [snap]);
 
   // Scenario picks: one job per distinct set of picks; the previous
@@ -1646,6 +1656,7 @@ export function App() {
       nextVenue: nextFixture?.venue,
       nextDate: nextFixture?.date,
       lastResult: cov.form?.[cov.form.length - 1],
+      recentForm: cov.form,
       daysToNext: daysUntilFixture(nextFixture?.date, snap.asOf),
       focus,
     });

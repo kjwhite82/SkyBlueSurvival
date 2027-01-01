@@ -9,7 +9,7 @@
 //
 // Fails (exit 1) on: axe serious/critical violations, or a Lighthouse
 // category below its floor. Floors are regression guards, not targets:
-// performance 45 (mobile, throttled; measured 51 on 22 Dec 2026 — long page + Monte Carlo on load, a known weak spot),
+// performance 50 (mobile, throttled; measured 51-56 on 1 Jan 2027 after self-hosted font + deferred sims, v1.18.18),
 // accessibility 95, best-practices 90, SEO 95. Axe moderate/minor
 // violations warn. Exit 2 = could not run (no browser / tool missing).
 // Reports land in visual-check-output/ (gitignored).
@@ -28,7 +28,7 @@ const outIdx = args.indexOf("--out");
 const OUT = outIdx >= 0 ? args[outIdx + 1] : join(siteDir, "visual-check-output");
 mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const FLOORS = { performance: 45, accessibility: 95, "best-practices": 90, seo: 95 };
+const FLOORS = { performance: 50, accessibility: 95, "best-practices": 90, seo: 95 };
 
 function findChrome() {
   if (process.env.CHROME_PATH && existsSync(process.env.CHROME_PATH)) return process.env.CHROME_PATH;

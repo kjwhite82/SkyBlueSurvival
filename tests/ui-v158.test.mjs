@@ -55,15 +55,14 @@ describe("ui v1.5.8 before-Chelsea fixes", () => {
     expect(statSync(join(root, "assets/badge-160.webp")).size).toBeLessThan(20_000);
     expect(statSync(join(root, "assets/badge-352.webp")).size).toBeLessThan(20_000);
   });
-  test("fonts via link/preconnect, no @import chain; CLS reserves", () => {
+  test("fonts self-hosted subset, no Google Fonts/@import; CLS reserves", () => {
     for (const f of ["index.html", "whats-new.html",
       "coventry-relegation-odds.html", "will-coventry-stay-up.html",
       "premier-league-relegation-predictor.html"]) {
       const html = read(f);
       expect(html).not.toContain("@import url");
-      expect(html).toContain('rel="preconnect" href="https://fonts.googleapis.com"');
-      expect(html).toContain('rel="preconnect" href="https://fonts.gstatic.com" crossorigin');
-      expect(html).toContain("family=Archivo");
+      expect(html).not.toContain("fonts.googleapis.com");
+      expect(html).not.toContain("fonts.gstatic.com");
     }
     expect(read("src/theme.css")).not.toContain("@import url");
     const app = read("src/App.tsx");
