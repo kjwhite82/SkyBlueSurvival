@@ -1090,14 +1090,6 @@
     ],
     "sources": [
       {
-        "label": "Crystal Palace relegation price 5/7, 30 November 2026",
-        "url": "https://gottheodds.com/premier-league/relegation-odds/"
-      },
-      {
-        "label": "Manchester United Opta relegation chance and prices verified 21 December, checked 22 December 2026",
-        "url": "https://sideaction.co.uk/sportsbook/news/man-utd-relegation-odds-2026-27-bottom-at-christmas-opta-pochettino/"
-      },
-      {
         "label": "Coventry City v Chelsea bookmakers' match odds, 22 December 2026",
         "url": "https://www.tipmantips.com/news/premier-league-christmas-fixtures-odds/"
       },
@@ -1208,6 +1200,14 @@
       {
         "label": "Opta relegation percentages and predicted points for Sunderland and Crystal Palace",
         "url": "https://allsport.com.ng/2026/12/20/supercomputer-has-updated-its-prediction-for-the-final-2026-27-premier-league-table-following-the-last-month-of-2026-27-season/"
+      },
+      {
+        "label": "Relegation odds via bet365 including Sunderland and Crystal Palace",
+        "url": "https://www.compare.bet/betting/football/english-premier-league/relegation-odds"
+      },
+      {
+        "label": "Coventry City v Chelsea bookmakers' match odds, updated 25 December 2026",
+        "url": "https://bettingworlds.com/coventry-city-vs-chelsea-2026-12-27/"
       }
     ],
     "table": [
@@ -2316,17 +2316,17 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2027-01-01T13:14:22.590Z",
+      "mergedAt": "2027-01-01T18:43:08.424Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "18-18",
-      "editorialItemsAdded": 1,
+      "editorialItemsAdded": 9,
       "kickoffWarnings": [],
       "optaAsOf": "31 December 2026",
       "oddsAsOf": "1 January 2027",
       "editorialNewestDate": "2027-01-01",
-      "sourcesDated": 26,
-      "sourcesUndated": 4
+      "sourcesDated": 25,
+      "sourcesUndated": 5
     },
     "latest": [
       {
@@ -2392,6 +2392,15 @@
         "tags": [
           "transfer"
         ]
+      },
+      {
+        "category": "Contract",
+        "date": "31 Dec 2026",
+        "detail": "Tatsuhiro Sakamoto has signed a new contract with the Sky Blues. Securing him for the run-in helps our fight to stay clear of the drop zone.",
+        "headline": "Sakamoto signs new deal",
+        "impact": "watch",
+        "sourceLabel": "CCFC",
+        "sourceUrl": "https://www.ccfc.co.uk/news/2026/december/31/tatsuhiro-sakamoto-signs-new-coventry-city-contract/"
       },
       {
         "category": "Result / odds",
@@ -3186,8 +3195,8 @@
     "optaAsOf": "31 December 2026"
   },
   "status": {
-    "asOf": "2027-01-01T12:30:03.447Z",
-    "attemptedAt": "2027-01-01T12:29:02.335Z",
+    "asOf": "2027-01-01T18:30:29.817Z",
+    "attemptedAt": "2027-01-01T18:28:58.666Z",
     "error": "MATCH STATS MISSING ALERT: Coventry City 1-3 Brentford is full-time but no complete FotMob/BBC Sport possession/shots/shots-on-target set was captured; matchStats omitted entirely (all-or-nothing, no xG, never mixed or invented).",
     "items": {
       "core": {
@@ -3195,24 +3204,25 @@
         "warnings": []
       },
       "editorial": {
-        "fixtureOdds": "ok (0 completed, 0 partial/decimal stripped)",
-        "latest": "partial ok (3 new, 79 stored, newest 1 Jan 2027, 60.1s; 1 batch(es) timed out/failed, completed items kept)",
+        "fixtureOdds": "kept stored",
+        "latest": "partial ok (2 new, 81 stored, newest 1 Jan 2027, 60.0s; 2 batch(es) timed out/failed, completed items kept)",
         "latestTiming": "60.0s",
         "matchStats": "MATCH STATS MISSING ALERT: Coventry City 1-3 Brentford is full-time but no complete FotMob/BBC Sport possession/shots/shots-on-target set was captured; matchStats omitted entirely (all-or-nothing, no xG, never mixed or invented).",
-        "matchStatsTiming": "16.9s",
-        "odds": "kept stored (no single named bookmaker's full priced market captured)",
-        "oddsOptaTiming": "60.1s",
-        "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 30 December 2026)",
+        "matchStatsTiming": "19.7s",
+        "odds": "kept stored (odds/opta extraction exceeded 89s deadline)",
+        "oddsOptaTiming": "90.0s",
+        "officialClubSite": "official club site checked, tile added: \"King's rallying call to fans\" (1 Jan 2027), \"Sakamoto signs new deal\" (31 Dec 2026)",
+        "opta": "kept stored",
         "pundits": "post-match search ran (BBC MOTD/Sky/TNT-Amazon/local after Coventry City 1-3 Brentford (Wed 30 Dec)): 0 new verified verdict(s), 29 stored",
-        "punditsTiming": "16.8s",
-        "punditsManual": "searched manually 1 Jan 2027: Chris Sutton BBC take found but held — 30-cap would drop Shearer Aug arc and fail gate; published set retained",
-        "oddsManual": "rechecked manually 1 Jan 2027 (FootballWhispers/Squawka): Ipswich 1/4, Manchester City 8/13, Coventry 4/6 — unchanged"
+        "punditsTiming": "23.2s",
+        "oddsManual": "rechecked manually 1 Jan 2027 evening (Squawka/FootballWhispers): Ipswich 1/4, Manchester City 8/13, Coventry 4/6 — unchanged",
+        "punditsManual": "searched manually 1 Jan 2027 evening: Sutton 1 Jan BBC take already published; Shearer same-day take held — 30-cap would drop Aug arc"
       }
     },
     "key": "league-snapshot",
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2027-01-01T12:45:40.845Z"
+    "checkedAt": "2027-01-01T18:43:08.427Z"
   }
 }
