@@ -441,7 +441,7 @@ if (Array.isArray(snap.latest)) {
         && !/\bour\b|coventry/.test(headline);
       const detailText = String(item.detail ?? "").toLowerCase();
       const ours = !rivalSubject && (/\bour\b|\bus\b|coventry|lampard/.test(headline)
-        || /lampard|leaves us|our (fight|injured list|key man|threat|striker|squad|options|cushion|chelsea clash)|one fewer (option|player|man) as we|fewer options? as we|as we (defend|fight|protect|chase)|we (are|re) (shorter|thinner|without)/.test(text)
+        || /lampard|leaves us|our (fight|injured list|key man|threat|striker|squad|options|cushion|chelsea clash)|our [a-z]+(?: [a-z]+)? is (banned|suspended|out|injured|missing|unavailable|sidelined)|we (head|travel|go|face|play|host)[^.]* without (him|her|them)|one less (shield|option|player|man)|leaves us without|one fewer (option|player|man) as we|fewer options? as we|as we (defend|fight|protect|chase)|we (are|re) (shorter|thinner|without)/.test(text)
         || /^(coventry|sky blues)\b/.test(detailText));
       const rivalAbsence = rivalSubject
         || /^(arsenal|aston villa|villa|bournemouth|brentford|brighton|chelsea|crystal palace|palace|everton|fulham|hull|ipswich|leeds|liverpool|manchester city|man city|manchester united|man utd|man united|bottom united|united|newcastle|nottingham forest|forest|sunderland|tottenham|spurs)\b/.test(detailText)
@@ -449,7 +449,10 @@ if (Array.isArray(snap.latest)) {
       const beneficiaryHurts = /edge to .*below us|points we would rather|need them to lose/.test(text);
       // Ambiguous owner = Watch, never default Helps (Yirenkyi
       // ban shipped Helps, 29 Dec 2026).
-      const expected = confirmedOut && !doubt
+      const opponentReturn = /\b(back|returns?|returning|fit again|available again)\b[^.]*\b(strengthening them|strengthens them|against us|to face us|for our (clash|game|match|trip))\b/.test(text)
+        || /\b(get|gets|welcome|welcomes)\b[^.]*\bback\b[^.]*\bstrengthening them\b/.test(text);
+      const expected = opponentReturn && !doubt ? "hurts"
+        : confirmedOut && !doubt
         ? (ours || beneficiaryHurts ? "hurts" : rivalAbsence ? "helps" : "watch")
         : (doubt || /team news|club voice/.test(category) ? "watch" : null);
       if (expected && item.impact !== expected)

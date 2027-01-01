@@ -1275,6 +1275,11 @@ export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["update
       const headlineText = u.headline.toLowerCase();
       const doubt = /\bdoubt|doubtful|sweat|monitored|fitness test|late test|racing to (be fit|face)/.test(text);
       const confirmedOut = /\bout (until|with|for)\b|\bruled out\b|\bmiss(es|ing)?\b|\bsuspended\b|\bbanned\b|\bsidelined\b|\bunavailable\b|\blose(s)?\b.*\binjur|remain(s)? on .*injured list|not expect .* back before/.test(text);
+      // Next-opponent return strengthening them Hurts (Kerkez,
+      // Kevin 1 Jan 2027); a possible return/doubt stays Watch.
+      const opponentReturn = /\b(back|returns?|returning|fit again|available again)\b[^.]*\b(strengthening them|strengthens them|against us|to face us|for our (clash|game|match|trip))\b/.test(text)
+        || /\b(get|gets|welcome|welcomes)\b[^.]*\bback\b[^.]*\bstrengthening them\b/.test(text);
+      if (opponentReturn && !doubt) return { ...u, impact: "hurts" as const };
       if (confirmedOut && !doubt) {
         // Subject, not gap wording: "Palace lose three to injury …
         // four behind us" is a RIVAL absence (Helps) — the "us" is
@@ -1287,7 +1292,7 @@ export function applyImpactRules(updates: Snapshot["updates"]): Snapshot["update
           && !/\bour\b|coventry/.test(headlineText);
         const detailText = (u.detail ?? "").toLowerCase();
         const ours = !rivalSubject && (/\bour\b|\bus\b|coventry|lampard/.test(headlineText)
-          || /lampard|leaves us|our (fight|injured list|key man|threat|striker|squad|options|cushion|chelsea clash)|one fewer (option|player|man) as we|fewer options? as we|as we (defend|fight|protect|chase)|we (are|re) (shorter|thinner|without)|^(coventry|sky blues)\b/.test(text)
+          || /lampard|leaves us|our (fight|injured list|key man|threat|striker|squad|options|cushion|chelsea clash)|our [a-z]+(?: [a-z]+)? is (banned|suspended|out|injured|missing|unavailable|sidelined)|we (head|travel|go|face|play|host)[^.]* without (him|her|them)|one less (shield|option|player|man)|leaves us without|one fewer (option|player|man) as we|fewer options? as we|as we (defend|fight|protect|chase)|we (are|re) (shorter|thinner|without)|^(coventry|sky blues)\b/.test(text)
           || /^(coventry|sky blues)\b/.test(detailText));
         const rivalAbsence = rivalSubject
           || /^(arsenal|aston villa|villa|bournemouth|brentford|brighton|chelsea|crystal palace|palace|everton|fulham|hull|ipswich|leeds|liverpool|manchester city|man city|manchester united|man utd|man united|bottom united|united|newcastle|nottingham forest|forest|sunderland|tottenham|spurs)\b/.test(detailText)

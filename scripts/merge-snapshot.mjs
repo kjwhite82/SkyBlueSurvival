@@ -727,7 +727,11 @@ function mergeItems(pubItems, incItems, cap) {
     if (!oddsMove && /injur|suspension|suspended|team news|club voice/.test(category)) {
       const doubt = /\bdoubt|doubtful|sweat|monitored|fitness test|late test|racing to (be fit|face)/.test(text);
       const confirmedOut = /\bout (until|with|for)\b|\bruled out\b|\bmiss(es|ing)?\b|\bsuspended\b|\bbanned\b|\bsidelined\b|\bunavailable\b|\blose(s)?\b.*\binjur|remain(s)? on .*injured list|not expect .* back before/.test(text);
-      if (confirmedOut && !doubt) {
+      const opponentReturn = /\b(back|returns?|returning|fit again|available again)\b[^.]*\b(strengthening them|strengthens them|against us|to face us|for our (clash|game|match|trip))\b/.test(text)
+        || /\b(get|gets|welcome|welcomes)\b[^.]*\bback\b[^.]*\bstrengthening them\b/.test(text);
+      if (opponentReturn && !doubt) impact = "hurts";
+      else if (confirmedOut && !doubt) {
+
         // Rival headline subject = Helps even when detail says
         // "four behind us" (Palace, Kevin 27 Dec 2026); bare
         // gap "us" never makes a rival injury Hurts.
@@ -735,7 +739,7 @@ function mergeItems(pubItems, incItems, cap) {
           && !/\bour\b|coventry/.test(headlineText);
         const detailText = String(u.detail ?? "").toLowerCase();
         const ours = !rivalSubject && (/\bour\b|\bus\b|coventry|lampard/.test(headlineText)
-          || /lampard|leaves us|our (fight|injured list|key man|threat|striker|squad|options|cushion|chelsea clash)|one fewer (option|player|man) as we|fewer options? as we|as we (defend|fight|protect|chase)|we (are|re) (shorter|thinner|without)/.test(text)
+          || /lampard|leaves us|our (fight|injured list|key man|threat|striker|squad|options|cushion|chelsea clash)|our [a-z]+(?: [a-z]+)? is (banned|suspended|out|injured|missing|unavailable|sidelined)|we (head|travel|go|face|play|host)[^.]* without (him|her|them)|one less (shield|option|player|man)|leaves us without|one fewer (option|player|man) as we|fewer options? as we|as we (defend|fight|protect|chase)|we (are|re) (shorter|thinner|without)/.test(text)
           || /^(coventry|sky blues)\b/.test(detailText));
         const rivalAbsence = rivalSubject
           || /^(arsenal|aston villa|villa|bournemouth|brentford|brighton|chelsea|crystal palace|palace|everton|fulham|hull|ipswich|leeds|liverpool|manchester city|man city|manchester united|man utd|man united|bottom united|united|newcastle|nottingham forest|forest|sunderland|tottenham|spurs)\b/.test(detailText)

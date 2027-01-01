@@ -253,7 +253,11 @@ tracker" instructions with one feed:
 > moves, and directional fixture congestion. Confirmed absence
 > direction is mechanical: our player confirmed out = `hurts`,
 > a rival confirmed out = `helps` (Palace lose three to injury),
-> a doubt = `watch` — including when the story is filed as Team
+> a doubt = `watch`; our next opponent getting a player back /
+> returning and strengthening them for our game = `hurts`
+> (Kerkez back for Liverpool, 1 Jan 2027), while a possible
+> return that is still a doubt stays `watch` — including when
+> the story is filed as Team
 > news/Club voice. Judge by whose player is out, not by gap
 > wording like "behind us" in the detail — and name the club in
 > the headline or first sentence so direction is never guessed:

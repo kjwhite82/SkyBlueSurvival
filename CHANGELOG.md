@@ -5,6 +5,21 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 1 January 2027 — v1.18.20 Onyeka/Kerkez impact direction
+- Kevin spotted "Onyeka banned for Liverpool" under Watch: a
+  Coventry absence is Hurts. Ownership signals now include
+  "Our <player> is banned/suspended/out…", "we head/travel/face
+  … without him/her/them" and "one less shield/option" in
+  lib/merge/validator (three mirrored copies).
+- "Kerkez back for Liverpool" Watch -> Hurts: next opponent
+  getting a player back and strengthening them for our game is
+  Hurts; a possible return that is still a doubt stays Watch.
+  Refresh prompt updated to match.
+- Audited every stored Latest absence/return tile: Onyeka and
+  Kerkez were the only wrong labels. Tests ui-v11820 (lib,
+  merge, validator fail-closed, stored-tile audit).
+- What's new card added (visible label correction).
+
 ## 1 January 2027 — v1.18.19 Pundit arcs protected, publish guard
 - Pundit cap 30 now reserves Changed tune? arc anchors (earliest
   take where sentiment changed) before filling newest-first, so a
