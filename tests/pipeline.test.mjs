@@ -84,16 +84,27 @@ describe("validate-data gate", () => {
   });
   test("played spread fails without --allow-spread", () => {
     const { path } = tmpData((d) => {
-      const t = d.snapshot.table.find((x) => x.team === "Chelsea");
+      const t = d.snapshot.table.find((x) => x.lost > 0);
       t.played -= 1; t.lost -= 1; // arithmetic stays valid, spread = 1
       // A genuinely in-progress round legitimately allows spread 1;
-      // settle the round so this test isolates the no-flag failure.
-      for (const f of d.snapshot.weekend.fixtures) {
-        f.homeGoals ??= 0; f.awayGoals ??= 0;
-        f.homeScore ??= f.homeGoals; f.awayScore ??= f.awayGoals;
+      // settle BOTH rounds so this test isolates the no-flag failure.
+      // Settling only weekend.fixtures broke once weekend.next kicked
+      // off (MW19, Leeds v Everton 20:00 1 Jan 2027): the 20:45
+      // publish data had checkedAt inside the next-round window, the
+      // validator rightly allowed spread 1, and this test blocked
+      // the publish gate.
+      const rounds = [d.snapshot.weekend.fixtures,
+        d.snapshot.weekend.next?.fixtures ?? []];
+      for (const fixtures of rounds) {
+        for (const f of fixtures) {
+          f.homeGoals ??= 0; f.awayGoals ??= 0;
+          f.homeScore ??= f.homeGoals; f.awayScore ??= f.awayGoals;
+        }
       }
     });
-    expect(run("validate-data.mjs", [path]).status).toBe(1);
+    const r = run("validate-data.mjs", [path]);
+    expect(r.stderr).toContain("played spread is 1");
+    expect(r.status).toBe(1);
   });
   test("played spread 1 passes while weekend.next round window is open", () => {
     const { path } = tmpData((d) => {

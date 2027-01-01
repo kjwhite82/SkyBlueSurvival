@@ -5,6 +5,15 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 1 January 2027 — v1.18.24 Played-spread test unblocks publish
+- Pipeline test "played spread fails without --allow-spread"
+  settled only weekend.fixtures; once weekend.next kicked off
+  (MW19 Leeds v Everton 20:00) the validator rightly allowed
+  spread 1 inside the next-round window, so the test failed on
+  20:45 publish data and blocked the gate. Test now settles
+  both rounds and asserts the spread error specifically.
+- No What's new card (internal test plumbing).
+
 ## 1 January 2027 — v1.18.23 Club-site check via sitemap
 - Refresh Engine sync proved search alone misses fresh
   ccfc.co.uk articles (index lag, client-rendered pages);
