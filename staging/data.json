@@ -1090,14 +1090,6 @@
     ],
     "sources": [
       {
-        "label": "Coventry City v Chelsea bookmakers' match odds, 22 December 2026",
-        "url": "https://www.tipmantips.com/news/premier-league-christmas-fixtures-odds/"
-      },
-      {
-        "label": "Coventry City v Chelsea margin-free market percentages, updated 25 December 2026",
-        "url": "https://tipskick.com/premier-league/coventry-vs-chelsea-2026-12-27/"
-      },
-      {
         "label": "Premier League title odds supporting market strength, accurate as of 22 December 2026",
         "url": "https://Oddspedia.com/insights/football/premier-league-winner-odds"
       },
@@ -1170,7 +1162,7 @@
         "url": "https://staging.sportsbookreview.com/picks/soccer/premier-league-championship-odds/"
       },
       {
-        "label": "Relegation odds rechecked 31 December 2026 — Squawka 30 December set: Ipswich 1/4, Coventry 4/6, Crystal Palace 11/8",
+        "label": "Relegation odds rechecked 1 January 2027 — Ipswich 1/4, Manchester City 8/13, Coventry 4/6, Crystal Palace 11/8, Fulham 2/1, Sunderland 11/4, Manchester United 14/1 (Squawka)",
         "url": "https://www.squawka.com/en/outright-markets/premier-league-relegation-odds-30-12-2026/"
       },
       {
@@ -1208,6 +1200,14 @@
       {
         "label": "Coventry City v Chelsea bookmakers' match odds, updated 25 December 2026",
         "url": "https://bettingworlds.com/coventry-city-vs-chelsea-2026-12-27/"
+      },
+      {
+        "label": "Crystal Palace relegation price 5/7, 30 November 2026",
+        "url": "https://gottheodds.com/premier-league/relegation-odds/"
+      },
+      {
+        "label": "Manchester United Opta relegation chance and prices verified 21 December, checked 22 December 2026",
+        "url": "https://sideaction.co.uk/sportsbook/news/man-utd-relegation-odds-2026-27-bottom-at-christmas-opta-pochettino/"
       }
     ],
     "table": [
@@ -2100,65 +2100,75 @@
       ],
       "matchweek": 18,
       "next": {
-        "matchweek": 19,
+        "cushionAfter": 3,
+        "cushionBefore": 3,
         "fixtures": [
           {
-            "home": "Leeds United",
             "away": "Everton",
             "date": "Fri 1 Jan",
+            "home": "Leeds United",
             "kickoff": "20:00",
-            "kickoffAt": "2027-01-01T20:00:00.000Z",
-            "wanted": "home"
+            "wanted": "home",
+            "kickoffAt": "2027-01-01T20:00:00.000Z"
           },
           {
-            "home": "Brighton",
             "away": "Manchester United",
             "date": "Sat 2 Jan",
+            "home": "Brighton",
             "kickoff": "12:30",
-            "kickoffAt": "2027-01-02T12:30:00.000Z",
-            "wanted": "home"
+            "wanted": "home",
+            "kickoffAt": "2027-01-02T12:30:00.000Z"
           },
           {
-            "home": "Arsenal",
             "away": "Ipswich Town",
             "date": "Sat 2 Jan",
+            "home": "Arsenal",
             "kickoff": "15:00",
-            "kickoffAt": "2027-01-02T15:00:00.000Z",
-            "wanted": "home"
+            "wanted": "home",
+            "kickoffAt": "2027-01-02T15:00:00.000Z"
           },
           {
-            "home": "Brentford",
             "away": "Crystal Palace",
             "date": "Sat 2 Jan",
+            "home": "Brentford",
             "kickoff": "15:00",
-            "kickoffAt": "2027-01-02T15:00:00.000Z",
-            "wanted": "home"
+            "wanted": "home",
+            "kickoffAt": "2027-01-02T15:00:00.000Z"
           },
           {
-            "home": "Liverpool",
             "away": "Coventry City",
             "date": "Sat 2 Jan",
+            "home": "Liverpool",
             "kickoff": "15:00",
-            "kickoffAt": "2027-01-02T15:00:00.000Z",
-            "wanted": "away"
+            "wanted": "away",
+            "kickoffAt": "2027-01-02T15:00:00.000Z"
           },
           {
-            "home": "Nottingham Forest",
             "away": "Fulham",
             "date": "Sat 2 Jan",
+            "home": "Nottingham Forest",
             "kickoff": "15:00",
-            "kickoffAt": "2027-01-02T15:00:00.000Z",
-            "wanted": "home"
+            "wanted": "home",
+            "kickoffAt": "2027-01-02T15:00:00.000Z"
           },
           {
-            "home": "Sunderland",
             "away": "Hull City",
             "date": "Sat 2 Jan",
+            "home": "Sunderland",
             "kickoff": "15:00",
-            "kickoffAt": "2027-01-02T15:00:00.000Z",
-            "wanted": "away"
+            "wanted": "away",
+            "kickoffAt": "2027-01-02T15:00:00.000Z"
+          },
+          {
+            "away": "Tottenham Hotspur",
+            "date": "Sun 3 Jan",
+            "home": "Manchester City",
+            "kickoff": "16:30",
+            "wanted": "home",
+            "kickoffAt": "2027-01-03T16:30:00.000Z"
           }
-        ]
+        ],
+        "matchweek": 19
       },
       "flipsAt": "2026-12-31T21:07:30.000Z"
     },
@@ -2316,11 +2326,11 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2027-01-01T18:43:08.424Z",
+      "mergedAt": "2027-01-01T19:47:21.524Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "18-18",
-      "editorialItemsAdded": 9,
+      "editorialItemsAdded": 8,
       "kickoffWarnings": [],
       "optaAsOf": "31 December 2026",
       "oddsAsOf": "1 January 2027",
@@ -3195,34 +3205,35 @@
     "optaAsOf": "31 December 2026"
   },
   "status": {
-    "asOf": "2027-01-01T18:30:29.817Z",
-    "attemptedAt": "2027-01-01T18:28:58.666Z",
-    "error": "MATCH STATS MISSING ALERT: Coventry City 1-3 Brentford is full-time but no complete FotMob/BBC Sport possession/shots/shots-on-target set was captured; matchStats omitted entirely (all-or-nothing, no xG, never mixed or invented).",
+    "asOf": "2027-01-01T19:43:55.384Z",
+    "attemptedAt": "2027-01-01T19:42:46.498Z",
+    "error": "EDITORIAL STALE: Latest timed out in 60.0s; stored feed unchanged, newest story 1 Jan 2027.",
     "items": {
       "core": {
         "accepted": true,
         "warnings": []
       },
       "editorial": {
-        "fixtureOdds": "kept stored",
-        "latest": "partial ok (2 new, 81 stored, newest 1 Jan 2027, 60.0s; 2 batch(es) timed out/failed, completed items kept)",
+        "fixtureOdds": "ok (0 completed, 0 partial/decimal stripped)",
+        "latest": "EDITORIAL STALE: Latest timed out in 60.0s; stored feed unchanged, newest story 1 Jan 2027.",
         "latestTiming": "60.0s",
-        "matchStats": "MATCH STATS MISSING ALERT: Coventry City 1-3 Brentford is full-time but no complete FotMob/BBC Sport possession/shots/shots-on-target set was captured; matchStats omitted entirely (all-or-nothing, no xG, never mixed or invented).",
-        "matchStatsTiming": "19.7s",
-        "odds": "kept stored (odds/opta extraction exceeded 89s deadline)",
-        "oddsOptaTiming": "90.0s",
-        "officialClubSite": "official club site checked, tile added: \"King's rallying call to fans\" (1 Jan 2027), \"Sakamoto signs new deal\" (31 Dec 2026)",
-        "opta": "kept stored",
-        "pundits": "post-match search ran (BBC MOTD/Sky/TNT-Amazon/local after Coventry City 1-3 Brentford (Wed 30 Dec)): 0 new verified verdict(s), 29 stored",
-        "punditsTiming": "23.2s",
-        "oddsManual": "rechecked manually 1 Jan 2027 evening (Squawka/FootballWhispers): Ipswich 1/4, Manchester City 8/13, Coventry 4/6 — unchanged",
-        "punditsManual": "searched manually 1 Jan 2027 evening: Sutton 1 Jan BBC take already published; Shearer same-day take held — 30-cap would drop Aug arc"
+        "matchStats": "not full-time yet (no stats captured)",
+        "matchStatsTiming": "0.0s",
+        "odds": "kept stored (no single named bookmaker's full priced market captured)",
+        "oddsOptaTiming": "67.9s",
+        "officialClubSite": "official club site checked, survival-relevant item already stored: \"King's rallying call to fans\" (1 Jan 2027), \"Sakamoto signs new deal\" (31 Dec 2026)",
+        "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 30 December 2026)",
+        "pundits": "ok (29 stored)",
+        "punditsTiming": "16.1s",
+        "oddsManual": "rechecked manually 1 Jan 2027 19:45 slot (Squawka): Ipswich 1/4, Manchester City 8/13, Coventry 4/6 — unchanged",
+        "punditsManual": "searched manually 1 Jan 2027 19:45 slot: Sutton 1 Jan BBC take already published; Shearer same-day take held — 30-cap would drop Aug arc",
+        "optaManual": "incoming Opta carried older 30 Dec values under 31 Dec date; restored published 31 Dec set (Coventry 35.33 / 57.07%) before merge — no regression"
       }
     },
     "key": "league-snapshot",
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2027-01-01T18:43:08.427Z"
+    "checkedAt": "2027-01-01T19:47:21.527Z"
   }
 }
