@@ -5,6 +5,11 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 1 January 2027 — v1.18.16 react-query minor update
+- Monthly dependency review: @tanstack/react-query 5.108.9 ->
+  5.109.0 (query-core to match), Kevin approved push 1 Jan.
+  No What's new card (internal plumbing, nothing fans can see).
+
 ## 1 January 2027 — v1.18.15 Bookmakers % power de-vigging
 - r/ccfc feedback (MarcusWhittingham): proportional scaling of a
   best-price composite flattered Coventry (46.4% stay up vs
