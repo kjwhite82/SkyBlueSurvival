@@ -1090,14 +1090,6 @@
     ],
     "sources": [
       {
-        "label": "Premier League title odds supporting market strength, accurate as of 22 December 2026",
-        "url": "https://Oddspedia.com/insights/football/premier-league-winner-odds"
-      },
-      {
-        "label": "Coventry City v Chelsea margin-free win and draw percentages for 27 December 2026 fixture",
-        "url": "https://sportsbetscout.com/predictions/football/premier-league/coventry-city-vs-chelsea-2026-12-27"
-      },
-      {
         "label": "Coventry v Chelsea match odds us 7/2, draw 7/2, Chelsea 13/20, 24 December 2026",
         "url": "https://footballgroundguide.com/mrfixitstips/football/previews/coventry-vs-chelsea-prediction-and-betting-tips.html"
       },
@@ -1162,7 +1154,7 @@
         "url": "https://staging.sportsbookreview.com/picks/soccer/premier-league-championship-odds/"
       },
       {
-        "label": "Relegation odds rechecked 1 January 2027 — Ipswich 1/4, Manchester City 8/13, Coventry 4/6, Crystal Palace 11/8, Fulham 2/1, Sunderland 11/4, Manchester United 14/1 (Squawka)",
+        "label": "Relegation odds rechecked 31 December 2026 — Squawka 30 December set: Ipswich 1/4, Coventry 4/6, Crystal Palace 11/8",
         "url": "https://www.squawka.com/en/outright-markets/premier-league-relegation-odds-30-12-2026/"
       },
       {
@@ -1208,6 +1200,14 @@
       {
         "label": "Manchester United Opta relegation chance and prices verified 21 December, checked 22 December 2026",
         "url": "https://sideaction.co.uk/sportsbook/news/man-utd-relegation-odds-2026-27-bottom-at-christmas-opta-pochettino/"
+      },
+      {
+        "label": "Coventry City v Chelsea bookmakers' match odds, 22 December 2026",
+        "url": "https://www.tipmantips.com/news/premier-league-christmas-fixtures-odds/"
+      },
+      {
+        "label": "Coventry City v Chelsea margin-free market percentages, updated 25 December 2026",
+        "url": "https://tipskick.com/premier-league/coventry-vs-chelsea-2026-12-27/"
       }
     ],
     "table": [
@@ -2326,7 +2326,7 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2027-01-01T19:47:21.524Z",
+      "mergedAt": "2027-01-01T21:47:06.329Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "18-18",
@@ -3205,8 +3205,8 @@
     "optaAsOf": "31 December 2026"
   },
   "status": {
-    "asOf": "2027-01-01T19:43:55.384Z",
-    "attemptedAt": "2027-01-01T19:42:46.498Z",
+    "asOf": "2027-01-01T21:44:29.867Z",
+    "attemptedAt": "2027-01-01T21:42:58.664Z",
     "error": "EDITORIAL STALE: Latest timed out in 60.0s; stored feed unchanged, newest story 1 Jan 2027.",
     "items": {
       "core": {
@@ -3214,26 +3214,27 @@
         "warnings": []
       },
       "editorial": {
-        "fixtureOdds": "ok (0 completed, 0 partial/decimal stripped)",
+        "fixtureOdds": "kept stored",
         "latest": "EDITORIAL STALE: Latest timed out in 60.0s; stored feed unchanged, newest story 1 Jan 2027.",
         "latestTiming": "60.0s",
         "matchStats": "not full-time yet (no stats captured)",
         "matchStatsTiming": "0.0s",
-        "odds": "kept stored (no single named bookmaker's full priced market captured)",
-        "oddsOptaTiming": "67.9s",
+        "odds": "kept stored (odds/opta extraction exceeded 89s deadline)",
+        "oddsOptaTiming": "90.0s",
         "officialClubSite": "official club site checked, survival-relevant item already stored: \"King's rallying call to fans\" (1 Jan 2027), \"Sakamoto signs new deal\" (31 Dec 2026)",
-        "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 30 December 2026)",
+        "opta": "kept stored",
         "pundits": "ok (29 stored)",
-        "punditsTiming": "16.1s",
-        "oddsManual": "rechecked manually 1 Jan 2027 19:45 slot (Squawka): Ipswich 1/4, Manchester City 8/13, Coventry 4/6 — unchanged",
-        "punditsManual": "searched manually 1 Jan 2027 19:45 slot: Sutton 1 Jan BBC take already published; Shearer same-day take held — 30-cap would drop Aug arc",
-        "optaManual": "incoming Opta carried older 30 Dec values under 31 Dec date; restored published 31 Dec set (Coventry 35.33 / 57.07%) before merge — no regression"
+        "punditsTiming": "13.4s",
+        "oddsManual": "rechecked manually 1 Jan 2027 21:45 slot (Squawka): Ipswich 1/4, Manchester City 8/13, Coventry 4/6 — unchanged",
+        "punditsManual": "searched manually 1 Jan 2027 21:45 slot: Sutton 1 Jan BBC take already published; Shearer same-day take held — 30-cap would drop Aug arc",
+        "optaManual": "incoming Opta carried older 30 Dec values under 31 Dec date; restored published 31 Dec set (Coventry 35.33 / 57.07%) before merge — no regression",
+        "latestManual": "removed incoming duplicate King rallying-call tile (same ccfc.co.uk URL as published The King's Speech) before merge"
       }
     },
     "key": "league-snapshot",
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2027-01-01T19:47:21.527Z"
+    "checkedAt": "2027-01-01T21:47:06.333Z"
   }
 }
