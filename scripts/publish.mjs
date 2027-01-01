@@ -65,6 +65,17 @@ for (const p of deletePaths) {
 // data.json without them left staging red on 24 Dec 2026 (#147/#149:
 // staging data said 24 Dec, its SEO pages still 23 Dec, because hourly
 // data publishes only sync main). Refuse that combination outright.
+// Version-bearing files move together or not at all. 1 Jan 2027 a
+// data publish carried a locally bumped index.html (v1.18.18) without
+// package.json (still v1.18.17 on main), so CI's version test failed
+// and deploy was skipped despite the local gate passing on the full
+// local tree. Partial version sets are exactly that divergence.
+const VERSION_FILES = ["package.json", "index.html", "whats-new.html", "CHANGELOG.md"];
+const versionIncluded = VERSION_FILES.filter((f) => paths.includes(f));
+if (versionIncluded.length && versionIncluded.length < VERSION_FILES.length) {
+  const missing = VERSION_FILES.filter((f) => !paths.includes(f));
+  refuse(`partial version publish (${versionIncluded.join(", ")}) missing ${missing.join(", ")} — version files move together, or a concurrent local bump leaks into a data publish and CI goes red`);
+}
 const SEO_PAGES = ["coventry-relegation-odds.html", "will-coventry-stay-up.html", "premier-league-relegation-predictor.html"];
 if (paths.includes("data.json")) {
   const missing = SEO_PAGES.filter((f) => !paths.includes(f));

@@ -851,9 +851,30 @@ function mergeItems(pubItems, incItems, cap) {
     byKey.set(key(p), fitTags(prev ? { ...prev, ...p, note: p.note ?? prev.note } : p, prev));
   }
   const when = p => parseDate(p.sortDate) ?? parseDate(p.date) ?? 0;
-  // Cap 30 newest (Kevin, 28 Dec 2026): union-merge must not grow
-  // past the published cap when a new take arrives.
-  out.pundits = [...byKey.values()].sort((a, b) => when(b) - when(a)).slice(0, 30);
+  // Cap 30 (Kevin, 28 Dec 2026), but protect Changed tune? arcs:
+  // reserve the earliest take for any pundit whose latest sentiment
+  // differs, then fill remaining slots newest-first. A plain newest
+  // slice dropped Shearer's Aug write-off when Sutton arrived 1 Jan,
+  // silently breaking the arc the UI exists to show.
+  const sorted = [...byKey.values()].sort((a, b) => when(b) - when(a));
+  const byPundit = new Map();
+  for (const p of sorted) {
+    const name = p.pundit.toLowerCase().trim();
+    if (!byPundit.has(name)) byPundit.set(name, []);
+    byPundit.get(name).push(p);
+  }
+  const anchors = new Set();
+  for (const takes of byPundit.values()) {
+    const earliest = takes.at(-1);
+    if (takes.length > 1 && earliest.sentiment !== takes[0].sentiment) anchors.add(key(earliest));
+  }
+  const kept = [];
+  for (const p of sorted) if (anchors.has(key(p))) kept.push(p);
+  for (const p of sorted) {
+    if (kept.length >= 30) break;
+    if (!anchors.has(key(p))) kept.push(p);
+  }
+  out.pundits = kept.sort((a, b) => when(b) - when(a)).slice(0, 30);
   report.editorialMerged += added;
   if (arr(inc.pundits).some(valid)) report.fieldsAccepted.push("pundits");
   else report.fieldsKept.push("pundits");

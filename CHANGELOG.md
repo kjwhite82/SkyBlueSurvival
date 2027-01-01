@@ -5,6 +5,19 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 1 January 2027 — v1.18.19 Pundit arcs protected, publish guard
+- Pundit cap 30 now reserves Changed tune? arc anchors (earliest
+  take where sentiment changed) before filling newest-first, so a
+  new take cannot silently drop Shearer's Aug write-off. Chris
+  Sutton BBC MW19 take added (Liverpool 3-1, precariously perched);
+  oldest non-anchor dropped. Tests ui-v11819.
+- CI/local divergence root cause: 1 Jan data publish carried a
+  locally bumped index.html v1.18.18 without package.json, CI
+  version test failed, deploy skipped. publish.mjs now refuses
+  partial version-file sets (package/index/whats-new/CHANGELOG
+  move together).
+- What's new card added (Sutton take + arcs kept).
+
 ## 1 January 2027 — v1.18.18 Hero tone, SECURITY.md, mobile perf
 - Hero copy tone matches form (Kevin): poor form (<=2 pts last
   five) now "Cushion intact, form alarming — Liverpool away

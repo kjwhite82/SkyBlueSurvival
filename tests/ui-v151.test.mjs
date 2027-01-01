@@ -30,7 +30,7 @@ describe("ui v1.5.1 codeql + staging fix", () => {
   test("publish refuses data.json without SEO pages (staging #147/#149)", () => {
     const script = join(root, "scripts/publish.mjs");
     const run = (a) => spawnSync("node", [script, ...a], { encoding: "utf8" });
-    const bad = run(["--branch", "staging", "--message", "x", "--paths", "data.json", "index.html"]);
+    const bad = run(["--branch", "staging", "--message", "x", "--paths", "data.json", "package.json", "index.html", "whats-new.html", "CHANGELOG.md"]);
     expect(bad.status).toBe(2);
     expect(bad.stderr + bad.stdout).toContain("must also include SEO pages");
     const partial = run(["--message", "x", "--paths", "data.json", "coventry-relegation-odds.html"]);
