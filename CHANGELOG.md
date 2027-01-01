@@ -20,9 +20,10 @@ here and a release-highlights pack (see README, "Release highlights").
   patterns axe covers) — no new warnings without a reason.
 - Tailwind: shipped CSS banner is v4.1.14 from
   bun-plugin-tailwind 0.1.2 (self-contained oxide); the
-  tailwindcss 4.3.5 devDependency was unused and removed so
-  package.json tells the truth. Plugin release determines
-  shipped Tailwind; monthly review checks plugin, not a pin.
+  tailwindcss pin was 4.3.5; now pinned 4.1.14 to match the
+  shipped banner (fresh CI install needs the package for the
+  CSS import). Plugin + pin move together; monthly review
+  checks both.
 - GitHub Actions: local workflows aligned to checkout v7.0.1
   and every action pinned by full SHA with version comment
   (setup-bun v2.2.0, configure-pages v6.0.0,

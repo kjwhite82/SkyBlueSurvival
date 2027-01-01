@@ -4,7 +4,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
-  "description": "Coventry City Survival Tracker — unofficial fan site, static front end driven by data.json",
+  "description": "Coventry City Survival Tracker \u2014 unofficial fan site, static front end driven by data.json",
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
     "@types/react": "19.3.4",
@@ -12,6 +12,7 @@
     "axe-core": "4.14.1",
     "bun-plugin-tailwind": "0.1.2",
     "lighthouse": "13.9.1",
+    "tailwindcss": "4.1.14",
     "typescript": "5.9.3"
   },
   "engines": {

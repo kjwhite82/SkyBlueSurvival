@@ -12,9 +12,9 @@ describe("v1.18.17 docs/lint/actions", () => {
     expect(c.noUnusedImports).toBe("error");
     expect(c.noUnusedVariables).toBe("error");
   });
-  test("no unused tailwindcss pin; plugin is the shipped Tailwind", () => {
+  test("tailwindcss pin matches shipped banner version", () => {
     const pkg = JSON.parse(read("package.json"));
-    expect(pkg.devDependencies.tailwindcss).toBeUndefined();
+    expect(pkg.devDependencies.tailwindcss).toBe("4.1.14");
     expect(pkg.devDependencies["bun-plugin-tailwind"]).toBeTruthy();
     expect(read("CODING.md")).toContain("bun-plugin-tailwind");
   });

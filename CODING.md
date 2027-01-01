@@ -43,10 +43,10 @@ the GitHub Actions deploy gate re-runs tests before Pages updates.
   without a reason, and never silence a rule globally to make a
   change pass. Site-specific suppressions use `biome-ignore`
   with the reason on the same line.
-- Tailwind ships via `bun-plugin-tailwind` (self-contained;
-  CSS banner v4.1.14 on 1 Jan 2027). There is deliberately no
-  `tailwindcss` devDependency — it was unused and lied about
-  the shipped version. Monthly review checks plugin releases.
+- Tailwind ships via `bun-plugin-tailwind`; CSS banner was
+  v4.1.14 on 1 Jan 2027, so `tailwindcss` is pinned 4.1.14 to
+  match (fresh installs need the package for the CSS import;
+  removing it broke CI build). Move plugin and pin together.
 - GitHub Actions are pinned by full SHA with a version comment;
   Dependabot proposes bumps. Workflow files cannot be pushed
   by the publish helper (no workflow scope) — Kevin pastes
