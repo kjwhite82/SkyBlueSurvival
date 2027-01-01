@@ -1209,7 +1209,7 @@ async function main() {
       await click(btnIn("fixtures", "^show all"), "fixtures Show all");
       await waitFor(`function(n) { return document.querySelector('#fixtures').querySelectorAll('[data-fixture-date]').length === n; }`,
         "fixtures expanded cards", 4000, [before.total]);
-      let ex = await fixState();
+      const ex = await fixState();
       check("fixtures Show all expands to every fixture",
         ex.cards === before.total && ex.showing === before.total && /^show next/i.test(ex.expandBtn ?? ""),
         `${ex.cards} card(s), expand=${ex.expandBtn}`);
@@ -2063,7 +2063,7 @@ async function main() {
     await waitFor(`function() { return location.pathname.endsWith("analytics-opt-out.html")
       && /this browser is excluded/i.test(document.body.innerText); }`,
       "opt-out page excluded status", 8000);
-    let state = await ev(`({ flag: localStorage.getItem("skipgc"),
+    const state = await ev(`({ flag: localStorage.getItem("skipgc"),
       status: document.querySelector('#status')?.innerText ?? null,
       toggle: document.querySelector('#toggle')?.innerText ?? null })`);
     check("opt-out page sets skipgc in real browser",

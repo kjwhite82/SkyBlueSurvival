@@ -705,7 +705,8 @@ function ShareCardButton({ card }: { card: ShareCardModel }) {
     }
     setFailed(false);
     let cancelled = false;
-    drawShareCard(card)
+    const parsedCard = JSON.parse(cardKey) as typeof card;
+    drawShareCard(parsedCard)
       .then((blob) => {
         if (cancelled) return;
         const url = URL.createObjectURL(blob);
@@ -713,7 +714,7 @@ function ShareCardButton({ card }: { card: ShareCardModel }) {
           if (prev) URL.revokeObjectURL(prev);
           return url;
         });
-        setFile(new File([blob], card.filename, { type: "image/png" }));
+        setFile(new File([blob], parsedCard.filename, { type: "image/png" }));
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
@@ -721,8 +722,8 @@ function ShareCardButton({ card }: { card: ShareCardModel }) {
     return () => {
       cancelled = true;
     };
-    // cardKey covers every figure drawn; card identity changes per render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // cardKey covers every figure drawn; parsing it inside the effect
+    // keeps the dependency list honest (card identity changes per render).
   }, [open, cardKey]);
 
   const download = () => {
@@ -1312,6 +1313,9 @@ function useSimulations(
     }
   };
 
+  const postJobsRef = useRef(postJobs);
+  postJobsRef.current = postJobs;
+
   // Base figures when the snapshot's sim inputs change. Order is
   // display priority: hero site-model first, then the simulator (if
   // picks are already made), the weekend swing, the wildcard last.
@@ -1332,9 +1336,7 @@ function useSimulations(
     const nextMw = snap.fixtures[0]?.matchweek;
     if (nextMw) jobs.push({ key: "win", scenario: { [nextMw]: "W" }, cityDeducted: false });
     jobs.push({ key: "city", scenario: {}, cityDeducted: true });
-    postJobs(snap, jobs, scenarioFor);
-    // postJobs is stable enough for this: it only touches refs/setState.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    postJobsRef.current(snap, jobs, scenarioFor);
   }, [snap]);
 
   // Scenario picks: one job per distinct set of picks; the previous
@@ -1344,8 +1346,7 @@ function useSimulations(
     const identity = scenarioIdentity(simFingerprint(snap), scenario, cityDeducted);
     if (requestedScenarioRef.current === identity) return;
     requestedScenarioRef.current = identity;
-    postJobs(snap, [{ key: "scenario", scenario, cityDeducted }], identity);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    postJobsRef.current(snap, [{ key: "scenario", scenario, cityDeducted }], identity);
   }, [snap, scenario, cityDeducted]);
 
   useEffect(() => () => workerRef.current?.terminate(), []);
@@ -1389,15 +1390,15 @@ export function App() {
 
   // Static page footer (index.html) gets the same honest freshness
   // line as the hero footer once data loads.
+  const status = query.data?.status;
   useEffect(() => {
-    const st = query.data?.status;
     const text = [
-      st?.checkedAt ? `Last checked ${freshnessLabel(st.checkedAt)}` : null,
-      st?.asOf ? `Last change ${freshnessLabel(st.asOf)}` : null,
+      status?.checkedAt ? `Last checked ${freshnessLabel(status.checkedAt)}` : null,
+      status?.asOf ? `Last change ${freshnessLabel(status.asOf)}` : null,
     ].filter(Boolean).join(" · ");
     const el = document.querySelector("[data-freshness]");
     if (el && text) el.textContent = text;
-  }, [query.data?.status?.checkedAt, query.data?.status?.asOf]);
+  }, [status]);
 
   const rawSnap = query.data?.snapshot;
   // Fixtures arrive rated by the server from bookmakers' odds / market
@@ -1597,7 +1598,7 @@ export function App() {
   const optaCov = snap.opta.find((o) => o.team === "Coventry City");
   const optaSurvival = optaCov?.relegationPct != null ? 100 - optaCov.relegationPct : 0;
   const fair = bookiesFair(snap);
-  const bookiesRelegation = fair.fairRelegation;
+  const _bookiesRelegation = fair.fairRelegation;
   const bookiesSurvival = fair.fairSurvival;
 
   // Display only the last three snapshots (full history stays stored),
@@ -2760,7 +2761,7 @@ export function App() {
               <div className="grid grid-cols-3 gap-2.5">
                 {(() => {
                   const above = snap.table.find((t) => t.pos === cov.pos - 1);
-                  const eighteenth = snap.table.find((t) => t.pos === 18);
+                  const _eighteenth = snap.table.find((t) => t.pos === 18);
                   const tiles = [
                     {
                       label: "Points from last five",

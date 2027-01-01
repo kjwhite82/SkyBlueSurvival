@@ -33,12 +33,24 @@ the GitHub Actions deploy gate re-runs tests before Pages updates.
 - **Biome** is the linter and formatter (`biome.json`): recommended
   rules, 2-space indent, double quotes, semicolons, 100-col lines.
   `.editorconfig` carries the same basics for editors.
-- Lint **errors block** publishing. Warnings are deliberate,
-  monitored debt (non-null assertions on validated data, index keys
-  on static lists, a11y patterns axe already covers) — do not add
-  new warnings without a reason, and never silence a rule globally
-  to make a change pass. Site-specific suppressions use
-  `biome-ignore` with the reason on the same line.
+- Lint **errors block** publishing. Policy (1 Jan 2027):
+  `useExhaustiveDependencies` and unused imports/vars/params are
+  **errors** — stale closures and dead code never ship. Remaining
+  warnings (128 on 1 Jan, down from 142) are deliberate, monitored
+  debt: non-null assertions on validated data, index keys on
+  static lists, template-curly strings in source-search tests,
+  a11y patterns axe already covers. Do not add new warnings
+  without a reason, and never silence a rule globally to make a
+  change pass. Site-specific suppressions use `biome-ignore`
+  with the reason on the same line.
+- Tailwind ships via `bun-plugin-tailwind` (self-contained;
+  CSS banner v4.1.14 on 1 Jan 2027). There is deliberately no
+  `tailwindcss` devDependency — it was unused and lied about
+  the shipped version. Monthly review checks plugin releases.
+- GitHub Actions are pinned by full SHA with a version comment;
+  Dependabot proposes bumps. Workflow files cannot be pushed
+  by the publish helper (no workflow scope) — Kevin pastes
+  them via the GitHub UI.
 - Formatter: adopted 24 Dec 2026. The existing tree is
   grandfathered — a full-tree reformat would bury real changes and
   break string-matched UI tests, so it is a separate deliberate

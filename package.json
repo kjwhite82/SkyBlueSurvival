@@ -12,7 +12,6 @@
     "axe-core": "4.14.1",
     "bun-plugin-tailwind": "0.1.2",
     "lighthouse": "13.9.1",
-    "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
   },
   "engines": {
@@ -39,5 +38,5 @@
     "visual": "node scripts/visual-check.mjs"
   },
   "type": "module",
-  "version": "1.18.16"
+  "version": "1.18.17"
 }

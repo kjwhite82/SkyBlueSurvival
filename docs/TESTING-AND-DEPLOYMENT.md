@@ -1,10 +1,14 @@
 # Sky Blue Survival — testing, deployment & product review
 
-> Superseded in part (24 Dec 2026): gated publishes now push via the
-> fine-grained PAT with no approval tap, deploy is the gated Actions
-> workflow with a guarded stage list, and data is checked through the day, hourly on matchdays /
-> republished on material change. See ../README.md + BUS-FACTOR.md for
-> current process; approval-tap wording below is historical.
+> Current process (1 Jan 2027): gated publishes push via the
+> fine-grained PAT with no approval tap, deploy is the gated
+> Actions workflow (test job must pass before Pages updates),
+> data publishes 06:45/12:45/18:45 non-matchdays and hourly
+> around Premier League matchdays, nothing 23:00-06:00.
+> Recovery from a wedged deploy is a fresh workflow run, never
+> re-run failed jobs (duplicate artifact). See ../README.md +
+> BUS-FACTOR.md. Approval-tap / local-only wording below is
+> historical (22-24 Dec 2026) and superseded where it conflicts.
 
 22 December 2026. Written for Kevin after the styling audit. Honest version:
 what exists, what was actually run, what is still a gap, and what a

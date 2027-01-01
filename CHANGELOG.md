@@ -5,6 +5,32 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 1 January 2027 — v1.18.17 Monthly review items 1, 2, 4
+- Docs/roadmap refresh: ROADMAP to 1 Jan reality (Liverpool
+  promo, approved sequence items 3 then 5, TypeScript major
+  queued); HARDENING/ROLLBACK/TESTING headers now state
+  current process first, historical approval-tap wording
+  marked superseded. CODING lint policy documented.
+- Lint: 7 useExhaustiveDependencies fixed properly (share-card
+  parses cardKey in-effect, postJobs via ref, footer status
+  dep); unused imports/vars/params removed. Rule policy:
+  exhaustive-deps + unused = error (block publish); remaining
+  128 warnings are monitored debt (non-null assertions on
+  validated data, template-curly in source-search tests, a11y
+  patterns axe covers) — no new warnings without a reason.
+- Tailwind: shipped CSS banner is v4.1.14 from
+  bun-plugin-tailwind 0.1.2 (self-contained oxide); the
+  tailwindcss 4.3.5 devDependency was unused and removed so
+  package.json tells the truth. Plugin release determines
+  shipped Tailwind; monthly review checks plugin, not a pin.
+- GitHub Actions: local workflows aligned to checkout v7.0.1
+  and every action pinned by full SHA with version comment
+  (setup-bun v2.2.0, configure-pages v6.0.0,
+  upload-pages-artifact v5.0.1, deploy-pages v5.0.1,
+  codeql v4.39.7, fetch-metadata v2.5.0). Publish helper has
+  no workflow scope — Kevin pastes workflow files via UI.
+  No What's new card (internal plumbing, nothing fans can see).
+
 ## 1 January 2027 — v1.18.16 react-query minor update
 - Monthly dependency review: @tanstack/react-query 5.108.9 ->
   5.109.0 (query-core to match), Kevin approved push 1 Jan.

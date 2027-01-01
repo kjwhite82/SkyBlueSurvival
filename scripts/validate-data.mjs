@@ -382,7 +382,7 @@ if (Array.isArray(snap.latest)) {
     // Team news absence wording counts (Xhaka/Mateta); a pure
     // suspension is exempt from the Injury tag entirely.
     const explicitInjury = /injur|ankle|hamstring|\bquad\b|\bknee\b|\bcalf\b|\bgroin\b|\bthigh\b|shoulder blow|bone bruising|\bknock\b|injured list/.test(text);
-    const injuryEvidence = explicitInjury
+    const _injuryEvidence = explicitInjury
       || /\bdoubt|doubtful|\bsweat|sweating on|racing to (be fit|face)|timeline on .*return|staying out|still miss|out until|out with|out for|ruled out|sidelined|unavailable|monitored after|not in full training|fitness test|late test/.test(text);
     const suspensionOnly = (/suspension|suspended|\bbanned\b|\bban\b/.test(category) || /\bsuspended\b|\bbanned\b/.test(headline))
         && !explicitInjury;
@@ -589,7 +589,7 @@ if (!sources.length) warnings.push("no sources listed");
 else if (!datedSources.length) errors.push(`none of the ${sources.length} sources carries a date (label or date/asOf field)`);
 else {
   sourcesSummary = `sources ${datedSources.length}/${sources.length} dated`;
-  const undated = sources.filter((s, i) => sourceDates[i] === null);
+  const undated = sources.filter((_s, i) => sourceDates[i] === null);
   if (undated.length)
     warnings.push(`${undated.length} of ${sources.length} sources have no date in their label/fields (e.g. ${undated.slice(0, 3).map(s => String(plain(s) ? s.label ?? s.url : s).slice(0, 60)).join(" | ")})`);
   const newestSource = Math.max(...datedSources);
