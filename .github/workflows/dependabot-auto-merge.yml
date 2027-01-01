@@ -10,7 +10,7 @@ jobs:
     if: github.actor == 'dependabot[bot]'
     steps:
       - id: metadata
-        uses: dependabot/fetch-metadata@v3
+        uses: dependabot/fetch-metadata@21025c705c08248db411dc16f3619e6b5f9ea21a # v2.5.0
       # No required status checks on main (Kevin declined 23 Dec 2026),
       # so bare auto-merge would merge before tests run. Poll the
       # `test` check on the PR head and merge only on success.
