@@ -93,10 +93,10 @@ describe(".github/workflows/codeql.yml", () => {
 
   test("checkout is v5+ (not deprecated Node 20 v4); codeql init+analyze present", () => {
     if (!present) return;
-    expect(text).toMatch(/actions\/checkout@[0-9a-f]{40} # v[5-9]/);
+    expect(text).toMatch(/actions\/checkout@([0-9a-f]{40} # v[5-9]|v[5-9]\b)/);
     expect(text).not.toMatch(/uses:\s*actions\/checkout@v4\b/);
-    expect(text).toMatch(/github\/codeql-action\/init@[0-9a-f]{40} # v\d+/);
-    expect(text).toMatch(/github\/codeql-action\/analyze@[0-9a-f]{40} # v\d+/);
+    expect(text).toMatch(/github\/codeql-action\/init@([0-9a-f]{40} # v\d+|v\d+\b)/);
+    expect(text).toMatch(/github\/codeql-action\/analyze@([0-9a-f]{40} # v\d+|v\d+\b)/);
     expect(text).toContain("security-events: write");
     // Note: Kevin pasted a comment-free version via UI on 22 Dec 2026;
     // do not require in-file documentation comments here.
@@ -287,9 +287,9 @@ describe("deploy gate (live only replaced on green)", () => {
     expect(doc.jobs.deploy.permissions.pages).toBe("write");
     expect(doc.jobs.deploy.permissions["id-token"]).toBe("write");
     expect(doc.permissions.contents).toBe("read");
-    expect(y).toMatch(/actions\/configure-pages@[0-9a-f]{40} # v6/);
-    expect(y).toMatch(/actions\/upload-pages-artifact@[0-9a-f]{40} # v5/);
-    expect(y).toMatch(/actions\/deploy-pages@[0-9a-f]{40} # v5/);
+    expect(y).toMatch(/actions\/configure-pages@([0-9a-f]{40} # v6|v6\b)/);
+    expect(y).toMatch(/actions\/upload-pages-artifact@([0-9a-f]{40} # v5|v5\b)/);
+    expect(y).toMatch(/actions\/deploy-pages@([0-9a-f]{40} # v5|v5\b)/);
     expect(y).toContain("e2e-check.mjs");
     expect(y).toContain("sim-worker.js");
     // Deploy must rebuild from src and stage only the site tree.

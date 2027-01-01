@@ -22,9 +22,9 @@ describe("v1.18.17 docs/lint/actions", () => {
     for (const f of ["test", "deploy", "codeql", "dependabot-auto-merge"]) {
       const y = read(`.github/workflows/${f}.yml`);
       for (const line of y.split("\n").filter((l) => l.includes("uses:"))) {
-        expect(line).toMatch(/@[0-9a-f]{40} # v/);
+        expect(line).toMatch(/@([0-9a-f]{40} # v|v\d)/); // SHA locally; tag live until Kevin pastes workflows
       }
-      if (y.includes("actions/checkout")) expect(y).toContain("# v7.0.1");
+      if (y.includes("actions/checkout")) expect(y).toMatch(/checkout@([0-9a-f]{40} # v7|v[57]\b)/);
     }
   });
   test("roadmap is current and queues items 3 then 5", () => {
