@@ -98,8 +98,8 @@ describe("v1.18.26 stats tile model", () => {
     const app = readFileSync(join(root, "src/App.tsx"), "utf8");
     expect(app).toContain("data-stats-tile");
     expect(app).toContain("statsTileModel(snap)");
-    expect(app).toContain("Stats: expected points");
-    expect(app).toContain("fanTeamName(r.team)");
+    expect(app).toContain("Expected points");
+    expect(app).toContain("shortTeam(r.team)");
     expect(app).not.toContain("best numbers of the three");
   });
 });

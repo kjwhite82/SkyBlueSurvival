@@ -252,7 +252,7 @@ function NextFixtureCountdown({ date, kickoff }: { date?: string; kickoff?: stri
     );
   }
   return (
-    <div aria-hidden="true" data-countdown-phase={state.phase} className="mt-2.5 border-t border-[var(--border)] pt-2.5">
+    <div aria-hidden="true" data-countdown-phase={state.phase} className="mt-2 border-t border-[var(--border)] pt-2">
       {state.phase === "matchday" && (
         <p data-matchday-pill className="mb-1.5 inline-flex items-center gap-1.5 pill bg-[var(--sky)] px-2 py-0.5 text-xs font-black uppercase tracking-[0.14em] text-[#07182c]">
           <span className="h-2 w-2 shrink-0 pill bg-[#07182c]" />
@@ -751,7 +751,7 @@ function ShareCardButton({ card }: { card: ShareCardModel }) {
         return;
       }
       track("share-card-shared");
-      setStatus("Shared. Let them squirm. PUSB!!!");
+      setStatus("Shared. PUSB!");
     } catch (err) {
       // User dismissed the share sheet: not an error, say nothing.
       if ((err as Error)?.name === "AbortError") return;
@@ -1036,7 +1036,7 @@ function StatsTile({ stats }: { stats: StatsTileModel }) {
   return (
     <section id="stats" data-stats-tile className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
       <SectionTitle icon="pace" sub="Bottom half: points taken against chances' worth. Tap to sort.">
-        Stats: expected points
+        Expected points
       </SectionTitle>
       <div className="overflow-hidden rounded-xl border border-[var(--border)]">
         <table className="w-full text-left tabular-nums">
@@ -1080,7 +1080,7 @@ function StatsTile({ stats }: { stats: StatsTileModel }) {
               return (
                 <tr key={r.team} data-stats-row={r.team} className={`border-t border-[var(--border)] ${us ? "bg-[var(--sky-16)] font-semibold text-white" : "text-white/90"}`}>
                   <th scope="row" className="px-2 py-3 text-base font-semibold sm:px-4">
-                    <span className="mr-2 text-sm text-[var(--dim)]">{r.pos}</span>{fanTeamName(r.team)}
+                    <span className="mr-2 text-sm text-[var(--dim)]">{r.pos}</span>{shortTeam(r.team)}
                   </th>
                   <td className="px-1.5 py-3 text-right text-base sm:px-2">{r.points}</td>
                   <td className="px-1.5 py-3 text-right font-[family-name:var(--font-display)] text-lg font-black tracking-tight sm:px-2 sm:text-xl">{r.xPts.toFixed(1)}</td>
@@ -1131,25 +1131,25 @@ function TransferWindowPanel({ model }: { model: TransferWindowModel }) {
   });
   return (
     <section id="window" data-transfer-window className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-x-4">
         <div className="min-w-0">
           <h2 data-window-title className="whitespace-nowrap font-[family-name:var(--font-display)] text-[clamp(1.05rem,5.2vw,1.9rem)] font-black uppercase leading-[1.05] tracking-[-0.02em] text-white">
             Transfer Window Latest
           </h2>
           <p className={`mt-2 ${BODY}`}>
-            Done deals first. Transfer and manager rumours only, named source and date. No clickbait.
+            Done deals first. Credible rumours only. No clickbait.
           </p>
         </div>
-        <div className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-center">
+        <div data-window-clock className="flex w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3.5 py-2.5 lg:w-auto lg:flex-col lg:justify-center lg:gap-0 lg:px-4 lg:text-center">
           <p aria-hidden="true" data-window-countdown className="font-[family-name:var(--font-display)] text-xl font-black tabular-nums tracking-tight text-[#f0c06a] sm:text-2xl">
             {transferWindowCountdown(model.deadline, now)}
           </p>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--dim)]">
+          <p className="text-right text-xs font-semibold uppercase tracking-[0.08em] text-[var(--dim)] lg:text-center">
             until deadline · Mon 1 Feb, 11pm
           </p>
         </div>
       </div>
-      <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+      <div className="mt-4 grid items-start gap-2 sm:grid-cols-2">
         {model.clubs.map((club) => {
           const us = club.team === "Coventry City";
           const expanded = open.has(club.team);
@@ -1158,18 +1158,18 @@ function TransferWindowPanel({ model }: { model: TransferWindowModel }) {
             <article
               key={club.team}
               data-window-club={club.team}
-              className={`rounded-xl border p-3.5 ${us ? "border-[var(--sky)] bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--hero-chip)]"}`}
+              className={`rounded-xl border px-3.5 py-3 ${us ? "border-[var(--sky)] bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--hero-chip)]"}`}
             >
               <div className="flex items-center gap-2.5">
                 <ShirtIcon team={club.team} context="window" />
-                <span className="text-sm font-black text-[var(--sky)]">{club.pos}</span>
+                <span className="text-sm font-black text-[var(--dim)]">{club.pos}</span>
                 <h3 className="min-w-0 font-[family-name:var(--font-display)] text-lg font-black tracking-tight text-white">
-                  {fanTeamName(club.team)}
+                  {shortTeam(club.team)}
                 </h3>
-                <span className="ml-auto shrink-0 font-black tabular-nums text-[#f0c06a]">{club.points} pts</span>
+                <span className="ml-auto shrink-0 font-black tabular-nums text-white/90">{club.points} pts</span>
               </div>
               {club.items.length === 0 ? (
-                <p data-window-empty className="mt-2.5 border-t border-[var(--border)] pt-2.5 text-base font-medium text-[var(--dim)]">
+                <p data-window-empty className="mt-1 text-sm font-medium text-[var(--dim)]">
                   No credible move yet
                 </p>
               ) : (
@@ -1191,7 +1191,7 @@ function TransferWindowPanel({ model }: { model: TransferWindowModel }) {
                         <p className="mt-1.5 text-balance font-[family-name:var(--font-display)] text-base font-black leading-snug tracking-tight text-white">
                           {noOrphanHeadline(item.headline)}
                         </p>
-                        <p className="mt-1 text-sm font-semibold text-[var(--dim)]">
+                        <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--dim)]">
                           <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-[var(--sky)] underline decoration-[var(--sky)]/40 underline-offset-2">
                             {item.sourceLabel}
                           </a>
@@ -1218,7 +1218,7 @@ function TransferWindowPanel({ model }: { model: TransferWindowModel }) {
         })}
       </div>
       <p className="mt-3 text-sm font-medium leading-snug text-[var(--dim)]">
-        Rumours drop off after seven days unless a fresh credible source updates them. Helps / Hurts / Watch is from a Sky Blues point of view.
+        Rumours drop off after seven days. Helps / Hurts / Watch is from a Sky Blues point of view.
       </p>
     </section>
   );
@@ -2276,7 +2276,7 @@ export function App() {
             <div className="mt-4 flex flex-col items-center gap-1.5">
               <ShareCardButton card={shareCard} />
               <p data-share-cta className="text-center text-sm font-semibold text-[var(--hero-dim)]">
-                One tap — drop it in the group chat, watch them squirm.
+                One tap — drop it in the group chat.
               </p>
             </div>
 
@@ -2867,7 +2867,7 @@ export function App() {
                         <span className="flex min-w-0 flex-nowrap items-center gap-x-1.5 sm:gap-x-2">
                           <ShirtIcon team={o.team} />
                           <span data-rival-name className={`${CLUB_NAME} max-[430px]:text-sm ${isCov ? "text-[var(--sky)]" : "text-white"}`}>
-                            {fanTeamName(o.team)}
+                            {shortTeam(o.team)}
                           </span>
                           {row ? <span data-rival-meta className="whitespace-nowrap font-sans text-xs font-medium normal-case tracking-normal text-[var(--dim)] max-[430px]:tracking-[-0.02em] sm:text-sm">{rivalLens !== "table" ? <>{ordinal(row.pos)} · {row.points} pts</> : <span data-table-pos data-pos-zone={tableZone} className="font-black" style={{ color: tableColour }}>{ordinal(row.pos)}</span>}</span> : null}
                         </span>

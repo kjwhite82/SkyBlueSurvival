@@ -2614,7 +2614,7 @@ export function shareCardModel(args: {
     lead: args.lead,
     strap,
     state,
-    buttonLabel: relegated ? "Share the card" : safe ? "Share & wind them up" : "Share & stir it",
+    buttonLabel: safe ? "Share & wind them up" : "Share it",
     modalTitle: relegated ? "Down, not done" : "Ready to share the survival card?",
     chanceHeading: relegated
       ? "The numbers told the story"

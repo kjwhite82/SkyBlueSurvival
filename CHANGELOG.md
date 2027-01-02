@@ -5,6 +5,23 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 2 January 2027 — v1.18.30 Window polish, share tone, Coventry in tables
+- Kevin: Transfer panel "looks shit", share/stir/squirm copy
+  wrong while struggling, Coventry in the table for consistency.
+- Transfer Window Latest tightened: countdown is a full-width
+  clock strip on phone (inline box on PC), shorter subtitle,
+  denser cards (empty clubs one compact line, no bordered gap),
+  points/position no longer amber/sky, source line smaller.
+  Same data, strict sources, per-team Show more/less.
+- Share copy: button "Share it" (safe state keeps "Share &
+  wind them up" — earned), CTA "One tap — drop it in the
+  group chat.", status "Shared. PUSB!".
+- Coventry (shortTeam) in pos/pts lists: Stats table, Transfer
+  Window clubs, Rivals list. Sky Blues stays in fan-voice copy.
+  Stats heading renamed "Expected points" (Kevin, 2 Jan).
+- Tests ui-v11830 plus updated lib/ui-v11811/ui-v11826.
+- What's new card added.
+
 ## 2 January 2027 — v1.18.29 Transfer Window Latest
 - Kevin asked for a prominent January window panel (Owen's
   request, bottom eight could all go down). It replaces the

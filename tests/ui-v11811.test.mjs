@@ -72,9 +72,9 @@ describe("rumour tag + Sky Blues naming (v1.18.11)", () => {
     expect(latestKicker(item({ category: "Team news", headline: "Xhaka still missing",
       detail: "Injury doubt for Saturday." }))).toBe("Team news");
   });
-  test("Rivals list (Risk/Table/Form) says Sky Blues, never Us", () => {
+  test("Rivals list (Risk/Table/Form) says Coventry in the table-like list, never Us", () => {
     const app = read("src/App.tsx");
-    expect(app).toContain("{fanTeamName(o.team)}");
+    expect(app).toContain("{shortTeam(o.team)}");
     expect(app).not.toContain('isCov ? "Us"');
     // Odds-note club list likewise; sentences keep us/we.
     expect(formatFixtureOdds({ matchweek: 19, date: "Sat 2 Jan", opponent: "Liverpool", venue: "A", fdr: 5,

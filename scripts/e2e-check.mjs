@@ -2096,7 +2096,7 @@ async function main() {
 
   async function flowShareCard() {
     await ev(`localStorage.removeItem("skipgc"); window.__gcEvents.length = 0`);
-    await click({ selector: "button", textRe: "^share (&|the card)" }, "share card button");
+    await click({ selector: "button", textRe: "^share( it| &| the card)" }, "share card button");
     await waitFor(`function() { return !!document.querySelector('[role="dialog"][aria-modal="true"]'); }`,
       "share card dialog");
     const title = await ev(`document.querySelector('[role="dialog"] h2')?.innerText.trim() ?? null`);
@@ -2147,7 +2147,7 @@ async function main() {
     check("share dialog closes on Escape", true, "dialog gone");
     // skipgc must suppress custom events, not just pageviews.
     await ev(`localStorage.setItem("skipgc", "t"); window.__gcEvents.length = 0`);
-    await click({ selector: "button", textRe: "^share (&|the card)" }, "share card button (opted out)");
+    await click({ selector: "button", textRe: "^share( it| &| the card)" }, "share card button (opted out)");
     await waitFor(`function() { return !!document.querySelector('[role="dialog"]'); }`,
       "share dialog reopened while opted out");
     await sleep(300);

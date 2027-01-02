@@ -614,7 +614,7 @@ describe("model sanity", () => {
     expect(pending.strap).toBe("Beat them. Start the climb.");
     expect(pending.chanceHeading).toBe("Opta say we're in trouble");
     expect(pending.state).toBe("in-drop");
-    expect(card.buttonLabel).toBe("Share & stir it");
+    expect(card.buttonLabel).toBe("Share it");
     expect(card.modalTitle).toBe("Ready to share the survival card?");
     const base = { season: "2026/27 Premier League", lead: "x", optaSurvival: 0, modelSurvival: 0, bookiesSurvival: 0, bookiesOdds: "1/100", points: 30, asOf: "24 May 2027" };
     const down = shareCardModel({ ...base, pos: 19, cushion: -4, gamesLeft: 0 });
