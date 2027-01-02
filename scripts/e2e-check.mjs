@@ -380,8 +380,9 @@ async function main() {
 
 
   async function flowStatsSort() {
-    // v1.18.27 (Kevin, 2 Jan 2027): Stats numeric columns sort,
-    // Team does not. Values are read from the DOM, so this asserts
+    // v1.18.27/28 (Kevin, 2 Jan 2027): Stats numeric columns sort,
+    // Team does not; GF/GA show on PC only. Values are read from
+    // the DOM, so this asserts
     // ordering invariants at any figures, never today's table.
     const state = () => ev(`(() => {
       const tile = document.querySelector('[data-stats-tile]');
@@ -399,13 +400,15 @@ async function main() {
           pos: parseInt(cells[0], 10),
           points: parseFloat(cells[1]),
           xPts: parseFloat(cells[2]),
-          xG: parseFloat(cells[3]),
-          xGA: parseFloat(cells[4]),
-          diff: parseFloat(cells[5]),
+          gf: parseFloat(cells[3]),
+          xG: parseFloat(cells[4]),
+          ga: parseFloat(cells[5]),
+          xGA: parseFloat(cells[6]),
+          diff: parseFloat(cells[7]),
         };
       });
       const teamHeader = tile.querySelector('thead th');
-      return { buttons, rows, teamSortable: Boolean(teamHeader?.querySelector('button')) };
+      return { buttons, rows, innerWidth, teamSortable: Boolean(teamHeader?.querySelector('button')) };
     })()`);
     const ordered = (rows, key, direction) => rows.every((row, i) => {
       if (i === 0) return true;
@@ -414,16 +417,21 @@ async function main() {
       return direction === "ascending" ? prev[key] < row[key] : prev[key] > row[key];
     });
     const firstDirection = {
-      points: "descending", xPts: "descending", xG: "descending",
-      xGA: "ascending", diff: "descending",
+      points: "descending", xPts: "descending", gf: "descending",
+      xG: "descending", ga: "ascending", xGA: "ascending",
+      diff: "descending",
     };
     let current = await state();
     if (!check("v1.18.27: Stats tile present for sorting", Boolean(current),
       current ? `${current.rows.length} rows` : "tile hidden (figures lag table)")) return;
-    check("v1.18.27: five sort buttons, Team not sortable",
-      current.buttons.length === 5 && !current.teamSortable
-        && current.buttons.map((b) => b.key).join(",") === "points,xPts,xG,xGA,diff",
+    check("v1.18.28: seven sort buttons, Team not sortable",
+      current.buttons.length === 7 && !current.teamSortable
+        && current.buttons.map((b) => b.key).join(",") === "points,xPts,gf,xG,ga,xGA,diff",
       current.buttons.map((b) => b.key).join(","));
+    const gfGa = current.buttons.filter((b) => b.key === "gf" || b.key === "ga");
+    check("v1.18.28: GF/GA visible on PC only",
+      gfGa.every((b) => b.visible === (current.innerWidth >= 1024)),
+      `width=${current.innerWidth} gfGa=${gfGa.map((b) => `${b.key}:${b.visible}`).join(",")}`);
     for (const button of current.buttons.filter((b) => b.visible)) {
       const first = firstDirection[button.key];
       const second = first === "ascending" ? "descending" : "ascending";

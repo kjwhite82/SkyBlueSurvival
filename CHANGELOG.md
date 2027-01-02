@@ -5,6 +5,20 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 2 January 2027 — v1.18.28 GF/GA on Stats (PC only)
+- Kevin asked for actual goals for/against beside the expected
+  figures. GF sits before xG and GA before xGA, taken from the
+  live table so they can never lag the Stats rows. PC only
+  (lg and up); the phone table keeps Pts/xPts/Gap, with xG/xGA
+  from 480px as before. Both columns sort: GF high-to-low
+  first, GA low-to-high first like xGA. Tile hides if the
+  table GF/GA figures are missing or implausible.
+- Tests ui-v11828 (GF/GA both ways, ties, model figures from
+  table, hide on bad/missing, PC-only classes, column order)
+  plus E2E updated to seven sort buttons with a viewport-aware
+  GF/GA visibility check at PC and mobile widths.
+- What's new card added.
+
 ## 2 January 2027 — v1.18.27 Sortable Stats columns
 - Kevin asked for the Stats columns to sort. Pts, xPts, xG,
   xGA and Gap are now header buttons; Team is not. First tap

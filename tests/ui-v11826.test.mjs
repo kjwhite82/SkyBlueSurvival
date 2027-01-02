@@ -19,6 +19,7 @@ const table = Array.from({ length: 20 }, (_, i) => {
     pos,
     team: pos === 17 ? "Coventry City" : `Club ${pos}`,
     played: 18,
+    gf: 40 - pos, ga: 10 + pos,
     points: pos === 17 ? 16 : pos > 17 ? 31 - pos : 36 - pos,
   };
 });

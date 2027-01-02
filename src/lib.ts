@@ -270,6 +270,7 @@ export function formXPts(f: Fixture): number | null {
 
 export interface StatsTileRow {
   team: string; pos: number; played: number; points: number;
+  gf: number; ga: number;
   xPts: number; xG: number; xGA: number;
   /** points - xPts: negative = fewer points than chances were worth. */
   diff: number;
@@ -303,11 +304,13 @@ export function statsTileModel(snap: Snapshot): StatsTileModel | null {
     if (t.played !== r.played || t.points !== r.points) return null;
     if (!Number.isInteger(r.played) || r.played < 0 || r.played > 38
       || !Number.isInteger(r.points) || r.points < 0 || r.points > 3 * r.played
+      || ![t.gf, t.ga].every((n) => Number.isInteger(n) && n >= 0 && n <= 10 * r.played)
       || ![r.xPts, r.xG, r.xGA].every((n) => Number.isFinite(n) && n >= 0)
       || r.xPts > 3 * r.played || r.xG > 5 * r.played || r.xGA > 5 * r.played)
       return null;
     seen.add(r.team);
     rows.push({ team: r.team, pos: t.pos, played: r.played, points: r.points,
+      gf: t.gf, ga: t.ga,
       xPts: r.xPts, xG: r.xG, xGA: r.xGA, diff: r.points - r.xPts });
   }
   // 10 unique clubs in 11th-20th is the whole bottom half; Sky
@@ -332,7 +335,7 @@ export function statsTileModel(snap: Snapshot): StatsTileModel | null {
   return { source: stats.source, sourceUrl: stats.sourceUrl, asOf: stats.asOf, rows, lines };
 }
 
-export type StatsSortKey = "points" | "xPts" | "xG" | "xGA" | "diff";
+export type StatsSortKey = "points" | "xPts" | "gf" | "xG" | "ga" | "xGA" | "diff";
 export type StatsSortDirection = "ascending" | "descending";
 
 /**

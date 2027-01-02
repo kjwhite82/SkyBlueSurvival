@@ -1000,8 +1000,9 @@ const INNER = "rounded-xl border border-[var(--border)] bg-[var(--hero-chip)] p-
 
 /** Stats tile with sortable numeric columns (Kevin, 2 Jan 2027).
  * Team stays fixed in league order by default; every other column
- * toggles direction. First tap goes high-to-low, except xGA where
- * low-to-high puts the tightest defence first. */
+ * toggles direction. First tap goes high-to-low, except GA/xGA
+ * where low-to-high puts the tightest defence first. GF/GA are
+ * PC-only (lg and up) so the phone table stays readable. */
 function StatsTile({ stats }: { stats: StatsTileModel }) {
   const [sort, setSort] = useState<{
     key: StatsSortKey;
@@ -1017,7 +1018,9 @@ function StatsTile({ stats }: { stats: StatsTileModel }) {
   }[] = [
     { key: "points", label: "Pts", name: "points", firstDirection: "descending", className: "px-0.5 sm:px-2" },
     { key: "xPts", label: "xPts", name: "expected points", firstDirection: "descending", className: "px-0.5 sm:px-2" },
+    { key: "gf", label: "GF", name: "goals for", firstDirection: "descending", className: "hidden px-0.5 lg:table-cell lg:px-2" },
     { key: "xG", label: "xG", name: "expected goals", firstDirection: "descending", className: "hidden px-0.5 min-[480px]:table-cell sm:px-2" },
+    { key: "ga", label: "GA", name: "goals against", firstDirection: "ascending", className: "hidden px-0.5 lg:table-cell lg:px-2" },
     { key: "xGA", label: "xGA", name: "expected goals against", firstDirection: "ascending", className: "hidden px-0.5 min-[480px]:table-cell sm:px-2" },
     { key: "diff", label: "Gap", name: "gap", firstDirection: "descending", className: "px-1 sm:px-3" },
   ];
@@ -1081,7 +1084,9 @@ function StatsTile({ stats }: { stats: StatsTileModel }) {
                   </th>
                   <td className="px-1.5 py-3 text-right text-base sm:px-2">{r.points}</td>
                   <td className="px-1.5 py-3 text-right font-[family-name:var(--font-display)] text-lg font-black tracking-tight sm:px-2 sm:text-xl">{r.xPts.toFixed(1)}</td>
+                  <td className="hidden px-1.5 py-3 text-right text-base lg:table-cell lg:px-2">{r.gf}</td>
                   <td className="hidden px-1.5 py-3 text-right text-base text-[var(--dim)] min-[480px]:table-cell sm:px-2">{r.xG.toFixed(1)}</td>
+                  <td className="hidden px-1.5 py-3 text-right text-base lg:table-cell lg:px-2">{r.ga}</td>
                   <td className="hidden px-1.5 py-3 text-right text-base text-[var(--dim)] min-[480px]:table-cell sm:px-2">{r.xGA.toFixed(1)}</td>
                   <td className="px-2 py-3 text-right text-base font-semibold sm:px-4" style={{ color: gapColour }}>
                     {r.diff > 0 ? "+" : ""}{r.diff.toFixed(1)}
