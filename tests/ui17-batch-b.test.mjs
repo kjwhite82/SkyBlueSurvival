@@ -25,8 +25,8 @@ describe("UI17 Batch B reorder", () => {
   test("nav + scroll-spy order match sections", () => {
     const nav = [...app.matchAll(/\["(?:[^"]+|timing\.nav)",\s*"#(\w+)"\]|\[timing\.nav, "#(\w+)"\]/g)]
       .map((m) => m[1] ?? m[2]);
-    expect(nav).toEqual(["weekend","rivals","table","pace","stats","fixtures","simulator","latest","pundits","wildcard","method"]);
-    expect(app).toContain('const ids = ["weekend", "rivals", "table", "pace", "stats", "fixtures", "simulator", "latest", "pundits", "wildcard", "method"]');
+    expect(nav).toEqual(["window","weekend","rivals","table","pace","stats","fixtures","simulator","latest","pundits","wildcard","method"]);
+    expect(app).toContain('const ids = ["window", "weekend", "rivals", "table", "pace", "stats", "fixtures", "simulator", "latest", "pundits", "wildcard", "method"]');
   });
   test("legacy Latest anchors kept", () => {
     expect(app).toContain('id="changed"');

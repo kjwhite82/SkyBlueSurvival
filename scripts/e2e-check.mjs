@@ -345,11 +345,19 @@ async function main() {
       sections: [...document.querySelectorAll("main section[id]")].map((e) => e.id),
       nav: [...document.querySelectorAll(".sticky-nav a")].map((a) => a.getAttribute("href")),
     }))()`);
+    // Transfer Window Latest (v1.18.29) sits first while the
+    // January window is open; outside it the teaser returns and
+    // the order is the pre-window one. Either state must match.
+    const hasWindow = order.sections.includes("window");
     check("section order: core before Latest/Pundits feeds",
-      JSON.stringify(order.sections) === JSON.stringify(["weekend","rivals","pace","stats","fixtures","simulator","latest","pundits","wildcard","method"]),
+      JSON.stringify(order.sections) === JSON.stringify(hasWindow
+        ? ["window","weekend","rivals","pace","stats","fixtures","simulator","latest","pundits","wildcard","method"]
+        : ["weekend","rivals","pace","stats","fixtures","simulator","latest","pundits","wildcard","method"]),
       order.sections.join(" > "));
     check("nav order matches section order",
-      JSON.stringify(order.nav) === JSON.stringify(["#weekend","#rivals","#table","#pace","#stats","#fixtures","#simulator","#latest","#pundits","#wildcard","#method"]),
+      JSON.stringify(order.nav) === JSON.stringify(hasWindow
+        ? ["#window","#weekend","#rivals","#table","#pace","#stats","#fixtures","#simulator","#latest","#pundits","#wildcard","#method"]
+        : ["#weekend","#rivals","#table","#pace","#stats","#fixtures","#simulator","#latest","#pundits","#wildcard","#method"]),
       order.nav.join(" > "));
     // Regression (23 Dec 2026): sticky nav had no active pill. Scroll
     // Pundits under the bar; exactly that pill must light up
@@ -378,6 +386,59 @@ async function main() {
     await sleep(150);
   }
 
+
+
+  async function flowTransferWindow() {
+    // v1.18.29 (Kevin, 2 Jan 2027): January panel replaces the
+    // Latest teaser, bottom eight, one-line title, live clock,
+    // per-team expand/reduce. Outside the window it must be gone
+    // and the teaser back — assert whichever state today is in.
+    const state = await ev(`(() => {
+      const panel = document.querySelector('[data-transfer-window]');
+      if (!panel) return { panel: false,
+        teaser: Boolean(document.querySelector('[data-latest-teaser]')) };
+      const title = panel.querySelector('[data-window-title]');
+      const tr = title.getBoundingClientRect();
+      return { panel: true,
+        teaser: Boolean(document.querySelector('[data-latest-teaser]')),
+        clubs: panel.querySelectorAll('[data-window-club]').length,
+        shirts: panel.querySelectorAll('[data-shirt-context="window"]').length,
+        countdown: panel.querySelector('[data-window-countdown]')?.innerText.trim(),
+        title: title.innerText.trim(),
+        titleOneLine: tr.height <= parseFloat(getComputedStyle(title).lineHeight) * 1.6,
+        emptyPlain: [...panel.querySelectorAll('[data-window-empty]')]
+          .every((e) => e.innerText.trim() === "No credible move yet"
+            && !e.querySelector('[data-window-status]')),
+        expandAll: /expand all|reduce all/i.test(panel.innerText),
+        toggles: [...panel.querySelectorAll('[data-window-toggle]')]
+          .map((b) => ({ team: b.getAttribute('data-window-toggle'),
+            text: b.innerText.trim(), expanded: b.getAttribute('aria-expanded') })),
+      };
+    })()`);
+    if (!state.panel) {
+      check("v1.18.29: window closed, Latest teaser back", state.teaser, JSON.stringify(state));
+      return;
+    }
+    check("v1.18.29: window panel replaces Latest teaser",
+      state.panel && !state.teaser, JSON.stringify(state));
+    check("v1.18.29: bottom eight clubs with shirts, plain empty, no expand-all",
+      state.clubs === 8 && state.shirts === 8 && state.emptyPlain && !state.expandAll,
+      JSON.stringify(state));
+    check("v1.18.29: one-line title and live countdown",
+      state.title === "TRANSFER WINDOW LATEST" && state.titleOneLine
+        && /^\d+d \d{2}:\d{2}:\d{2}$/.test(state.countdown ?? ""),
+      JSON.stringify(state));
+    if (state.toggles.length) {
+      const first = state.toggles[0];
+      await click({ selector: `[data-window-toggle="${first.team}"]` }, "window team toggle");
+      const after = await ev(`(() => { const b = document.querySelector('[data-window-toggle="${first.team}"]');
+        return { text: b.innerText.trim(), expanded: b.getAttribute('aria-expanded') }; })()`);
+      check("v1.18.29: per-team toggle flips Show more/less",
+        after.expanded !== first.expanded
+          && /show (less|\d+ more)/i.test(after.text),
+        JSON.stringify({ first, after }));
+    }
+  }
 
   async function flowStatsSort() {
     // v1.18.27/28 (Kevin, 2 Jan 2027): Stats numeric columns sort,
@@ -573,7 +634,9 @@ async function main() {
         hidden: found[0]?.getAttribute('aria-hidden'), w: b && Math.round(b.width) };
     })`);
     check("v1.17.3: teaser shirts decorative, at most one per card",
-      teaserShirts.length >= 2 && teaserShirts.every(x => x.count <= 1
+      (teaserShirts.length === 0
+        ? await ev(`Boolean(document.querySelector('[data-transfer-window]'))`)
+        : teaserShirts.length >= 2) && teaserShirts.every(x => x.count <= 1
         && (x.count === 0 || (x.context === "latest-teaser" && x.hidden === "true"
           && ["solid","stripes","halves","sleeves"].includes(x.pattern)
           && (!x.visible || (x.w >= 22 && x.w <= 24))))),
@@ -2177,6 +2240,7 @@ async function main() {
     const flows = [
       ["keyboard", flowKeyboard],
       ["scroll-spy nav", flowScrollSpy],
+      ["transfer window v1.18.29", flowTransferWindow],
       ["stats sort v1.18.27", flowStatsSort],
       ["estimates", flowEstimates],
       ["mood", flowMood],

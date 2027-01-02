@@ -5,6 +5,35 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 2 January 2027 — v1.18.29 Transfer Window Latest
+- Kevin asked for a prominent January window panel (Owen's
+  request, bottom eight could all go down). It replaces the
+  Latest teaser while the window is open (closes Mon 1 Feb
+  2027 23:00 GMT, confirmed Sky Sports/Premier League) and
+  the teaser returns after deadline. Title on one line, live
+  countdown clock, generic club shirts, per-team expand/reduce
+  (Sky Blues open by default, "Show less" wording), no
+  expand/reduce-all.
+- Derived from the Latest feed in lib.ts, no schema change:
+  bottom eight (13th-20th), transfers / transfer rumours /
+  manager changes / manager rumours only. Generic filler
+  ("wants signings"), sack-race odds and pressure excluded.
+  Strict sources only (club/league official, BBC, Sky Sports,
+  named national/local outlets); aggregators/fan sites in the
+  feed (Everything Everton, SportFusion, West Ham Zone,
+  Sports Mole) never make the panel — those clubs read plain
+  "No credible move yet" with no badges. Done deals first,
+  rumours expire after seven days. Live on day one: Milan eye
+  Diallo (The Times, rumour/watch), Sakamoto signs new deal
+  (CCFC, done/helps), Ipswich appoint Benitez (The Times,
+  done/hurts).
+- Window nav pill first; scroll-spy includes it. Refresh
+  prompt updated with strict-source window rules.
+- Tests ui-v11829 (strict sources, expiry, outside-window
+  null, countdown, App wiring) plus E2E window flow and
+  section/nav order in both window-open and closed states.
+- What's new card added.
+
 ## 2 January 2027 — v1.18.28 GF/GA on Stats (PC only)
 - Kevin asked for actual goals for/against beside the expected
   figures. GF sits before xG and GA before xGA, taken from the

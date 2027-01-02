@@ -39,7 +39,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dir = mkdtempSync(join(tmpdir(), "lib-coverage-"));
   const run = spawnSync(
     "bun",
-    ["test", "tests/lib.test.ts", "--coverage", "--coverage-reporter=lcov", `--coverage-dir=${dir}`],
+    ["test", "tests/lib.test.ts", "tests/ui-v11829.test.mjs", "--coverage", "--coverage-reporter=lcov", `--coverage-dir=${dir}`],
     { cwd: root, stdio: "inherit", env: process.env },
   );
   if (run.status !== 0) {

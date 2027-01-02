@@ -6,8 +6,8 @@ import {
   cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, latestKicker, latestKickerLabel, isRumourStory, fanHeadline, fanTeamName, isLocalPundit, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, gamesLeftExtraModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
   formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal, sortStatsRows, statsTileModel,
   effectiveNextFixture, frequencyLine, heroGameweekFocus, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, latestStoryShirtTeam, matchweekPhase, weekendProgress, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, effectiveWanted, resultImpact, resultOutcomeLabel, rootingSide, rootingWanted, roundVerdictHeadline, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, noOrphanHeadline, simulateSteps,
-  shirtColours, survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, weekendCushionLine, weekendResultVerdict, type RivalLens, type Fixture, type Pundit, type Result,
-  type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type StatsSortDirection, type StatsSortKey, type StatsTileModel, type WeekendRound,
+  shirtColours, survivalColour, transferWindowCountdown, transferWindowModel, swingSignificance, sparklineModel, sortRivals, formPoints, weekendCushionLine, weekendResultVerdict, type RivalLens, type Fixture, type Pundit, type Result,
+  type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type StatsSortDirection, type StatsSortKey, type StatsTileModel, type TransferWindowModel, type WeekendRound,
 } from "./lib";
 
 // Baked in by build.mjs (content-hashed worker URL); absent in tests/dev.
@@ -1109,6 +1109,121 @@ function StatsTile({ stats }: { stats: StatsTileModel }) {
   );
 }
 
+
+/** Transfer Window Latest (Kevin, 2 Jan 2027): prominent January
+ * panel in the Latest teaser's slot while the window is open.
+ * Bottom eight, done deals first, credible rumours only, per-team
+ * expand/reduce (Sky Blues open by default), live deadline clock.
+ * Model + strict-source rules live in lib.ts. */
+function TransferWindowPanel({ model }: { model: TransferWindowModel }) {
+  const [now, setNow] = useState(() => Date.now());
+  const [open, setOpen] = useState<ReadonlySet<string>>(
+    () => new Set(["Coventry City"]),
+  );
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const toggle = (team: string) => setOpen((current) => {
+    const next = new Set(current);
+    if (next.has(team)) next.delete(team); else next.add(team);
+    return next;
+  });
+  return (
+    <section id="window" data-transfer-window className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 data-window-title className="whitespace-nowrap font-[family-name:var(--font-display)] text-[clamp(1.05rem,5.2vw,1.9rem)] font-black uppercase leading-[1.05] tracking-[-0.02em] text-white">
+            Transfer Window Latest
+          </h2>
+          <p className={`mt-2 ${BODY}`}>
+            Done deals first. Transfer and manager rumours only, named source and date. No clickbait.
+          </p>
+        </div>
+        <div className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-center">
+          <p aria-hidden="true" data-window-countdown className="font-[family-name:var(--font-display)] text-xl font-black tabular-nums tracking-tight text-[#f0c06a] sm:text-2xl">
+            {transferWindowCountdown(model.deadline, now)}
+          </p>
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--dim)]">
+            until deadline · Mon 1 Feb, 11pm
+          </p>
+        </div>
+      </div>
+      <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+        {model.clubs.map((club) => {
+          const us = club.team === "Coventry City";
+          const expanded = open.has(club.team);
+          const visible = expanded ? club.items : club.items.slice(0, 1);
+          return (
+            <article
+              key={club.team}
+              data-window-club={club.team}
+              className={`rounded-xl border p-3.5 ${us ? "border-[var(--sky)] bg-[var(--sky-16)]" : "border-[var(--border)] bg-[var(--hero-chip)]"}`}
+            >
+              <div className="flex items-center gap-2.5">
+                <ShirtIcon team={club.team} context="window" />
+                <span className="text-sm font-black text-[var(--sky)]">{club.pos}</span>
+                <h3 className="min-w-0 font-[family-name:var(--font-display)] text-lg font-black tracking-tight text-white">
+                  {fanTeamName(club.team)}
+                </h3>
+                <span className="ml-auto shrink-0 font-black tabular-nums text-[#f0c06a]">{club.points} pts</span>
+              </div>
+              {club.items.length === 0 ? (
+                <p data-window-empty className="mt-2.5 border-t border-[var(--border)] pt-2.5 text-base font-medium text-[var(--dim)]">
+                  No credible move yet
+                </p>
+              ) : (
+                <>
+                  {visible.map((item) => {
+                    const c = survivalColour(item.impact === "helps" ? 85 : item.impact === "hurts" ? 15 : 50);
+                    return (
+                      <div key={`${item.headline}-${item.date}`} data-window-item className="mt-2.5 border-t border-[var(--border)] pt-2.5">
+                        <span className="flex flex-wrap items-center gap-1.5">
+                          <span data-window-status className="inline-flex pill px-1.5 py-0.5 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide" style={item.status === "done"
+                            ? { background: "rgba(28,125,82,.32)", color: "#6fd3a3", boxShadow: "inset 0 0 0 1px rgba(111,211,163,.45)" }
+                            : { background: "rgba(154,101,8,.34)", color: "#f0c06a", boxShadow: "inset 0 0 0 1px rgba(240,192,106,.45)" }}>
+                            {item.status === "done" ? "Done" : "Rumour"}
+                          </span>
+                          <span data-window-impact className="inline-flex pill px-1.5 py-0.5 font-[family-name:var(--font-display)] text-xs font-black uppercase tracking-wide" style={{ background: c.bgStrong, color: c.text, boxShadow: `inset 0 0 0 1px ${c.border}` }}>
+                            {item.impact === "helps" ? "Helps" : item.impact === "hurts" ? "Hurts" : "Watch"}
+                          </span>
+                        </span>
+                        <p className="mt-1.5 text-balance font-[family-name:var(--font-display)] text-base font-black leading-snug tracking-tight text-white">
+                          {noOrphanHeadline(item.headline)}
+                        </p>
+                        <p className="mt-1 text-sm font-semibold text-[var(--dim)]">
+                          <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-[var(--sky)] underline decoration-[var(--sky)]/40 underline-offset-2">
+                            {item.sourceLabel}
+                          </a>
+                          {" · "}{item.date}
+                        </p>
+                      </div>
+                    );
+                  })}
+                  {club.items.length > 1 ? (
+                    <button
+                      type="button"
+                      data-window-toggle={club.team}
+                      aria-expanded={expanded}
+                      onClick={() => toggle(club.team)}
+                      className="mt-2.5 flex min-h-11 w-full items-center justify-center pill border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-sm font-semibold text-white transition hover:border-[var(--sky)] focus-visible:outline-2 focus-visible:outline-[var(--sky)]"
+                    >
+                      {expanded ? "Show less" : `Show ${club.items.length - 1} more`}
+                    </button>
+                  ) : null}
+                </>
+              )}
+            </article>
+          );
+        })}
+      </div>
+      <p className="mt-3 text-sm font-medium leading-snug text-[var(--dim)]">
+        Rumours drop off after seven days unless a fresh credible source updates them. Helps / Hurts / Watch is from a Sky Blues point of view.
+      </p>
+    </section>
+  );
+}
+
 interface DistributionChartProps {
   sim: SimResult | null;
   points: number;
@@ -1531,6 +1646,9 @@ export function App() {
   // fan unrest, boardroom, deductions, odds moves, the lot.
   // Pundits stay separate: opinion is not news.
   const latestItems = useMemo(() => (snap ? latestBattleItems(snap) : []), [snap]);
+  // Transfer Window Latest (Kevin, 2 Jan 2027) takes the teaser
+  // slot while the January window is open; null outside it.
+  const windowModel = useMemo(() => (snap ? transferWindowModel(snap) : null), [snap]);
   const [latestFilter, setLatestFilter] = useState<"all" | "helps" | "hurts" | "watch" | "transfers" | "team-news">("all");
   const [latestExpanded, setLatestExpanded] = useState(false);
   const [moodSelected, setMoodSelected] = useState<number | null>(null);
@@ -1575,14 +1693,14 @@ export function App() {
   const hasSnap = Boolean(snap);
   useEffect(() => {
     if (!hasSnap) return;
-    const ids = ["weekend", "rivals", "table", "pace", "stats", "fixtures", "simulator", "latest", "pundits", "wildcard", "method"];
+    const ids = ["window", "weekend", "rivals", "table", "pace", "stats", "fixtures", "simulator", "latest", "pundits", "wildcard", "method"];
     let raf = 0;
     const update = () => {
       raf = 0;
       // Sticky bar sits ~84px tall incl. offset; a section counts as
       // current once its top passes just under the bar. Last match
       // wins, so Table (nested beside Rivals) takes over correctly.
-      let current = "#weekend";
+      let current = document.getElementById("window") ? "#window" : "#weekend";
       for (const id of ids) {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= 110) current = `#${id}`;
@@ -2192,7 +2310,7 @@ export function App() {
             3 columns of rows. Whole strip clickable, explicit CTA.
             Shirt hidden when story club ambiguous
             (latestStoryShirtTeam in lib.ts). */}
-        {latestItems.length > 0 ? (
+        {windowModel ? <TransferWindowPanel model={windowModel} /> : latestItems.length > 0 ? (
           // biome-ignore lint/a11y/useValidAnchor: in-page jump to #latest is navigation
           <a
             href="#latest"
@@ -2242,6 +2360,7 @@ export function App() {
           >
             <span aria-hidden="true" className="w-2 shrink-0" />
             {[
+              ...(windowModel ? [["Window", "#window"]] : []),
               [timing.nav, "#weekend"],
               ["Rivals", "#rivals"],
               ["Table", "#table"],
@@ -3590,7 +3709,6 @@ export function App() {
             links still land here. */}
         <section id="latest" className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
           <span id="changed" aria-hidden="true" className="absolute -top-20" />
-          <span id="window" aria-hidden="true" className="absolute -top-20" />
           <FilterSectionTitle icon="flame"
             filters={
               <div data-filter-grid className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 xl:flex xl:w-auto xl:flex-wrap xl:gap-1" role="group" aria-label="Filter latest in the relegation battle">

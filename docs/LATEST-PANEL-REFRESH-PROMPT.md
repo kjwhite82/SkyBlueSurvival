@@ -104,6 +104,24 @@ providers, never invent. Merge preserves published matchStats
 (including xG); validator fails closed on partial/unsourced
 stats or partial/insane xG.
 
+Transfer Window Latest (Kevin, 2 Jan 2027): while the January
+window is open (closes Mon 1 Feb 2027 23:00 GMT) the site derives
+a prominent panel from the Latest feed — bottom eight only,
+transfers / transfer rumours / manager changes / manager rumours
+only, strict sources only (club/league official, BBC, Sky Sports,
+The Times/Guardian/Telegraph/Athletic/Independent, Evening
+Standard, talkSPORT, Coventry Telegraph/Live). Aggregators and
+fan sites (Everything Everton, SportFusion, West Ham Zone, Sports
+Mole, Bookies.com…) never make the panel, however good the story
+looks — find the same story from a strict source or leave the
+club on "No credible move yet". Generic filler ("wants signings",
+sack-race odds, pressure) is excluded by the model, so do not
+file it as Transfer/Manager hoping it lands. Rumours expire from
+the panel after seven days; a fresh strict-source telling renews
+them. No schema change: file strict-source window stories as
+normal Latest tiles (Transfer/Contract/Manager categories) and
+the panel picks them up.
+
 Stats tile (Kevin, 2 Jan 2027): supply `stats: {source,
 sourceUrl, asOf, rows}` from ONE named xG provider — exactly
 the 10 bottom-half clubs (11th–20th), each row `{team, played,

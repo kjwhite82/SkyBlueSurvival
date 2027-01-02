@@ -1480,6 +1480,144 @@ export function latestBattleItems(snap: Snapshot): Snapshot["updates"] {
   return applyImpactRules(dedupeUpdates(windowed).slice(0, LATEST_CAP));
 }
 
+
+/**
+ * Transfer Window Latest (Kevin, 2 Jan 2027): prominent January
+ * panel replacing the Latest teaser while the window is open.
+ * Bottom eight only (13th-20th), transfers / transfer rumours /
+ * manager changes / manager rumours only — no generic "wants
+ * signings", sack-race odds, pressure or boardroom filler.
+ * Strict sources: club/league official, BBC, Sky Sports and named
+ * national/local outlets below. Aggregators and fan sites that
+ * pad the Latest feed (Everything Everton, SportFusion, West Ham
+ * Zone, Sports Mole…) never make this panel; a club with nothing
+ * credible says so plainly. Done deals first, then rumours;
+ * rumours expire after seven days without a fresh telling.
+ * Deadline confirmed: Mon 1 Feb 2027, 23:00 GMT (Sky Sports /
+ * Premier League guidance, checked 2 Jan 2027). Outside the
+ * window the model is null and the Latest teaser returns.
+ */
+export const TRANSFER_WINDOW_DEADLINE = Date.UTC(2027, 1, 1, 23, 0, 0);
+export const TRANSFER_WINDOW_OPEN = Date.UTC(2027, 0, 1, 0, 0, 0);
+export interface TransferWindowItem {
+  headline: string;
+  detail: string;
+  date: string;
+  sourceLabel: string;
+  sourceUrl: string;
+  status: "done" | "rumour";
+  impact: "helps" | "hurts" | "watch";
+}
+export interface TransferWindowClub {
+  team: string; pos: number; points: number;
+  items: TransferWindowItem[];
+}
+export interface TransferWindowModel {
+  deadline: number;
+  clubs: TransferWindowClub[];
+}
+const WINDOW_STRICT_SOURCE =
+  /^(bbc\b.*|sky sports|the times|the guardian|the telegraph|the athletic|the independent|evening standard|talksport|premier league|ccfc|coventry city|coventry telegraph|coventry ?live)$/i;
+export function isStrictWindowSource(label: string, url = "", team = ""): boolean {
+  const clean = cleanSourceLabel(label ?? "");
+  if (WINDOW_STRICT_SOURCE.test(clean)) return true;
+  // Club official: label is the club itself (formal or short name),
+  // or the source sits on a club/league domain.
+  if (team && (clean.toLowerCase() === team.toLowerCase()
+    || clean.toLowerCase() === shortTeam(team).toLowerCase())) return true;
+  return /(^|\.)(ccfc\.co\.uk|premierleague\.com)$/i.test(
+    (() => { try { return new URL(url).hostname; } catch { return ""; } })());
+}
+export function transferWindowModel(
+  snap: Snapshot,
+  nowMs: number = Date.now(),
+): TransferWindowModel | null {
+  if (nowMs < TRANSFER_WINDOW_OPEN || nowMs >= TRANSFER_WINDOW_DEADLINE) return null;
+  const bottom = snap.table.filter((t) => t.pos >= 13 && t.pos <= 20)
+    .sort((a, b) => a.pos - b.pos);
+  if (bottom.length !== 8) return null;
+  const asOf = parseDateLabel(snap.asOf);
+  const clubs: TransferWindowClub[] = bottom.map((t) => ({
+    team: t.team, pos: t.pos, points: t.points, items: [],
+  }));
+  const byTeam = new Map(clubs.map((c) => [c.team, c]));
+  for (const u of latestBattleItems(snap)) {
+    const kicker = latestKicker(u);
+    if (!["Transfer", "Contract", "Manager / boardroom"].includes(kicker)) continue;
+    const text = `${u.headline} ${u.detail}`.toLowerCase();
+    // Generic window filler is not a move: no named player/manager
+    // changing clubs, no panel slot (Pochettino "wants signings").
+    if (/wants signings|signings in fast|window help|help needed|transfer plans|war chest|busy (january|window)|active in the (january )?window/.test(text)) continue;
+    let status: "done" | "rumour" | null = null;
+    if (kicker === "Manager / boardroom") {
+      if (/sack race|next manager out|favourite for (the )?sack|\d+\/\d+/.test(text)) continue;
+      if (/\b(appoint|appointed|appointment|sack|sacked|resign|resigned|depart|departed|parts company|interim manager|new manager|takes over|named .* manager)\b/.test(text)
+        && !/rumour|linked|talks|candidate|target|eye|consider/.test(text)) status = "done";
+      else if (/\b(linked|talks|candidate|target|eye|consider|approach|in contention|shortlist)\b/.test(text)) status = "rumour";
+      else continue;
+    } else if (kicker === "Contract") {
+      if (/\b(signed|signs|new deal|extension agreed|extends)\b/.test(text)
+        && !/talks|linked|interest|move|exit|leave/.test(text)) status = "done";
+      else if (/\b(talks|offer|extension)\b/.test(text)) status = "rumour";
+      else continue;
+    } else {
+      status = /confirmed|done deal|officially|\bjoined\b|\bsigned\b|\bsigns\b|completed|deal agreed/.test(text)
+        && !/unconfirmed|not confirmed|no deal/.test(text)
+        ? "done" : isRumourStory(u) ? "rumour" : null;
+      if (!status) continue;
+    }
+    const when = parseDateLabel(u.date);
+    if (status === "rumour" && asOf !== null
+      && (when === null || asOf - when > 7 * 86_400_000)) continue;
+    let team = latestStoryShirtTeam(u);
+    if (!team || !byTeam.has(team)) {
+      // "Milan eye Diallo": no shirt owner (buyer is outside the
+      // league), but exactly one bottom-eight club is named in
+      // the story — that club owns the panel slot. Two named
+      // bottom-eight clubs with no shirt owner stays out rather
+      // than guessing which side of the deal it belongs to.
+      const mentioned = clubs.filter((c) =>
+        [c.team, shortTeam(c.team), fanTeamName(c.team)].some((alias) =>
+          new RegExp(`\\b${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i")
+            .test(`${u.headline} ${u.detail}`)));
+      team = mentioned.length === 1 ? mentioned[0]!.team : null;
+    }
+    if (!team || !byTeam.has(team)) continue;
+    if (!isStrictWindowSource(u.sourceLabel, u.sourceUrl, team)) continue;
+    // Direction from a Sky Blues seat: our done deal helps, a
+    // rival's done deal hurts, the reverse for a sale/departure.
+    // Rumours never move the needle until they land.
+    let impact: TransferWindowItem["impact"] = "watch";
+    if (status === "done") {
+      const leaving = /\b(sale|sold|departs|departed|resigns|resigned|sacked|parts company|leaves|left|exit)\b/.test(text)
+        && !/\b(appoint|appointed|signed|signs|new deal)\b/.test(u.headline.toLowerCase());
+      impact = (team === "Coventry City") !== leaving ? "helps" : "hurts";
+    }
+    byTeam.get(team)!.items.push({
+      headline: fanHeadline(u.headline),
+      detail: u.detail,
+      date: u.date,
+      sourceLabel: cleanSourceLabel(u.sourceLabel),
+      sourceUrl: u.sourceUrl,
+      status,
+      impact,
+    });
+  }
+  for (const club of clubs) {
+    club.items.sort((a, b) =>
+      (a.status === b.status ? 0 : a.status === "done" ? -1 : 1)
+      || (parseDateLabel(b.date) ?? 0) - (parseDateLabel(a.date) ?? 0));
+  }
+  return { deadline: TRANSFER_WINDOW_DEADLINE, clubs };
+}
+/** Countdown text for the window clock: "30d 06:14:25". */
+export function transferWindowCountdown(deadline: number, nowMs: number): string {
+  let s = Math.max(0, Math.floor((deadline - nowMs) / 1000));
+  const d = Math.floor(s / 86_400); s %= 86_400;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d}d ${pad(Math.floor(s / 3600))}:${pad(Math.floor(s % 3600 / 60))}:${pad(s % 60)}`;
+}
+
 export type Pundit = PunditItem;
 
 /** Sort time for a pundit take; ranges carry an ISO sortDate. */
