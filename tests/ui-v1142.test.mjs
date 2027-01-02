@@ -12,8 +12,17 @@ import { americanOddsToFractional, applyImpactRules, latestTags } from "../src/l
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
 const data = JSON.parse(read("data.json"));
+// Synthetic items date from the snapshot, not a hard-coded day:
+// the merge's 14-day Latest window aged the fixed 27 Dec 2026
+// date out on 2 Jan 2027 (via the legacy tracker copy of the
+// Palace tile, dated 18 Dec) and blocked the publish gate.
+const itemDate = (() => {
+  const d = new Date(`${data.snapshot.asOf} UTC`);
+  return Number.isNaN(d) ? "27 Dec 2026"
+    : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+})();
 const item = (headline, detail, category = "Injury", impact = "watch", tags) => ({
-  date: "27 Dec 2026", headline, detail, category, impact,
+  date: itemDate, headline, detail, category, impact,
   sourceLabel: "Test", sourceUrl: "https://example.com/story", ...(tags ? { tags } : {}),
 });
 

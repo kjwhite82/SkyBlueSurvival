@@ -1,6 +1,6 @@
 {
   "snapshot": {
-    "asOf": "1 January 2027",
+    "asOf": "2 January 2027",
     "cumulativePoints": [
       {
         "matchweek": 1,
@@ -596,7 +596,7 @@
     },
     "marketStrengthAsOf": "26 December 2026",
     "odds": {
-      "asOf": "1 January 2027",
+      "asOf": "2 January 2027",
       "coventry": "4/6",
       "ipswich": "1/4",
       "manCity": "8/13",
@@ -764,6 +764,18 @@
         "kicker": "Precariously perched",
         "sourceUrl": "https://www.liverpool.com/liverpool-fc-news/features/coventry-score-prediction-shearer-sutton-35125061",
         "note": "Sutton BBC Sport MW19 column, reported 1 Jan."
+      },
+      {
+        "pundit": "Alan Shearer",
+        "background": "Former PL striker",
+        "outlet": "Betfair",
+        "date": "1 Jan 2027",
+        "sortDate": "2027-01-01",
+        "paraphrase": "Expects Liverpool to take the points at Anfield, saying we have found it really tough away from home and he sees no change here, even though Liverpool still need to be more clinical.",
+        "sentiment": "worried",
+        "kicker": "Tough away from home",
+        "sourceUrl": "https://www.liverpool.com/liverpool-fc-news/features/coventry-score-prediction-shearer-sutton-35125061",
+        "note": "Shearer Betfair take, reported 1 Jan."
       },
       {
         "pundit": "Stephen Warnock",
@@ -1065,17 +1077,6 @@
         "sourceUrl": "https://talksport.com/football/4579205/coventry-derby-points-record-frank-lampards-exposed/"
       },
       {
-        "pundit": "Gordon Strachan",
-        "background": "Last PL Sky Blues boss",
-        "outlet": "DAZN News",
-        "date": "11 Sep 2026",
-        "sortDate": "2026-09-11",
-        "paraphrase": "Fears a real struggle for us. No points and no goals from three is a huge mental problem, we'll be in the relegation battle, and it's fingers crossed we hang in there till Christmas.",
-        "sentiment": "worried",
-        "kicker": "Real struggle ahead",
-        "sourceUrl": "https://www.dazn.com/en-US/news/soccer/coventry-premier-league-frank-lampard-relegation/zool7syeapn31n7cl4cqk5r2q"
-      },
-      {
         "pundit": "Alan Shearer",
         "background": "260 PL goals. The king",
         "outlet": "The Rest Is Football",
@@ -1089,14 +1090,6 @@
       }
     ],
     "sources": [
-      {
-        "label": "Opta supercomputer predicted points and relegation chances bottom eight, 30 December 2026",
-        "url": "https://www.livescore.com/en/news/football/premier-league/supercomputer-predicts-man-utd-final-premier-league-standings-after-sunderland-triumph-si/"
-      },
-      {
-        "label": "Opta relegation percentage and predicted points for Ipswich Town",
-        "url": "https://www.livescore.com/en/news/football/premier-league/supercomputer-predicts-man-utd-final-premier-league-standings-after-big-coventry-win-si/"
-      },
       {
         "label": "Relegation odds rechecked 30 December 2026 — Ipswich 4/11, Manchester City 4/6, Coventry 8/11, Crystal Palace 6/4, Fulham 2/1 (Squawka)",
         "url": "https://www.squawka.com/en/outright-markets/premier-league-relegation-odds-27-12-2026/"
@@ -1208,6 +1201,14 @@
       {
         "label": "Coventry City v Chelsea margin-free win and draw percentages for 27 December 2026 fixture",
         "url": "https://sportsbetscout.com/predictions/football/premier-league/coventry-city-vs-chelsea-2026-12-27"
+      },
+      {
+        "label": "Coventry v Chelsea match odds us 7/2, draw 7/2, Chelsea 13/20, 24 December 2026",
+        "url": "https://footballgroundguide.com/mrfixitstips/football/previews/coventry-vs-chelsea-prediction-and-betting-tips.html"
+      },
+      {
+        "label": "Opta supercomputer predicted points all 20 clubs (rounded top 12), data correct 30 December 2026",
+        "url": "https://www.givemesport.com/supercomputer-predicts-2026-27-premier-league-table/"
       }
     ],
     "table": [
@@ -2323,24 +2324,24 @@
     },
     "leverageModel": {
       "available": true,
-      "asOf": "1 January 2027",
+      "asOf": "2 January 2027",
       "runs": 50000,
       "seed": 20261221,
       "baselineSurvivalPct": 43.9,
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2027-01-01T22:46:56.250Z",
+      "mergedAt": "2027-01-02T06:43:40.974Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "18-19",
       "editorialItemsAdded": 9,
       "kickoffWarnings": [],
       "optaAsOf": "31 December 2026",
-      "oddsAsOf": "1 January 2027",
+      "oddsAsOf": "2 January 2027",
       "editorialNewestDate": "2027-01-01",
-      "sourcesDated": 25,
-      "sourcesUndated": 5
+      "sourcesDated": 26,
+      "sourcesUndated": 4
     },
     "latest": [
       {
@@ -3192,34 +3193,13 @@
         "impact": "watch",
         "sourceLabel": "Palace briefing",
         "sourceUrl": "https://everythingsportsnews.com/football/crystal-palace/news/177-palace-daily-briefing-saturday-19th-december-frank-rules-out-january-s"
-      },
-      {
-        "category": "Team news",
-        "date": "18 Dec 2026",
-        "detail": "Timber, Doucoure, Ahanor out until January. Palace squad thinned, four behind us.",
-        "headline": "Palace lose three to injury",
-        "impact": "helps",
-        "sourceLabel": "SoccerNews",
-        "sourceUrl": "https://www.soccernews.com/soccer-stats/english-premier-league/injuries-suspensions/",
-        "tags": [
-          "injury"
-        ]
-      },
-      {
-        "category": "Team news",
-        "date": "18 Dec 2026",
-        "detail": "ESPN report Thomas Frank is 'irritated and angry' as Palace face 14 matches in 45 days. If that load bites, the side four points below us may struggle to close our gap.",
-        "headline": "Palace face 14 games in 45 days",
-        "impact": "watch",
-        "sourceLabel": "ESPN",
-        "sourceUrl": "https://www.espn.ph/football/story/_/id/50819852/thomas-frank-crystal-palace-fixture-congestion"
       }
     ],
     "optaAsOf": "31 December 2026"
   },
   "status": {
-    "asOf": "2027-01-01T22:44:29.791Z",
-    "attemptedAt": "2027-01-01T22:43:13.705Z",
+    "asOf": "2027-01-02T06:26:41.563Z",
+    "attemptedAt": "2027-01-02T06:25:40.295Z",
     "error": "EDITORIAL STALE: Latest timed out in 60.0s; stored feed unchanged, newest story 1 Jan 2027.",
     "items": {
       "core": {
@@ -3233,21 +3213,21 @@
         "matchStats": "not full-time yet (no stats captured)",
         "matchStatsTiming": "0.0s",
         "odds": "kept stored (no single named bookmaker's full priced market captured)",
-        "oddsOptaTiming": "74.8s",
+        "oddsOptaTiming": "32.0s",
         "officialClubSite": "official club site checked, survival-relevant item already stored: \"King's rallying call to fans\" (1 Jan 2027), \"Sakamoto signs new deal\" (31 Dec 2026)",
         "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 30 December 2026)",
         "pundits": "ok (29 stored)",
-        "punditsTiming": "15.4s",
-        "oddsManual": "rechecked manually 1 Jan 2027 22:45 slot (Squawka 30 Dec set): Ipswich 1/4, Manchester City 8/13, Coventry 4/6 — unchanged",
-        "punditsManual": "searched manually 1 Jan 2027 22:45 slot: no new credible named pundit take since Sutton 1 Jan already published",
+        "punditsTiming": "5.4s",
+        "oddsManual": "rechecked manually 2 Jan 2027 06:45 slot: Ipswich 1/4, Manchester City 8/13, Coventry 4/6 — unchanged (Squawka/FootballWhispers bet365 set)",
+        "punditsManual": "searched manually 2 Jan 2027 06:45 slot: added Alan Shearer 1 Jan Betfair take; Sutton 1 Jan already published",
         "optaManual": "incoming Opta carried 30 Dec values; restored published 31 Dec set (Coventry 35.33 / 57.07%) before merge — no regression",
-        "latestManual": "editorial Latest timed out again; added Leeds 3-1 Everton result tile manually (Sky Sports) and removed duplicate King rallying-call tile before merge"
+        "latestManual": "editorial Latest timed out in 06:30 refresh; manual search 2 Jan found no new Coventry story beyond 1 Jan team news/King/Leeds-Everton already published"
       }
     },
     "key": "league-snapshot",
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2027-01-01T22:46:56.253Z"
+    "checkedAt": "2027-01-02T06:43:40.977Z"
   }
 }

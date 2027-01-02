@@ -5,6 +5,15 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 2 January 2027 — v1.18.25 Latest-window test unblocks publish
+- Pipeline test ui-v1142 dated its synthetic Latest items
+  27 Dec 2026; on 2 Jan the merge's 14-day Latest window aged
+  out the legacy tracker copy of the Palace tile (18 Dec) that
+  deduped against it, so the test failed and blocked the
+  06:45 publish gate. Synthetic items now date from the
+  snapshot asOf, so the test asserts the invariant at any date.
+- No What's new card (internal test plumbing).
+
 ## 1 January 2027 — v1.18.24 Played-spread test unblocks publish
 - Pipeline test "played spread fails without --allow-spread"
   settled only weekend.fixtures; once weekend.next kicked off
