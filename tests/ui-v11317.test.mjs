@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   applyImpactRules, computedVerdict, formatFixtureOdds,
-  heroGameweekFocus, latestTags, weekendCushionLine,
+  heroGameweekFocus, latestTags, shortTeam, weekendCushionLine,
 } from "../src/lib.ts";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
@@ -86,8 +86,10 @@ describe("v1.14.0 fixture odds and Opta Mood", () => {
   test("complete fractional odds in Us/Draw/opponent order", () => {
     const next = data.snapshot.fixtures[0];
     // Opponent and prices move: assert shape/order, not the price.
+    // The formatter shortens the opponent (Ipswich Town -> Ipswich,
+    // 2 Jan 2027), so expect the short fan name, not the full one.
     if (next.oddsNote) expect(formatFixtureOdds(next))
-      .toMatch(new RegExp(`^Bookies: Sky Blues \\d+/\\d+, Draw \\d+/\\d+, ${next.opponent} \\d+/\\d+$`));
+      .toMatch(new RegExp(`^Bookies: Sky Blues \\d+/\\d+, Draw \\d+/\\d+, ${shortTeam(next.opponent)} \\d+/\\d+$`));
     expect(formatFixtureOdds({ opponent: "Brentford", oddsNote: "Bookies: Brentford 17/20", drawOdds: "4.16" })).toBeNull();
     expect(formatFixtureOdds({ opponent: "Liverpool", oddsNote: "Bookies: us 17/2, Liverpool 4/13", drawOdds: "17/4" }))
       .toBe("Bookies: Sky Blues 17/2, Draw 17/4, Liverpool 4/13");

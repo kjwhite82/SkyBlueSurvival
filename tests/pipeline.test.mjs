@@ -127,7 +127,16 @@ describe("validate-data gate", () => {
           ? (behind++, cov.played - 1) : cov.played;
         t.lost += target - t.played; t.played = target;
       }
-      for (const f of d.snapshot.weekend.fixtures) { f.homeGoals ??= 0; f.awayGoals ??= 0; }
+      // Settling a pending fixture here makes its stored rooting
+      // pick a played-fixture claim, and the derived pick moves
+      // with the live table (Man City v Spurs, 2 Jan 2027: Spurs
+      // eight clear, derived "none" vs stored "home"). Drop the
+      // pick on fixtures this test settles; this test is about
+      // the played spread, not rooting.
+      for (const f of d.snapshot.weekend.fixtures) {
+        if (f.homeGoals == null || f.awayGoals == null) delete f.wanted;
+        f.homeGoals ??= 0; f.awayGoals ??= 0;
+      }
       d.snapshot.weekend.matchweek = cov.played;
       const now = Date.now();
       const label = d.snapshot.weekend.fixtures[0];

@@ -474,7 +474,11 @@ async function main() {
     const ordered = (rows, key, direction) => rows.every((row, i) => {
       if (i === 0) return true;
       const prev = rows[i - 1];
-      if (prev[key] === row[key]) return prev.pos < row.pos;
+      // Displayed values are rounded (diff to 1dp): two rows can
+      // show equal while the unrounded sort puts either first
+      // (Everton/Ipswich both -5.5, 2 Jan 2027). Equal display
+      // passes; exact tie-break is covered in unit tests.
+      if (prev[key] === row[key]) return true;
       return direction === "ascending" ? prev[key] < row[key] : prev[key] > row[key];
     });
     const firstDirection = {
@@ -1183,7 +1187,8 @@ async function main() {
       batchA.icons > 0 && !batchA.glyphs, `icons=${batchA.icons} glyphs=${batchA.glyphs}`);
     check("UI17: table fits without chip clipping", batchA.tableFits, JSON.stringify(batchA));
     check("UI17: rooting guide ranked by swing (our game first when present)",
-      batchA.rootingCount === 0 || /coventry|pusb/i.test(batchA.rootingFirst), batchA.rootingFirst);
+      // Fan voice: our game reads "Sky Blues", not Coventry (2 Jan 2027).
+      batchA.rootingCount === 0 || /coventry|sky blues|pusb/i.test(batchA.rootingFirst), batchA.rootingFirst);
     const pick = await click(
       { selector: '#simulator button[aria-label*="against"]', ariaRe: "^W — Win against" },
       "simulator Win pick (first game)");
