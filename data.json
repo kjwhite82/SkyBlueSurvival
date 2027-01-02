@@ -2233,7 +2233,7 @@
       "label": "Match leverage \u2014 site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2027-01-02T19:46:39.816Z",
+      "mergedAt": "2027-01-02T20:47:16.844Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "18-19",
@@ -2242,8 +2242,8 @@
       "optaAsOf": "31 December 2026",
       "oddsAsOf": "2 January 2027",
       "editorialNewestDate": "2027-01-02",
-      "sourcesDated": 25,
-      "sourcesUndated": 5
+      "sourcesDated": 26,
+      "sourcesUndated": 4
     },
     "latest": [
       {
@@ -3260,35 +3260,35 @@
   },
   "status": {
     "asOf": "2027-01-02T19:43:59.930Z",
-    "attemptedAt": "2027-01-02T19:42:56.226Z",
-    "error": "EDITORIAL STALE: Latest timed out in 60.0s; stored feed unchanged, newest story 2 Jan 2027.",
+    "attemptedAt": "2027-01-02T20:42:41.965Z",
+    "error": "EDITORIAL STALE: Latest timed out in 60.0s; stored feed unchanged, newest story 2 Jan 2027. OFFICIAL CLUB SITE UNCHECKED ALERT: ccfc.co.uk news could not be checked this refresh (official batch failed (latest extraction (official club site) exceeded 59s deadline)); a Doug King / Lampard / Dean Austin / player comment or club statement may have been missed. MATCH STATS MISSING ALERT: match-stats capture failed (matchStats FotMob extraction exceeded 89s deadline); no matchStats stored for the full-time Coventry fixture.",
     "items": {
       "core": {
         "accepted": true,
         "warnings": []
       },
       "editorial": {
-        "fixtureOdds": "ok (1 completed, 0 partial/decimal stripped)",
+        "fixtureOdds": "ok (0 completed, 0 partial/decimal stripped)",
         "latest": "EDITORIAL STALE: Latest timed out in 60.0s; stored feed unchanged, newest story 2 Jan 2027.",
         "latestTiming": "60.0s",
-        "matchStats": "MATCH STATS MISSING ALERT: Liverpool 2-1 Coventry City is full-time but no complete FotMob/BBC Sport possession/shots/shots-on-target set was captured; matchStats omitted entirely (all-or-nothing, no xG, never mixed or invented).",
-        "matchStatsTiming": "32.5s",
+        "matchStats": "MATCH STATS MISSING ALERT: match-stats capture failed (matchStats FotMob extraction exceeded 89s deadline); no matchStats stored for the full-time Coventry fixture.",
+        "matchStatsTiming": "90.0s",
         "odds": "kept stored (no single named bookmaker's full priced market captured)",
-        "oddsOptaTiming": "62.9s",
-        "officialClubSite": "official club site checked, survival-relevant item already stored: \"King's rallying call to fans\" (1 Jan 2027), \"Sakamoto signs new deal\" (31 Dec 2026)",
+        "oddsOptaTiming": "55.0s",
+        "officialClubSite": "OFFICIAL CLUB SITE UNCHECKED ALERT: ccfc.co.uk news could not be checked this refresh (official batch failed (latest extraction (official club site) exceeded 59s deadline)); a Doug King / Lampard / Dean Austin / player comment or club statement may have been missed.",
         "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 30 December 2026)",
         "pundits": "post-match search ran (BBC MOTD/Sky/TNT-Amazon/local after Liverpool 2-1 Coventry City (Sat 2 Jan)): 0 new verified verdict(s), 29 stored",
-        "punditsTiming": "20.9s",
-        "oddsManual": "rechecked manually 2 Jan 2027 19:45 slot: Coventry 4/6 unchanged (Oddschecker best bet365 -150, article 30 Dec); no single-book full market to replace stored set",
-        "punditsManual": "searched manually 2 Jan 2027 19:45 slot: no new credible named pundit take since Sutton/Shearer 1 Jan already published",
+        "punditsTiming": "23.2s",
+        "oddsManual": "rechecked manually 2 Jan 2027 20:45 slot: Coventry 4/6 unchanged (Oddschecker best bet365 -150, 30 Dec article; Squawka set Ipswich 1/4, Man City 8/13, Coventry 4/6, Palace 11/8); no single-book full market to replace stored set",
+        "punditsManual": "searched manually 2 Jan 2027 20:45 slot: no new credible named pundit take since Sutton/Shearer 1 Jan already published",
         "optaManual": "incoming Opta carried 30 Dec values; restored published 31 Dec set before merge - no regression",
-        "matchStatsManual": "checked manually 2 Jan 2027 19:45 slot: no complete FotMob/BBC set directly captured; secondary sources disagree on possession (75/25, 77/23, 78/22), so matchStats omitted entirely per all-or-nothing rule"
+        "matchStatsManual": "checked manually 2 Jan 2027 20:45 slot: refresh FotMob capture timed out; no complete FotMob/BBC set directly captured, so matchStats omitted entirely per all-or-nothing rule"
       }
     },
     "key": "league-snapshot",
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2027-01-02T19:46:39.818Z"
+    "checkedAt": "2027-01-02T20:47:16.847Z"
   }
 }
