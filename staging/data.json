@@ -1091,14 +1091,6 @@
     ],
     "sources": [
       {
-        "label": "Relegation odds rechecked 30 December 2026 — Ipswich 4/11, Manchester City 4/6, Coventry 8/11, Crystal Palace 6/4, Fulham 2/1 (Squawka)",
-        "url": "https://www.squawka.com/en/outright-markets/premier-league-relegation-odds-27-12-2026/"
-      },
-      {
-        "label": "Relegation odds including Crystal Palace at 11/8, 20 December 2026",
-        "url": "https://www.squawka.com/en/outright-markets/premier-league-relegation-odds-20-12-2026/"
-      },
-      {
         "label": "Title odds for Arsenal, Liverpool, Manchester City and Brighton supporting market strength, 21 December 2026",
         "url": "https://www.squawka.com/en/outright-markets/premier-league-title-odds-21-12-2026/"
       },
@@ -1209,6 +1201,14 @@
       {
         "label": "Opta supercomputer predicted points all 20 clubs (rounded top 12), data correct 30 December 2026",
         "url": "https://www.givemesport.com/supercomputer-predicts-2026-27-premier-league-table/"
+      },
+      {
+        "label": "Opta supercomputer predicted points and relegation chances bottom eight, 30 December 2026",
+        "url": "https://www.livescore.com/en/news/football/premier-league/supercomputer-predicts-man-utd-final-premier-league-standings-after-sunderland-triumph-si/"
+      },
+      {
+        "label": "Opta relegation percentage and predicted points for Ipswich Town",
+        "url": "https://www.livescore.com/en/news/football/premier-league/supercomputer-predicts-man-utd-final-premier-league-standings-after-big-coventry-win-si/"
       }
     ],
     "table": [
@@ -2331,17 +2331,17 @@
       "label": "Match leverage — site-model survival % with this result fixed as a win, draw or loss; swing is win minus loss, in percentage points. Model-based, as of the snapshot, and it moves as the table moves."
     },
     "provenance": {
-      "mergedAt": "2027-01-02T06:43:40.974Z",
+      "mergedAt": "2027-01-02T11:44:21.185Z",
       "coreAccepted": true,
       "coreRejectedReason": null,
       "tablePlayed": "18-19",
-      "editorialItemsAdded": 9,
+      "editorialItemsAdded": 11,
       "kickoffWarnings": [],
       "optaAsOf": "31 December 2026",
       "oddsAsOf": "2 January 2027",
       "editorialNewestDate": "2027-01-01",
-      "sourcesDated": 26,
-      "sourcesUndated": 4
+      "sourcesDated": 25,
+      "sourcesUndated": 5
     },
     "latest": [
       {
@@ -2391,6 +2391,27 @@
         "impact": "helps",
         "sourceLabel": "Sky Sports",
         "sourceUrl": "https://www.skysports.com/football/leeds-united-vs-everton/report/559629?_sp_pass_consent=true&adobe_mc=TS%3D1798819410%7CMCMID%3D80455267247541906096911032651875121355%7CMCORGID%3D0ABA4673527831C00A490D45%40AdobeOrg"
+      },
+      {
+        "category": "Manager / boardroom",
+        "date": "1 Jan 2027",
+        "detail": "Fulham boss Alvaro Arbeloa is 2/5 favourite to be the next manager out after a third straight defeat, with the Cottagers in the drop zone below us. A change there is one to watch for our survival fight.",
+        "headline": "Fulham boss Arbeloa 2/5 for sack",
+        "impact": "watch",
+        "sourceLabel": "Bookies.com",
+        "sourceUrl": "https://bookies.com/uk/news/next-premier-league-manager-sacked-odds-alvaro-arbeloa-odds-on-after-fulham-lose-again",
+        "tags": [
+          "pressure"
+        ]
+      },
+      {
+        "category": "Club voice",
+        "date": "1 Jan 2027",
+        "detail": "Doug King has issued a rallying call urging Sky Blues fans to stick together and back the team right through the ninety minutes, with home form in 2027 critical. With us just three points above the drop zone, that backing could prove decisive in the survival fight.",
+        "headline": "King's rallying call to fans",
+        "impact": "helps",
+        "sourceLabel": "CCFC",
+        "sourceUrl": "https://www.ccfc.co.uk/news/2027/january/01/executive-chairman-doug-king-issues-message-to-supporters/"
       },
       {
         "category": "Transfer",
@@ -3198,9 +3219,9 @@
     "optaAsOf": "31 December 2026"
   },
   "status": {
-    "asOf": "2027-01-02T06:26:41.563Z",
-    "attemptedAt": "2027-01-02T06:25:40.295Z",
-    "error": "EDITORIAL STALE: Latest timed out in 60.0s; stored feed unchanged, newest story 1 Jan 2027.",
+    "asOf": "2027-01-02T11:43:41.711Z",
+    "attemptedAt": "2027-01-02T11:42:40.443Z",
+    "error": null,
     "items": {
       "core": {
         "accepted": true,
@@ -3208,26 +3229,25 @@
       },
       "editorial": {
         "fixtureOdds": "ok (0 completed, 0 partial/decimal stripped)",
-        "latest": "EDITORIAL STALE: Latest timed out in 60.0s; stored feed unchanged, newest story 1 Jan 2027.",
+        "latest": "partial ok (1 new, 75 stored, newest 1 Jan 2027, 60.0s; 1 batch(es) timed out/failed, completed items kept)",
         "latestTiming": "60.0s",
         "matchStats": "not full-time yet (no stats captured)",
         "matchStatsTiming": "0.0s",
         "odds": "kept stored (no single named bookmaker's full priced market captured)",
-        "oddsOptaTiming": "32.0s",
+        "oddsOptaTiming": "21.6s",
         "officialClubSite": "official club site checked, survival-relevant item already stored: \"King's rallying call to fans\" (1 Jan 2027), \"Sakamoto signs new deal\" (31 Dec 2026)",
         "opta": "kept stored (only 0 clubs captured, need full 20; optaAsOf 30 December 2026)",
         "pundits": "ok (29 stored)",
-        "punditsTiming": "5.4s",
-        "oddsManual": "rechecked manually 2 Jan 2027 06:45 slot: Ipswich 1/4, Manchester City 8/13, Coventry 4/6 — unchanged (Squawka/FootballWhispers bet365 set)",
-        "punditsManual": "searched manually 2 Jan 2027 06:45 slot: added Alan Shearer 1 Jan Betfair take; Sutton 1 Jan already published",
-        "optaManual": "incoming Opta carried 30 Dec values; restored published 31 Dec set (Coventry 35.33 / 57.07%) before merge — no regression",
-        "latestManual": "editorial Latest timed out in 06:30 refresh; manual search 2 Jan found no new Coventry story beyond 1 Jan team news/King/Leeds-Everton already published"
+        "punditsTiming": "6.7s",
+        "oddsManual": "rechecked manually 2 Jan 2027 11:45 slot: Ipswich 1/4, Manchester City 8/13, Coventry 4/6 — unchanged (Squawka/FootballWhispers bet365 set; Oddschecker 1 Jan Coventry -150 bet365 = 4/6)",
+        "punditsManual": "searched manually 2 Jan 2027 11:45 slot: no new credible named pundit take since Sutton/Shearer 1 Jan already published",
+        "optaManual": "incoming Opta carried 30 Dec values; restored published 31 Dec set (Coventry 35.33 / 57.07%) before merge — no regression"
       }
     },
     "key": "league-snapshot",
     "late": false,
     "running": false,
     "runningUntil": null,
-    "checkedAt": "2027-01-02T06:43:40.977Z"
+    "checkedAt": "2027-01-02T11:44:21.188Z"
   }
 }
