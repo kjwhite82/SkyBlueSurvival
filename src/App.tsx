@@ -4,10 +4,10 @@ import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
   cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, latestKicker, latestKickerLabel, isRumourStory, fanHeadline, fanTeamName, isLocalPundit, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, gamesLeftExtraModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
-  formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal, statsTileModel,
+  formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal, sortStatsRows, statsTileModel,
   effectiveNextFixture, frequencyLine, heroGameweekFocus, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, latestStoryShirtTeam, matchweekPhase, weekendProgress, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, effectiveWanted, resultImpact, resultOutcomeLabel, rootingSide, rootingWanted, roundVerdictHeadline, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, noOrphanHeadline, simulateSteps,
   shirtColours, survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, weekendCushionLine, weekendResultVerdict, type RivalLens, type Fixture, type Pundit, type Result,
-  type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type WeekendRound,
+  type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type StatsSortDirection, type StatsSortKey, type StatsTileModel, type WeekendRound,
 } from "./lib";
 
 // Baked in by build.mjs (content-hashed worker URL); absent in tests/dev.
@@ -997,6 +997,112 @@ const TEAM_NEWS_COLOUR = { text: "#fdba74", border: "rgba(253,186,116,.45)", bor
 const CARD = "relative overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[linear-gradient(155deg,#0e365c_0%,#0b2a4a_52%,#08223d_100%)] p-4 shadow-[var(--shadow-card)] sm:p-6";
 /** The one inner-panel treatment used inside cards. */
 const INNER = "rounded-xl border border-[var(--border)] bg-[var(--hero-chip)] p-4";
+
+/** Stats tile with sortable numeric columns (Kevin, 2 Jan 2027).
+ * Team stays fixed in league order by default; every other column
+ * toggles direction. First tap goes high-to-low, except xGA where
+ * low-to-high puts the tightest defence first. */
+function StatsTile({ stats }: { stats: StatsTileModel }) {
+  const [sort, setSort] = useState<{
+    key: StatsSortKey;
+    direction: StatsSortDirection;
+  } | null>(null);
+  const rows = sort ? sortStatsRows(stats.rows, sort.key, sort.direction) : stats.rows;
+  const columns: {
+    key: StatsSortKey;
+    label: string;
+    name: string;
+    firstDirection: StatsSortDirection;
+    className: string;
+  }[] = [
+    { key: "points", label: "Pts", name: "points", firstDirection: "descending", className: "px-0.5 sm:px-2" },
+    { key: "xPts", label: "xPts", name: "expected points", firstDirection: "descending", className: "px-0.5 sm:px-2" },
+    { key: "xG", label: "xG", name: "expected goals", firstDirection: "descending", className: "hidden px-0.5 min-[480px]:table-cell sm:px-2" },
+    { key: "xGA", label: "xGA", name: "expected goals against", firstDirection: "ascending", className: "hidden px-0.5 min-[480px]:table-cell sm:px-2" },
+    { key: "diff", label: "Gap", name: "gap", firstDirection: "descending", className: "px-1 sm:px-3" },
+  ];
+  const toggleSort = (column: (typeof columns)[number]) => {
+    setSort((current) => current?.key === column.key
+      ? {
+          key: column.key,
+          direction: current.direction === "ascending" ? "descending" : "ascending",
+        }
+      : { key: column.key, direction: column.firstDirection });
+  };
+
+  return (
+    <section id="stats" data-stats-tile className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
+      <SectionTitle icon="pace" sub="Bottom half: points taken against chances' worth. Tap to sort.">
+        Stats: expected points
+      </SectionTitle>
+      <div className="overflow-hidden rounded-xl border border-[var(--border)]">
+        <table className="w-full text-left tabular-nums">
+          <thead>
+            <tr className="bg-[var(--surface-alt)] text-xs font-semibold uppercase tracking-[0.06em] text-[var(--dim)] sm:tracking-[0.12em]">
+              <th scope="col" className="px-2 py-2.5 sm:px-4">Team</th>
+              {columns.map((column) => {
+                const active = sort?.key === column.key;
+                const direction = active ? sort.direction : column.firstDirection;
+                return (
+                  <th
+                    key={column.key}
+                    scope="col"
+                    aria-sort={active ? sort.direction : "none"}
+                    className={`py-1 text-right ${column.className}`}
+                  >
+                    <button
+                      type="button"
+                      data-stats-sort={column.key}
+                      aria-label={`${column.label}: sort by ${column.name}, ${direction}`}
+                      title={`Sort by ${column.name}`}
+                      onClick={() => toggleSort(column)}
+                      className={`inline-flex min-h-10 items-center justify-end gap-0 rounded-md px-0.5 py-1.5 uppercase tracking-[0.06em] sm:gap-0.5 sm:px-1 sm:tracking-[0.12em] transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--sky)] ${active ? "text-[var(--sky)]" : ""}`}
+                    >
+                      {column.label}
+                      <span aria-hidden="true" className={`${active ? "" : "opacity-45"} [&_svg]:h-3 [&_svg]:w-3 sm:[&_svg]:h-3.5 sm:[&_svg]:w-3.5`}>
+                        <InlineIcon name={active
+                          ? sort.direction === "ascending" ? "chevron-up" : "chevron-down"
+                          : "swap"} />
+                      </span>
+                    </button>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => {
+              const us = r.team === "Coventry City";
+              const gapColour = r.diff <= -3 ? "#f0a35e" : r.diff < 0 ? "#f5c86b" : "#7ee2a0";
+              return (
+                <tr key={r.team} data-stats-row={r.team} className={`border-t border-[var(--border)] ${us ? "bg-[var(--sky-16)] font-semibold text-white" : "text-white/90"}`}>
+                  <th scope="row" className="px-2 py-3 text-base font-semibold sm:px-4">
+                    <span className="mr-2 text-sm text-[var(--dim)]">{r.pos}</span>{fanTeamName(r.team)}
+                  </th>
+                  <td className="px-1.5 py-3 text-right text-base sm:px-2">{r.points}</td>
+                  <td className="px-1.5 py-3 text-right font-[family-name:var(--font-display)] text-lg font-black tracking-tight sm:px-2 sm:text-xl">{r.xPts.toFixed(1)}</td>
+                  <td className="hidden px-1.5 py-3 text-right text-base text-[var(--dim)] min-[480px]:table-cell sm:px-2">{r.xG.toFixed(1)}</td>
+                  <td className="hidden px-1.5 py-3 text-right text-base text-[var(--dim)] min-[480px]:table-cell sm:px-2">{r.xGA.toFixed(1)}</td>
+                  <td className="px-2 py-3 text-right text-base font-semibold sm:px-4" style={{ color: gapColour }}>
+                    {r.diff > 0 ? "+" : ""}{r.diff.toFixed(1)}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {stats.lines.map((line) => (
+        <p key={line} className={`mt-3 ${BODY}`}>{line}</p>
+      ))}
+      <p className="mt-3 text-sm font-medium leading-snug text-[var(--dim)]">
+        xPts adds up what each match's chances were worth. Gap is points minus xPts.
+        Figures: <a className="font-semibold text-[var(--sky)] underline decoration-[var(--sky)]/40 underline-offset-2" href={stats.sourceUrl} target="_blank" rel="noreferrer">{stats.source}</a>, {stats.asOf}.
+        Providers differ. This does not change the survival figure.
+      </p>
+    </section>
+  );
+}
 
 interface DistributionChartProps {
   sim: SimResult | null;
@@ -2950,56 +3056,7 @@ export function App() {
             pointed. Hides itself when figures lag the table. */}
         {(() => {
           const stats = statsTileModel(snap);
-          if (!stats) return null;
-          return (
-            <section id="stats" data-stats-tile className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
-              <SectionTitle icon="pace" sub="Bottom half: points taken against the points their chances were worth.">
-                Stats: expected points
-              </SectionTitle>
-              <div className="overflow-hidden rounded-xl border border-[var(--border)]">
-                <table className="w-full text-left tabular-nums">
-                  <thead>
-                    <tr className="bg-[var(--surface-alt)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">
-                      <th scope="col" className="px-3 py-2.5 sm:px-4">Team</th>
-                      <th scope="col" className="px-2 py-2.5 text-right">Pts</th>
-                      <th scope="col" className="px-2 py-2.5 text-right">xPts</th>
-                      <th scope="col" className="hidden px-2 py-2.5 text-right min-[480px]:table-cell">xG</th>
-                      <th scope="col" className="hidden px-2 py-2.5 text-right min-[480px]:table-cell">xGA</th>
-                      <th scope="col" className="px-3 py-2.5 text-right sm:px-4">Gap</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {stats.rows.map((r) => {
-                      const us = r.team === "Coventry City";
-                      const gapColour = r.diff <= -3 ? "#f0a35e" : r.diff < 0 ? "#f5c86b" : "#7ee2a0";
-                      return (
-                        <tr key={r.team} data-stats-row={r.team} className={`border-t border-[var(--border)] ${us ? "bg-[var(--sky-16)] font-semibold text-white" : "text-white/90"}`}>
-                          <th scope="row" className="px-3 py-3 text-base font-semibold sm:px-4">
-                            <span className="mr-2 text-sm text-[var(--dim)]">{r.pos}</span>{fanTeamName(r.team)}
-                          </th>
-                          <td className="px-2 py-3 text-right text-base">{r.points}</td>
-                          <td className="px-2 py-3 text-right font-[family-name:var(--font-display)] text-xl font-black tracking-tight">{r.xPts.toFixed(1)}</td>
-                          <td className="hidden px-2 py-3 text-right text-base text-[var(--dim)] min-[480px]:table-cell">{r.xG.toFixed(1)}</td>
-                          <td className="hidden px-2 py-3 text-right text-base text-[var(--dim)] min-[480px]:table-cell">{r.xGA.toFixed(1)}</td>
-                          <td className="px-3 py-3 text-right text-base font-semibold sm:px-4" style={{ color: gapColour }}>
-                            {r.diff > 0 ? "+" : ""}{r.diff.toFixed(1)}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              {stats.lines.map((line) => (
-                <p key={line} className={`mt-3 ${BODY}`}>{line}</p>
-              ))}
-              <p className="mt-3 text-sm font-medium leading-snug text-[var(--dim)]">
-                xPts adds up what each match's chances were worth. Gap is points minus xPts.
-                Figures: <a className="font-semibold text-[var(--sky)] underline decoration-[var(--sky)]/40 underline-offset-2" href={stats.sourceUrl} target="_blank" rel="noreferrer">{stats.source}</a>, {stats.asOf}.
-                Providers differ. This does not change the survival figure.
-              </p>
-            </section>
-          );
+          return stats ? <StatsTile stats={stats} /> : null;
         })()}
 
         {/* Fixtures: run-in summary first, filters, next five by default,

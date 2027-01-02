@@ -378,6 +378,72 @@ async function main() {
     await sleep(150);
   }
 
+
+  async function flowStatsSort() {
+    // v1.18.27 (Kevin, 2 Jan 2027): Stats numeric columns sort,
+    // Team does not. Values are read from the DOM, so this asserts
+    // ordering invariants at any figures, never today's table.
+    const state = () => ev(`(() => {
+      const tile = document.querySelector('[data-stats-tile]');
+      if (!tile) return null;
+      const buttons = [...tile.querySelectorAll('[data-stats-sort]')].map((b) => ({
+        key: b.getAttribute('data-stats-sort'),
+        label: b.getAttribute('aria-label'),
+        sort: b.closest('th')?.getAttribute('aria-sort'),
+        visible: b.getBoundingClientRect().width > 0,
+      }));
+      const rows = [...tile.querySelectorAll('[data-stats-row]')].map((tr) => {
+        const cells = [...tr.children].map((c) => c.innerText.trim());
+        return {
+          team: tr.getAttribute('data-stats-row'),
+          pos: parseInt(cells[0], 10),
+          points: parseFloat(cells[1]),
+          xPts: parseFloat(cells[2]),
+          xG: parseFloat(cells[3]),
+          xGA: parseFloat(cells[4]),
+          diff: parseFloat(cells[5]),
+        };
+      });
+      const teamHeader = tile.querySelector('thead th');
+      return { buttons, rows, teamSortable: Boolean(teamHeader?.querySelector('button')) };
+    })()`);
+    const ordered = (rows, key, direction) => rows.every((row, i) => {
+      if (i === 0) return true;
+      const prev = rows[i - 1];
+      if (prev[key] === row[key]) return prev.pos < row.pos;
+      return direction === "ascending" ? prev[key] < row[key] : prev[key] > row[key];
+    });
+    const firstDirection = {
+      points: "descending", xPts: "descending", xG: "descending",
+      xGA: "ascending", diff: "descending",
+    };
+    let current = await state();
+    if (!check("v1.18.27: Stats tile present for sorting", Boolean(current),
+      current ? `${current.rows.length} rows` : "tile hidden (figures lag table)")) return;
+    check("v1.18.27: five sort buttons, Team not sortable",
+      current.buttons.length === 5 && !current.teamSortable
+        && current.buttons.map((b) => b.key).join(",") === "points,xPts,xG,xGA,diff",
+      current.buttons.map((b) => b.key).join(","));
+    for (const button of current.buttons.filter((b) => b.visible)) {
+      const first = firstDirection[button.key];
+      const second = first === "ascending" ? "descending" : "ascending";
+      await click({ selector: `[data-stats-sort="${button.key}"]` },
+        `Stats sort ${button.key} first tap`);
+      current = await state();
+      const active = current.buttons.find((b) => b.key === button.key);
+      check(`v1.18.27: Stats ${button.key} sorts ${first}`,
+        active.sort === first && ordered(current.rows, button.key, first),
+        `aria-sort=${active.sort}, order=${current.rows.map((r) => r[button.key]).join(",")}`);
+      await click({ selector: `[data-stats-sort="${button.key}"]` },
+        `Stats sort ${button.key} second tap`);
+      current = await state();
+      const reversed = current.buttons.find((b) => b.key === button.key);
+      check(`v1.18.27: Stats ${button.key} reverses to ${second}`,
+        reversed.sort === second && ordered(current.rows, button.key, second),
+        `aria-sort=${reversed.sort}, order=${current.rows.map((r) => r[button.key]).join(",")}`);
+    }
+  }
+
   async function flowEstimates() {
     const s = await estimateState();
     check("Batch C: Chance panel merged into hero (no #chance)", !s.chance && s.mood, `chance=${s.chance} moodStrip=${s.mood}`);
@@ -2103,6 +2169,7 @@ async function main() {
     const flows = [
       ["keyboard", flowKeyboard],
       ["scroll-spy nav", flowScrollSpy],
+      ["stats sort v1.18.27", flowStatsSort],
       ["estimates", flowEstimates],
       ["mood", flowMood],
       ["latest tiles", () => flowTiles("latest", "Latest")],

@@ -5,6 +5,20 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 2 January 2027 — v1.18.27 Sortable Stats columns
+- Kevin asked for the Stats columns to sort. Pts, xPts, xG,
+  xGA and Gap are now header buttons; Team is not. First tap
+  goes high-to-low, except xGA low-to-high so the tightest
+  defence comes first. Second tap reverses. Ties keep league
+  position order, and each club's position number stays on
+  its row so a sorted view still reads clearly.
+- Accessible sort state via aria-sort on the active header,
+  labelled buttons, visible focus ring. Tests ui-v11827
+  (all five columns both ways, ties, immutability, Team not
+  sortable) plus an E2E flow clicking every visible header
+  both ways at PC and mobile widths.
+- What's new card added.
+
 ## 2 January 2027 — v1.18.26 Stats tile: expected points
 - Bottom-half expected-points tile between model tiles and
   Remaining fixtures. Real FootballData.io xG (permission

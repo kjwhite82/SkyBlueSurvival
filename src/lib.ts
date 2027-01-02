@@ -332,6 +332,25 @@ export function statsTileModel(snap: Snapshot): StatsTileModel | null {
   return { source: stats.source, sourceUrl: stats.sourceUrl, asOf: stats.asOf, rows, lines };
 }
 
+export type StatsSortKey = "points" | "xPts" | "xG" | "xGA" | "diff";
+export type StatsSortDirection = "ascending" | "descending";
+
+/**
+ * Sort the Stats tile by one numeric column (Kevin, 2 Jan 2027).
+ * Team is deliberately not a sort key. League position breaks
+ * every tie, so equal figures keep table order in both directions
+ * and the displayed position numbers stay meaningful.
+ */
+export function sortStatsRows(
+  rows: StatsTileRow[],
+  key: StatsSortKey,
+  direction: StatsSortDirection,
+): StatsTileRow[] {
+  const sign = direction === "ascending" ? 1 : -1;
+  return [...rows].sort((a, b) =>
+    sign * (a[key] - b[key]) || a.pos - b.pos);
+}
+
 /**
  * Fixture bookmaker prices are always shown fractional (UK convention),
  * whatever format the refresh stored. Decimal prices in an odds note
