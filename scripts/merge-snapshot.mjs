@@ -550,6 +550,28 @@ if (plain(inc.marketStrength) && Object.keys(inc.marketStrength).length >= 6) {
   report.fieldsAccepted.push("marketStrength");
 } else report.fieldsKept.push("marketStrength");
 
+// ---- stats tile: sane incoming panel wins, else keep published ----
+// Bottom-half expected points (2 Jan 2027). Shape/ranges checked
+// here; matching the table is the UI's hide rule, so a lagging
+// panel is carried and hidden, never shown stale. A refresh with
+// no panel keeps the published one (same hide rule applies).
+{
+  const st = inc.stats;
+  const rows = plain(st) && Array.isArray(st.rows) ? st.rows : [];
+  const known = new Set(out.table.map((t) => t.team));
+  const rowSane = (r) => plain(r) && str(r.team) && known.has(r.team)
+    && Number.isInteger(r.played) && r.played >= 0 && r.played <= 38
+    && Number.isInteger(r.points) && r.points >= 0 && r.points <= 3 * r.played
+    && [r.xPts, r.xG, r.xGA].every((n) => finite(n) && n >= 0)
+    && r.xPts <= 3 * r.played && r.xG <= 5 * r.played && r.xGA <= 5 * r.played;
+  if (plain(st) && str(st.source) && typeof st.sourceUrl === "string"
+    && /^https:\/\//.test(st.sourceUrl) && str(st.asOf)
+    && rows.length === 10 && rows.every(rowSane)
+    && new Set(rows.map((r) => r.team)).size === 10) {
+    out.stats = structuredClone(st); report.fieldsAccepted.push("stats");
+  } else report.fieldsKept.push("stats");
+}
+
 // ---- editorial: union merge, newest first, never blocked by core ----
 function mergeItems(pubItems, incItems, cap) {
   const usable = i => plain(i) && str(i.headline) && str(i.sourceUrl);

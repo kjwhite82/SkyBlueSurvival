@@ -87,18 +87,31 @@ invent a score or a postponement to force rollover; a missing score
 keeps the round live. Provisional full-times count as finished
 (above).
 
-Match stats (Kevin, 28 Dec 2026): after Coventry's game is
-full-time, capture possession, total shots and shots on target
-for BOTH sides (no xG) from ONE named source consistently —
-FotMob (Opta data) preferred, BBC Sport fallback only if FotMob
-is unavailable. Store on Coventry's weekend fixture as
-`matchStats: {homePossession, awayPossession, homeShots,
-awayShots, homeShotsOnTarget, awayShotsOnTarget, source, asOf}`
-(home/away as in the fixture, source exactly "FotMob" or
-"BBC Sport", asOf ISO capture date). All-or-nothing: if any
-figure is missing or sources disagree, omit matchStats entirely
-— never mix providers, never invent. Merge preserves published
-matchStats; validator fails closed on partial/unsourced stats.
+Match stats (Kevin, 28 Dec 2026; xG added 2 Jan 2027): after
+Coventry's game is full-time, capture possession, total shots
+and shots on target for BOTH sides from ONE named source
+consistently — FotMob (Opta data) preferred, BBC Sport fallback
+only if FotMob is unavailable. Store on Coventry's weekend
+fixture as `matchStats: {homePossession, awayPossession,
+homeShots, awayShots, homeShotsOnTarget, awayShotsOnTarget,
+source, asOf}` (home/away as in the fixture, source exactly
+"FotMob" or "BBC Sport", asOf ISO capture date). Add
+`homeXg, awayXg, xgSource` when the same capture gives xG for
+both sides (xgSource names that provider; both figures or
+neither). All-or-nothing core: if any core figure is missing or
+sources disagree, omit matchStats entirely — never mix
+providers, never invent. Merge preserves published matchStats
+(including xG); validator fails closed on partial/unsourced
+stats or partial/insane xG.
+
+Stats tile (Kevin, 2 Jan 2027): supply `stats: {source,
+sourceUrl, asOf, rows}` from ONE named xG provider — exactly
+the 10 bottom-half clubs (11th–20th), each row `{team, played,
+points, xPts, xG, xGA}` season to date, played/points copied
+from the same table in the same snapshot. Never mix providers.
+The tile hides itself if any row mismatches the table, so a
+lagging panel is safe but pointless: refresh it after results
+land, or leave the published panel in place.
 Chelsea 27 Dec 2026 seeded from FotMob: possession 28–72,
 shots 11–13, on target 4–4.
 Mandatory capture (31 Dec 2026 Brentford miss): extraction
@@ -193,6 +206,14 @@ tracker" instructions with one feed:
 > Example detail: "Leeds want Rudoni. Football Insider reckon
 > we'd sell for silly money. Unconfirmed — lose him and survival
 > gets a lot harder."
+> DESLOP (Kevin, 2 Jan 2027, standing rule for ALL site text):
+> before committing any copy, read it aloud in your head. Plain
+> human fan voice. Short varied sentences, contractions, facts
+> first. Cut filler and AI tells: delve, crucial, landscape,
+> furthermore, "it's worth noting", "not just X but Y", em-dash
+> chains, rule-of-three lists, generic hype, template transitions,
+> repeated sentence structure. If it sounds like AI, corporate or
+> a press release, rewrite it simpler. Figures stay exact.
 >
 > Categories — impact-first taxonomy (Kevin, 31 Dec 2026): use
 > exactly one of seven story types, shown as the tile kicker beside

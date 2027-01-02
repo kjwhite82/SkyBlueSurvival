@@ -268,6 +268,70 @@ export function formXPts(f: Fixture): number | null {
   return f.formXPts ?? null;
 }
 
+export interface StatsTileRow {
+  team: string; pos: number; played: number; points: number;
+  xPts: number; xG: number; xGA: number;
+  /** points - xPts: negative = fewer points than chances were worth. */
+  diff: number;
+}
+export interface StatsTileModel {
+  source: string; sourceUrl: string; asOf: string;
+  rows: StatsTileRow[];
+  /** Plain-English read, Sky Blues voice. */
+  lines: string[];
+}
+/**
+ * Expected-points tile model (Kevin, 2 Jan 2027). Bottom half
+ * only: exactly 10 rows, the clubs in 11th-20th, each matching
+ * the live table on played + points. Any mismatch — a result in
+ * the table before stats refresh, a club moving out of the
+ * bottom half, Sky Blues climbing out of it — hides the tile
+ * rather than showing stale figures beside fresh ones. Display
+ * only: xPts here never feeds the survival model.
+ */
+export function statsTileModel(snap: Snapshot): StatsTileModel | null {
+  const stats = snap.stats;
+  if (!stats || !Array.isArray(stats.rows) || stats.rows.length !== 10) return null;
+  if (typeof stats.source !== "string" || !stats.source.trim()
+    || !/^https:\/\//.test(stats.sourceUrl ?? "")
+    || typeof stats.asOf !== "string" || !stats.asOf.trim()) return null;
+  const rows: StatsTileRow[] = [];
+  const seen = new Set<string>();
+  for (const r of stats.rows) {
+    const t = snap.table.find((row) => row.team === r.team);
+    if (!t || seen.has(r.team) || t.pos < 11 || t.pos > 20) return null;
+    if (t.played !== r.played || t.points !== r.points) return null;
+    if (!Number.isInteger(r.played) || r.played < 0 || r.played > 38
+      || !Number.isInteger(r.points) || r.points < 0 || r.points > 3 * r.played
+      || ![r.xPts, r.xG, r.xGA].every((n) => Number.isFinite(n) && n >= 0)
+      || r.xPts > 3 * r.played || r.xG > 5 * r.played || r.xGA > 5 * r.played)
+      return null;
+    seen.add(r.team);
+    rows.push({ team: r.team, pos: t.pos, played: r.played, points: r.points,
+      xPts: r.xPts, xG: r.xG, xGA: r.xGA, diff: r.points - r.xPts });
+  }
+  // 10 unique clubs in 11th-20th is the whole bottom half; Sky
+  // Blues must be one of them or there is no tile to show.
+  const cov = rows.find((r) => r.team === "Coventry City");
+  if (!cov) return null;
+  rows.sort((a, b) => a.pos - b.pos);
+  const gap = Math.abs(cov.diff);
+  const lines: string[] = [gap < 0.5
+    ? `Sky Blues' chances have been worth ${cov.xPts.toFixed(1)} points. They have ${cov.points}. About fair.`
+    : cov.diff < 0
+      ? `Sky Blues' chances have been worth ${cov.xPts.toFixed(1)} points. They have ${cov.points} — ${gap.toFixed(1)} short of that mark.`
+      : `Sky Blues' chances have been worth ${cov.xPts.toFixed(1)} points. They have ${cov.points} — ${gap.toFixed(1)} more than that mark. That edge may not last.`];
+  const below = rows.filter((r) => r.pos > cov.pos)
+    .sort((a, b) => b.xPts - a.xPts);
+  const bestBelow = below[0];
+  if (bestBelow && bestBelow.xPts > cov.xPts + 1) {
+    lines.push(`${shortTeam(bestBelow.team)} below are the warning: chances worth ${bestBelow.xPts.toFixed(1)} points, ${bestBelow.points} taken. If they start finishing, the gap closes fast.`);
+  } else if (bestBelow) {
+    lines.push(`No one below Sky Blues is hiding much. ${shortTeam(bestBelow.team)} have the strongest numbers there, worth ${bestBelow.xPts.toFixed(1)} points.`);
+  }
+  return { source: stats.source, sourceUrl: stats.sourceUrl, asOf: stats.asOf, rows, lines };
+}
+
 /**
  * Fixture bookmaker prices are always shown fractional (UK convention),
  * whatever format the refresh stored. Decimal prices in an odds note
@@ -979,8 +1043,10 @@ export function heroGameweekFocus(args: {
     tileLabel: fixture ? `Next · ${fixture.venue === "H" ? "home" : "away"}` : "Next" };
 }
 /** Hero match-stats line (Kevin, 28 Dec 2026): possession,
- * shots, on target — no xG. Us first to match the score.
- * Undefined unless every figure is present and sane. */
+ * shots, on target, plus xG when both figures and their source
+ * are present and sane (2 Jan 2027). Sky Blues first, to match
+ * the score. Undefined unless the core figures are sane; a
+ * partial or insane xG pair is dropped, never shown half-way. */
 export function matchStatsLine(f: WeekendFixture): string | undefined {
   const m = f.matchStats;
   if (!m) return undefined;
@@ -998,7 +1064,13 @@ export function matchStatsLine(f: WeekendFixture): string | undefined {
   const [poss, oppPoss, shots, oppShots, on, oppOn] = home
     ? [m.homePossession, m.awayPossession, m.homeShots, m.awayShots, m.homeShotsOnTarget, m.awayShotsOnTarget]
     : [m.awayPossession, m.homePossession, m.awayShots, m.homeShots, m.awayShotsOnTarget, m.homeShotsOnTarget];
-  return `Possession ${Math.round(poss)}\u2013${Math.round(oppPoss)}%\nShots ${shots}\u2013${oppShots} \u00b7 On\u00a0target\u00a0${on}\u2013${oppOn}`;
+  const xgSane = [m.homeXg, m.awayXg].every(
+    (n) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 10)
+    && typeof m.xgSource === "string" && m.xgSource.trim() !== "";
+  const [xg, oppXg] = home ? [m.homeXg, m.awayXg] : [m.awayXg, m.homeXg];
+  const xgPart = xgSane && xg != null && oppXg != null
+    ? ` \u00b7 xG ${xg.toFixed(2)}\u2013${oppXg.toFixed(2)}` : "";
+  return `Possession ${Math.round(poss)}\u2013${Math.round(oppPoss)}%\nShots ${shots}\u2013${oppShots} \u00b7 On\u00a0target\u00a0${on}\u2013${oppOn}${xgPart}`;
 }
 function coventryResult(f: WeekendFixture) {
   const home = f.home === "Coventry City";

@@ -6,7 +6,7 @@ import {
   computedVerdict, countdownState, distributionBand, distributionThreshold, distributionWindow, cushionBarModel, cushionTileModel, effectiveNextFixture, gamesLeftTileModel, gamesLeftExtraModel, heroGameweekFocus, weekendFixtureSettled, positionTileModel, rivalBarFill, decimalToFractional, dedupeUpdates, fanVoice, kickoffMs,
   fixturesCollapseLabel, fixturesExpandLabel, formatOddsNote, frequencyLine, pctWhole, sortRootingFixtures, impliedPct, isClubVoice, isLocalPundit, isStaleTransferStory, latestTags, latestKicker, LATEST_KICKERS, isLocalSource, isSixPointer, latestBattleItems, marketXPts, matchweekPhase, matchweekTiming, mulberry32,
   ordinal, parseDateLabel, effectiveWanted, resultImpact, resultOutcomeLabel, rootingSide, rootingWanted, roundVerdictHeadline, weekendProgress, cleanWeekendVerdict, weekendResultVerdict, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, recentUpdates, scrapTeams, shortTeam, shortTeamNamesInText, noOrphanHeadline, latestStoryShirtTeam, shirtColours,
-  shareCardModel, simulate, simulateSteps, survivalColour, swingSignificance, type Snapshot,
+  shareCardModel, simulate, statsTileModel, matchStatsLine, simulateSteps, survivalColour, swingSignificance, type Snapshot,
 } from "../src/lib";
 
 const snap = (JSON.parse(readFileSync(new URL("../data.json", import.meta.url), "utf8")) as { snapshot: Snapshot }).snapshot;
@@ -1191,5 +1191,55 @@ describe("latestKicker impact-first taxonomy (v1.18.6, Contract v1.18.12)", () =
     expect(rumour!.headline).not.toContain("(rumour)");
     const [done] = applyImpactRules([item({ category: "Transfer", headline: "Coventry sign striker", detail: "Confirmed signing announced by the club.", impact: "helps" })]);
     expect(done!.impact).toBe("helps");
+  });
+});
+
+describe("statsTileModel (v1.18.26)", () => {
+  const clone = () => structuredClone(snap);
+  test("real panel renders, rows sorted, lines present", () => {
+    const m = statsTileModel(clone());
+    expect(m?.rows).toHaveLength(10);
+    expect(m?.rows.map(r => r.pos)).toEqual([11,12,13,14,15,16,17,18,19,20]);
+    expect(m?.lines.length).toBeGreaterThan(0);
+    expect(m?.source).toBeTruthy();
+  });
+  test("hides when absent, short, unsourced, mismatched, duplicate, insane", () => {
+    const a = clone(); delete (a as any).stats; expect(statsTileModel(a)).toBeNull();
+    const b = clone(); b.stats!.rows.pop(); expect(statsTileModel(b)).toBeNull();
+    const c = clone(); c.stats!.sourceUrl = "http://x"; expect(statsTileModel(c)).toBeNull();
+    const d = clone(); d.stats!.rows[0]!.points += 1; expect(statsTileModel(d)).toBeNull();
+    const e = clone(); e.stats!.rows[1] = { ...e.stats!.rows[0]! }; expect(statsTileModel(e)).toBeNull();
+    const f = clone(); f.stats!.rows[0]!.xG = 999; expect(statsTileModel(f)).toBeNull();
+    const g = clone(); g.stats!.rows = g.stats!.rows.map(r => r.team === "Coventry City" ? { ...r, team: "Arsenal" } : r);
+    expect(statsTileModel(g)).toBeNull();
+  });
+  test("fair, ahead and no-threat-below lines", () => {
+    const fair = clone();
+    for (const r of fair.stats!.rows) r.xPts = r.points;
+    expect(statsTileModel(fair)?.lines[0]).toContain("About fair");
+    const ahead = clone();
+    for (const r of ahead.stats!.rows) r.xPts = Math.max(0, r.points - 5);
+    expect(statsTileModel(ahead)?.lines.join(" ")).toContain("more than that mark");
+    expect(statsTileModel(ahead)?.lines.join(" ")).toContain("No one below");
+  });
+});
+
+describe("matchStatsLine xG (v1.18.26)", () => {
+  const base = { home: "Coventry City", away: "Brentford", homeScore: 1, awayScore: 3,
+    matchStats: { homePossession: 29, awayPossession: 71, homeShots: 14, awayShots: 17,
+      homeShotsOnTarget: 5, awayShotsOnTarget: 8, source: "FotMob", asOf: "2026-12-30",
+      homeXg: 1.45, awayXg: 2.16, xgSource: "FootballData.io" } } as any;
+  test("xG appended, Sky Blues first home and away", () => {
+    expect(matchStatsLine(base)).toContain("xG 1.45");
+    const away = { ...base, home: "Liverpool", away: "Coventry City" };
+    expect(matchStatsLine(away)).toContain("xG 2.16");
+  });
+  test("partial or insane xG drops xG only", () => {
+    const partial = structuredClone(base); delete partial.matchStats.awayXg;
+    expect(matchStatsLine(partial)).not.toContain("xG");
+    const insane = structuredClone(base); insane.matchStats.homeXg = 99;
+    expect(matchStatsLine(insane)).not.toContain("xG");
+    const noStats = { ...base, matchStats: undefined };
+    expect(matchStatsLine(noStats)).toBeUndefined();
   });
 });

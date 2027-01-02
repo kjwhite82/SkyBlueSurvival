@@ -346,10 +346,10 @@ async function main() {
       nav: [...document.querySelectorAll(".sticky-nav a")].map((a) => a.getAttribute("href")),
     }))()`);
     check("section order: core before Latest/Pundits feeds",
-      JSON.stringify(order.sections) === JSON.stringify(["weekend","rivals","pace","fixtures","simulator","latest","pundits","wildcard","method"]),
+      JSON.stringify(order.sections) === JSON.stringify(["weekend","rivals","pace","stats","fixtures","simulator","latest","pundits","wildcard","method"]),
       order.sections.join(" > "));
     check("nav order matches section order",
-      JSON.stringify(order.nav) === JSON.stringify(["#weekend","#rivals","#table","#pace","#fixtures","#simulator","#latest","#pundits","#wildcard","#method"]),
+      JSON.stringify(order.nav) === JSON.stringify(["#weekend","#rivals","#table","#pace","#stats","#fixtures","#simulator","#latest","#pundits","#wildcard","#method"]),
       order.nav.join(" > "));
     // Regression (23 Dec 2026): sticky nav had no active pill. Scroll
     // Pundits under the bar; exactly that pill must light up

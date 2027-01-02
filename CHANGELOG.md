@@ -5,6 +5,15 @@ All notable changes to the Coventry City Survival Tracker. Data refreshes
 Newest first. Every publish that changes code or methodology adds an entry
 here and a release-highlights pack (see README, "Release highlights").
 
+## 2 January 2027 — v1.18.26 Stats tile: expected points
+- Bottom-half expected-points tile between model tiles and
+  Remaining fixtures. Real FootballData.io xG (permission
+  recorded 2 Jan, credit/link on tile), Poisson xPts ours.
+  Tile hides itself if rows lag the table. Post-match xG
+  supported in matchStats. Survival headline unchanged;
+  model test diagnostic only.
+- What's new card added.
+
 ## 2 January 2027 — v1.18.25 Latest-window test unblocks publish
 - Pipeline test ui-v1142 dated its synthetic Latest items
   27 Dec 2026; on 2 Jan the merge's 14-day Latest window aged

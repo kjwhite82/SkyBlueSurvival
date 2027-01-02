@@ -50,7 +50,7 @@ describe("53 match stats line (no xG)", () => {
     expect(app).toContain("focus.result.statsLine ?");
     expect(app).toContain("come from FotMob (Opta data)");
     expect(app).not.toContain("API-Football");
-    expect(read("src/lib.ts")).not.toContain("homeXg");
+    expect(read("src/lib.ts")).toContain("homeXg"); // xG added v1.18.26
   });
   test("merge preserves matchStats; validator fails closed", () => {
     expect(read("scripts/merge-snapshot.mjs"))

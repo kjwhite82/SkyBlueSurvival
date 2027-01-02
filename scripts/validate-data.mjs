@@ -176,8 +176,9 @@ for (const f of [...weekendFixtures, ...(plain(snap.weekend?.next) ? arr(snap.we
   // Weekend verdict must be specific (Kevin, 27 Dec 2026): generic
   // "That hurts us." or a trailing "— hurts/helps" duplicates the
   // WANTED · PAINFUL label on the card. Missing is fine (UI derives).
-  // Match stats (28 Dec 2026): possession/shots/on target, no
-  // xG. All-or-nothing, sane ranges, named source + date.
+  // Match stats (28 Dec 2026): possession/shots/on target, plus
+  // optional xG (2 Jan 2027). All-or-nothing core, sane ranges,
+  // named source + date; xG is both figures + xgSource or none.
   if (f.matchStats != null) {
     const m = f.matchStats;
     const nums = plain(m) ? [m.homePossession, m.awayPossession, m.homeShots,
@@ -192,6 +193,10 @@ for (const f of [...weekendFixtures, ...(plain(snap.weekend?.next) ? arr(snap.we
       || typeof m.source !== "string" || !m.source.trim()
       || typeof m.asOf !== "string" || !m.asOf.trim())
       errors.push(`weekend fixture ${f.home} v ${f.away} matchStats invalid: ${JSON.stringify(m)}`);
+    if (plain(m) && [m.homeXg, m.awayXg, m.xgSource].some((v) => v != null)
+      && !([m.homeXg, m.awayXg].every((n) => finite(n) && n >= 0 && n <= 10)
+        && typeof m.xgSource === "string" && m.xgSource.trim()))
+      errors.push(`weekend fixture ${f.home} v ${f.away} matchStats xG invalid (need homeXg + awayXg 0-10 and xgSource): ${JSON.stringify(m)}`);
     if (f.homeGoals == null)
       errors.push(`weekend fixture ${f.home} v ${f.away} matchStats without a score`);
   }
@@ -239,6 +244,32 @@ if (snap.cumulativePoints != null) {
       else prev = p.points;
     }
   }
+}
+
+// Stats tile (2 Jan 2027): bottom-half expected points. Shape and
+// ranges fail closed; figures lagging the table only warn — the UI
+// hides the tile on any mismatch, so a stale panel must never block
+// fresh core data from publishing.
+if (snap.stats != null) {
+  const st = snap.stats;
+  const rows = plain(st) && Array.isArray(st.rows) ? st.rows : [];
+  const rowSane = (r) => plain(r) && typeof r.team === "string" && r.team.trim()
+    && Number.isInteger(r.played) && r.played >= 0 && r.played <= 38
+    && Number.isInteger(r.points) && r.points >= 0 && r.points <= 3 * r.played
+    && [r.xPts, r.xG, r.xGA].every((n) => finite(n) && n >= 0)
+    && r.xPts <= 3 * r.played && r.xG <= 5 * r.played && r.xGA <= 5 * r.played;
+  if (!plain(st) || typeof st.source !== "string" || !st.source.trim()
+    || typeof st.sourceUrl !== "string" || !/^https:\/\//.test(st.sourceUrl)
+    || typeof st.asOf !== "string" || !st.asOf.trim()
+    || rows.length !== 10 || !rows.every(rowSane)
+    || new Set(rows.map((r) => r.team)).size !== 10
+    || rows.some((r) => !table.some((t) => t.team === r.team)))
+    errors.push(`stats panel invalid (need source, https sourceUrl, asOf, exactly 10 sane unique known-team rows): ${JSON.stringify(st).slice(0, 300)}`);
+  else if (rows.some((r) => {
+    const t = table.find((row) => row.team === r.team);
+    return t.pos < 11 || t.pos > 20 || t.played !== r.played || t.points !== r.points;
+  }) || !rows.some((r) => r.team === "Coventry City"))
+    warnings.push("stats tile hidden: figures do not match the bottom half of the table (refresh stats or leave hidden, do not report stats ok)");
 }
 
 // ---- provenance / staleness ----

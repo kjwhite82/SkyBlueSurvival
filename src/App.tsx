@@ -4,7 +4,7 @@ import { api } from "./api";
 import {
   MONTHS, PUNDIT_SENTIMENTS, blendedXPts, bookiesFair,
   cleanSourceLabel, computedVerdict, DISTRIBUTION_BANDS, distributionBand, distributionThreshold, distributionWindow, latestKicker, latestKickerLabel, isRumourStory, fanHeadline, fanTeamName, isLocalPundit, countdownState, cushionBarModel, cushionTileModel, gamesLeftTileModel, gamesLeftExtraModel, positionTileModel, rivalBarFill, daysUntilFixture, fanVoice, formXPts,
-  formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal,
+  formatFixtureOdds, impliedPct, isSixPointer, marketXPts, matchweekTiming, ordinal, statsTileModel,
   effectiveNextFixture, frequencyLine, heroGameweekFocus, fixturesCollapseLabel, fixturesExpandLabel, latestBattleItems, latestStoryShirtTeam, matchweekPhase, weekendProgress, pctWhole, sortRootingFixtures, parseDateLabel, punditArc, punditDateLabel, punditFlip, punditOutletLabel, punditTime, effectiveWanted, resultImpact, resultOutcomeLabel, rootingSide, rootingWanted, roundVerdictHeadline, scrapTeams, shareCardModel, shortTeam, shortTeamNamesInText, noOrphanHeadline, simulateSteps,
   shirtColours, survivalColour, swingSignificance, sparklineModel, sortRivals, formPoints, weekendCushionLine, weekendResultVerdict, type RivalLens, type Fixture, type Pundit, type Result,
   type ShareCardModel, type SimJob, type SimKey, type SimRequest, type SimResponse, type SimResult, type Snapshot, type WeekendRound,
@@ -1464,7 +1464,7 @@ export function App() {
   const hasSnap = Boolean(snap);
   useEffect(() => {
     if (!hasSnap) return;
-    const ids = ["weekend", "rivals", "table", "pace", "fixtures", "simulator", "latest", "pundits", "wildcard", "method"];
+    const ids = ["weekend", "rivals", "table", "pace", "stats", "fixtures", "simulator", "latest", "pundits", "wildcard", "method"];
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -2135,6 +2135,7 @@ export function App() {
               ["Rivals", "#rivals"],
               ["Table", "#table"],
               ["Outlook", "#pace"],
+              ["Stats", "#stats"],
               ["Fixtures", "#fixtures"],
               ["Simulator", "#simulator"],
               ["Latest", "#latest"],
@@ -2942,6 +2943,64 @@ export function App() {
             </div>
           </div>
         </section>
+
+
+        {/* Stats: expected points, bottom half (Kevin, 2 Jan 2027).
+            Between the model tiles and Remaining fixtures, where he
+            pointed. Hides itself when figures lag the table. */}
+        {(() => {
+          const stats = statsTileModel(snap);
+          if (!stats) return null;
+          return (
+            <section id="stats" data-stats-tile className={`mt-4 scroll-mt-20 sm:mt-5 ${CARD}`}>
+              <SectionTitle icon="pace" sub="Bottom half: points taken against the points their chances were worth.">
+                Stats: expected points
+              </SectionTitle>
+              <div className="overflow-hidden rounded-xl border border-[var(--border)]">
+                <table className="w-full text-left tabular-nums">
+                  <thead>
+                    <tr className="bg-[var(--surface-alt)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--dim)]">
+                      <th scope="col" className="px-3 py-2.5 sm:px-4">Team</th>
+                      <th scope="col" className="px-2 py-2.5 text-right">Pts</th>
+                      <th scope="col" className="px-2 py-2.5 text-right">xPts</th>
+                      <th scope="col" className="hidden px-2 py-2.5 text-right min-[480px]:table-cell">xG</th>
+                      <th scope="col" className="hidden px-2 py-2.5 text-right min-[480px]:table-cell">xGA</th>
+                      <th scope="col" className="px-3 py-2.5 text-right sm:px-4">Gap</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stats.rows.map((r) => {
+                      const us = r.team === "Coventry City";
+                      const gapColour = r.diff <= -3 ? "#f0a35e" : r.diff < 0 ? "#f5c86b" : "#7ee2a0";
+                      return (
+                        <tr key={r.team} data-stats-row={r.team} className={`border-t border-[var(--border)] ${us ? "bg-[var(--sky-16)] font-semibold text-white" : "text-white/90"}`}>
+                          <th scope="row" className="px-3 py-3 text-base font-semibold sm:px-4">
+                            <span className="mr-2 text-sm text-[var(--dim)]">{r.pos}</span>{fanTeamName(r.team)}
+                          </th>
+                          <td className="px-2 py-3 text-right text-base">{r.points}</td>
+                          <td className="px-2 py-3 text-right font-[family-name:var(--font-display)] text-xl font-black tracking-tight">{r.xPts.toFixed(1)}</td>
+                          <td className="hidden px-2 py-3 text-right text-base text-[var(--dim)] min-[480px]:table-cell">{r.xG.toFixed(1)}</td>
+                          <td className="hidden px-2 py-3 text-right text-base text-[var(--dim)] min-[480px]:table-cell">{r.xGA.toFixed(1)}</td>
+                          <td className="px-3 py-3 text-right text-base font-semibold sm:px-4" style={{ color: gapColour }}>
+                            {r.diff > 0 ? "+" : ""}{r.diff.toFixed(1)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              {stats.lines.map((line) => (
+                <p key={line} className={`mt-3 ${BODY}`}>{line}</p>
+              ))}
+              <p className="mt-3 text-sm font-medium leading-snug text-[var(--dim)]">
+                xPts adds up what each match's chances were worth. Gap is points minus xPts.
+                Figures: <a className="font-semibold text-[var(--sky)] underline decoration-[var(--sky)]/40 underline-offset-2" href={stats.sourceUrl} target="_blank" rel="noreferrer">{stats.source}</a>, {stats.asOf}.
+                Providers differ. This does not change the survival figure.
+              </p>
+            </section>
+          );
+        })()}
 
         {/* Fixtures: run-in summary first, filters, next five by default,
             grouped by matchweek (UI17 #7).

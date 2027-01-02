@@ -113,16 +113,21 @@ export interface WeekendFixture {
   /** Punchy post-round verdict line, written with the score. */
   verdict?: string;
   /** Post-match stats for Coventry's game only (Kevin, 28 Dec
-   * 2026): one hero line — possession, shots, on target; no xG.
-   * Captured by editorial refresh from one named source
-   * (FotMob/Opta preferred, BBC Sport fallback). Absent until
-   * sourced — UI hides the line rather than inventing stats. */
+   * 2026): one hero line — possession, shots, on target, plus xG
+   * when sourced (2 Jan 2027). Captured by editorial refresh from
+   * one named source (FotMob/Opta preferred, BBC Sport fallback).
+   * Absent until sourced — UI hides the line rather than
+   * inventing stats. */
   matchStats?: MatchStats;
 }
 export interface MatchStats {
   homePossession: number; awayPossession: number;
   homeShots: number; awayShots: number;
   homeShotsOnTarget: number; awayShotsOnTarget: number;
+  /** Expected goals, both or neither, with their own provider:
+   * xG models differ, so xgSource is named separately and never
+   * assumed to be `source`. */
+  homeXg?: number; awayXg?: number; xgSource?: string;
   /** Named provider, e.g. "FotMob" — providers differ. */
   source: string;
   /** ISO date the stats were captured. */
@@ -138,6 +143,19 @@ export interface WeekendRound {
   /** Cushion (points clear of 18th) before / after the round. */
   cushionBefore?: number;
   cushionAfter?: number;
+}
+export interface StatsRow {
+  team: string; played: number; points: number;
+  /** Expected points from chance quality (xG), season to date. */
+  xPts: number; xG: number; xGA: number;
+}
+export interface StatsPanel {
+  /** Named provider; xG models differ, never mix providers. */
+  source: string; sourceUrl: string;
+  /** Human date the figures were captured, e.g. "2 January 2027". */
+  asOf: string;
+  /** Bottom half only: exactly the 10 clubs in 11th-20th. */
+  rows: StatsRow[];
 }
 export interface Snapshot {
   asOf: string;
@@ -171,6 +189,9 @@ export interface Snapshot {
   formRatings?: Record<string, FormRating>;
   formModel?: FormModel;
   leverageModel?: LeverageModel;
+  /** Expected-points stats tile (Kevin, 2 Jan 2027). Optional:
+   * absent, or any row not matching the table, hides the tile. */
+  stats?: StatsPanel;
   sources: { label: string; url: string }[];
 }
 export interface RefreshStatus {
