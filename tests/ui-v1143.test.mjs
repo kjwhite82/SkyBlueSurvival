@@ -69,7 +69,17 @@ describe("v1.14.3 suspensions are not Injury", () => {
     for (const mutate of [
       (bad) => { bad.snapshot.latest = [item("Garner suspended v Sunderland", "Garner misses Everton v Sunderland. Edge to Sunderland below us.", "Suspension", "hurts", ["injury"]), ...bad.snapshot.latest]; },
       (bad) => { delete bad.snapshot.optaAsOf; if (bad.snapshot.provenance) delete bad.snapshot.provenance.optaAsOf; },
-      (bad) => { bad.snapshot.latest[0].tags = ["pressure"]; },
+      // Pressure mutation needs an item where Pressure is not allowed:
+      // latest[0] can legitimately be a manager/boardroom story (Benitez
+      // appointment, 2 Jan 2027), where the validator allows the tag.
+      (bad) => {
+        const target = bad.snapshot.latest.find((u) =>
+          !/^(manager change|manager \/ boardroom|boardroom|dressing room|fan unrest|dressing-room confidence|board confidence)$/i.test(u.category ?? "")
+          && !/\bsack(s|ed|ing)?\b/i.test(u.headline ?? "")
+          && !/sack race|next manager out|favourite for (the )?sack/i.test(`${u.headline ?? ""} ${u.detail ?? ""}`));
+        expect(target).toBeTruthy();
+        target.tags = ["pressure"];
+      },
     ]) {
       const bad = structuredClone(data);
       mutate(bad);
